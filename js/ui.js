@@ -84,7 +84,7 @@ function drawMini(){const cv=$('#minic'),c=cv.getContext('2d'),w=cv.width,h=cv.h
  c.fillStyle='#cfc3e8';c.font='700 10px "Be Vietnam Pro",sans-serif';c.textAlign='left';c.fillText('Làng',4,55);c.textAlign='center';c.fillText('Đồng cỏ',sx((VEND+ARENA[0])/2),55);c.textAlign='right';c.fillText('Cổng',w-4,55)}
 
 // ================= THÔNG BÁO HỆ THỐNG =================
-ui.sys=(title,body,kind='sys')=>{const box=$('#notes');if(!box)return;const d=document.createElement('div');d.className='note '+kind;d.innerHTML=`<div class="h">[ HỆ THỐNG ]</div><div class="t">${title}</div>${body?`<div>${body}</div>`:''}`;box.appendChild(d);while(box.children.length>4)box.firstChild.remove();
+ui.sys=(title,body,kind='sys')=>{const box=$('#notes');if(!box)return;const d=document.createElement('div');d.className='note n_'+kind;d.innerHTML=`<div class="h">[ HỆ THỐNG ]</div><div class="t">${title}</div>${body?`<div>${body}</div>`:''}`;box.appendChild(d);while(box.children.length>4)box.firstChild.remove();
  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450)},kind==='secret'?7000:5200);if(kind!=='sys')sfx('ting')};
 ui.zone=z=>{const [a,b]=ZONES[z];setTxt('#zname',a);const el=$('#zoneb');el.querySelector('b').textContent=a;el.querySelector('span').textContent=b;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')};
 ui.bossIntro=f=>{const el=$('#bossin');const bi=el.querySelector('img');if(IMG.boss_boar){bi.src=IMG.boss_boar.src;bi.hidden=false}el.querySelector('b').textContent=FOES[f.type].n;el.hidden=false;const d=el.firstElementChild;d.style.animation='none';void d.offsetWidth;d.style.animation='';clearTimeout(ui.bt);ui.bt=setTimeout(()=>el.hidden=true,2400)};
@@ -149,7 +149,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
    <div class="alloc"><h4>CHỈ SỐ</h4><div class="ptsb"><span>Điểm chưa cộng</span><b>${left}</b></div>${STATS.map(row).join('')}
     <div class="acts"><button class="sbtn alt" id="sundo" ${used?'':'disabled'}>Hoàn tác</button><button class="sbtn" id="sok" ${used?'':'disabled'}>Xác nhận</button></div></div>
    <div class="der"><h4>THUỘC TÍNH</h4><div class="kv">${dv('Máu tối đa',cur.hp,nd.hp)}${dv('Năng lượng',cur.mp,nd.mp)}${dv('Sát thương',cur.atk,nd.atk)}${dv('Chí mạng',cur.crit,nd.crit,pc)}${dv('Tốc đánh',cur.aspd,nd.aspd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Tốc chạy',cur.spd,nd.spd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Giảm sát thương',cur.def,nd.def,pc)}${dv('Giảm hồi chiêu',cur.cdr,nd.cdr,pc)}${dv('Hồi năng lượng',cur.mpr,nd.mpr,v=>v.toFixed(1).replace('.',',')+'/giây')}${dv('Vàng rơi thêm',cur.gold,nd.gold,pc)}</div>
-   <p style="color:#8fb3c9;margin-top:1cqw">Chỉ số chính của ${C.n}: <b style="color:#9fefff">${Object.keys(C.coef).map(k=>STAT_N[k]).join(', ')}</b>. Mỗi cấp nhận 5 điểm. Giữ Shift khi bấm + để cộng 5 điểm.</p></div></div>`;
+   <p style="color:#8fb3c9;margin-top:calc(1*var(--u))">Chỉ số chính của ${C.n}: <b style="color:#9fefff">${Object.keys(C.coef).map(k=>STAT_N[k]).join(', ')}</b>. Mỗi cấp nhận 5 điểm. Giữ Shift khi bấm + để cộng 5 điểm.</p></div></div>`;
   drawPortrait($('#sysport').getContext('2d'),S.cls,240,G.t,S.sex,visEq())}
  else if(sysTab==='gear'){ui.gearDot=0;renderInv()}
  else if(sysTab==='skills'){const card=(icon,n,tags,d,dm)=>`<div class="skc"><canvas width="96" height="96" data-i="${icon}"></canvas><div><h5>${esc(n)}</h5><div class="tg">${tags.map(t=>`<span>${t}</span>`).join('')}</div><p>${esc(d)}</p>${dm?`<p class="dm">${dm}</p>`:''}</div></div>`;
@@ -159,7 +159,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
  else if(sysTab==='quests'){checkDaily();let h='<h4>NHIỆM VỤ CHÍNH</h4><div class="ql">';MAINQ.forEach((q,i)=>{const st=i<S.q?'done':i===S.q?'cur':'lock';h+=`<div class="qi ${st}"><span class="mk">${st==='done'?'✓':st==='cur'?'!':'?'}</span><div><b>${st==='lock'?'???':esc(q.n)}</b><small>${st==='lock'?'Chưa mở':esc(q.o)}</small></div><small>${st==='cur'&&q.need>1?S.qn+'/'+q.need:''}</small></div>`});h+='</div>';
   h+='<h4>NHIỆM VỤ HẰNG NGÀY</h4><div class="ql">'+DAILY.map(d=>{const v=Math.min(d.need,S.daily[d.id]),ok=v>=d.need;return`<div class="qi ${ok?'done':'cur'}"><span class="mk">${ok?'✓':'!'}</span><div><b>${d.n}</b><small>Làm mới mỗi ngày</small></div><small>${v}/${d.need}</small></div>`}).join('')+`<div class="qi"><span class="mk">★</span><div><b>Phần thưởng</b><small>+3 điểm chỉ số, 50 vàng, 2 Bình Máu, danh hiệu Người Giữ Lời</small></div><small>${S.daily.done?'Đã nhận':''}</small></div></div>`;
   const found=SECRETS.filter(s=>s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k]);h+=`<h4>BÍ MẬT ĐÃ KHÁM PHÁ · ${found.length}/${SECRETS.length}</h4><div class="ql">`+SECRETS.map(s=>{const f=s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k];return`<div class="qi secret ${f?'done':'lock'}"><span class="mk">${f?'✓':'?'}</span><div><b>${f?s.n:'???'}</b><small>${f?(s.k==='ghosts'?'Mảnh linh hồn '+Math.min(3,S.ev.ghosts)+'/3':'Đã khám phá'):esc(s.h)}</small></div><small></small></div>`}).join('')+'</div>';box.innerHTML=h}
- else{const own=S.titles;let h='<h4>DANH HIỆU</h4><p style="color:#8fb3c9;margin:0 0 1cqw">Mỗi lúc chỉ trang bị được một danh hiệu. Danh hiệu cho thêm chỉ số.</p>';h+=own.map(k=>`<div class="ti ${k===S.title?'eq':''}"><div><b>${esc(TITLES[k].n)}</b><br><small>${esc(TITLES[k].d)}</small></div>${k===S.title?'<span style="color:#ff8ad8;font-weight:700">Đang dùng</span>':`<button class="sbtn" data-eq="${k}">Trang bị</button>`}</div>`).join('');
+ else{const own=S.titles;let h='<h4>DANH HIỆU</h4><p style="color:#8fb3c9;margin:0 0 calc(1*var(--u))">Mỗi lúc chỉ trang bị được một danh hiệu. Danh hiệu cho thêm chỉ số.</p>';h+=own.map(k=>`<div class="ti ${k===S.title?'eq':''}"><div><b>${esc(TITLES[k].n)}</b><br><small>${esc(TITLES[k].d)}</small></div>${k===S.title?'<span style="color:#ff8ad8;font-weight:700">Đang dùng</span>':`<button class="sbtn" data-eq="${k}">Trang bị</button>`}</div>`).join('');
   const lock=Object.keys(TITLES).length-own.length;if(lock)h+=`<div class="ti" style="opacity:.6"><div><b style="color:#8fb3c9">??? · ${lock} danh hiệu chưa mở khóa</b><br><small>Hoàn thành nhiệm vụ, hạ trùm và khám phá bí mật để nhận.</small></div></div>`;box.innerHTML=h}}
 $('#sysw').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){sysTab=t.dataset.t;sfx('ui');renderSys();return}
  if(invClick(e))return;
@@ -247,7 +247,7 @@ function invClick(e){const I=ui.inv;if(!I||sysTab!=='gear')return false;const t=
 // ================= MENU & MÀN HÌNH =================
 function openMenu(){if(mode!=='play')return;mode='pause';$('#menu').hidden=false;hideTip()}
 function closeMenu(){$('#menu').hidden=true;$('#keys').hidden=true;mode='play'}
-$('#menu').addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='resume')closeMenu();else if(a==='sys')openSys();else if(a==='keys'){$('#keys').hidden=false;ui.keysFrom='pause'}else if(a==='home')goHome();else if(a==='tut'){closeMenu();startTut()}});
+$('#menu').addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='resume')closeMenu();else if(a==='sys')openSys();else if(a==='keys'){$('#keys').hidden=false;ui.keysFrom='pause'}else if(a==='home')goHome();else if(a==='mute')$('#bmute').click();else if(a==='full')$('#bfull').click();else if(a==='tut'){closeMenu();startTut()}});
 $('#keys').addEventListener('click',e=>{if(e.target.dataset.a==='back')$('#keys').hidden=true});
 $('#brevive').onclick=()=>{$('#deadov').hidden=true;respawn();mode='play';ui.zone('village')};
 $('#bstay').onclick=()=>{$('#endov').hidden=true;mode='play';P.x=GATE_X-170};
@@ -338,8 +338,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
  $$('#touch .tbtn').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();if(k==='pause'){openMenu();return}if(k==='sys'){openSys();return}if(mode==='dialog'&&(k==='atk'||k==='talk')){advance();return}tPressed.add(k);touch.held.add(k);b.setPointerCapture(e.pointerId)});
   const up=()=>touch.held.delete(k);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)})})();
 $('#pf').addEventListener('click',()=>openSys('status'));
-$('#bmute').onclick=()=>{muted=!muted;hush();$('#bmute').textContent='Âm thanh: '+(muted?'tắt':'bật')};
-$('#bfull').onclick=()=>{const w=$('#wrap');try{if(document.fullscreenElement)document.exitFullscreen();else{const r=w.requestFullscreen?w.requestFullscreen():w.webkitRequestFullscreen?.();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}};
+$('#bmute').onclick=()=>{muted=!muted;hush();$('#bmute').textContent=$('#mmute').textContent='Âm thanh: '+(muted?'tắt':'bật')};
+// ===== khung game giãn theo tỉ lệ màn hình (16:9 → 2.4:1) =====
+function fitGame(){const m=document.querySelector('main'),w=$('#wrap');if(!m||!w)return;const cs=getComputedStyle(m),r=m.getBoundingClientRect();
+ const aw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(aw<80||ah<80)return;
+ const a=Math.max(16/9,Math.min(2.4,aw/ah)),ww=Math.min(aw,ah*a);w.style.width=ww+'px';w.style.height=ww/a+'px';
+ const nw=Math.round(H*a);if(nw!==W){W=nw;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(typeof G!=='undefined'&&G&&P)G.cam=clamp(G.cam,0,WORLD-W)}}
+addEventListener('resize',fitGame);addEventListener('orientationchange',()=>setTimeout(fitGame,250));document.addEventListener('fullscreenchange',()=>setTimeout(fitGame,60));fitGame();
+// ===== khóa phóng to & cuộn trang =====
+{const scl=e=>{let n=e.target;while(n&&n!==document.body){if(n.scrollHeight>n.clientHeight+2||n.scrollWidth>n.clientWidth+2){const s=getComputedStyle(n);if(/auto|scroll/.test(s.overflowY+s.overflowX))return true}n=n.parentElement}return false};
+ for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||!scl(e))e.preventDefault()},{passive:false});
+ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
+ if(coarse){const fs=()=>{if(!document.fullscreenElement){const w=document.documentElement;const r=w.requestFullscreen?w.requestFullscreen({navigationUI:'hide'}):w.webkitRequestFullscreen?.();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}};addEventListener('pointerup',fs,{once:true})}}
+
+$('#bfull').onclick=()=>{const w=document.documentElement;try{if(document.fullscreenElement)document.exitFullscreen();else{const r=w.requestFullscreen?w.requestFullscreen():w.webkitRequestFullscreen?.();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}};
 
 // ================= VÒNG LẶP CHÍNH =================
 $('#title').classList.add('loading');

@@ -104,7 +104,7 @@ function tutTick(dt){const T=TUT;if(!T)return;const el=$('#tut');const s=T.steps
  el.querySelector('.spot').classList.remove('done');$('#tut .pb i').style.width=(s.prog?s.prog()*100:0)+'%';
  const sp=el.querySelector('.spot'),hd=el.querySelector('.hand');const tg=s.sel&&$(s.sel);const wr=$('#wrap').getBoundingClientRect();
  if(tg&&tg.offsetParent!==null){const r=tg.getBoundingClientRect();const pad=Math.max(8,wr.width*.008);const x=r.left-wr.left-pad,y=r.top-wr.top-pad,w=r.width+pad*2,h=r.height+pad*2;
-  sp.hidden=false;sp.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${s.k==='quest'?'1.2cqw':'50%'}`;
+  sp.hidden=false;sp.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${s.k==='quest'?'calc(1.2*var(--u))':'50%'}`;
   hd.hidden=false;const hx=x+w*.62,hy=y+h*.62;hd.style.left=hx+'px';hd.style.top=hy+'px';hd.classList.toggle('drag',s.k==='move');
   el.classList.add('dim')}
  else{sp.hidden=true;hd.hidden=true;el.classList.remove('dim')}}

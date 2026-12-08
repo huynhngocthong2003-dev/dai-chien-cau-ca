@@ -59,15 +59,21 @@ function drawTele(c){
 // ===== Viền đen dày kiểu hoạt hình: vẽ nhân vật vào bộ đệm, tạo bóng đen dịch 4 hướng rồi vẽ đè =====
 const OLA=document.createElement('canvas'),OLB=document.createElement('canvas');const ola=OLA.getContext('2d'),olb=OLB.getContext('2d');
 const CSC=1.22;
-function olDraw(c,x,y,R,up,dn,fn){const w=R*2,h=up+dn,bw=Math.ceil(w*PIX),bh=Math.ceil(h*PIX);
+const OLD=document.createElement('canvas');const OLC_DT=1/12;
+// vẽ nhân vật kèm viền tối; key: lưu ảnh ghép lại ~12 lần/giây cho vật đứng yên (NPC)
+function olDraw(c,x,y,R,up,dn,fn,key){const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
+ if(key&&key._olc&&G.t>=key._olt&&G.t-key._olt<OLC_DT&&Math.abs(key._olx-x)<.5&&Math.abs(key._oly-y)<.5&&key._olw===bw){olOut(c,key._olc,bw,bh,sx,sy,k,key._olq);return}
  if(OLA.width<bw||OLA.height<bh){OLA.width=OLB.width=Math.max(OLA.width,bw);OLA.height=OLB.height=Math.max(OLA.height,bh)}
  ola.setTransform(1,0,0,1,0,0);ola.globalAlpha=1;ola.globalCompositeOperation='source-over';ola.clearRect(0,0,bw+2,bh+2);
  ola.setTransform(PIX,0,0,PIX,(R-x)*PIX,(up-y)*PIX);ola.imageSmoothingQuality='high';
  GLOWQ={c:ola,q:[]};try{fn(ola)}finally{var Q=GLOWQ.q;GLOWQ=null}
  olb.setTransform(1,0,0,1,0,0);olb.globalCompositeOperation='source-over';olb.clearRect(0,0,bw+2,bh+2);olb.drawImage(OLA,0,0);olb.globalCompositeOperation='source-in';olb.fillStyle='#120a14';olb.fillRect(0,0,bw,bh);
- const sx=x-R,sy=y-up,k=1/PIX,o=1.3,q=o*.72;c.save();
- for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-q,-q],[q,-q],[-q,q],[q,q]])c.drawImage(OLB,0,0,bw,bh,sx+dx,sy+dy,bw*k,bh*k);
- c.drawImage(OLA,0,0,bw,bh,sx,sy,bw*k,bh*k);c.restore();
+ const D=key?(key._olc||(key._olc=document.createElement('canvas'))):OLD;if(D.width<bw||D.height<bh){D.width=Math.max(D.width,bw);D.height=Math.max(D.height,bh)}
+ const d=D.getContext('2d');d.setTransform(1,0,0,1,0,0);d.globalCompositeOperation='source-over';d.clearRect(0,0,bw+2,bh+2);
+ const o=1.3*PIX,q=o*.72;for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-q,-q],[q,-q],[-q,q],[q,q]])d.drawImage(OLB,0,0,bw,bh,dx,dy,bw,bh);d.drawImage(OLA,0,0,bw,bh,0,0,bw,bh);
+ if(key){key._olt=G.t;key._olx=x;key._oly=y;key._olw=bw;key._olq=Q}
+ olOut(c,D,bw,bh,sx,sy,k,Q)}
+function olOut(c,D,bw,bh,sx,sy,k,Q){c.drawImage(D,0,0,bw,bh,sx,sy,bw*k,bh*k);
  if(Q.length){const M0=c.getTransform().multiply(new DOMMatrix().translate(sx,sy).scale(k));c.save();for(const [T,a,g,gx,gy,r,col,ga] of Q){c.setTransform(M0.multiply(T));c.globalAlpha=a;c.globalCompositeOperation=g;glow(c,gx,gy,r,col,ga)}c.restore()}}
 function drawPlayer(c){if(P.hidden)return;const p=P;const k=S.cls;
  const o={x:p.x,y:p.y,face:p.face,t:G.t,walk:p.walk,mv:p.mv,flash:p.hurt>.2,hurt:p.hurt>0?p.hurt/.3:0,fem:S.sex==='f',eq:visEq()};
@@ -94,7 +100,7 @@ function drawPlayer(c){if(P.hidden)return;const p=P;const k=S.cls;
  if(p.spin>0&&IMG.fx_whirl){spr(c,'fx_whirl',p.x,p.y-44,170,150,.85,Math.sin(G.t*20)*.08,Math.floor(G.t*16)%2?1:-1)}
  if(p.spin>0){c.save();c.globalCompositeOperation='lighter';c.translate(p.x,p.y-30);c.scale(1,.5);for(let i=0;i<3;i++){c.strokeStyle=`rgba(255,${200-i*40},140,${.7-i*.2})`;c.lineWidth=8-i*2;c.beginPath();c.arc(0,0,70+i*16,p.spinA+i,p.spinA+i+2.4);c.stroke()}c.restore()}
 }
-function drawNpc(c,n){olDraw(c,n.x,n.y,110,190,40,b=>drawChar(b,n.look,{x:n.x,y:n.y,face:n.face,t:G.t+n.x,walk:n.walk,mv:n.mv,sc:(n.sc||1)*CSC}));
+function drawNpc(c,n){olDraw(c,n.x,n.y,90,170,30,b=>drawChar(b,n.look,{x:n.x,y:n.y,face:n.face,t:G.t+n.x,walk:n.walk,mv:n.mv,sc:(n.sc||1)*CSC}),n.mv?null:n);
  if(G.near===n&&mode==='play'){const y=n.y-(n.sc||1)*92+Math.sin(G.t*4)*3;c.fillStyle='#ffd166';c.strokeStyle=OL;c.lineWidth=2;rr(c,n.x-12,y-14,24,20,6);c.fill();c.stroke();c.fillStyle=OL;c.font='800 14px "Baloo 2",sans-serif';c.textAlign='center';c.fillText('E',n.x,y+1)}
  else if(n.id==='elder'&&MAINQ[S.q]&&['talk'].includes(MAINQ[S.q].id)){const y=n.y-100+Math.sin(G.t*4)*3;c.fillStyle='#ffd166';c.strokeStyle=OL;c.lineWidth=3;c.font='800 30px "Baloo 2",sans-serif';c.textAlign='center';c.strokeText('!',n.x,y);c.fillText('!',n.x,y)}}
 function drawFoe(c,f){const F=FOES[f.type];const fl=f.flash>0;

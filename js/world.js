@@ -14,7 +14,7 @@ function clockStr(t){const h=((t%1)*24+6)%24;const hh=Math.floor(h),mm=Math.floo
 
 // ================= LỚP NỀN XA (pre-render) =================
 const LS=Math.min(1.5,window.devicePixelRatio||1);
-function mkLayer(p,y0,h,fn){const w=Math.ceil(W+(WORLD-W)*p)+8;const o=document.createElement('canvas');o.width=Math.ceil(w*LS);o.height=Math.ceil(h*LS);const c=o.getContext('2d');c.scale(LS,LS);c.translate(0,-y0);fn(c,w);return{o,p,y0,h,w}}
+function mkLayer(p,y0,h,fn){const w=Math.ceil(WMAX+(WORLD-WMAX)*p)+8;const o=document.createElement('canvas');o.width=Math.ceil(w*LS);o.height=Math.ceil(h*LS);const c=o.getContext('2d');c.scale(LS,LS);c.translate(0,-y0);fn(c,w);return{o,p,y0,h,w}}
 let LAYERS=null,PAT=null;
 function buildWorldArt(){
  const far=mkLayer(.12,40,260,(c,w)=>{
