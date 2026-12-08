@@ -210,7 +210,8 @@ const CHESTS=[{id:'c1',x:2380,y:300},{id:'c2',x:3020,y:730},{id:'c3',x:3880,y:26
 const CLSL={knight:'a',barb:'b',rogue:'c',mage:'d',cleric:'e',archer:'f',saint:'g',necro:'h',dragoon:'i'};
 // nghề ẩn đã mở (lưu chung cho cả trình duyệt, không theo từng nhân vật)
 function unlocks(){try{return JSON.parse(localStorage.getItem('hd_unlock')||'{}')}catch(e){return{}}}
-function isOpen(k){return !CLASSES[k].hidden||!!unlocks()[k]}
+const OPEN_ALL=1; // chơi thử: mở sẵn nghề ẩn (đặt 0 để bật lại điều kiện)
+function isOpen(k){return OPEN_ALL||!CLASSES[k].hidden||!!unlocks()[k]}
 const CLSH=k=>'h1a',CLSB=k=>'b1a';
 // ===== KỸ NĂNG RIÊNG CỦA TRANG BỊ: mỗi món (từ Hiếm trở lên) có 1 kỹ năng bị động, bậc càng cao càng mạnh =====
 const PC=v=>Math.round(v*100)+'%';
