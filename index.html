@@ -285,14 +285,19 @@ kbd{font:800 .95em 'Baloo 2';padding:0 .4em;border-radius:.35em;background:#ffff
 .menu .gbtn{font-size:max(15px,1.9cqw)}
 .menu .note2{text-align:center;font-size:max(11px,1.05cqw);color:#e6dcf2;text-shadow:0 1px 3px #000}
 /* ===== Tạo nhân vật ===== */
-#create{z-index:10;display:grid;grid-template-columns:24cqw 1fr 32cqw;grid-template-rows:auto 1fr auto;gap:1.2cqw 1.6cqw;padding:2cqw 2.4cqw;background:linear-gradient(120deg,#170f24f7,#0c1626f7)}
+#create{z-index:10;display:grid;grid-template-columns:27cqw 1fr 31cqw;grid-template-rows:auto 1fr auto;gap:1.2cqw 1.6cqw;padding:2cqw 2.4cqw;background:linear-gradient(120deg,#170f24f7,#0c1626f7)}
 #create h2{grid-column:1/-1;margin:0;font:800 2.6cqw/1 'Baloo 2';display:flex;justify-content:space-between;align-items:baseline}
 #create h2 small{font:600 1.15cqw 'Be Vietnam Pro';color:var(--mut)}
-.clist{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw;align-content:start;overflow:auto}
+.clist{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6cqw;align-content:start;overflow:auto}
 .cc{position:relative;display:grid;justify-items:center;gap:.2cqw;padding:.6cqw .4cqw .8cqw;border-radius:1.2cqw;border:.15cqw solid #4a3a66;background:linear-gradient(#2a1f3c,#1a1328);color:var(--ink);cursor:pointer;font:inherit}
-.cc canvas{width:7.6cqw;height:7.6cqw}
-.cc b{font:800 max(12px,1.35cqw) 'Baloo 2'}
-.cc span{font-size:max(9px,.85cqw);color:var(--mut)}
+.cc canvas{width:6.4cqw;height:6.4cqw}
+.cc b{font:800 max(11px,1.15cqw) 'Baloo 2'}
+.cc span{font-size:max(8px,.72cqw);color:var(--mut);text-align:center;line-height:1.15}
+.cc.hd{border-style:dashed}
+.cc.lk b,.cc.lk span{opacity:.6}
+.cc .lki{position:absolute;top:.4cqw;right:.5cqw;font-style:normal;font-size:max(11px,1.1cqw)}
+.lockc{margin:.6cqw 0;padding:.5cqw .8cqw;border-radius:.8cqw;background:#ffffff10;border:.1cqw dashed #ffd16688;color:#ffd166;font-weight:700;font-size:max(11px,1cqw)}
+#cgo:disabled{filter:grayscale(1);opacity:.6;cursor:not-allowed}
 .cc.on{border-color:var(--cc);box-shadow:0 0 0 .2cqw var(--cc),0 0 1.6cqw color-mix(in srgb,var(--cc) 50%,transparent);background:linear-gradient(color-mix(in srgb,var(--cc) 22%,#2a1f3c),#1a1328)}
 .stage{position:relative;border-radius:1.6cqw;overflow:hidden;background:radial-gradient(40cqw 26cqw at 50% 75%,color-mix(in srgb,var(--cc,#7fb2ff) 30%,#0000),#0000 70%),linear-gradient(#22183a,#0d0a18)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}

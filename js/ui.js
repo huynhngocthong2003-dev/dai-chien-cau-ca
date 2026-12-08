@@ -268,12 +268,12 @@ function beginPlay(fresh){refresh();P=mkPlayer(fresh?470:620,fresh?440:420);if(!
 // ================= TẠO NHÂN VẬT =================
 let selSex='m',selC='knight',demo={act:'idle',t:0,auto:1,hold:0,proj:[]};
 function openCreate(){mode='create';$('#title').hidden=true;$('#create').hidden=false;selC='knight';
- $('#clist').innerHTML=CK.map(k=>`<button class="cc" data-c="${k}" style="--cc:${CLASSES[k].col}"><canvas width="150" height="150"></canvas><b>${CLASSES[k].n}</b><span>${CLASSES[k].role}</span></button>`).join('');
+ $('#clist').innerHTML=CK.map(k=>{const op=isOpen(k);return`<button class="cc${op?'':' lk'}${CLASSES[k].hidden?' hd':''}" data-c="${k}" style="--cc:${CLASSES[k].col}"><canvas width="150" height="150"></canvas><b>${op?CLASSES[k].n:'???'}</b><span>${op?CLASSES[k].role:'Nghề ẩn'}</span>${op?'':'<i class="lki">🔒</i>'}</button>`}).join('');
  drawCards();pickClass('knight');setTimeout(()=>$('#pname').focus({preventScroll:true}),50)}
-function drawCards(){$$('#clist .cc').forEach(b=>drawPortrait(b.querySelector('canvas').getContext('2d'),b.dataset.c,150,0,selSex))}
+function drawCards(){$$('#clist .cc').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');drawPortrait(c,b.dataset.c,150,0,selSex);if(!isOpen(b.dataset.c)){c.save();c.globalCompositeOperation='source-atop';c.fillStyle='#0d0816';c.fillRect(0,0,150,150);c.restore()}})}
 function setSex(x){selSex=x;$$('#sexb button').forEach(b=>b.classList.toggle('on',b.dataset.s===x));drawCards();$('#bust').hidden=true;sfx('ui')}
-function pickClass(k){selC=k;const C=CLASSES[k];$('#create').style.setProperty('--cc',C.col);$$('#clist .cc').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
- const mx=16;$('#info').innerHTML=`<h3>${C.n}</h3><div class="role">${C.role}</div><div class="diff">${'★'.repeat(C.diff)}<span style="opacity:.3">${'★'.repeat(3-C.diff)}</span> <small style="letter-spacing:0;color:#b9aec6">Độ khó</small></div><p>${esc(C.d)}</p>
+function pickClass(k){selC=k;const C=CLASSES[k];const op=isOpen(k);$('#cgo').disabled=!op;$('#cgo').textContent=op?'Thức tỉnh':'🔒 Chưa mở';$('#create').style.setProperty('--cc',C.col);$$('#clist .cc').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
+ const mx=16;$('#info').innerHTML=`<h3>${C.n}</h3><div class="role">${C.role}</div><div class="diff">${'★'.repeat(C.diff)}<span style="opacity:.3">${'★'.repeat(3-C.diff)}</span> <small style="letter-spacing:0;color:#b9aec6">Độ khó</small></div>${op?'':`<div class="lockc">🔒 ${esc(C.lock)}</div>`}<p>${esc(C.d)}</p>
  <div class="bs">${STATS.map(s=>`<div><span>${STAT_N[s]}</span><i><u style="width:${C.base[s]/mx*100}%"></u></i><b>${C.base[s]}</b></div>`).join('')}</div><div class="main">Chỉ số chính: ${Object.keys(C.coef).map(s=>STAT_N[s]).join(', ')}</div>
  <div class="sl"><div><canvas width="80" height="80" data-i="b_${k}"></canvas><div><b>${BASIC[k]}</b><small>Đánh thường · chuỗi 3 đòn</small></div></div>${C.skills.map((id,i)=>`<div><canvas width="80" height="80" data-i="${id}"></canvas><div><b>${SKILLS[id].n} <span style="color:#ffd166;font-size:.8em">${'UIO'[i]}</span></b><small>${esc(SKILLS[id].d)}</small></div></div>`).join('')}</div>`;
  $$('#info canvas').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.i,80));
@@ -283,7 +283,7 @@ $('#clist').addEventListener('click',e=>{const b=e.target.closest('.cc');if(b)pi
 $('#demo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;demo.act=b.dataset.a;demo.t=0;demo.auto=0;demo.hold=7;demo.proj=[]});
 $('#sexb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSex(b.dataset.s)});
 $('#cback').onclick=()=>{$('#create').hidden=true;showTitle()};
-$('#cgo').onclick=()=>{audioOn();const n=($('#pname').value||'').trim().slice(0,14)||'Lữ Khách';wipeSave();S=newSave(n,selC,selSex);checkDaily();save();$('#create').hidden=true;startStory()};
+$('#cgo').onclick=()=>{if(!isOpen(selC))return;audioOn();const n=($('#pname').value||'').trim().slice(0,14)||'Lữ Khách';wipeSave();S=newSave(n,selC,selSex);checkDaily();save();$('#create').hidden=true;startStory()};
 const DSEQ=['idle','run','combo','dodge','s0','s1','s2'];const DDUR={idle:1.4,run:1.6,combo:1.6,dodge:.9,s0:1.6,s1:1.6,s2:2};
 function previewTick(dt){const cv=$('#pvc'),c=cv.getContext('2d');const w=900,h=640;demo.t+=dt;if(demo.hold>0){demo.hold-=dt;if(demo.hold<=0)demo.auto=1}
  if(demo.t>DDUR[demo.act]){demo.t=0;demo.proj=[];if(demo.auto){demo.act=DSEQ[(DSEQ.indexOf(demo.act)+1)%DSEQ.length]}}

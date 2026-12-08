@@ -28,7 +28,14 @@ const CLASSES={
  mage:{n:'Pháp sư',role:'Phép thuật · Diện rộng',diff:2,base:{str:3,agi:7,int:15,vit:6,per:9},coef:{int:2.6},hpM:.8,rng:540,kind:'magic',col:'#7fd3ff',slash:'#bfe8ff',skills:['fireball','frost','meteor'],
   d:'Học giả tháp sao. Máu thấp nhưng phép nổ lan quét sạch cả bầy quái.'},
  cleric:{n:'Mục sư',role:'Hồi phục · Phép ánh sáng',diff:1,base:{str:8,agi:5,int:12,vit:11,per:5},coef:{int:1.6,str:.9,vit:.4},hpM:1.05,rng:480,kind:'holy',col:'#ffe08a',slash:'#fff3c4',skills:['holy','hammer','angel'],
-  d:'Tu sĩ đền Hừng Đông. Vừa đánh vừa tự hồi máu, cực kỳ khó gục ngã.'}
+  d:'Tu sĩ đền Hừng Đông. Vừa đánh vừa tự hồi máu, cực kỳ khó gục ngã.'},
+ // ===== NGHỀ ẨN: phải mở khóa mới chọn được =====
+ saint:{n:'Kiếm Thánh',role:'Cận chiến · Kiếm khí',diff:3,hidden:1,base:{str:12,agi:12,int:5,vit:8,per:8},coef:{str:1.4,agi:1.3},hpM:1,rng:80,kind:'melee',col:'#ff5c7a',slash:'#ffe1e8',skills:['iai','wave','heaven'],
+  d:'Kiếm khách lang bạt mang một thanh trường kiếm. Rút kiếm nhanh hơn chớp, chém ra cả kiếm khí.',lock:'Đạt cấp 10 với bất kỳ nghề nào.',ul:s=>s.lv>=10},
+ necro:{n:'Tử Linh Sư',role:'Phép tử khí · Hút máu',diff:2,hidden:1,base:{str:3,agi:6,int:15,vit:9,per:7},coef:{int:2.4},hpM:.92,rng:520,kind:'magic',col:'#8dff6a',slash:'#d6ffc8',skills:['bone','drain','reaper'],
+  d:'Kẻ trò chuyện với người đã khuất. Phép tử khí vừa sát thương vừa rút máu kẻ địch về cho mình.',lock:'Hạ 3 hồn ma lang thang ban đêm.',ul:s=>(s.ev&&s.ev.ghosts||0)>=3},
+ dragoon:{n:'Long Kỵ Sĩ',role:'Cận chiến · Hỏa long',diff:2,hidden:1,base:{str:13,agi:9,int:4,vit:11,per:5},coef:{str:2.1,vit:.4},hpM:1.15,rng:98,kind:'melee',col:'#ff7a3d',slash:'#ffd8b8',skills:['leap','breath','dragon'],
+  d:'Hậu duệ của người cưỡi rồng. Thương dài đâm xa, nhảy vọt từ trên trời và phun lửa rồng.',lock:'Hạ trùm Heo Rừng Vương.',ul:s=>!!s.boss}
 };
 const CK=Object.keys(CLASSES);
 
@@ -50,9 +57,18 @@ const SKILLS={
  meteor:{n:'Mưa Thiên Thạch',ult:1,cd:2,d:'Tối thượng. 7 thiên thạch rơi xuống kẻ địch trong 2 giây, mỗi viên 240% sát thương.'},
  holy:{n:'Ánh Sáng Thánh',mp:20,cd:8,d:'Cột sáng hồi 30% máu tối đa và gây 130% sát thương xung quanh.'},
  hammer:{n:'Thánh Giá Phán Xét',mp:14,cd:5,d:'Phóng thánh giá ánh sáng bay ra rồi quay về, xuyên mọi kẻ địch: 140% mỗi lượt.'},
- angel:{n:'Thiên Thần Giáng',ult:1,cd:2,d:'Tối thượng. 8 giây: đôi cánh ánh sáng hồi 4% máu mỗi giây và đốt kẻ địch xung quanh.'}
+ angel:{n:'Thiên Thần Giáng',ult:1,cd:2,d:'Tối thượng. 8 giây: đôi cánh ánh sáng hồi 4% máu mỗi giây và đốt kẻ địch xung quanh.'},
+ iai:{n:'Bạt Kiếm Trảm',mp:12,cd:5,d:'Rút kiếm lướt xuyên hàng địch, mọi kẻ trên đường nhận 200% sát thương chí mạng.'},
+ wave:{n:'Kiếm Khí',mp:14,cd:5,d:'Vung kiếm phóng 3 luồng kiếm khí hình trăng khuyết, xuyên mọi kẻ địch: 150% mỗi luồng.'},
+ heaven:{n:'Vạn Kiếm Quy Tông',ult:1,cd:2,d:'Tối thượng. 18 thanh kiếm từ trời cắm xuống kẻ địch xung quanh, mỗi thanh 160% sát thương.'},
+ bone:{n:'Giáo Xương',mp:14,cd:4,d:'Phóng ngọn giáo xương xuyên mọi kẻ địch: 200% sát thương, làm chậm.'},
+ drain:{n:'Hút Hồn',mp:18,cd:8,d:'Vòng tử khí quanh mình: 140% sát thương, hút máu kẻ địch hồi cho bản thân.'},
+ reaper:{n:'Thần Chết Giáng',ult:1,cd:2,d:'Tối thượng. Lưỡi hái khổng lồ quét 2 vòng quanh mình, mỗi vòng 300% sát thương, hồi 15% máu.'},
+ leap:{n:'Long Khiêu',mp:14,cd:6,d:'Nhảy vọt lên cao rồi lao xuống phía trước: 220% sát thương diện rộng, choáng 1 giây.'},
+ breath:{n:'Long Viêm',mp:16,cd:6,d:'Phun lửa rồng hình nón phía trước trong 1 giây: 45% mỗi nhịp, thiêu đốt.'},
+ dragon:{n:'Long Hồn',ult:1,cd:2,d:'Tối thượng. Hồn rồng lửa lao xuyên màn hình: 450% sát thương, thiêu đốt mọi kẻ trúng.'}
 };
-const BASIC={knight:'Chém Kiếm',archer:'Bắn Tên',barb:'Bổ Rìu',rogue:'Song Đao',mage:'Tia Phép',cleric:'Thánh Quang'};
+const BASIC={knight:'Chém Kiếm',archer:'Bắn Tên',barb:'Bổ Rìu',rogue:'Song Đao',mage:'Tia Phép',cleric:'Thánh Quang',saint:'Nhất Đao',necro:'Tử Khí',dragoon:'Long Thương'};
 
 // ===== Quái =====
 const FOES={
@@ -124,12 +140,13 @@ const SLOTS=['w','h','b','f','c'],SLOT_N={w:'Vũ khí',h:'Mũ',b:'Giáp',f:'Già
 const RAR=[{n:'Tân thủ',c:'#b7a68e'},{n:'Thường',c:'#9fd0e8'},{n:'Hiếm',c:'#4f9dff'},{n:'Sử thi',c:'#c46bff'},{n:'Huyền thoại',c:'#ffb13d'},{n:'Thần thoại',c:'#ff5a7a'},{n:'Độc nhất',c:'#ff7af0'}];
 const ITEMN={
  knight:{w:['Kiếm Gỗ Tập Luyện','Kiếm Thép Hiệp Sĩ']},archer:{w:['Cung Gỗ Ngắn','Cung Săn Lá Xanh']},barb:{w:['Rìu Chẻ Củi','Rìu Chiến Phương Bắc']},
- rogue:{w:['Dao Găm Cũ','Song Đao Bóng Đêm']},mage:{w:['Gậy Gỗ Học Việc','Trượng Tháp Sao']},cleric:{w:['Sách Kinh Mỏng','Thánh Thư Hừng Đông']}};
+ rogue:{w:['Dao Găm Cũ','Song Đao Bóng Đêm']},mage:{w:['Gậy Gỗ Học Việc','Trượng Tháp Sao']},cleric:{w:['Sách Kinh Mỏng','Thánh Thư Hừng Đông']},
+ saint:{w:['Mộc Kiếm Lãng Khách','Trường Kiếm Lãng Khách']},necro:{w:['Gậy Xương Cũ','Trượng Đầu Lâu']},dragoon:{w:['Thương Gỗ Tập','Long Thương Đỏ']}};
 // hình dáng vũ khí theo nghề: 0/1/2
-const WSHAPE={knight:['Kiếm','Đại Kiếm','Loan Đao'],barb:['Rìu','Rìu Song Lưỡi','Chùy Chiến'],rogue:['Song Đao','Song Loan Đao','Song Thích'],mage:['Trượng Pha Lê','Trượng Cầu','Trượng Trăng'],cleric:['Thánh Thư','Kinh Bạc','Kinh Thiên Dực'],archer:['Cung','Cung Phản Khúc','Trường Cung']};
+const WSHAPE={knight:['Kiếm','Đại Kiếm','Loan Đao'],barb:['Rìu','Rìu Song Lưỡi','Chùy Chiến'],rogue:['Song Đao','Song Loan Đao','Song Thích'],mage:['Trượng Pha Lê','Trượng Cầu','Trượng Trăng'],cleric:['Thánh Thư','Kinh Bạc','Kinh Thiên Dực'],archer:['Cung','Cung Phản Khúc','Trường Cung'],saint:['Trường Kiếm','Thái Đao','Tế Kiếm'],necro:['Trượng Đầu Lâu','Lưỡi Hái','Trượng Xương'],dragoon:['Long Thương','Kích Rồng','Thương Móc']};
 const THEME={a:['Sương Bạc','#cfe8ff'],b:['Lá Ngọc','#3fe08a'],c:['Hổ Phách','#ffa53a'],d:['Huyết Nguyệt','#ff2d4a'],e:['Thiên Lôi','#4fd0ff']};
-const LEG={knight:['Rạng Đông','#ffcf4a'],archer:['Gió Ngàn','#46f0b8'],barb:['Phá Sơn','#ff7a2e'],rogue:['Nguyệt Thực','#b45cff'],mage:['Tinh Hà','#3d7dff'],cleric:['Thiên Sứ','#eef3ff']};
-const MYTH={knight:['Thiên Quang','#ffe066','#fff6d0','feather'],archer:['Phong Thần','#5ff5c8','#d8fff2','leaf'],barb:['Hỏa Long','#ff5a2a','#ffd06a','dragon'],rogue:['Hư Ảnh','#9a4dff','#ff4d8d','shadow'],mage:['Thái Hư','#3fe6ff','#f0c8ff','crystal'],cleric:['Thánh Linh','#f6f2ff','#ffd6ee','angel']};
+const LEG={knight:['Rạng Đông','#ffcf4a'],archer:['Gió Ngàn','#46f0b8'],barb:['Phá Sơn','#ff7a2e'],rogue:['Nguyệt Thực','#b45cff'],mage:['Tinh Hà','#3d7dff'],cleric:['Thiên Sứ','#eef3ff'],saint:['Hoa Anh Kiếm','#ff7a9a'],necro:['U Minh','#6dff8a'],dragoon:['Long Viêm','#ff6a2a']};
+const MYTH={knight:['Thiên Quang','#ffe066','#fff6d0','feather'],archer:['Phong Thần','#5ff5c8','#d8fff2','leaf'],barb:['Hỏa Long','#ff5a2a','#ffd06a','dragon'],rogue:['Hư Ảnh','#9a4dff','#ff4d8d','shadow'],mage:['Thái Hư','#3fe6ff','#f0c8ff','crystal'],cleric:['Thánh Linh','#f6f2ff','#ffd6ee','angel'],saint:['Kiếm Tiên','#ff4d6d','#fff0f3','feather'],necro:['Minh Vương','#5dff7a','#c8a0ff','shadow'],dragoon:['Long Thần','#ff5a2a','#ffd06a','dragon']};
 // Mọi ô dùng chung bộ mã: [mã, kiểu dáng 0/1/2, chủ đề]. Mỗi nghề có hình dáng & tên riêng cho từng kiểu.
 const VCAT=[['0',0,null],['1a',0,null],['1b',1,['Sắt','#c9d3df']],['2a',1,THEME.a],['2b',2,THEME.b],['2c',0,THEME.c],['3a',2,THEME.d],['3b',1,THEME.e],['4a',0,'L'],['4b',2,['Hoàng Hôn','#ff8a3d']],['5a',1,'M'],['5b',2,['Tinh Tú','#c8a0ff']],['6',0,'U']];
 // kiểu mũ (hình dạng), giáp (lớp ngoài), giày, đồ sau lưng của từng nghề
@@ -139,6 +156,9 @@ const PF={
  rogue:{h:['rogue','bandana','circlet'],hn:['Mũ Trùm','Khăn Bịt Đầu','Vòng Ảnh'],bn:['Áo Bó','Áo Bó Đai Chéo','Giáp Da Ám Sát'],f:['leather','cloth','winged'],fn:['Giày Da Mềm','Giày Vải Lặng','Giày Cánh Ảnh'],c:['scarf','tattered','cape'],cn:['Khăn Quàng','Áo Choàng Rách','Áo Choàng Ngắn'],w:['leaf','shadow'],wn:['Cánh Gió','Cánh Hư Ảnh']},
  mage:{h:['mage','circlet','crown'],hn:['Mũ Phù Thủy','Vòng Pháp Sư','Vương Miện Pháp Sư'],bn:['Áo Choàng Phép','Áo Choàng Huy Hiệu','Pháp Bào Giáp'],f:['cloth','winged','leather'],fn:['Hài Vải','Hài Cánh','Ủng Pháp Sư'],c:['longcape','cape','scarf'],cn:['Áo Choàng Sao','Áo Choàng Ngắn','Khăn Choàng Phép'],w:['feather','crystal'],wn:['Cánh Sao','Cánh Pha Lê']},
  cleric:{h:['cleric','circlet','crown'],hn:['Khăn Trùm Tu Sĩ','Vòng Thánh','Thánh Miện'],bn:['Thánh Bào','Thánh Bào Huy Hiệu','Thánh Giáp'],f:['cloth','plate','winged'],fn:['Hài Tu Sĩ','Giày Thánh Giáp','Hài Thiên Sứ'],c:['longcape','cape','banner'],cn:['Áo Choàng Thánh','Áo Choàng Ngắn','Cờ Thánh'],w:['feather','angel'],wn:['Cánh Thánh','Cánh Thiên Sứ']},
+ saint:{h:['saint','bandana','circlet'],hn:['Búi Tóc Kiếm Khách','Khăn Kiếm Khách','Vòng Kiếm Tiên'],bn:['Áo Lãng Khách','Áo Đai Kiếm','Giáp Kiếm Thánh'],f:['cloth','leather','winged'],fn:['Dép Rơm','Giày Lãng Khách','Hài Kiếm Tiên'],c:['scarf','longcape','tattered'],cn:['Khăn Quàng Đỏ','Áo Choàng Lãng Du','Áo Choàng Bạc Màu'],w:['feather','shadow'],wn:['Cánh Kiếm Khí','Cánh Kiếm Ảnh']},
+ necro:{h:['necro','crown','circlet'],hn:['Mũ Trùm Tử Linh','Vương Miện Xương','Vòng U Minh'],bn:['Áo Choàng Tử Linh','Pháp Bào Xương','Áo Choàng U Minh'],f:['cloth','leather','winged'],fn:['Hài Mộ Địa','Ủng Xương','Hài U Linh'],c:['tattered','longcape','scarf'],cn:['Áo Choàng Rách Nát','Áo Choàng Mộ Địa','Khăn Liệm'],w:['shadow','crystal'],wn:['Cánh Dơi Đêm','Cánh Hồn Ma']},
+ dragoon:{h:['dragoon','crown','bandana'],hn:['Mũ Rồng','Vương Miện Long Tộc','Khăn Kỵ Sĩ Rồng'],bn:['Giáp Vảy Rồng','Giáp Vảy Huy Hiệu','Giáp Long Kỵ Nặng'],f:['plate','spiked','winged'],fn:['Ủng Vảy Rồng','Ủng Gai Rồng','Ủng Cánh Rồng'],c:['cape','banner','longcape'],cn:['Áo Choàng Long Kỵ','Cờ Long Tộc','Áo Choàng Lửa'],w:['dragon','shadow'],wn:['Cánh Rồng Lửa','Cánh Rồng Đen']},
  archer:{h:['archer','feather','bandana'],hn:['Mũ Trùm Thợ Săn','Mũ Lông Vũ','Khăn Thợ Săn'],bn:['Áo Da','Áo Da Đai Chéo','Giáp Lá Rừng'],f:['leather','winged','fur'],fn:['Ủng Da','Ủng Cánh Gió','Ủng Lông'],c:['cape','scarf','longcape'],cn:['Áo Choàng Lá','Khăn Quàng','Áo Choàng Dài'],w:['shadow','leaf'],wn:['Cánh Đêm','Cánh Lá']}};
 const ACC0={bandana:'#d23c3c',circlet:'#cfe8ff',crown:'#ffcf4a',feather:'#3f8f48'};
 const CATM={};for(const e of VCAT)for(const sl of ['w','h','b','f','c'])CATM[sl+e[0]]=e;
@@ -155,6 +175,9 @@ const UNQ={
  rogue:{set:'Cửu Vĩ',c1:'#e8f4ff',c2:'#38c8ff',st:'tails',w:['Song Đao Hồ Hỏa','Lửa hồ ly xanh không bao giờ tắt.'],h:['Mặt Nạ Cửu Vĩ','Đeo vào, bóng của ngươi có chín cái đuôi.'],b:['Áo Bạch Hồ','Dệt từ lông của hồ ly chín đuôi cuối cùng.'],f:['Hài Hồ Ly','Không để lại dấu chân nào.'],c:['Cửu Vĩ Hồ','Chín chiếc đuôi lửa xanh phe phẩy sau lưng.']},
  mage:{set:'Nhật Thực',c1:'#241c34',c2:'#ffc53d',st:'eclipse',w:['Trượng Hắc Nhật','Một mặt trời đen thu nhỏ bị nhốt trong pha lê.'],h:['Vương Miện Trăng Khuyết','Vầng trăng nuốt mặt trời đậu trên đầu người đội.'],b:['Áo Choàng Nhật Thực','Vải dệt từ bóng tối giữa trưa.'],f:['Hài Nhật Thực','Bước trên vầng sáng của mặt trời bị che.'],c:['Hắc Nhật','Sau lưng chủ nhân, mặt trời mãi mãi bị che khuất.']},
  cleric:{set:'Anh Đào Thánh',c1:'#ff8fc8',c2:'#fff0f7',st:'sakura',w:['Thánh Thư Hoa Anh Đào','Mỗi trang sách là một cánh hoa không bao giờ héo.'],h:['Vòng Hoa Thánh','Kết từ cây anh đào mọc trên mộ vị thánh đầu tiên.'],b:['Thánh Bào Anh Đào','Ai mặc nó, mùa xuân đi theo mọi bước chân.'],f:['Hài Hoa Anh Đào','Hoa nở nơi bàn chân chạm đất.'],c:['Vầng Anh Đào','Bánh xe hoa xoay mãi sau lưng thánh nữ.']},
+ saint:{set:'Anh Hoa Kiếm',c1:'#ff5c8a',c2:'#ffe6ee',st:'sakura',w:['Thánh Kiếm Anh Hoa','Mỗi lần rút kiếm, một cơn mưa cánh hoa rơi.'],h:['Búi Tóc Anh Hoa','Cành anh đào nghìn năm cài trên mái tóc.'],b:['Áo Anh Hoa Kiếm','Thêu bằng chỉ đỏ của kiếm thánh đầu tiên.'],f:['Hài Anh Hoa','Bước chân rơi như cánh hoa.'],c:['Vòng Anh Hoa','Bánh xe hoa anh đào xoay sau lưng kiếm khách.']},
+ necro:{set:'Minh Phủ',c1:'#1e2a22',c2:'#7dff8a',st:'eclipse',w:['Lưỡi Hái Minh Phủ','Lưỡi hái của chính vị thần gác cửa cõi chết.'],h:['Vương Miện Minh Phủ','Ai đội nó sẽ nghe thấy tiếng người đã khuất.'],b:['Áo Liệm Minh Phủ','Dệt từ sương mù trên mộ địa.'],f:['Hài Minh Phủ','Không có bóng, không có tiếng.'],c:['Mặt Trời Minh Phủ','Một vầng sáng xanh lạnh lẽo treo sau lưng.']},
+ dragoon:{set:'Hỏa Long',c1:'#ff4a1a',c2:'#ffd06a',st:'spirit',w:['Long Thương Hỏa Thần','Ngọn thương rèn từ nanh của rồng lửa cổ đại.'],h:['Mũ Long Thần','Đôi sừng rồng vẫn còn ấm.'],b:['Giáp Vảy Long Thần','Vảy rồng không lửa nào đốt nổi.'],f:['Ủng Long Trảo','Móng rồng bám chặt mọi mặt đất.'],c:['Hồn Rồng Lửa','Hồn rồng cuộn quanh vai chủ nhân.']},
  archer:{set:'Cực Quang',c1:'#5a4dff',c2:'#3dffcf',st:'aurora',w:['Cung Cực Quang','Dây cung kéo từ dải sáng nơi tận cùng phương bắc.'],h:['Vương Miện Sao Bắc','Bảy ngôi sao Bắc Đẩu chỉ đường cho mũi tên.'],b:['Áo Lụa Cực Quang','Ánh cực quang dệt thành áo.'],f:['Hài Cực Quang','Bước chân lướt như gió phương bắc.'],c:['Dải Lụa Cực Quang','Dải cực quang tự quấn quanh người được chọn.']}};
 const BASEST={w:r=>({dmg:[0,.2,.4,.7,1.1,1.7,2.2][r]}),h:r=>({main:[0,4,9,16,26,40,48][r]}),b:r=>({hp:[0,.12,.24,.38,.56,.8,.9][r],def:[0,.04,.07,.1,.14,.18,.2][r]}),
  f:r=>({spd:[0,.03,.05,.08,.12,.17][r],def:[0,.01,.02,.03,.05,.07][r]}),c:r=>({crit:[0,.01,.02,.04,.07,.1][r],cdr:[0,0,.02,.04,.07,.1][r],dmg:[0,0,.03,.06,.1,.16][r]})};
@@ -184,7 +207,10 @@ function itemInfo(cls,id){const sl=id[0],r=+id[1];const e=CATM[id];if(!e)return 
 function statText(st){const o=[];for(const k in st){const v=st[k];if(!v)continue;o.push('+'+(['main','per','mp'].includes(k)?v:Math.round(v*100)+'%')+' '+STN[k])}return o.join(', ')||'Không cộng thêm'}
 const EQ_PRICE={w:140,h:80,b:120,f:70,c:90};
 const CHESTS=[{id:'c1',x:2380,y:300},{id:'c2',x:3020,y:730},{id:'c3',x:3880,y:260},{id:'c4',x:4580,y:700},{id:'c5',x:5320,y:330},{id:'s1',x:2760,y:760,per:22,seal:1},{id:'s2',x:5060,y:240,per:32,seal:1}];
-const CLSL={knight:'a',barb:'b',rogue:'c',mage:'d',cleric:'e',archer:'f'};
+const CLSL={knight:'a',barb:'b',rogue:'c',mage:'d',cleric:'e',archer:'f',saint:'g',necro:'h',dragoon:'i'};
+// nghề ẩn đã mở (lưu chung cho cả trình duyệt, không theo từng nhân vật)
+function unlocks(){try{return JSON.parse(localStorage.getItem('hd_unlock')||'{}')}catch(e){return{}}}
+function isOpen(k){return !CLASSES[k].hidden||!!unlocks()[k]}
 const CLSH=k=>'h1a',CLSB=k=>'b1a';
 // ===== KỸ NĂNG RIÊNG CỦA TRANG BỊ: mỗi món (từ Hiếm trở lên) có 1 kỹ năng bị động, bậc càng cao càng mạnh =====
 const PC=v=>Math.round(v*100)+'%';
