@@ -37,6 +37,7 @@ function render(){
   c.restore();c.globalCompositeOperation='source-over'}
  c.save();c.translate(-G.cam,-CY);c.globalCompositeOperation='lighter';drawParts(c,1);drawGlows(c);c.globalCompositeOperation='source-over';drawNums(c);c.restore();
  c.restore();
+ drawNav(c);
  // viền tối & cảnh báo máu thấp
  const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,5,20,.45)');c.fillStyle=vg;c.fillRect(0,0,W,H);
  if(P&&!P.hidden&&D&&P.hp<D.hp*.3&&!P.dead){const a=.25+.2*Math.sin(G.t*6);const rg=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.9);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,`rgba(200,0,20,${a})`);c.fillStyle=rg;c.fillRect(0,0,W,H)}
@@ -61,7 +62,8 @@ const OLA=document.createElement('canvas'),OLB=document.createElement('canvas');
 const CSC=1.22;
 const OLD=document.createElement('canvas');const OLC_DT=1/12;
 // vẽ nhân vật kèm viền tối; key: lưu ảnh ghép lại ~12 lần/giây cho vật đứng yên (NPC)
-function olDraw(c,x,y,R,up,dn,fn,key){const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
+const OLFAST=typeof MOB!=='undefined'&&MOB;
+function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!key&&!keep){fn(c);return}const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
  if(key&&key._olc&&G.t>=key._olt&&G.t-key._olt<OLC_DT&&Math.abs(key._olx-x)<.5&&Math.abs(key._oly-y)<.5&&key._olw===bw){olOut(c,key._olc,bw,bh,sx,sy,k,key._olq);return}
  if(OLA.width<bw||OLA.height<bh){OLA.width=OLB.width=Math.max(OLA.width,bw);OLA.height=OLB.height=Math.max(OLA.height,bh)}
  ola.setTransform(1,0,0,1,0,0);ola.globalAlpha=1;ola.globalCompositeOperation='source-over';ola.clearRect(0,0,bw+2,bh+2);
@@ -70,7 +72,7 @@ function olDraw(c,x,y,R,up,dn,fn,key){const bw=Math.ceil(R*2*PIX),bh=Math.ceil((
  olb.setTransform(1,0,0,1,0,0);olb.globalCompositeOperation='source-over';olb.clearRect(0,0,bw+2,bh+2);olb.drawImage(OLA,0,0);olb.globalCompositeOperation='source-in';olb.fillStyle='#120a14';olb.fillRect(0,0,bw,bh);
  const D=key?(key._olc||(key._olc=document.createElement('canvas'))):OLD;if(D.width<bw||D.height<bh){D.width=Math.max(D.width,bw);D.height=Math.max(D.height,bh)}
  const d=D.getContext('2d');d.setTransform(1,0,0,1,0,0);d.globalCompositeOperation='source-over';d.clearRect(0,0,bw+2,bh+2);
- const o=1.3*PIX,q=o*.72;for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-q,-q],[q,-q],[-q,q],[q,q]])d.drawImage(OLB,0,0,bw,bh,dx,dy,bw,bh);d.drawImage(OLA,0,0,bw,bh,0,0,bw,bh);
+ const o=1.3*PIX,q=o*.72;for(const [dx,dy] of (OLFAST?[[-o,0],[o,0],[0,-o],[0,o]]:[[-o,0],[o,0],[0,-o],[0,o],[-q,-q],[q,-q],[-q,q],[q,q]]))d.drawImage(OLB,0,0,bw,bh,dx,dy,bw,bh);d.drawImage(OLA,0,0,bw,bh,0,0,bw,bh);
  if(key){key._olt=G.t;key._olx=x;key._oly=y;key._olw=bw;key._olq=Q}
  olOut(c,D,bw,bh,sx,sy,k,Q)}
 function olOut(c,D,bw,bh,sx,sy,k,Q){c.drawImage(D,0,0,bw,bh,sx,sy,bw*k,bh*k);
@@ -95,7 +97,7 @@ function drawPlayer(c){if(P.hidden)return;const p=P;const k=S.cls;
  {const st=eqSet();if(st&&!p.dead){const col=RAR[st].c;c.save();c.translate(p.x,p.y);c.scale(1,.38);c.globalCompositeOperation='lighter';glow(c,0,0,70,col,.5);c.strokeStyle=col;c.lineWidth=2.5;c.globalAlpha=.8;c.rotate(G.t*.8);c.beginPath();c.arc(0,0,48,0,7);c.stroke();c.beginPath();c.arc(0,0,38,0,7);c.stroke();
    for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(Math.cos(a)*38,Math.sin(a)*38);c.lineTo(Math.cos(a+.3)*48,Math.sin(a+.3)*48);c.stroke()}if(st>=5){c.rotate(-G.t*1.8);c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3*2+.2;c.lineTo(Math.cos(a)*44,Math.sin(a)*44)}c.closePath();c.stroke()}c.restore()}
   for(const sl of SLOTS){const r=+S.eq[sl][1];if(r>=3&&!p.dead&&Math.random()<(r-2)*.06){const col=r===6?(Math.random()<.5?UNQ[S.cls].c1:UNQ[S.cls].c2):RAR[r].c;part({x:p.x+rand(-22,22),y:p.y+rand(-4,4),z:-rand(10,70),vz:-rand(30,80),d:rand(.6,1),s:rand(1.8,3.2),col,add:1})}}}
- o.sc=CSC;olDraw(c,p.x,p.y,140,220,50,b=>drawChar(b,k,o));
+ o.sc=CSC;olDraw(c,p.x,p.y,140,220,50,b=>drawChar(b,k,o),null,1);
  if(p.buffs.aegis){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,228,138,${.6+.3*Math.sin(G.t*8)})`;c.lineWidth=3;c.beginPath();c.ellipse(p.x,p.y-36,32,46,0,0,7);c.stroke();glow(c,p.x,p.y-36,50,'rgba(255,220,120,.35)');c.restore()}
  if(p.spin>0&&IMG.fx_whirl){spr(c,'fx_whirl',p.x,p.y-44,170,150,.85,Math.sin(G.t*20)*.08,Math.floor(G.t*16)%2?1:-1)}
  if(p.spin>0){c.save();c.globalCompositeOperation='lighter';c.translate(p.x,p.y-30);c.scale(1,.5);for(let i=0;i<3;i++){c.strokeStyle=`rgba(255,${200-i*40},140,${.7-i*.2})`;c.lineWidth=8-i*2;c.beginPath();c.arc(0,0,70+i*16,p.spinA+i,p.spinA+i+2.4);c.stroke()}c.restore()}
@@ -193,3 +195,16 @@ function drawNums(c){c.textAlign='center';c.lineJoin='round';for(const n of G.nu
  c.save();c.translate(n.x+(n.k==='crit'?Math.sin(t*30)*2:0),n.y-t*50);c.scale(pop,pop);c.font=`800 ${size}px "Baloo 2",sans-serif`;c.lineWidth=5;c.strokeStyle='rgba(30,10,20,.9)';const txt=n.k==='crit'?n.v+'!':n.k==='heal'||n.k==='gold'?n.v:String(n.v);
  if(n.k==='crit'){c.font='800 12px "Baloo 2",sans-serif';c.strokeText('CHÍ MẠNG',0,-24);c.fillStyle='#ff9a3d';c.fillText('CHÍ MẠNG',0,-24);c.font=`800 ${size}px "Baloo 2",sans-serif`}
  c.strokeText(txt,0,0);c.fillStyle=col;c.fillText(txt,0,0);c.restore()}c.globalAlpha=1}
+
+function drawNav(c){if(!G.nav||G.navQ!==S.q||P.hidden||P.dead||mode==='title')return;const t=navTarget();if(!t)return;
+ const CY=G.camY||0,dx=t.x-P.x,dy=t.y-P.y,dist=Math.hypot(dx,dy*1.4);if(dist<t.r&&!t.foe){G.nav=0;ui.cache.qk='';callout('Đã đến nơi','#7dff9a',P.x,P.y-120);sfx('ting');return}
+ const pulse=(G.t*1.6)%1,ang=Math.atan2(dy*.6,dx);
+ // mũi tên dưới chân
+ c.save();c.translate(P.x-G.cam,P.y-CY);c.scale(1,.5);c.rotate(ang);c.globalCompositeOperation='lighter';
+ c.globalCompositeOperation='source-over';for(let i=0;i<3;i++){const k=(pulse+i/3)%1;c.globalAlpha=Math.sin(k*Math.PI);const x=36+k*70;c.fillStyle='#7dff9a';c.strokeStyle='#0d2a14';c.lineWidth=3;c.beginPath();c.moveTo(x+22,0);c.lineTo(x-6,-20);c.lineTo(x+2,0);c.lineTo(x-6,20);c.closePath();c.stroke();c.fill()}c.restore();
+ // điểm đến
+ const sx=t.x-G.cam,sy=t.y-CY-(t.foe?95:70)-Math.abs(Math.sin(G.t*4))*8;
+ if(sx>20&&sx<W-20&&sy>20&&sy<H){c.save();c.globalCompositeOperation='lighter';glow(c,sx,sy,26,'rgba(125,255,154,.9)',.7);c.restore();c.fillStyle='#7dff9a';c.strokeStyle='#0d2a14';c.lineWidth=3;c.beginPath();c.moveTo(sx,sy+14);c.lineTo(sx-11,sy-2);c.lineTo(sx-4,sy-2);c.lineTo(sx-4,sy-14);c.lineTo(sx+4,sy-14);c.lineTo(sx+4,sy-2);c.lineTo(sx+11,sy-2);c.closePath();c.stroke();c.fill();
+  if(!t.foe){c.save();c.translate(t.x-G.cam,t.y-CY);c.scale(1,.4);c.strokeStyle='rgba(125,255,154,'+(1-pulse)+')';c.lineWidth=4;c.beginPath();c.arc(0,0,20+pulse*40,0,7);c.stroke();c.restore()}}
+ else{const ex=Math.max(50,Math.min(W-50,sx)),ey=Math.max(250,Math.min(H-200,sy));c.save();c.translate(ex,ey);c.scale(1+Math.sin(G.t*6)*.08,1+Math.sin(G.t*6)*.08);c.rotate(Math.atan2(sy-ey,sx-ex));c.fillStyle='rgba(13,42,20,.85)';c.strokeStyle='#7dff9a';c.lineWidth=2.5;c.beginPath();c.arc(0,0,24,0,7);c.fill();c.stroke();c.fillStyle='#7dff9a';c.beginPath();c.moveTo(16,0);c.lineTo(-8,-11);c.lineTo(-3,0);c.lineTo(-8,11);c.closePath();c.fill();c.restore();
+  c.font='800 13px "Be Vietnam Pro",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0d2a14';c.fillStyle='#7dff9a';const m=Math.round(dist/10)+'m';c.strokeText(m,ex,ey+40);c.fillText(m,ex,ey+40)}}

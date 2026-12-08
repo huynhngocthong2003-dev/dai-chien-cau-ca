@@ -65,9 +65,19 @@ function hudTick(dt){
  portT-=dt;if(portT<=0){portT=.08;const pk=S.cls+S.sex;{ui.cache.pk=pk;drawPortrait($('#portc').getContext('2d'),S.cls,120,G.t,S.sex,visEq())}}
  if(P.dead>1.6&&mode==='play'){mode='dead';$('#deadov').hidden=false}
 }
+// ===== chỉ đường nhiệm vụ =====
+function navTarget(){const q=MAINQ[S.q];if(!q)return null;const id=q.id;
+ const near=ts=>{let b=null,bd=1e9;for(const f of G.foes){if(f.dead||!ts.includes(f.type))continue;const d=Math.abs(f.x-P.x)+Math.abs(f.y-P.y)*.5;if(d<bd){bd=d;b=f}}return b};
+ if(id==='talk'){const n=G.npcs.find(n=>n.id==='elder');return n?{x:n.x,y:n.y,r:90,n:'Già Lục'}:null}
+ if(id==='dummy'||id==='skill'){const f=near(id==='dummy'?['dummy']:['dummy','slime','goblin','spear','wolf']);return f?{x:f.x,y:f.y,r:70,n:id==='dummy'?'Hình nộm':'Mục tiêu'}:{x:QX[id],y:P.y,r:90}}
+ if(id==='slime'||id==='goblin'||id==='wolf'){const f=near(id==='goblin'?['goblin','spear']:[id]);if(f&&Math.abs(f.x-P.x)<900)return{x:f.x,y:f.y,r:60,n:FOES[f.type].n,foe:1};const s=G.spawners.filter(s=>s.t.includes(id)).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];return{x:s?s.x:QX[id],y:pathTop(s?s.x:QX[id])+30,r:150,n:'Bãi '+FOES[id].n}}
+ if(id==='boss'){const b=G.foes.find(f=>f.type==='boar'&&!f.dead);return b?{x:b.x,y:b.y,r:120,n:FOES.boar.n}:{x:BOSS_X,y:470,r:150}}
+ if(id==='gate')return{x:GATE_X,y:440,r:70,n:'Cổng Lớn'};return null}
+function navToggle(){const q=MAINQ[S.q];if(!q||mode!=='play')return;if(q.id==='stat'){openSys('status');return}
+ G.nav=G.nav&&G.navQ===S.q?0:1;G.navQ=S.q;ui.cache.qk='';sfx('ui');if(G.nav){const t=navTarget();callout(t&&t.n?'Chỉ đường: '+t.n:'Chỉ đường bật','#7dff9a',P.x,P.y-120)}}
 function tickQuest(){const q=MAINQ[S.q];checkDaily();const tx=q?QX[q.id]:null;const dir=tx!=null&&Math.abs(tx-P.x)>220?(tx>P.x?'Đi về phía đông ›':'‹ Đi về phía tây'):'';
- const key=[S.q,S.qn,dir,S.daily.kill,S.daily.skill,S.daily.pdodge,S.daily.done].join('|');if(key===ui.cache.qk)return;ui.cache.qk=key;
- let h='<h4>NHIỆM VỤ CHÍNH</h4>';if(q){h+=`<div class="qn">${esc(q.n)}</div><div class="qo">${esc(q.o)}</div>`;if(q.need>1)h+=`<span class="qp">${S.qn} / ${q.need}</span> `;if(dir)h+=`<span class="qp">${dir}</span>`}else h+='<div class="qn">Mọi nhiệm vụ đã xong</div>';
+ const nv=G.nav&&G.navQ===S.q;const key=[S.q,S.qn,dir,nv,S.daily.kill,S.daily.skill,S.daily.pdodge,S.daily.done].join('|');if(key===ui.cache.qk)return;ui.cache.qk=key;
+ let h='<h4>NHIỆM VỤ CHÍNH</h4>';if(q){h+=`<div class="qn">${esc(q.n)}</div><div class="qo">${esc(q.o)}</div>`;if(q.need>1)h+=`<span class="qp">${S.qn} / ${q.need}</span> `;if(dir)h+=`<span class="qp">${dir}</span>`;h+=`<div class="qnav${nv?' on':''}">${q.id==='stat'?'👆 Chạm để mở Hệ Thống':nv?'📍 Đang chỉ đường · chạm để tắt':'📍 Chạm để chỉ đường'}</div>`}else h+='<div class="qn">Mọi nhiệm vụ đã xong</div>';
  h+='<div class="dl">Hằng ngày: '+(S.daily.done?'<s>✓ Đã nhận thưởng</s>':DAILY.map(d=>{const v=Math.min(d.need,S.daily[d.id]);return v>=d.need?`<s>✓ ${d.n}</s>`:`${d.n} · ${v}/${d.need}`}).join('<br>'))+'</div>';$('#quest').innerHTML=h}
 function drawMini(){const cv=$('#minic'),c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);const sx=x=>x/WORLD*w;
  const band=(a,b,col)=>{const g=c.createLinearGradient(0,20,0,40);g.addColorStop(0,shade(col,.15));g.addColorStop(1,shade(col,-.2));c.fillStyle=g;c.fillRect(sx(a),20,sx(b)-sx(a),20)};
@@ -339,6 +349,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
   const up=()=>touch.held.delete(k);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)})})();
 $('#pf').addEventListener('click',()=>openSys('status'));
 $('#bmute').onclick=()=>{muted=!muted;hush();$('#bmute').textContent=$('#mmute').textContent='Âm thanh: '+(muted?'tắt':'bật')};
+$('#quest').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();navToggle()});
 // ===== khung game giãn theo tỉ lệ màn hình (16:9 → 2.4:1) =====
 function fitGame(){const m=document.querySelector('main'),w=$('#wrap');if(!m||!w)return;
  const phone=coarse||matchMedia('(max-height:520px)').matches;let aw,ah,ox=null,oy=null;
