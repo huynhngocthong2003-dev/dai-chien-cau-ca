@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d0816">
 <title>Cổng Hừng Đông</title>
 <meta name="claude:search" content="Bản chơi thử game nhập vai hành động 2D màn hình ngang Cổng Hừng Đông. Người chơi tạo nhân vật, chọn một trong sáu nghề, cộng điểm chỉ số trong bảng Hệ Thống, làm nhiệm vụ ở làng tân thủ, săn quái trên đồng cỏ và đánh trùm Lợn Rừng Gai Sắt để mở Cổng Lớn. Đồ họa pixel art chibi, mỗi nghề có nhân vật nam và nữ, có ngày đêm, chuỗi đòn liên hoàn, chiêu tối thượng và bí mật ẩn; thuộc thể loại beat 'em up ARPG.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +45,8 @@ html:fullscreen #wrap{border-radius:0;box-shadow:none}
 section.help{display:none!important}
 /* điện thoại: game chiếm trọn màn hình */
 @media (pointer:coarse),(max-height:520px){
+ html,body{background:#0d0816}
+ .menu .note2{display:none}
  .top{display:none}
  main{max-width:none;padding:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
  #wrap{border-radius:0;box-shadow:none}
