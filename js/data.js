@@ -1,6 +1,6 @@
 'use strict';
 // ===== Thế giới =====
-let W=960;const WMAX=1300,H=540,TOP=170,BOT=800,WORLD=7000,VEND=1400;
+let W=960;const WMAX=1760,H=540,TOP=170,BOT=800,WORLD=7000,VEND=1400;
 const ARENA=[5900,6620],GATE_X=6790,BOSS_X=6400;
 const DAY_LEN=360; // giây cho một ngày trong game
 
