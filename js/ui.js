@@ -350,6 +350,9 @@ function fitGame(){const m=document.querySelector('main'),w=$('#wrap');if(!m||!w
  const nw=Math.round(H*a);if(nw!==W){W=nw;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(typeof G!=='undefined'&&G&&P)G.cam=clamp(G.cam,0,WORLD-W)}}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitGame);visualViewport.addEventListener('scroll',fitGame)}
 addEventListener('resize',fitGame);addEventListener('orientationchange',()=>setTimeout(fitGame,250));document.addEventListener('fullscreenchange',()=>setTimeout(fitGame,60));fitGame();
+// ===== tự tải bản mới khi trình duyệt còn giữ bản cũ =====
+{const cur=(($('#ver')||{}).textContent||'').replace('bản ','').trim();if(cur&&/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.host)){
+ fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/bản ([0-9a-z]+)</);if(m&&m[1]!==cur&&new URLSearchParams(location.search).get('v')!==m[1])location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}}
 // ===== khóa phóng to & cuộn trang =====
 {const scl=e=>{let n=e.target;while(n&&n!==document.body){if(n.scrollHeight>n.clientHeight+2||n.scrollWidth>n.clientWidth+2){const s=getComputedStyle(n);if(/auto|scroll/.test(s.overflowY+s.overflowX))return true}n=n.parentElement}return false};
  for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
