@@ -27,6 +27,7 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/mounts.js` – thú cưỡi hoang dã: 10 loài (mỗi vùng một loài) thỉnh thoảng xuất hiện ngoài bãi săn; thuần phục bằng cách dừng vạch sáng đúng vùng 3 lần, phím R để cưỡi
 - `js/windsage.js` – nghề ẩn trọn vẹn của Cung thủ: Phong Linh Xạ Thủ (cấp 12 + đã thuần phục 1 thú cưỡi)
 - `js/codex.js` – Sổ Tay (52 loài quái theo vùng + 20 trang truyền thuyết), 25 thành tựu, ngoại hình trang trí (9 sắc phục, 8 hào quang)
+- `js/hiddenboss.js` – Ẩn Vương: 5 trùm ẩn xuất hiện ngẫu nhiên, rất hiếm (từ cấp 15), tuyệt kỹ sát thương theo % máu tối đa, cuồng bạo dưới 50% máu
 - `js/music.js` – nhạc nền tự tạo theo từng vùng, ngày/đêm và trận trùm
 - `js/settings.js` – bảng cài đặt (âm lượng nhạc/hiệu ứng/giọng đọc, đọc lời NPC, chọn giọng máy, giảm hiệu ứng, đổi phím) và 3 ô lưu
 - `assets/app_bg.jpg`, `manifest.webmanifest` – hình nền trang và biểu tượng khi cài lên màn hình chính
