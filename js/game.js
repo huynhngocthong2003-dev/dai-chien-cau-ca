@@ -172,7 +172,7 @@ function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f
  const gold=Math.round(rand(F.gold[0],F.gold[1])*(1+D.gold)*em);S.gold+=gold;num(f.x,f.y-100,'+'+gold+' vàng','gold');sfx('coin');burst(f.x,f.y,F.boss?70:14);
  if(Math.random()<.06){S.pot++;num(f.x,f.y-124,'+1 Bình Máu','heal')}rollDrop(f,F);
  if(f.elite){S.ek=(S.ek||0)+1;if(S.ek>=30&&!S.bag.includes('f6'))grantUnique('f','Ba mươi Tinh anh đã ngã xuống dưới chân bạn.')}daily('kill');if(G.sky.d>.38&&f.type!=='dummy'){S.nk=(S.nk||0)+1;if(S.nk>=150&&!S.bag.includes('b6'))grantUnique('b','Đêm Dài đã công nhận bạn.')}
- if(f.type==='slime')questProg('slime',1);if(f.type==='goblin'||f.type==='spear')questProg('goblin',1);if(f.type==='wolf')questProg('wolf',1);if(['spider','skel','cult','golem'].includes(f.type))questProg(f.type,1);
+ if(f.type==='slime')questProg('slime',1);if(f.type==='goblin'||f.type==='spear')questProg('goblin',1);if(f.type==='wolf')questProg('wolf',1);if(['spider','skel','cult','golem','swolf','raider','frostm','wisp'].includes(f.type))questProg(f.type,1);
  if(f.type==='ghost'){S.ev.ghosts++;checkUnlocks();S.pts+=2;if(S.ev.ghosts>=3){secret('Bóng ma lang thang','Ba mảnh linh hồn hợp nhất. +2 điểm chỉ số.');grantTitle('soul');later(3,()=>grantItem(pickOf(3),'Ba linh hồn để lại'))}else secret('Mảnh linh hồn '+S.ev.ghosts+'/3','+2 điểm chỉ số. Hình như còn những bóng ma khác...')}
  if(F.boss)bossKilled(f)}
 function cast(i){const p=P;if(p.dead||p.dodge||p.multi)return;const id=CLASSES[S.cls].skills[i],sk=SKILLS[id];
@@ -232,7 +232,7 @@ function hurtP(dmg,src){const p=P;if(p.dead)return;
 // ================= CẬP NHẬT NGƯỜI CHƠI =================
 function pu(dt){const p=P;
  for(let i=0;i<3;i++)if(p.cd[i]>0)p.cd[i]-=dt;
- for(const k of ['lock','comboT','inv','dodgeCd','perfect','hurt','potCd','swiftT','aimT'])if(p[k]>0)p[k]-=dt;if(!p.dead){if(D.sk.regen&&p.hp<D.hp)p.hp=Math.min(D.hp,p.hp+D.hp*D.sk.regen*dt);if(D.sk.shield){p.shT=(p.shT||0)-dt;if(p.shT<=0){p.shT=12;p.shield=Math.round(D.hp*D.sk.shield)}}}
+ for(const k of ['lock','comboT','inv','dodgeCd','perfect','hurt','potCd','swiftT','aimT','chillT'])if(p[k]>0)p[k]-=dt;if(!p.dead){if(D.sk.regen&&p.hp<D.hp)p.hp=Math.min(D.hp,p.hp+D.hp*D.sk.regen*dt);if(D.sk.shield){p.shT=(p.shT||0)-dt;if(p.shT<=0){p.shT=12;p.shield=Math.round(D.hp*D.sk.shield)}}}
  for(const k in p.buffs){p.buffs[k]-=dt;if(p.buffs[k]<=0)delete p.buffs[k]}
  if(p.dead){p.dead+=dt;return}
  p.mp=Math.min(D.mp,p.mp+D.mpr*dt);
@@ -249,7 +249,7 @@ function pu(dt){const p=P;
   if(--p.multi.n<=0){p.multi=null;p.inv=.35;ring(p.x,p.y,120,'#c59bff')}}}
  let mx=(held('right')?1:0)-(held('left')?1:0)+touch.mx,my=(held('down')?1:0)-(held('up')?1:0)+touch.my;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
  const busy=p.dodge||p.multi||(p.lock>0&&!(p.spin>0));
- if(!busy){const sp=215*D.spd*(p.buffs.fury?1.1:1)*(p.swiftT>0?1+(D.sk.swift||0):1)*(p.spin>0?.65:1);p.x+=mx*sp*dt;p.y+=my*sp*.68*dt;if(Math.abs(mx)>.15)p.face=Math.sign(mx)}
+ if(!busy){const sp=215*D.spd*(p.buffs.fury?1.1:1)*(p.swiftT>0?1+(D.sk.swift||0):1)*(p.spin>0?.65:1)*(p.chillT>0?.6:1);p.x+=mx*sp*dt;p.y+=my*sp*.68*dt;if(Math.abs(mx)>.15)p.face=Math.sign(mx)}
  p.mv=!busy&&l>.15;if(p.mv){p.walk+=dt;p.dustT-=dt;if(p.dustT<=0){p.dustT=.2;dust(p.x-p.face*8,p.y)}}
  p.x=clamp(p.x,30,WORLD-30);if(G.arena)p.x=clamp(p.x,ARENA[0]+24,ARENA[1]-24);
  if(!bossDone()&&p.x>GATE_X-95){p.x=GATE_X-95;if(G.t>G.sealMsg){G.sealMsg=G.t+3;callout(REG.gateN+' đang bị phong ấn...','#c9b8ff')}}
@@ -261,7 +261,7 @@ function pu(dt){const p=P;
 }
 
 // ================= CẬP NHẬT QUÁI =================
-const WIND={slime:.55,goblin:.45,spear:.55,wolf:.6,spider:.6,skel:.45,cult:.7,golem:.85};
+const WIND={swolf:.55,raider:.4,frostm:.7,wisp:.9,slime:.55,goblin:.45,spear:.55,wolf:.6,spider:.6,skel:.45,cult:.7,golem:.85};
 function fu(f,dt){const F=FOES[f.type];
  if(f.dead){f.deadT+=dt;return}
  for(const k of ['flash','hurt','acd','atkT','stagT'])if(f[k]>0)f[k]-=dt;
@@ -286,6 +286,7 @@ function fu(f,dt){const F=FOES[f.type];
  if(f.mv)f.walk+=dt;
  f.x=clamp(f.x,VEND+30,ARENA[0]+300);f.y=clamp(f.y,TOP,BOT)}
 function foeStrike(f,F){f.atkT=.25;const dx=(P.x-f.x)*f.face;
+ if(foeStrike3(f,F))return;
  if(f.type==='slime'||f.type==='wolf'||f.type==='spider'){const t=f.type==='slime'?.45:.36;f.lunge=t;f.lhit=0;const ang=Math.atan2(P.y-f.y,P.x-f.x);const v=f.type==='slime'?300:f.type==='spider'?620:560;f.lvx=Math.cos(ang)*v;f.lvy=Math.sin(ang)*v*.6;return}
  if(f.type==='cult'){const a=Math.atan2(P.y-f.y,P.x-f.x),v=380;G.proj.push({k:'ember',x:f.x+f.face*22,y:f.y,z:-52,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:12,life:2.4,max:2.4,a:0,hostile:1,dmg:F.dmg*(f.elite?1.5:1),src:f,hits:new Set(),mul:0});sfx('cast');return}
  if(f.type==='golem'){const x=f.x+f.face*70,y=f.y,dm=F.dmg*(f.elite?1.5:1);tele(x,y,95,.3,()=>{if(Dd(P,{x,y})<100)hurtP(dm,f);G.shake=Math.max(G.shake,8);dustRing(x,y);ring(x,y,95,'#ff8a3a');sfx('boom')});return}
@@ -309,18 +310,18 @@ function bossU(f,F,dt){
   if(f.x<ARENA[0]+80||f.x>ARENA[1]-80||f.modeT<=0){f.x=clamp(f.x,ARENA[0]+80,ARENA[1]-80);f.mode='wait';f.modeT=1;G.shake=13;sfx('boom');dustRing(f.x+f.face*60,f.y);ring(f.x+f.face*60,f.y,90,'#d9a066')}}
  else if(f.mode==='wait'){if(f.modeT<=0){f.mode='chase';f.modeT=rand(2,3.2)/(f.phase===3?1.4:1)}}
  f.x=clamp(f.x,ARENA[0]+70,ARENA[1]-70);f.y=clamp(f.y,TOP+10,BOT-10)}
-function bossMove(f,F){const ph=f.phase;const list=f.type==='salam'?(ph===1?['charge','breath','stomp']:ph===2?['charge','breath','spikes','stomp','summon']:['breath','charge','spikes','breath','summon','stomp']):ph===1?['charge','stomp']:ph===2?['charge','stomp','spikes','summon']:['charge','spikes','stomp','charge','summon'];f.mi=(f.mi||0)+1;const m=list[f.mi%list.length];
+function bossMove(f,F){const ph=f.phase;const list=f.type==='yeti'?(ph===1?['charge','breath','stomp','spikes']:ph===2?['charge','breath','spikes','stomp','summon']:['breath','charge','spikes','stomp','breath','summon']):f.type==='salam'?(ph===1?['charge','breath','stomp']:ph===2?['charge','breath','spikes','stomp','summon']:['breath','charge','spikes','breath','summon','stomp']):ph===1?['charge','stomp']:ph===2?['charge','stomp','spikes','summon']:['charge','spikes','stomp','charge','summon'];f.mi=(f.mi||0)+1;const m=list[f.mi%list.length];
  if(m==='charge'){f.mode='charge';f.cwind=.9;f.ty=P.y;f.face=Math.sign(P.x-f.x)||-1;f.chit=0;f.modeT=3}
  else if(m==='stomp'){f.mode='wait';f.modeT=1.5;f.atkT=1;const bx=f.x,by=f.y;tele(bx,by,210,1,()=>{if(Dd(P,{x:bx,y:by})<215)hurtP(F.dmg*(f.enraged?1.3:1)*1.25,f);G.shake=14;ring(bx,by,210,'#d9a066');dustRing(bx,by);sfx('boom')})}
- else if(m==='spikes'){f.mode='wait';f.modeT=1.9;const n=ph===3?10:7;callout(f.type==='salam'?'Mưa dung nham!':'Mưa gai sắt!','#ff8a5c',f.x,f.y-170);for(let i=0;i<n;i++){const x=i<2?P.x+rand(-24,24):rand(ARENA[0]+60,ARENA[1]-60),y=i<2?clamp(P.y+rand(-10,10),TOP,BOT):rand(TOP+10,BOT-10);
-  later(i*.07,()=>{G.proj.push({k:'spikeArc',x:f.x,y:f.y,sx:f.x,sy:f.y,tx:x,ty:y,t:0,dur:1,life:1,deco:1,lava:f.type==='salam'});tele(x,y,58,1,()=>{if(Dd(P,{x,y})<62)hurtP(F.dmg*(f.enraged?1.3:1)*.9,f);if(f.type==='salam')fx('boom',x,y,{r:62,col:'#ff7a2a',d:.45});else fx('spike',x,y,{d:.7})})})}}
- else if(m==='breath'){f.mode='wait';f.modeT=1.8;f.face=Math.sign(P.x-f.x)||f.face;f.breathT=1.5;sfx('roar');callout('Hơi thở dung nham!','#ff8a5c',f.x,f.y-170);const dir=f.face,dy=clamp(P.y-f.y,-170,170),dm=F.dmg*(f.enraged?1.3:1)*.8;
-  for(let i=0;i<6;i++){const x=f.x+dir*(130+i*72),y=f.y+dy*(i+1)/6;tele(x,y,62,.75+i*.07,()=>{if(Dd(P,{x,y})<66)hurtP(dm,f);fx('boom',x,y,{r:62,col:'#ff7a2a',d:.4});for(let k=0;k<5;k++)part({x,y,z:-20,vx:rand(-80,80),vz:-rand(60,160),d:.5,s:rand(5,9),col:'#ffb02a',add:1})})}}
+ else if(m==='spikes'){f.mode='wait';f.modeT=1.9;const n=ph===3?10:7;const ICE=f.type==='yeti';callout(ICE?'Mưa băng nhọn!':f.type==='salam'?'Mưa dung nham!':'Mưa gai sắt!','#ff8a5c',f.x,f.y-170);for(let i=0;i<n;i++){const x=i<2?P.x+rand(-24,24):rand(ARENA[0]+60,ARENA[1]-60),y=i<2?clamp(P.y+rand(-10,10),TOP,BOT):rand(TOP+10,BOT-10);
+  later(i*.07,()=>{G.proj.push({k:'spikeArc',x:f.x,y:f.y,sx:f.x,sy:f.y,tx:x,ty:y,t:0,dur:1,life:1,deco:1,lava:f.type==='salam',ice:ICE});tele(x,y,58,1,()=>{if(Dd(P,{x,y})<62)hurtP(F.dmg*(f.enraged?1.3:1)*.9,f);if(ICE){fx('boom',x,y,{r:62,col:'#8ad8ff',d:.45});if(Dd(P,{x,y})<62)chill(2)}else if(f.type==='salam')fx('boom',x,y,{r:62,col:'#ff7a2a',d:.45});else fx('spike',x,y,{d:.7})})})}}
+ else if(m==='breath'){f.mode='wait';f.modeT=1.8;f.face=Math.sign(P.x-f.x)||f.face;f.breathT=1.5;sfx('roar');const ICE=f.type==='yeti',BC=ICE?'#8ad8ff':'#ff7a2a',BP=ICE?'#e8f8ff':'#ffb02a';callout(ICE?'Hơi thở băng giá!':'Hơi thở dung nham!',ICE?'#9be7ff':'#ff8a5c',f.x,f.y-170);const dir=f.face,dy=clamp(P.y-f.y,-170,170),dm=F.dmg*(f.enraged?1.3:1)*.8;
+  for(let i=0;i<6;i++){const x=f.x+dir*(130+i*72),y=f.y+dy*(i+1)/6;tele(x,y,62,.75+i*.07,()=>{if(Dd(P,{x,y})<66){hurtP(dm,f);if(ICE)chill(2.2)}fx('boom',x,y,{r:62,col:BC,d:.4});for(let k=0;k<5;k++)part({x,y,z:-20,vx:rand(-80,80),vz:-rand(60,160),d:.5,s:rand(5,9),col:BP,add:1})})}}
  else if(m==='summon'){f.mode='wait';f.modeT=1;ring(f.x,f.y,160,'#ff5a3a');sfx('roar');G.shake=8;callout('Gọi bầy!','#ff8a5c',f.x,f.y-170);
-  for(let i=0;i<2+(ph===3?1:0);i++){const g=mkFoe(f.type==='salam'?(Math.random()<.5?'skel':'cult'):(Math.random()<.5?'goblin':'spear'),i%2?ARENA[0]+40:ARENA[1]-40,rand(TOP+20,BOT-20),f.x);g.aggro=9;g.summon=1;G.foes.push(g)}}}
+  for(let i=0;i<2+(ph===3?1:0);i++){const g=mkFoe(f.type==='yeti'?(Math.random()<.5?'swolf':'raider'):f.type==='salam'?(Math.random()<.5?'skel':'cult'):(Math.random()<.5?'goblin':'spear'),i%2?ARENA[0]+40:ARENA[1]-40,rand(TOP+20,BOT-20),f.x);g.aggro=9;g.summon=1;G.foes.push(g)}}}
 function bossKilled(f){const F=FOES[f.type],k=REG.bk,first=!S[k],bt=f.type;G.arena=0;G.boss=null;S[k]=1;checkUnlocks();later(120,()=>{if(REG.boss===bt&&!G.foes.some(g=>g.type===bt&&!g.dead)){const b=mkFoe(bt,BOSS_X,(TOP+BOT)/2);b.face=-1;G.foes.push(b);ui.sys('<b>'+F.n+' đã hồi sinh</b>','Trùm lại ngủ trong hang. Đánh nó vào ban đêm, nó sẽ Cuồng Bạo và rơi Lõi Thần Thoại.','sys')}});G.slow=1.3;G.shake=20;sfx('roar');for(const g of G.foes)if(g.summon&&!g.dead){g.dead=1;g.deadT=0}
  if(first)later(1.2,()=>{ui.sys('<b>Đã hạ trùm vùng!</b> '+F.n,'Phong ấn trên '+REG.gateN+' đã vỡ. Hãy đi về phía đông.','quest');sfx('ting');G.gateFx=1});
- if(bt==='salam'){grantTitle('lavaslayer');questProg('boss2',1)}else{grantTitle('boarslayer');questProg('boss',1)}
+ if(bt==='yeti'){grantTitle('frostslayer');questProg('boss3',1);if(first)later(3.5,()=>{ui.sys('<b>Thăng hạng!</b> Thợ săn Hạng B','Tên bạn được khắc lên bảng đá của Hội Thợ Săn.','title');sfx('lvl')})}else if(bt==='salam'){grantTitle('lavaslayer');questProg('boss2',1)}else{grantTitle('boarslayer');questProg('boss',1)}
  if(!G.usedPot)later(3,()=>gainMat('seal',1,f.x,f.y));
  if(f.enraged&&!G.usedPot&&G.t-(G.bossStart||0)<92)later(4.5,()=>grantUnique('w','Chiếc nanh của bình minh chỉ đến với kẻ xé toạc màn đêm.'));
  if(!G.usedPot&&!S.ev.lone){S.ev.lone=1;later(2.5,()=>{secret('Kẻ độc hành','Hạ trùm mà không uống một bình máu nào.');grantTitle('lone')})}
@@ -339,17 +340,17 @@ function secretsU(dt){
  uqCheck();G.chest=null;if(!G.near&&!P.dead){let bd=58;for(const ch of CHESTS){if(ch.per&&D.s.per<ch.per)continue;if(!chestReady(ch))continue;const d=Dd(P,ch);if(d<bd){bd=d;G.chest=ch}}if(G.chest&&tap('talk'))openChest(G.chest)}
  G.wellAw=!G.near&&!G.chest&&night&&Dd(P,WELL)<80&&Object.keys(AWK).some(id=>S.bag.includes(id)&&!S.bag.includes(AWK[id]));if(G.wellAw&&tap('talk')&&mode==='play')ui.openDialog({id:'well',n:'Giếng làng',look:'elder'});
  const z=P.x<VEND?'village':P.x<ARENA[0]?'field':'arena';if(z!==G.zone){G.zone=z;ui.zone(z)}
- if(bossDone()&&P.x>GATE_X-70&&!G.endShown&&!G.fade){if(REG.id===0)travel(1,560,440);else{G.endShown=1;questProg('gate2',1);S.gate2=1;save();ui.showEnd()}}
+ if(bossDone()&&P.x>GATE_X-70&&!G.endShown&&!G.fade){if(REG.id<2)travel(REG.id+1,560,440);else{G.endShown=1;questProg('gate3',1);S.gate3=1;save();ui.showEnd()}}
  if(G.endShown&&P.x<GATE_X-260)G.endShown=0;portalU()}
 function spawnU(dt){const cx=G.cam+W/2;for(const s of G.spawners){for(let i=0;i<s.n;i++){const m=s.mem[i];if(m&&!m.dead)continue;if(m&&!m.cnt){m.cnt=1;s.timers[i]=20}s.timers[i]-=dt;if(s.timers[i]>0)continue;if(m&&Math.abs(s.x-cx)<W/2+160)continue;
   const t=s.t[Math.floor(Math.random()*s.t.length)];const f=mkFoe(t,s.x+rand(-s.w,s.w),rand(TOP+15,BOT-15),s.x);if(Math.random()<(G.sky.d>.38?.13:.06)){f.elite=1;f.max=f.hp=Math.round(f.max*3.2);f.r=Math.round(f.r*1.15)}s.mem[i]=f;G.foes.push(f);s.timers[i]=20}}}
 function ambientU(dt){G.ambT-=dt;if(G.ambT>0)return;G.ambT=.12;const night=G.sky.d;
  if(night>.35){part({x:G.cam+rand(0,W),y:(G.camY||0)+rand(0,H),z:-rand(10,60),vx:rand(-15,15),vz:rand(-10,10),d:rand(2,4),s:2.4,col:'#eaff9a',add:1,k:'fly'})}
- else if(P.x>VEND){if(Math.random()<.5)part({x:G.cam+rand(0,W+200),y:(G.camY||0)+rand(0,H),z:-rand(150,260),vx:-rand(30,70),vz:rand(30,60),d:5,s:4,col:REG.id?(Math.random()<.6?'#c8c0b8':'#ff8a3a'):Math.random()<.5?'#7cc95a':'#f2c14e',k:'leaf'})}
+ else if(P.x>VEND){if(Math.random()<.5)part({x:G.cam+rand(0,W+200),y:(G.camY||0)+rand(0,H),z:-rand(150,260),vx:-rand(30,70),vz:rand(30,60),d:5,s:4,col:REG.leaf[Math.random()*REG.leaf.length|0],k:'leaf'})}
  else{for(const p of PROPS)if(p.t==='house'&&Math.abs(p.x-G.cam-W/2)<W&&Math.random()<.25)part({x:p.x+35*p.s,y:p.y,z:-130*p.s,vx:rand(5,15),vz:-rand(20,35),d:3,s:6,col:'rgba(235,235,240,.45)',k:'smoke'})}}
 
 // ================= VÒNG LẶP CẬP NHẬT =================
-function update(rdt){let dt=rdt;if(G.fade)fadeU(rdt);
+function update(rdt){let dt=rdt;if(G.fade)fadeU(rdt);chillFx();
  if(G.cut){G.cut.t+=rdt;if(G.cut.t>=1.05){const id=G.cut.id;G.cut=null;callout(SKILLS[id].n,CLASSES[S.cls].col,P.x,P.y-118,1);SK[id]()}else dt=0}
  if(G.hitstop>0){G.hitstop-=rdt;dt*=.05}
  if(G.slow>0){G.slow-=rdt;dt*=.32}
@@ -385,7 +386,7 @@ function projU(dt){for(const p of G.proj){
  if(p.k==='wave'&&Math.random()<.6)part({x:p.x,y:p.y+rand(-26,26),z:p.z,vx:-p.vx*.1,d:.3,s:3,col:'#ffc0d4',add:1});
  if((p.k==='light'||p.k==='lorb'||p.k==='cross')&&Math.random()<.8)part({x:p.x+rand(-4,4),y:p.y,z:p.z+rand(-5,5),vx:-p.vx*.08,vz:rand(-30,10),d:.4,s:p.k==='light'?3:5,col:Math.random()<.5?'#fff3b0':'#ffd166',add:1});
  if(p.k==='knife'&&Math.random()<.5)part({x:p.x,y:p.y,z:p.z,d:.3,s:3,col:'#7ed957',add:1});
- if(p.hostile){if(Math.random()<.8)part({x:p.x,y:p.y,z:p.z+rand(-4,4),vx:-p.vx*.1,vz:rand(-30,0),d:.35,s:rand(4,7),col:Math.random()<.5?'#ff8a2a':'#ffd27a',add:1});if(!P.dead&&Math.abs(P.x-p.x)<p.r+12&&Math.abs(P.y-p.y)<26){hurtP(p.dmg,p.src);p.life=0;fx('boom',p.x,p.y,{r:46,col:'#ff8a3d',d:.35})}if(p.x<G.cam-300||p.x>G.cam+W+300||p.y<TOP-50||p.y>BOT+50)p.life=0;continue}
+ if(p.hostile){const ic=p.k==='frost';if(Math.random()<.8)part({x:p.x,y:p.y,z:p.z+rand(-4,4),vx:-p.vx*.1,vz:rand(-30,0),d:.35,s:rand(4,7),col:ic?(Math.random()<.5?'#8ad8ff':'#ffffff'):Math.random()<.5?'#ff8a2a':'#ffd27a',add:1});if(!P.dead&&Math.abs(P.x-p.x)<p.r+12&&Math.abs(P.y-p.y)<26){hurtP(p.dmg,p.src);if(ic)chill(1.8);p.life=0;fx('boom',p.x,p.y,{r:46,col:ic?'#8ad8ff':'#ff8a3d',d:.35})}if(p.x<G.cam-300||p.x>G.cam+W+300||p.y<TOP-50||p.y>BOT+50)p.life=0;continue}
  for(const f of G.foes){if(p.life<=0)break;if(f.dead||p.hits.has(f))continue;if(Math.abs(f.x-p.x)<p.r+f.r*.7&&Math.abs(f.y-p.y)<26+(f.r>40?30:0)+p.r*.4){p.hits.add(f);dmgFoe(f,p.mul,{kb:p.k==='storm'?30:p.k==='cross'?16:10,poison:p.poison,crit:p.crit});if(p.explode)explode(p);if(p.pierce>0)p.pierce--;else p.life=0}}
  if(p.life>0&&!p.hostile)hitTrees(t=>{if(p.hitT?.has(t)||Math.abs(t.x-p.x)>16+p.r||Math.abs(t.y-p.y)>22)return false;(p.hitT=p.hitT||new Set()).add(t);return true},p.x-p.vx);
  if(p.y<TOP-50||p.y>BOT+50||p.x<G.cam-220||p.x>G.cam+W+220)p.life=0;

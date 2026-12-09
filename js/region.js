@@ -37,6 +37,7 @@ Object.assign(NPCV,{captain:'smith',porter:'elder'});
 // ----- Hai vùng -----
 const R0={id:0,vend:1400,arena:[5900,6620],gate:6790,bossX:6400,boss:'boar',bk:'boss',spawns:SPAWNS,npcs:NPCS,chests:CHESTS,well:WELL,stone:STONE,
  bg:[['bg_village',-200,.12],['bg_field',-252,.1],['bg_arena',-222,.08]],
+ patch:['rgba(30,90,40,.18)','rgba(170,230,120,.14)'],dot:'#7fbf3a',tw:0,
  zones:ZONES,mini:['Làng','Đồng cỏ','Cổng'],band:['#a89a80','#4f9e44','#8a4a32','#4a3a6a'],gateN:'Cổng Lớn',
  gc:['#4f9a3c','#6cb84e','#3e8a34','#8fd66a'],fl:['#ffffff','#ffd166','#ff8fb1','#b9a6ff']};
 const R1={id:1,vend:1700,arena:[5900,6620],gate:6790,bossX:6400,boss:'salam',bk:'boss2',
@@ -50,14 +51,15 @@ const R1={id:1,vend:1700,arena:[5900,6620],gate:6790,bossX:6400,boss:'salam',bk:
  well:{x:-9e4,y:0},stone:{x:-9e4,y:0},
  bg:[['bg_city',-196,.12],['bg_ash',-240,.1],['bg_lava',-222,.08]],
  zones:{village:['Thành Thiên Môn','Sảnh Lớn của thợ săn · Khu an toàn'],field:['Rừng Tro Tàn','Cấp gợi ý 8–14'],arena:['Hồ Dung Nham','Khu vực trùm · Cấp gợi ý 14+']},
+ patch:['rgba(10,6,6,.22)','rgba(255,120,50,.06)'],dot:'#5a4a42',tw:1,
  mini:['Thành','Rừng Tro','Cổng'],band:['#b8b0a0','#5a4a44','#a8381a','#3a1a1a'],gateN:'Cổng Hắc Diệu',
  gc:['#5a4e48','#7a6a60','#4a3a34','#a89888'],fl:['#ff7a2a','#ffb02a','#ff4a1a','#ffd27a']};
-const REGIONS=[R0,R1];let REG=R0;
+const REGIONS=[R0,R1];R0.leaf=['#7cc95a','#f2c14e'];R1.leaf=['#c8c0b8','#c8c0b8','#ff8a3a'];let REG=R0;
 const bossDone=()=>!!S[REG.bk];
-function rankOf(){return S.boss2?'C':S.q>MAINQ.findIndex(q=>q.id==='city')?'D':'E'}
-let PAT0=null,PAT1=null;
+function rankOf(){return S.boss3?'B':S.boss2?'C':S.q>MAINQ.findIndex(q=>q.id==='city')?'D':'E'}
+let PAT0=null,PAT1=null,PAT2=null;
 function setRegion(i){REG=REGIONS[i]||R0;VEND=REG.vend;ARENA=REG.arena;GATE_X=REG.gate;BOSS_X=REG.bossX;SPAWNS=REG.spawns;NPCS=REG.npcs;CHESTS=REG.chests;WELL=REG.well;STONE=REG.stone;
- if(PAT){if(!PAT0)PAT0={...PAT};if(REG.id===1){if(!PAT1)PAT1=mkPat1();Object.assign(PAT,PAT1)}else Object.assign(PAT,PAT0)}
+ if(PAT){if(!PAT0)PAT0={...PAT};if(REG.id===1){if(!PAT1)PAT1=mkPat1();Object.assign(PAT,PAT1)}else if(REG.id===2){if(!PAT2)PAT2=mkPat2();Object.assign(PAT,PAT2)}else Object.assign(PAT,PAT0)}
  buildProps();PLIGHTS=propLights()}
 function mkPat1(){const pat=(w,h,fn)=>{const o=document.createElement('canvas');o.width=w;o.height=h;fn(o.getContext('2d'),w,h);return ctx.createPattern(o,'repeat')};
  return{grass:pat(256,256,(c,w,h)=>{c.fillStyle='#4a423e';c.fillRect(0,0,w,h);for(let i=0;i<26;i++){c.fillStyle=hash(i)>.5?'rgba(30,24,22,.35)':'rgba(140,128,118,.22)';c.beginPath();c.ellipse(hash(i+7)*w,hash(i+9)*h,18+hash(i)*36,6+hash(i+2)*8,0,0,7);c.fill()}
@@ -92,7 +94,8 @@ function drawProp2(c,p,t,night){switch(p.t){
  case 'dtree':drawDeadTree(c,p.x,p.y,p.s,p.v);return 1;
  case 'vent':drawVent(c,p.x,p.y,p.s,t);return 1;
  case 'obel':drawObel(c,p.x,p.y,p.s,t);return 1;
- case 'gate2':drawGate2(c,p.x,p.y,t,!!S.boss2,G.gateFx||0);return 1}return 0}
+ case 'gate2':drawGate2(c,p.x,p.y,t,!!S.boss2,G.gateFx||0);return 1
+ case 'gate3':drawGate2(c,p.x,p.y,t,!!S.boss3,G.gateFx||0,1);return 1}return drawProp3(c,p,t,night)}
 function drawFountain(c,x,y,t){c.save();c.translate(x,y);c.strokeStyle=OL;c.lineWidth=2.5;
  c.fillStyle='rgba(20,30,50,.25)';c.beginPath();c.ellipse(4,4,96,26,0,0,7);c.fill();
  c.fillStyle='#bfc6cf';c.beginPath();c.ellipse(0,-10,90,26,0,0,7);c.fill();c.stroke();c.fillStyle='#9aa3ae';c.fillRect(-90,-10,180,14);c.beginPath();c.ellipse(0,4,90,26,0,0,Math.PI);c.fill();c.stroke();c.beginPath();c.moveTo(-90,-10);c.lineTo(-90,4);c.moveTo(90,-10);c.lineTo(90,4);c.stroke();
@@ -119,14 +122,14 @@ function drawVent(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s*.5);const a=.
 function drawObel(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=OL;c.lineWidth=2;const g=c.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#1a1418');g.addColorStop(.6,'#3a2e3a');g.addColorStop(1,'#120c10');c.fillStyle=g;
  c.beginPath();c.moveTo(-16,0);c.lineTo(-6,-120);c.lineTo(2,-140);c.lineTo(8,-118);c.lineTo(16,0);c.closePath();c.fill();c.stroke();
  c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,80,40,${.5+Math.sin(t*2+x)*.3})`;c.lineWidth=1.5;c.beginPath();c.moveTo(-4,-20);c.lineTo(2,-50);c.lineTo(-2,-80);c.lineTo(3,-110);c.stroke();c.restore()}
-function drawGate2(c,x,y,t,open,fx){c.save();c.translate(x,y);c.strokeStyle=OL;c.lineWidth=3;
- const st=(X,w)=>{const g=c.createLinearGradient(X,0,X+w,0);g.addColorStop(0,'#1a1016');g.addColorStop(.5,'#3a2a34');g.addColorStop(1,'#140a10');c.fillStyle=g;c.fillRect(X,-250,w,250);c.strokeRect(X,-250,w,250)};
- st(-130,48);st(82,48);c.fillStyle='#24161e';c.beginPath();c.moveTo(-140,-250);c.lineTo(140,-250);c.lineTo(130,-290);c.lineTo(-130,-290);c.closePath();c.fill();c.stroke();
- c.fillStyle='#0a0408';c.beginPath();c.moveTo(-82,0);c.lineTo(-82,-180);c.quadraticCurveTo(0,-250,82,-180);c.lineTo(82,0);c.closePath();c.fill();c.stroke();
- c.save();c.globalCompositeOperation='lighter';const rc=open?'rgba(255,170,80,':'rgba(255,40,40,';
+function drawGate2(c,x,y,t,open,fx,ice){c.save();c.translate(x,y);c.strokeStyle=OL;c.lineWidth=3;
+ const st=(X,w)=>{const g=c.createLinearGradient(X,0,X+w,0);g.addColorStop(0,ice?'#22344a':'#1a1016');g.addColorStop(.5,ice?'#5a7a9a':'#3a2a34');g.addColorStop(1,ice?'#182638':'#140a10');c.fillStyle=g;c.fillRect(X,-250,w,250);c.strokeRect(X,-250,w,250)};
+ st(-130,48);st(82,48);c.fillStyle=ice?'#3a5070':'#24161e';c.beginPath();c.moveTo(-140,-250);c.lineTo(140,-250);c.lineTo(130,-290);c.lineTo(-130,-290);c.closePath();c.fill();c.stroke();
+ c.fillStyle=ice?'#0a1428':'#0a0408';c.beginPath();c.moveTo(-82,0);c.lineTo(-82,-180);c.quadraticCurveTo(0,-250,82,-180);c.lineTo(82,0);c.closePath();c.fill();c.stroke();
+ c.save();c.globalCompositeOperation='lighter';const rc=open?(ice?'rgba(150,220,255,':'rgba(255,170,80,'):'rgba(255,40,40,';
  for(let i=0;i<9;i++){c.fillStyle=rc+(.45+Math.sin(t*3+i)*.3)+')';c.fillRect(-116,-230+i*25,18,8);c.fillRect(98,-230+i*25,18,8)}
- if(open){const g=c.createRadialGradient(0,-110,10,0,-110,120);g.addColorStop(0,'rgba(255,240,200,.95)');g.addColorStop(.5,'rgba(255,120,40,.6)');g.addColorStop(1,'rgba(120,20,20,0)');c.fillStyle=g;c.beginPath();c.moveTo(-80,0);c.lineTo(-80,-180);c.quadraticCurveTo(0,-246,80,-180);c.lineTo(80,0);c.closePath();c.fill();
-  c.strokeStyle='rgba(255,220,160,.7)';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.ellipse(0,-100,20+i*16,40+i*20,t*(.6+i*.2),0,4.2);c.stroke()}}
+ if(open){const g=c.createRadialGradient(0,-110,10,0,-110,120);g.addColorStop(0,ice?'rgba(240,250,255,.95)':'rgba(255,240,200,.95)');g.addColorStop(.5,ice?'rgba(120,170,255,.6)':'rgba(255,120,40,.6)');g.addColorStop(1,ice?'rgba(40,30,120,0)':'rgba(120,20,20,0)');c.fillStyle=g;c.beginPath();c.moveTo(-80,0);c.lineTo(-80,-180);c.quadraticCurveTo(0,-246,80,-180);c.lineTo(80,0);c.closePath();c.fill();
+  c.strokeStyle=ice?'rgba(210,240,255,.8)':'rgba(255,220,160,.7)';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.ellipse(0,-100,20+i*16,40+i*20,t*(.6+i*.2),0,4.2);c.stroke()}}
  else{c.strokeStyle='rgba(255,40,40,.8)';c.lineWidth=4;c.beginPath();c.moveTo(-70,-20);c.lineTo(70,-160);c.moveTo(70,-20);c.lineTo(-70,-160);c.stroke();glow(c,0,-90,30,'rgba(255,60,40,1)',.6+Math.sin(t*4)*.2)}
  c.restore();c.restore()}
 
@@ -185,11 +188,13 @@ function fadeU(rdt){const F=G.fade;if(!F)return;F.t+=rdt;if(!F.sw&&F.t>=.5){F.sw
  if(F.t>=1.05)G.fade=null}
 function arrive(fr,to){if(to===1&&MAINQ[S.q]&&MAINQ[S.q].id==='gate'){questProg('gate',1);S.gate=1;
   later(1.4,()=>{ui.sys('<b>Thành Thiên Môn</b>','Sảnh Lớn nơi mọi thợ săn gặp nhau. Phía đông là Rừng Tro Tàn.','quest');say('Chào mừng tới Thành Thiên Môn, Người Thức Tỉnh.','sys')})}
+ if(to===2&&MAINQ[S.q]&&MAINQ[S.q].id==='gate2'){questProg('gate2',1);S.gate2=1;save();
+  later(1.4,()=>{ui.sys('<b>Trấn Tuyết Ẩn</b>','Thị trấn cuối cùng trước Băng Nguyên Gió Hú. Hãy gặp Bà Trưởng Trấn.','quest');say('Gió lạnh thổi qua Cổng Hắc Diệu. Đây là Trấn Tuyết Ẩn.','sys')})}
  if(to===0)later(.8,()=>ui.sys('<b>Làng Sương Mai</b>','Muốn trở lại Thiên Môn, đứng vào vòng dịch chuyển ở cổng làng và bấm E.','sys'))}
 function drawFade(c){const F=G.fade;if(!F)return;const a=F.t<.5?F.t/.5:Math.max(0,1-(F.t-.5)/.55);c.fillStyle=`rgba(255,246,225,${a})`;c.fillRect(0,0,W,H)}
 
 // ----- Cổng dịch chuyển giữa hai vùng -----
-const PORTALS=[{x:1250,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>!!S.gate},{x:190,y:500,to:0,tx:1150,ty:470,n:'Làng Sương Mai',ok:()=>1}];
+const PORTALS=[{x:1250,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>!!S.gate},{x:190,y:500,to:0,tx:1150,ty:470,n:'Làng Sương Mai',ok:()=>1},{x:190,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>1}];
 function portalU(){G.portal=null;const pt=PORTALS[REG.id];if(!pt||!pt.ok()||G.near||G.chest||P.dead||G.fade)return;if(Dd(P,pt)<70){G.portal=pt;if(tap('talk'))travel(pt.to,pt.tx,pt.ty)}}
 function captainTalk(q){const L={
  city:['Ngươi là kẻ đã hạ Lợn Rừng Gai Sắt ở Sương Mai? Ta là Hạc, thống lĩnh Hội Thợ Săn Thiên Môn.','Hệ Thống đã ghi tên ngươi. Từ hôm nay ngươi là thợ săn Hạng D.','Phía đông thành là Rừng Tro Tàn. Lửa dưới lòng đất đang thức dậy, kéo theo đủ thứ quái vật.','Dọn đường giúp ta. Bắt đầu với lũ Nhện Tro ở bìa rừng.'],
@@ -200,4 +205,5 @@ function captainTalk(q){const L={
  boss2:['Cuối rừng là Hồ Dung Nham. Kỳ Nhông Dung Nham nằm dưới đó, canh Cổng Hắc Diệu.','Nó phun lửa thành một hàng thẳng. Thấy hàng vòng đỏ trước mặt nó thì chạy chéo ra.'],
  gate2:['Cổng Hắc Diệu đã mở. Ngươi xứng với Hạng C rồi đấy.']}[q]||['Thiên Môn luôn cần những thợ săn như ngươi.'];
  return{lines:L,end:()=>{if(q==='city'){questProg('city',1);later(.8,()=>{ui.sys('<b>Thăng hạng!</b> Thợ săn Hạng D','Hội Thợ Săn Thiên Môn đã ghi danh bạn.','title');sfx('lvl')})}}}}
-function porterTalk(){return{lines:['Ta giữ cổng dịch chuyển giữa Thiên Môn và Làng Sương Mai. Muốn về làng thì cứ nói.'],choices:[{t:'Về Làng Sương Mai',fn:()=>{closeDialog();travel(0,1150,470)}},{t:'Ở lại Thiên Môn',fn:()=>closeDialog()}]}}
+function porterTalk(){const D=[[0,'Làng Sương Mai',1150,470,1],[1,'Thành Thiên Môn',320,470,1],[2,'Trấn Tuyết Ẩn',320,470,S.gate2]].filter(d=>d[4]&&d[0]!==REG.id);
+ return{lines:['Ta giữ cổng dịch chuyển. Ngươi muốn tới đâu?'],choices:[...D.map(d=>({t:'Đi '+d[1],fn:()=>{closeDialog();travel(d[0],d[2],d[3])}})),{t:'Ở lại đây',fn:()=>closeDialog()}]}}

@@ -1,6 +1,6 @@
 # Cổng Hừng Đông
 
-ARPG 2D chạy trên trình duyệt (HTML5 canvas), chơi đơn. Giai đoạn 2: Thành Thiên Môn, Rừng Tro Tàn, Hồ Dung Nham và boss Kỳ Nhông Dung Nham.
+ARPG 2D chạy trên trình duyệt (HTML5 canvas), chơi đơn. Giai đoạn 2: Thành Thiên Môn, Rừng Tro Tàn, Hồ Dung Nham và boss Kỳ Nhông Dung Nham. Giai đoạn 3: Trấn Tuyết Ẩn, Băng Nguyên Gió Hú, Đỉnh Băng Vĩnh Cửu và boss Bạch Mao Vương.
 
 Trên cảm ứng: giữ nút kỹ năng rồi kéo để chọn hướng, thả để tung chiêu; kéo vào ô ✕ Hủy để hủy.
 
@@ -14,4 +14,5 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/ui.js` – giao diện, túi đồ, hội thoại
 - `js/story.js` – cốt truyện, hướng dẫn, giọng đọc
 - `js/region.js` – vùng mới giai đoạn 2, dịch chuyển giữa các vùng
+- `js/region3.js` – vùng băng tuyết giai đoạn 3
 - `assets/` – ảnh nền, hiệu ứng
