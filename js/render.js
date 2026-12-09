@@ -17,7 +17,7 @@ function render(){
  const sa=.26*(1-night*.5);c.fillStyle=`rgba(20,20,40,${sa})`;
  const sh=(x,y,r)=>{c.beginPath();c.ellipse(x,y,r,r*.3,0,0,7);c.fill()};
  if(!P.hidden&&!P.dead)sh(P.x,P.y,18);for(const n of G.npcs)if(vis(n.x))sh(n.x,n.y,16*(n.sc||1));
- for(const f of G.foes)if(!f.dead&&vis(f.x)&&f.type!=='ghost')sh(f.x,f.y,f.r*1.1*(1-(f.air||0)/80));
+ for(const f of G.foes)if(!f.dead&&vis(f.x)&&f.type!=='ghost')sh(f.x,f.y,f.r*1.1*Math.max(.3,1-(f.air||0)/(FOES[f.type].boss?260:80)));
  const L=[];
  for(const p of PROPS)if(p.mid&&vis(p.x))L.push([p.y,()=>drawProp(c,p,G.t,night)]);
  for(const f of G.foes)if(vis(f.x,FOES[f.type]&&FOES[f.type].boss?320:190))L.push([f.y,()=>drawFoe(c,f)]);
@@ -267,3 +267,6 @@ function drawNav(c){if(!G.nav||G.navQ!==S.q||P.hidden||P.dead||mode==='title')re
   if(!t.foe){c.save();c.translate(t.x-G.cam,t.y-CY);c.scale(1,.4);c.strokeStyle='rgba(125,255,154,'+(1-pulse)+')';c.lineWidth=4;c.beginPath();c.arc(0,0,20+pulse*40,0,7);c.stroke();c.restore()}}
  else{const ex=Math.max(50,Math.min(W-50,sx)),ey=Math.max(250,Math.min(H-200,sy));c.save();c.translate(ex,ey);c.scale(1+Math.sin(G.t*6)*.08,1+Math.sin(G.t*6)*.08);c.rotate(Math.atan2(sy-ey,sx-ex));c.fillStyle='rgba(13,42,20,.85)';c.strokeStyle='#7dff9a';c.lineWidth=2.5;c.beginPath();c.arc(0,0,24,0,7);c.fill();c.stroke();c.fillStyle='#7dff9a';c.beginPath();c.moveTo(16,0);c.lineTo(-8,-11);c.lineTo(-3,0);c.lineTo(-8,11);c.closePath();c.fill();c.restore();
   c.font='800 13px "Be Vietnam Pro",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0d2a14';c.fillStyle='#7dff9a';const m=Math.round(dist/10)+'m';c.strokeText(m,ex,ey+40);c.fillText(m,ex,ey+40)}}
+
+// trùm nhảy vồ: nâng hình lên theo độ cao
+const _drawFoeAir=drawFoe;drawFoe=function(c,f){if(f.air&&FOES[f.type]&&FOES[f.type].boss){c.save();c.translate(0,-f.air);try{_drawFoeAir(c,f)}finally{c.restore()}}else _drawFoeAir(c,f)};

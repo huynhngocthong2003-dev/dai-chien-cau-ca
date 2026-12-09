@@ -175,7 +175,7 @@ function dmgFoe(f,mul,o={}){if(f.dead)return 0;const F=FOES[f.type];
  if(o.kb&&!F.boss&&f.type!=='dummy')f.kb=(Math.sign(f.x-from.x)||P.face)*o.kb*8;
  if(o.stun&&!F.boss){f.stun=Math.max(f.stun,o.stun);f.wind=0;f.lunge=0}
  if(o.frz&&!F.boss){f.frz=o.frz;f.wind=0;f.lunge=0}
- if(F.boss&&f.mode!=='idle'&&!(f.stagImm>0)&&f.stagT<=0){f.stag-=a*(o.stagM||1)*.35;if(f.stag<=0){f.stagN=(f.stagN||0)+1;const st=f.phase===3?2.2:2.8;f.stagT=st;f.stagMax=Math.round(F.stag*(1+.6*f.stagN));f.stag=f.stagMax;f.mode='wait';f.modeT=st;f.wind=0;G.shake=12;callout('PHÁ GIÁP!','#ffe14d',f.x,f.y-170,1);sfx('brk')}}
+ if(F.boss&&f.mode!=='idle'&&!(f.stagImm>0)&&f.stagT<=0){f.stag-=a*(o.stagM||1)*.35;if(f.stag<=0){f.stagN=(f.stagN||0)+1;const st=f.phase===3?1.4:1.8;f.stagT=st;f.stagMax=Math.round(F.stag*(1+f.stagN));f.stag=f.stagMax;f.mode='wait';f.modeT=st;f.wind=0;G.shake=12;callout('PHÁ GIÁP!','#ffe14d',f.x,f.y-170,1);sfx('brk')}}
  if(f.mode==='idle'&&F.boss)startBoss(f);
  if(o.poison){f.poison=4;f.poisonD=D.atk*o.poison/8;fx('poison',f.x,f.y-30,{d:.7,r:90})}
  if(!o.dot){G.hitstop=Math.max(G.hitstop,crit?.075:.04);G.shake=Math.max(G.shake,crit?5:2.2);P.rage=Math.min(100,P.rage+(crit?6:3.5));
@@ -237,7 +237,7 @@ function startDodge(mx,my){const p=P;if(p.dodgeCd>0||p.dodge||p.dead||p.multi)re
  p.dodge={t:0,dur:.32,vx:vx*640,vy:vy*640*.7};if(Math.abs(vx)>.2)p.face=Math.sign(vx);p.inv=.36;p.perfect=.2;p.dodgeCd=.7;p.atk=null;p.cast=null;p.lock=0;p.buf=0;sfx('dodge');if(D.sk.swift)p.swiftT=2;if(D.sk.burst){ring(p.x,p.y,90,'#9be7ff');for(const f of G.foes)if(!f.dead&&Dd(f,p)<100+f.r*.5)dmgFoe(f,0,{raw:D.atk*D.sk.burst,dot:1})}ui.slotPress('dodge')}
 function drink(){const p=P;if(p.dead||p.potCd>0)return;if(S.pot<=0){callout('Hết Bình Máu','#ff8a8a');sfx('nope');return}if(p.hp>=D.hp){callout('Máu đang đầy','#9be7a0');return}
  S.pot--;p.potCd=1;G.usedPot=1;const h=Math.round(D.hp*.4);p.hp=Math.min(D.hp,p.hp+h);num(p.x,p.y-96,'+'+h,'heal');sparkRise(p.x,p.y,'#7dff9a',24);sfx('heal');ui.slotPress('pot')}
-function hurtP(dmg,src){const p=P;if(p.dead)return;
+function hurtP(dmg,src){const p=P;if(p.dead)return;if(src&&src.type&&FOES[src.type]&&FOES[src.type].boss)dmg*=1.2;
  if(p.inv<=0&&D.sk.evade&&Math.random()<Math.min(.4,D.sk.evade)){p.inv=.25;callout('ẢO ẢNH','#c9b7ff',p.x,p.y-110);sparkRise(p.x,p.y,'#c9b7ff',8);return}
  if(p.inv>0){if(p.perfect>0){p.perfect=0;G.slow=.8;p.critNext=1;callout('NÉ HOÀN HẢO!','#9be7ff',p.x,p.y-120,1);daily('pdodge');sfx('perfect');ring(p.x,p.y,90,'#9be7ff');sparkRise(p.x,p.y,'#9be7ff',16)}return}
  let a=dmg*(1-D.def)*(p.buffs.aegis?.5:1);if(D.sk.stand&&p.hp<D.hp*.3)a*=1-Math.min(.6,D.sk.stand);a=Math.max(1,Math.round(a*rand(.9,1.1)));if(p.shield>0){const b=Math.min(p.shield,a);p.shield-=b;a-=b;sparks(p.x,p.y-40,'#bff4ff',5);if(!a){num(p.x,p.y-86,'Chặn','dot');return}}p.hp-=a;if(D.sk.thorns&&src&&!src.dead&&src.hp!=null)dmgFoe(src,0,{raw:a*D.sk.thorns,dot:1});p.hurt=.3;num(p.x,p.y-86,a,'hurt');G.shake=Math.max(G.shake,6);sfx('hurt');sparks(p.x,p.y-30,'#ff6a6a',6);
@@ -312,7 +312,7 @@ function startBoss(f){if(f.mode!=='idle')return;if(!f.hpUp){f.hpUp=1;f.max=Math.
 function bossU(f,F,dt){
  if(f.mode==='idle'){f.walk=0;if(!P.dead&&P.x>ARENA[0]+90)startBoss(f);return}
  if(f.mode==='intro'){f.modeT-=dt;f.face=Math.sign(P.x-f.x)||-1;if(Math.random()<.4)dust(f.x+rand(-50,50),f.y);if(f.modeT<=0){f.mode='chase';f.modeT=2.4}return}
- if(f.breathT>0)f.breathT-=dt;f.phase=f.hp<f.max*.35?3:f.hp<f.max*.7?2:1;const sp=F.spd*(f.phase===3?1.35:1);
+ if(f.breathT>0)f.breathT-=dt;f.phase=f.hp<f.max*.35?3:f.hp<f.max*.7?2:1;const sp=F.spd*1.3*(f.phase===3?1.35:1);if(f.leapCd>0)f.leapCd-=dt;
  if(f.stagImm>0)f.stagImm-=dt;
  if(f.stagT>0){if(f.stagT<=dt*1.5&&!f.stagCt){f.stagCt=1;bossCounter(f,F)}return}f.stagCt=0;
  f.modeT-=dt;
@@ -320,15 +320,24 @@ function bossU(f,F,dt){
  f.mv=0;
  if(f.mode==='chase'){if(P.dead)return;const dx=P.x-f.x,dy=P.y-f.y;f.face=Math.sign(dx)||f.face;if(Math.abs(dx)>F.rng*.8){f.x+=Math.sign(dx)*sp*dt;f.mv=1;f.walk+=dt}if(Math.abs(dy)>8){f.y+=Math.sign(dy)*sp*.6*dt;f.mv=1}
   if(f.acd<=0&&Math.abs(dx)<F.rng+34&&Math.abs(dy)<46){f.wind=.6/(f.phase===3?1.3:1);f.acd=F.cd*(f.phase===3?.7:f.phase===2?.85:1)}
+  if(Math.abs(dx)>300)f.farT=(f.farT||0)+dt;else f.farT=0;
+  if(f.farT>1.3&&!(f.leapCd>0)){f.farT=0;f.leapCd=f.phase===3?4:6;bossLeap(f,F);return}
   if(f.modeT<=0)bossMove(f,F)}
+ else if(f.mode==='leap'){const k=Math.min(1,1-f.modeT/f.lt);f.x=f.lx0+(f.lx1-f.lx0)*k;f.y=f.ly0+(f.ly1-f.ly0)*k;f.air=Math.sin(k*Math.PI)*170;f.mv=1;f.walk+=dt;
+  if(f.modeT<=0){f.air=0;f.mode='wait';f.modeT=.7;f.atkT=.6}}
  else if(f.mode==='charge'){if(f.cwind>0){f.cwind-=dt;f.y+=(f.ty-f.y)*Math.min(1,dt*5);return}
   f.x+=f.face*640*dt;f.walk+=dt*2;f.mv=1;if(Math.random()<.8)dust(f.x-f.face*50,f.y);
   if(!f.chit&&Math.abs(P.x-f.x)<f.r+14&&Math.abs(P.y-f.y)<46){f.chit=1;hurtP(F.dmg*(f.enraged?1.3:1)*1.5,f)}
   if(f.x<ARENA[0]+80||f.x>ARENA[1]-80||f.modeT<=0){f.x=clamp(f.x,ARENA[0]+80,ARENA[1]-80);f.mode='wait';f.modeT=1;G.shake=13;sfx('boom');dustRing(f.x+f.face*60,f.y);ring(f.x+f.face*60,f.y,90,'#d9a066')}}
- else if(f.mode==='wait'){if(f.modeT<=0){f.mode='chase';f.modeT=rand(1.5,2.6)/(f.phase===3?1.4:f.phase===2?1.15:1)}}
+ else if(f.mode==='wait'){if(!(f.atkT>0)&&!(f.breathT>0)&&!P.dead){const dx=P.x-f.x,dy=P.y-f.y;f.face=Math.sign(dx)||f.face;if(Math.abs(dx)>F.rng*.8){f.x+=Math.sign(dx)*sp*.5*dt;f.mv=1;f.walk+=dt*.6}if(Math.abs(dy)>8)f.y+=Math.sign(dy)*sp*.3*dt}
+  if(f.modeT<=0){f.mode='chase';f.modeT=rand(1.5,2.6)/(f.phase===3?1.4:f.phase===2?1.15:1)}}
  f.x=clamp(f.x,ARENA[0]+70,ARENA[1]-70);f.y=clamp(f.y,TOP+10,BOT-10)}
+// người chơi đứng xa bắn: trùm nhảy vọt tới chỗ người chơi, đáp xuống gây sát thương vùng
+function bossLeap(f,F){const tx=clamp(P.x-Math.sign(P.x-f.x)*30,ARENA[0]+80,ARENA[1]-80),ty=clamp(P.y,TOP+10,BOT-10),dur=.85;f.mode='leap';f.lt=f.modeT=dur;f.lx0=f.x;f.ly0=f.y;f.lx1=tx;f.ly1=ty;f.face=Math.sign(tx-f.x)||f.face;f.wind=0;
+ callout('Nhảy vồ!','#ff8a5c',f.x,f.y-170);sfx('roar');dustRing(f.x,f.y);const dm=F.dmg*(f.enraged?1.3:1)*1.15;
+ tele(tx,ty,140,dur,()=>{if(Dd(P,{x:tx,y:ty})<145)hurtP(dm,f);G.shake=15;ring(tx,ty,140,'#ff8a5c');dustRing(tx,ty);fx('crack',tx,ty,{d:.8,r:90});sfx('boom')})}
 // hết choáng: trùm gầm phản đòn quanh mình, rồi miễn choáng một lúc (không bị khoá liên tục)
-function bossCounter(f,F){f.stagImm=f.phase===3?9:7;f.mode='wait';f.modeT=.9;f.atkT=.9;const bx=f.x,by=f.y,r=200;callout('PHẢN KÍCH!','#ff6a4a',f.x,f.y-170,1);sfx('roar');
+function bossCounter(f,F){f.stagImm=f.phase===3?14:12;f.mode='wait';f.modeT=.9;f.atkT=.9;const bx=f.x,by=f.y,r=200;callout('PHẢN KÍCH!','#ff6a4a',f.x,f.y-170,1);sfx('roar');
  tele(bx,by,r,.55,()=>{if(Dd(P,{x:bx,y:by})<r+5){hurtP(F.dmg*(f.enraged?1.3:1)*1.1,f);if(typeof push==='function')push((Math.sign(P.x-bx)||1)*160)}G.shake=14;ring(bx,by,r,'#ff6a4a');ring(bx,by,r*.65,'#ffd0a0');dustRing(bx,by);sfx('boom')})}
 function bossMove(f,F){const ph=f.phase;const list=f.type==='devourer'?(ph===1?['breath','spikes','charge','summon','stomp']:ph===2?['spikes','breath','summon','charge','breath','spikes','stomp']:['breath','spikes','breath','summon','spikes','charge','breath','stomp']):f.type==='chronos'?(ph===1?['spikes','charge','breath','stomp','summon']:ph===2?['breath','spikes','charge','summon','spikes','stomp']:['spikes','breath','spikes','charge','summon','breath','stomp']):f.type==='seraph'?(ph===1?['breath','spikes','charge','stomp','summon']:ph===2?['spikes','breath','charge','summon','breath','stomp']:['breath','spikes','breath','charge','spikes','summon','stomp','breath']):f.type==='rootlord'?(ph===1?['spikes','breath','charge','stomp','summon']:ph===2?['breath','spikes','summon','charge','spikes','stomp']:['spikes','breath','spikes','summon','breath','charge','stomp','spikes']):f.type==='abyss'?(ph===1?['spikes','breath','charge','stomp','summon']:ph===2?['spikes','breath','summon','charge','spikes','stomp']:['breath','spikes','spikes','summon','breath','charge','stomp']):f.type==='nightking'?(ph===1?['breath','charge','spikes','stomp','summon']:ph===2?['spikes','breath','charge','summon','breath','stomp']:['breath','spikes','breath','charge','summon','spikes','stomp']):f.type==='warden'?(ph===1?['breath','charge','spikes','stomp']:ph===2?['breath','spikes','charge','summon','stomp']:['spikes','breath','charge','spikes','summon','breath']):f.type==='yeti'?(ph===1?['charge','breath','stomp','spikes']:ph===2?['charge','breath','spikes','stomp','summon']:['breath','charge','spikes','stomp','breath','summon']):f.type==='salam'?(ph===1?['charge','breath','stomp']:ph===2?['charge','breath','spikes','stomp','summon']:['breath','charge','spikes','breath','summon','stomp']):ph===1?['charge','stomp']:ph===2?['charge','stomp','spikes','summon']:['charge','spikes','stomp','charge','summon'];f.mi=(f.mi||0)+1;const m=list[f.mi%list.length];
  if(m==='charge'){f.mode='charge';f.cwind=.9;f.ty=P.y;f.face=Math.sign(P.x-f.x)||-1;f.chit=0;f.modeT=3}
