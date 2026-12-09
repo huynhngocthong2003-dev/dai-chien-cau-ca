@@ -21,7 +21,7 @@ function mtS(){S.mounts=S.mounts||[];return S.mounts}
 function mountsHere(){return Object.keys(MOUNTS).filter(k=>MOUNTS[k].reg.includes(REG.id||0))}
 // ----- vẽ thú (gốc tọa độ = mặt đất, mặt hướng +x) -----
 function drawMount(c,k,x,y,face,t,mv,a=1){const M=MOUNTS[k];if(!M)return 0;const L=M.leg,H=M.h,N=M.len,by=-L-H*.55;
- const MS=(typeof CSC!=='undefined'?CSC:1)*1.2;c.save();c.translate(x,y);c.scale(face*MS,MS);c.globalAlpha*=a;c.lineJoin='round';c.lineCap='round';const OL='#1a1020';c.fillStyle='rgba(20,20,40,.22)';c.beginPath();c.ellipse(0,0,N*1.15,6,0,0,7);c.fill();
+ const MS=(typeof CSC!=='undefined'?CSC:1)*1.02;c.save();c.translate(x,y);c.scale(face*MS,MS);c.globalAlpha*=a;c.lineJoin='round';c.lineCap='round';const OL='#1a1020';c.fillStyle='rgba(20,20,40,.22)';c.beginPath();c.ellipse(0,0,N*1.15,6,0,0,7);c.fill();
  if(M.glow){c.save();c.globalCompositeOperation='lighter';glow(c,0,by,N*1.8,M.glow,.22+.08*Math.sin(t*3));c.restore()}
  const legX=[N*.62,-N*.6],ph=t*11;
  const leg=(lx,p,dark)=>{const sw=Math.sin(ph+p)*(mv?9:0),lift=Math.max(0,Math.cos(ph+p))*(mv?5:0);c.strokeStyle=OL;c.lineWidth=7.5;c.beginPath();c.moveTo(lx,by+H*.3);c.lineTo(lx+sw*.5,-L*.45-lift);c.lineTo(lx+sw,-lift);c.stroke();
@@ -129,7 +129,7 @@ const _slotDefsM=slotDefs;
 slotDefs=function(){const L=_slotDefsM();if(S&&(S.mounts||[]).length)L.push({id:'mount',key:(typeof keyLabel==='function'&&KM.mount?keyLabel(KM.mount[0]):'R'),icon:'mount',name:'Cưỡi thú',sm:1});return L};
 const _drawIconM=drawIcon;
 drawIcon=function(c,id,s){if(id!=='mount')return _drawIconM(c,id,s);c.clearRect(0,0,s,s);const g=c.createRadialGradient(s/2,s/2,s*.1,s/2,s/2,s*.6);g.addColorStop(0,'#5a3a1e');g.addColorStop(1,'#20140c');c.fillStyle=g;c.fillRect(0,0,s,s);
- const k=S&&S.mount||'deer';c.save();const sc=s/(110*1.2*(typeof CSC!=='undefined'?CSC:1));c.scale(sc,sc);drawMount(c,k,72,182,1,0,0,1);c.restore()};
+ const k=S&&S.mount||'deer';c.save();const sc=s/(110*1.02*(typeof CSC!=='undefined'?CSC:1));c.scale(sc,sc);drawMount(c,k,62,182,1,0,0,1);c.restore()};
 
 // bảng Thú Cưỡi trong Hệ Thống
 function mountPanel(){const L=mtS(),all=Object.keys(MOUNTS);
