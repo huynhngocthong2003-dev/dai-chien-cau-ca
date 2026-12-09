@@ -46,7 +46,7 @@ const R3={id:3,vend:1600,arena:[5900,6620],gate:6790,bossX:6400,boss:'warden',bk
  mini:['Đài','Thảo Nguyên','Cổng'],band:['#8a84b0','#3a3a6a','#6a3aa0','#2a1a4a'],gateN:'Cổng Bình Minh',
  gc:['#4a4a78','#6a6aa0','#3a3a62','#c8c8f0'],fl:['#fff0a0','#c89aff','#ffffff','#9be7ff'],
  patch:['rgba(20,10,50,.25)','rgba(200,170,255,.10)'],dot:'#8a84c0',tw:3,leaf:['#fff0a0','#c89aff','#ffffff'],
- mkPat:mkPat4};
+ mkPat:mkPat4,tcol:[['#3a2a6e','#5a4a9a','#8a7ac8'],['#2e2260','#4a3a8a','#7a6ab8']],bcol:'#4a3a8a'};
 REGIONS.push(R3);
 
 function mkPat4(){const pat=(w,h,fn)=>{const o=document.createElement('canvas');o.width=w;o.height=h;fn(o.getContext('2d'),w,h);return ctx.createPattern(o,'repeat')};
@@ -80,7 +80,7 @@ function drawProp4(c,p,t,night){switch(p.t){
  case 'crater':drawCrater(c,p.x,p.y,p.s,t,p.v);return 1;
  case 'scry':drawStarCrystal(c,p.x,p.y,p.s,t,p.v);return 1;
  case 'starspire':drawStarSpire(c,p.x,p.y,p.s,t,p.v);return 1;
- case 'gate4':drawDawnGate(c,p.x,p.y,t,!!S.boss4);return 1}return 0}
+ case 'gate4':drawDawnGate(c,p.x,p.y,t,!!S.boss4);return 1}return drawProp5(c,p,t,night)}
 function drawDome(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=OL;c.lineWidth=2.5;c.lineJoin='round';
  c.fillStyle='#6a6488';c.fillRect(-80,-100,160,100);c.strokeRect(-80,-100,160,100);c.strokeStyle='rgba(20,10,40,.4)';c.lineWidth=1.5;for(let i=1;i<5;i++){c.beginPath();c.moveTo(-80,-100+i*20);c.lineTo(80,-100+i*20);c.stroke()}c.strokeStyle=OL;c.lineWidth=2.5;
  c.fillStyle='#2a1e40';rr(c,-16,-58,32,58,14);c.fill();c.stroke();
