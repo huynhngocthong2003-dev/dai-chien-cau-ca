@@ -79,7 +79,7 @@ function wildSpawnU(dt){G.wild=G.wild||[];if(G.wildT==null)G.wildT=22;
   if(!G.tame&&Dd(P,m)<230&&(P.atk||P.cast)){m.flee=1;m.dir=Math.sign(m.x-P.x)||1;callout(MOUNTS[m.k].n+' hoảng sợ bỏ chạy!','#ffd27a',m.x,m.y-80)}
   if(m.life<=0&&Math.abs(m.x-P.x)>W*.7)m.gone=1}
  G.wild=G.wild.filter(m=>!m.gone);
- if(field&&ks.length&&!G.wild.length){G.wildT-=dt;if(G.wildT<=0){G.wildT=rand(70,120);if(Math.random()<.6){const k=ks[0],side=Math.random()<.5?-1:1;let x=clamp(P.x+side*rand(380,560),VEND+200,ARENA[0]-200);
+ if(field&&ks.length&&!G.wild.length){G.wildT-=dt;if(G.wildT<=0){G.wildT=rand(150,240);if(Math.random()<.4){const k=ks[0],side=Math.random()<.5?-1:1;let x=clamp(P.x+side*rand(380,560),VEND+200,ARENA[0]-200);
    G.wild.push({k,x,y:rand(TOP+40,BOT-30),face:1,t:0,wt:0,vx:0,vy:0,life:110,a:1,mv:0});
    ui.sys('<b>Thú hoang xuất hiện</b>','Một con '+MOUNTS[k].n+' đang lang thang gần đây. Lại gần nhẹ nhàng rồi bấm E để thuần phục.','quest');sfx('ting')}}}}
 function drawWild(c,m){const M=MOUNTS[m.k];drawMount(c,m.k,m.x,m.y,m.face,G.t+m.x*.01,m.mv,m.a);
@@ -90,7 +90,7 @@ function drawWild(c,m){const M=MOUNTS[m.k];drawMount(c,m.k,m.x,m.y,m.face,G.t+m.
   c.fillStyle='#ffd27a';c.fillRect(bx+bw*T.pos-2,by-4,4,18);c.restore()}}
 
 // ----- thuần phục -----
-function tameStart(m){const w=.3;const c0=rand(.2,.8-w);G.tame={m,pos:0,dir:1,spd:.9,z0:c0,z1:c0+w,hits:0,miss:0,flash:0,cool:.25};m.vx=m.vy=0;m.face=Math.sign(P.x-m.x)||1;P.face=-m.face;sfx('ui')}
+function tameStart(m){const w=.22;const c0=rand(.2,.8-w);G.tame={m,pos:0,dir:1,spd:1.1,z0:c0,z1:c0+w,hits:0,miss:0,flash:0,cool:.25};m.vx=m.vy=0;m.face=Math.sign(P.x-m.x)||1;P.face=-m.face;sfx('ui')}
 function tameU(dt){const T=G.tame;if(!T)return;const m=T.m;P.lock=Math.max(P.lock,.15);T.flash-=dt;T.cool-=dt;
  T.pos+=T.dir*T.spd*dt;if(T.pos>1){T.pos=1;T.dir=-1}if(T.pos<0){T.pos=0;T.dir=1}
  if(m.flee||Dd(P,m)>200){G.tame=null;return}
@@ -129,7 +129,8 @@ const _slotDefsM=slotDefs;
 slotDefs=function(){const L=_slotDefsM();if(S&&(S.mounts||[]).length)L.push({id:'mount',key:(typeof keyLabel==='function'&&KM.mount?keyLabel(KM.mount[0]):'R'),icon:'mount',name:'Cưỡi thú',sm:1});return L};
 const _drawIconM=drawIcon;
 drawIcon=function(c,id,s){if(id!=='mount')return _drawIconM(c,id,s);c.clearRect(0,0,s,s);const g=c.createRadialGradient(s/2,s/2,s*.1,s/2,s/2,s*.6);g.addColorStop(0,'#5a3a1e');g.addColorStop(1,'#20140c');c.fillStyle=g;c.fillRect(0,0,s,s);
- const k=S&&S.mount||'deer';c.save();const sc=s/(110*1.02*(typeof CSC!=='undefined'?CSC:1));c.scale(sc,sc);drawMount(c,k,62,182,1,0,0,1);c.restore()};
+ const k=S&&S.mount||'deer',M=MOUNTS[k]||MOUNTS.deer,MS=1.02*(typeof CSC!=='undefined'?CSC:1),w=M.len*2.9*MS,h=(M.leg+M.h+34+(M.wing?18:0))*MS,sc=Math.min(s*.76/w,s*.62/h);
+ c.save();c.translate(s/2-M.len*.3*sc*MS,s/2+h*sc*.56);c.scale(sc,sc);drawMount(c,k,0,0,1,0,0,1);c.restore()};
 
 // bảng Thú Cưỡi trong Hệ Thống
 function mountPanel(){const L=mtS(),all=Object.keys(MOUNTS);

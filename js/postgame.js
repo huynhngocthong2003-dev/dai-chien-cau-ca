@@ -71,7 +71,7 @@ function dgWin(I){const s=pgS(),k=I.key,first=s.dg.last!==k;const B=FOES[REGIONS
  if(!first){ui.sys('<b>Hầm ngục đã hoàn thành</b>','Bạn đã nhận thưởng hôm nay. Lần này chỉ để luyện tay. Quay lại vào ngày mai!','quest');return}
  const y=dayKey(new Date(Date.now()-864e5));s.dg.streak=s.dg.last===y?s.dg.streak+1:1;s.dg.last=k;s.dg.total++;
  const g=Math.round((B.gold?B.gold[1]:200)*6*(I.mods.includes('vang')?2.5:1)*(1+(S.cyc||0)*.5));S.gold+=g;gainXP((B.xp||300)*2);gainMat('cry',4,P.x,P.y);gainMat('core',1,P.x,P.y-30);S.pot+=3;
- const myth=s.dg.streak%7===0;grantItem(myth?SLOTS[Math.floor(Math.random()*SLOTS.length)]+'5b':pickOf(4)||pickOf(3));
+ const myth=s.dg.streak%7===0;grantItem(myth?SLOTS[Math.floor(Math.random()*SLOTS.length)]+'5b':pickOf(Math.random()<.35?4:3)||pickOf(3));
  ui.sys('<span class="enc">▓▓ Chinh phục Hầm Ngục ▓▓</span><br><b>'+esc(I.name)+'</b>','+'+fmt(g)+' vàng, +3 Bình Máu, nguyên liệu và 1 trang bị '+(myth?'<b>Thần thoại</b> (chuỗi 7 ngày!)':'Huyền thoại')+'. Chuỗi ngày: '+s.dg.streak+'.','secret');save()}
 
 // ----- Vòng lặp phòng đấu -----
@@ -106,7 +106,7 @@ killFoe=function(f){const F=FOES[f.type];_killFoePG(f);const c=S.cyc||0;
 const _bossKilledPG=bossKilled;
 bossKilled=function(f){_bossKilledPG(f);pgS();if(pgFinal()&&!S.cycMax){S.cycMax=1;later(5,()=>ui.sys('<span class="enc">▓▓ Chu Kỳ đã mở ▓▓</span><br><b>Thế giới bắt đầu lặp lại</b>','Mở Hệ Thống (C) → Thử Thách để bước vào Chu Kỳ I: quái mạnh hơn, thưởng lớn hơn.','secret'))}
  const c=S.cyc||0;if(!c)return;const B=S.cycB[c]=S.cycB[c]||{};if(B[f.type])return;B[f.type]=1;const F=FOES[f.type];
- const g=Math.round((F.gold?F.gold[1]:200)*5*c);S.gold+=g;later(2,()=>{callout('+'+fmt(g)+' vàng Chu Kỳ','#ffd166',P.x,P.y-170,1);grantItem(SLOTS[Math.floor(Math.random()*SLOTS.length)]+(Math.random()<.15+.05*c?'5b':'4b'))});
+ const g=Math.round((F.gold?F.gold[1]:200)*5*c);S.gold+=g;later(2,()=>{callout('+'+fmt(g)+' vàng Chu Kỳ','#ffd166',P.x,P.y-170,1);grantItem(SLOTS[Math.floor(Math.random()*SLOTS.length)]+(Math.random()<.06+.03*c?'5b':'4b'))});
  const n=Object.keys(B).length;later(3,()=>ui.sys('<b>Chu Kỳ '+ROMAN[c]+' · '+n+'/'+REGIONS.length+' trùm</b>',n>=REGIONS.length?'Đã phá vòng lặp này!':'Hạ đủ '+REGIONS.length+' trùm trong Chu Kỳ này để mở Chu Kỳ kế tiếp.','quest'));
  if(n>=REGIONS.length){if(S.cycMax<Math.min(CYC_MAX,c+1)){S.cycMax=c+1;later(5,()=>ui.sys('<span class="enc">▓▓ Mở Chu Kỳ '+ROMAN[c+1]+' ▓▓</span>','Thế giới lại sâu thêm một tầng. Chọn trong Hệ Thống → Thử Thách.','secret'))}if(!S.titles.includes('cycler'))later(6,()=>grantTitle('cycler'))}save()};
 function cycSet(c){c=Math.max(0,Math.min(S.cycMax||0,c));if(c===S.cyc)return;if(G&&(G.arena||G.boss||G.inst)){callout('Không thể đổi lúc này','#ff8a8a');sfx('nope');return}

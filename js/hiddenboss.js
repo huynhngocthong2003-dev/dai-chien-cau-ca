@@ -49,7 +49,7 @@ setRegion=function(i){_setRegionH(i);if(typeof G!=='undefined'&&G){G.hbF=null;G.
 const _killFoeH=killFoe;
 killFoe=function(f){_killFoeH(f);if(!f.hb)return;const H=HBOSS[f.hb],B=FOES[REG.boss]||FOES.boar,hb=hbS(),first=!hb[f.hb];hb[f.hb]=(hb[f.hb]||0)+1;G.hbF=null;G.hbHole=null;
  const g=Math.round((B.gold?B.gold[1]:100)*12);S.gold+=g;callout('+'+fmt(g)+' vàng','#ffd166',f.x,f.y-170,1);gainXP((B.xp||200)*3);gainMat('cry',6,f.x,f.y);gainMat('core',1,f.x,f.y-30);
- const sl=SLOTS[Math.floor(Math.random()*SLOTS.length)];grantItem(sl+(Math.random()<(first?.35:.2)?'5b':'4b'));
+ const sl=SLOTS[Math.floor(Math.random()*SLOTS.length)];grantItem(sl+(Math.random()<(first?.15:.07)?'5b':'4b'));
  G.slow=1.2;G.shake=20;for(let i=0;i<3;i++)later(i*.2,()=>ring(f.x,f.y,120+i*80,H.col));sparkRise(f.x,f.y,H.col,50);
  ui.sys('<span class="enc">▓▓ Đã hạ Ẩn Vương ▓▓</span><br><b style="color:'+H.col+'">'+H.n+'</b>',(first?'Lần đầu hạ! ':'')+'Đã hạ '+Object.keys(hb).length+'/'+Object.keys(HBOSS).length+' Ẩn Vương.','secret');
  if(Object.keys(hb).length>=3&&!S.titles.includes('hbhunter')){S.titles.push('hbhunter');later(1.5,()=>ui.sys('<b>Danh hiệu mới: Kẻ Săn Ẩn Vương</b>',TITLES.hbhunter.d,'new'))}save()};

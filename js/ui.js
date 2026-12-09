@@ -55,7 +55,7 @@ function hudTick(dt){
  $$('#buffs b').forEach((b,i)=>{const v=bl[i]?bl[i][1]:0;b.textContent=v>0?Math.ceil(v):''});
  // trùm
  const B=G.boss&&!G.boss.dead&&G.boss.mode!=='idle'?G.boss:null;if(!!B!==ui.cache.boss){ui.cache.boss=!!B;$('#bossbar').hidden=!B}
- if(B){setTxt('#bname',FOES[B.type].n);setTxt('#bphase',B.stagT>0?'ĐANG CHOÁNG · nhận ×1,5 sát thương':'Giai đoạn '+B.phase);setBar('#bbar',B.hp/B.max);setBar('#sbar',B.stag/FOES[B.type].stag)}
+ if(B){setTxt('#bname',FOES[B.type].n);setTxt('#bphase',B.stagT>0?'ĐANG CHOÁNG · nhận ×1,5 sát thương':B.stagImm>0?'Giai đoạn '+B.phase+' · giáp đang hồi':'Giai đoạn '+B.phase);setBar('#bbar',B.hp/B.max);setBar('#sbar',B.stagImm>0?0:B.stag/(B.stagMax||FOES[B.type].stag))}
  // combo
  const cm=G.combo>=3;if(cm!==ui.cache.cm){ui.cache.cm=cm;$('#combo').hidden=!cm}if(cm){if(ui.cache.cn!==G.combo){ui.cache.cn=G.combo;$('#cnum').textContent=G.combo;const cb=$('#combo');cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}$('#cbar').style.transform=`scaleX(${Math.max(0,G.comboT/2.6)})`}
  // gợi ý tương tác
