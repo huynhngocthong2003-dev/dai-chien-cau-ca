@@ -24,4 +24,7 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/region10.js` – hư không và Tâm Cổng, trận cuối giai đoạn 10
 - `js/hidden.js` – bí ẩn: 10 Ấn Ký Hừng Đông, chuỗi sự kiện ẩn Lữ Khách Không Tên, Linh Vũ (linh hồn vũ khí), Ẩn Đạo Bình Minh/Hoàng Hôn, Bóng Của Chính Ngươi
 - `js/jobs.js` – chức nghiệp ẩn: chỉ nghề gốc phù hợp mới chuyển chức được (3 nghề ẩn trọn vẹn + 12 chức nghiệp ẩn theo nghề gốc, mỗi chức có kỹ năng riêng)
+- `js/music.js` – nhạc nền tự tạo theo từng vùng, ngày/đêm và trận trùm
+- `js/settings.js` – bảng cài đặt (âm lượng nhạc/hiệu ứng/giọng đọc, đọc lời NPC, chọn giọng máy, giảm hiệu ứng, đổi phím) và 3 ô lưu
+- `assets/app_bg.jpg`, `manifest.webmanifest` – hình nền trang và biểu tượng khi cài lên màn hình chính
 - `assets/` – ảnh nền, hiệu ứng
