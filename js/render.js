@@ -20,7 +20,7 @@ function render(){
  for(const f of G.foes)if(!f.dead&&vis(f.x)&&f.type!=='ghost')sh(f.x,f.y,f.r*1.1*(1-(f.air||0)/80));
  const L=[];
  for(const p of PROPS)if(p.mid&&vis(p.x))L.push([p.y,()=>drawProp(c,p,G.t,night)]);
- for(const f of G.foes)if(vis(f.x))L.push([f.y,()=>drawFoe(c,f)]);
+ for(const f of G.foes)if(vis(f.x,FOES[f.type]&&FOES[f.type].boss?320:190))L.push([f.y,()=>drawFoe(c,f)]);
  for(const n of G.npcs)if(vis(n.x))L.push([n.y,()=>drawNpc(c,n)]);
  if(vis(STONE.x)&&P&&!P.hidden){const a=S.ev.stone?1:clamp(1-(Dd(P,STONE)-(70+D.s.per*3))/70,0,1);if(a>0)L.push([STONE.y,()=>drawStone(c,STONE.x,STONE.y,G.t,a,S.ev.stone)])}
  for(const ch of CHESTS){if(!vis(ch.x))continue;const see=!ch.per||(D.s.per>=ch.per);if(see)L.push([ch.y,()=>drawChest(c,ch.x,ch.y,G.t,!chestReady(ch),ch.seal)]);else if(Dd(P,ch)<260&&Math.random()<.05)part({x:ch.x+rand(-16,16),y:ch.y,z:-rand(0,30),vz:-40,d:.8,s:2.5,col:'#ffd8a0',add:1})}
@@ -109,7 +109,7 @@ function drawPlayer(c){if(P.hidden)return;const p=P;const k=S.cls;
  {const st=eqSet();if(st&&!p.dead){const col=RAR[st].c;c.save();c.translate(p.x,p.y);c.scale(1,.38);c.globalCompositeOperation='lighter';glow(c,0,0,70,col,.5);c.strokeStyle=col;c.lineWidth=2.5;c.globalAlpha=.8;c.rotate(G.t*.8);c.beginPath();c.arc(0,0,48,0,7);c.stroke();c.beginPath();c.arc(0,0,38,0,7);c.stroke();
    for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(Math.cos(a)*38,Math.sin(a)*38);c.lineTo(Math.cos(a+.3)*48,Math.sin(a+.3)*48);c.stroke()}if(st>=5){c.rotate(-G.t*1.8);c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3*2+.2;c.lineTo(Math.cos(a)*44,Math.sin(a)*44)}c.closePath();c.stroke()}c.restore()}
   for(const sl of SLOTS){const r=+S.eq[sl][1];if(r>=3&&!p.dead&&Math.random()<(r-2)*.06){const col=r===6?(Math.random()<.5?UNQ[S.cls].c1:UNQ[S.cls].c2):RAR[r].c;part({x:p.x+rand(-22,22),y:p.y+rand(-4,4),z:-rand(10,70),vz:-rand(30,80),d:rand(.6,1),s:rand(1.8,3.2),col,add:1})}}}
- o.sc=CSC;olDraw(c,p.x,p.y,140,220,50,b=>drawChar(b,k,o),null,1);
+ o.sc=CSC;olDraw(c,p.x,p.y,140,220,50,b=>drawChar(b,k,o),null,!(OLFAST&&typeof PQ!=='undefined'&&PQ>=1));
  if(p.buffs.aegis){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,228,138,${.6+.3*Math.sin(G.t*8)})`;c.lineWidth=3;c.beginPath();c.ellipse(p.x,p.y-36,32,46,0,0,7);c.stroke();glow(c,p.x,p.y-36,50,'rgba(255,220,120,.35)');c.restore()}
  if(p.spin>0&&IMG.fx_whirl){spr(c,'fx_whirl',p.x,p.y-44,170,150,.85,Math.sin(G.t*20)*.08,Math.floor(G.t*16)%2?1:-1)}
  if(p.spin>0){c.save();c.globalCompositeOperation='lighter';c.translate(p.x,p.y-30);c.scale(1,.5);for(let i=0;i<3;i++){c.strokeStyle=`rgba(255,${200-i*40},140,${.7-i*.2})`;c.lineWidth=8-i*2;c.beginPath();c.arc(0,0,70+i*16,p.spinA+i,p.spinA+i+2.4);c.stroke()}c.restore()}

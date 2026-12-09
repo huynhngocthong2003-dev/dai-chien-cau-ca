@@ -2,6 +2,8 @@
 // ================= HIỆU NĂNG: giới hạn khung hình, tự giảm chất lượng, ngừng vẽ khi mở bảng =================
 // Mức: 0 Cao · 1 Cân bằng (viền nhân vật độ phân giải 1x) · 2 Tiết kiệm (+ màn hình 1x, ít hạt hiệu ứng)
 if(SET.perf==null)SET.perf='auto';if(SET.eco==null)SET.eco=0;
+// điện thoại: mặc định 30 khung/giây (một lần, người chơi tắt lại được trong Cài đặt) – giảm nóng máy nhiều nhất
+if(!SET.eco2){SET.eco2=1;if(MOB)SET.eco=1;try{saveSet()}catch(e){}}
 const PERF_N={auto:'Tự động',high:'Cao',mid:'Cân bằng',low:'Tiết kiệm'};
 let PQ=SET.perf==='high'?0:SET.perf==='mid'?1:SET.perf==='low'?2:(SET.pq!=null?SET.pq:(MOB?1:0));
 const DPR0=dpr;
