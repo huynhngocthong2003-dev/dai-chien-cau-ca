@@ -140,8 +140,8 @@ function resolveAtk(step){const C=CLASSES[S.cls],p=P;const mul=[1,1.1,1.75][step
 function dawnRay(){shoot({k:'dawn',mul:1.2,spd:1100,pierce:99,r:26,life:.7});sfx('cast')}
 function shoot(o){const p=P;const ay=p.aimT>0?p.aimY||0:0;G.proj.push({x:p.x+p.face*30,y:p.y,z:-36,vx:p.face*(o.spd||700),vy:(o.vy||0)+ay*(o.spd||700)*.55,k:o.k,mul:o.mul,pierce:o.pierce||0,explode:o.explode,life:o.life||1.2,max:o.life||1.2,hits:new Set(),r:o.r||10,poison:o.poison,crit:o.crit,ret:o.ret,spin:o.spin||0,a:0})}
 function hitTrees(test,sx){for(const t of PROPS){if(t.t!=='btree'||t.fell||t.dead||!test(t))continue;t.hp--;t.shake=.28;sfx('hit');
- for(let i=0;i<8;i++)part({x:t.x+rand(-30,30)*t.s,y:t.y,z:-rand(60,120)*t.s,vx:rand(-60,60),vz:rand(-40,40),d:rand(1.2,2),s:rand(3,5),col:Math.random()<.5?'#4a9a48':'#7cc35a',k:'leaf'});
- for(let i=0;i<5;i++)part({x:t.x,y:t.y,z:-rand(10,40),vx:rand(-160,160),vy:rand(-20,20),vz:rand(-260,-80),g:900,d:.7,s:rand(2,4),col:'#c8955a'});
+ for(let i=0;i<8;i++)part({x:t.x+rand(-30,30)*t.s,y:t.y,z:-rand(60,120)*t.s,vx:rand(-60,60),vz:rand(-40,40),d:rand(1.2,2),s:rand(3,5),col:t.sea?(Math.random()<.5?'#ff9aa8':'#c8ffff'):Math.random()<.5?'#4a9a48':'#7cc35a',k:t.sea?undefined:'leaf'});
+ for(let i=0;i<5;i++)part({x:t.x,y:t.y,z:-rand(10,40),vx:rand(-160,160),vy:rand(-20,20),vz:rand(-260,-80),g:900,d:.7,s:rand(2,4),col:t.sea?'#ff6a8a':'#c8955a'});
  if(t.hp<=0){t.fell=1;t.fallT=0;t.dir=Math.sign(t.x-sx)||1;t.regrow=rand(40,60);G.shake=Math.max(G.shake,6);sfx('boom');later(.75,()=>{dustRing(t.x+t.dir*70*t.s,t.y);G.shake=Math.max(G.shake,4)});
   if(Math.random()<.45){const g=Math.round(rand(2,6));S.gold+=g;num(t.x,t.y-90,'+'+g+' vàng','gold');sfx('coin')}if(Math.random()<.08&&S.pot<9){S.pot++;callout('Nhặt được Bình Máu!','#7dff9a',t.x,t.y-110)}}}}
 function treesU(dt){for(const t of PROPS){if(t.t!=='btree')continue;if(t.shake>0)t.shake-=dt;if(t.fell){t.fallT+=dt;t.regrow-=dt;if(t.regrow<=0&&Math.abs(t.x-P.x)>W*.7){t.fell=0;t.hp=t.max}}}}

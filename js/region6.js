@@ -179,3 +179,46 @@ function pearlTalk(q){const L={
  boss6:['Thủy Quái Vạn Xúc ở Vực Xoáy. Vòi nước của nó đẩy ngươi văng ra, xúc tu thì trồi lên từ dưới đất.','Hãy mang mảnh trời trở lại. Biển của ta sẽ yên bình trở lại.'],
  gate6:['Cổng Ngọc Trai đã mở. Cảm ơn ngươi, người trên cạn.']}[q]||['Biển hôm nay lặng hơn rồi.'];
  return{lines:L,end:()=>{if(q==='pearl')questProg('pearl',1)}}}
+
+// ----- Thay cây bằng cảnh đáy biển -----
+// Vách rạn san hô phía sau (thay hàng cây)
+function reefWall(c,w,h){const W3=[-w,0,w];
+ const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(10,60,80,0)');g.addColorStop(1,'rgba(10,50,70,.5)');c.fillStyle=g;c.fillRect(0,0,w,h);
+ // tia sáng xuyên nước
+ c.save();c.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const x=hash(i+40)*w;const gg=c.createLinearGradient(0,0,0,h);gg.addColorStop(0,'rgba(160,255,255,.12)');gg.addColorStop(1,'rgba(160,255,255,0)');c.fillStyle=gg;c.beginPath();c.moveTo(x,0);c.lineTo(x+40,0);c.lineTo(x+120,h);c.lineTo(x+50,h);c.closePath();c.fill()}c.restore();
+ // khối đá ngầm xa
+ const rock=(x,by,s,col,ol)=>{for(const ox of W3){const X=x+ox;if(X<-200||X>w+200)continue;c.fillStyle=col;c.strokeStyle=ol;c.lineWidth=3;c.beginPath();c.moveTo(X-90*s,by);c.quadraticCurveTo(X-100*s,by-70*s,X-50*s,by-110*s);c.quadraticCurveTo(X-10*s,by-150*s,X+30*s,by-120*s);c.quadraticCurveTo(X+95*s,by-90*s,X+90*s,by);c.closePath();c.fill();c.stroke();
+  c.fillStyle='rgba(255,255,255,.06)';c.beginPath();c.ellipse(X-30*s,by-100*s,30*s,14*s,-.4,0,7);c.fill()}};
+ for(let i=0;i<14;i++)rock(i*140+hash(i)*60,210,.8+hash(i+3)*.4,'#0e3a48','#06202a');
+ c.fillStyle='rgba(20,60,80,.35)';c.fillRect(0,0,w,h);
+ // rong biển cao lắc lư (tĩnh trên ảnh)
+ const kelp=(x,by,hh,col)=>{for(const ox of W3){const X=x+ox;if(X<-60||X>w+60)continue;c.fillStyle=col;c.strokeStyle='#062026';c.lineWidth=2;c.beginPath();c.moveTo(X-5,by);for(let k=0;k<=10;k++)c.lineTo(X-5+Math.sin(k*.7+x)*8*k/10,by-hh*k/10);for(let k=10;k>=0;k--)c.lineTo(X+5+Math.sin(k*.7+x)*8*k/10,by-hh*k/10);c.closePath();c.fill();c.stroke();
+  for(let k=2;k<10;k+=2){c.beginPath();c.ellipse(X+Math.sin(k*.7+x)*8*k/10+(k%4?9:-9),by-hh*k/10,8,3.5,k%4?.5:-.5,0,7);c.fill();c.stroke()}}};
+ for(let i=0;i<36;i++)kelp(i*55+hash(i+9)*30,246,90+hash(i+11)*120,hash(i+2)>.5?'#2a8a5a':'#1f6e52');
+ // cụm san hô phía trước
+ const fan=(x,by,s,col)=>{for(const ox of W3){const X=x+ox;if(X<-80||X>w+80)continue;const br=(x0,y0,a,l,d)=>{const x1=x0+Math.cos(a)*l,y1=y0+Math.sin(a)*l;c.strokeStyle='#2a0a18';c.lineWidth=d*2+3;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.strokeStyle=col;c.lineWidth=d*2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();if(d>1.6){br(x1,y1,a-.5,l*.72,d-1.2);br(x1,y1,a+.45,l*.72,d-1.2)}};c.lineCap='round';br(X,by,-Math.PI/2,26*s,4.6*s)}};
+ const cols=['#ff6a8a','#ff9a5a','#c86aff','#3ad0c0','#ffd27a'];
+ for(let i=0;i<22;i++)fan(i*88+hash(i+60)*40,252,.8+hash(i+61)*.5,cols[i%5]);
+ // hải quỳ, vỏ sò dưới chân
+ for(let x=0;x<w;x+=34){const r=10+hash(x)*9;c.fillStyle=hash(x+1)>.5?'#1a5a5a':'#2a7a6a';c.beginPath();c.arc(x,254,r,0,7);c.fill();
+  if(hash(x+7)>.7){c.fillStyle='#ff9aa8';for(let k=0;k<6;k++){c.beginPath();c.ellipse(x+(k-2.5)*3,248-r*.5,1.6,6,(k-2.5)*.25,0,7);c.fill()}}}
+ c.fillStyle='rgba(200,255,255,.5)';for(let i=0;i<70;i++){c.beginPath();c.arc(hash(i+5)*w,hash(i+9)*240,1.2+hash(i)*2.4,0,7);c.fill()}}
+
+// Tháp san hô đánh vỡ được (thay cây gãy)
+function drawCoralTower(c,p,t){const s=p.s,sh=p.shake>0?Math.sin(t*70)*p.shake*14:0;const col=['#ff6a8a','#ff9a5a','#c86aff','#3ad0c0'][p.v%4],dk=['#a83a5a','#b8603a','#7a3aa8','#1a8a80'][p.v%4];
+ c.save();c.translate(p.x,p.y);c.lineCap='round';c.lineJoin='round';
+ c.fillStyle='rgba(10,40,50,.28)';c.beginPath();c.ellipse(6*s,2,42*s,12*s,0,0,7);c.fill();
+ // đế đá
+ const base=()=>{c.fillStyle='#5a7a80';c.strokeStyle=OL;c.lineWidth=2.5;c.beginPath();c.moveTo(-30*s,2);c.quadraticCurveTo(-32*s,-16*s,-12*s,-20*s);c.quadraticCurveTo(10*s,-26*s,26*s,-14*s);c.quadraticCurveTo(34*s,-4*s,30*s,2);c.closePath();c.fill();c.stroke();
+  c.fillStyle='rgba(255,255,255,.15)';c.beginPath();c.ellipse(-8*s,-16*s,10*s,4*s,-.2,0,7);c.fill()};
+ const sway=Math.sin(t*1.3+p.x)*.04;
+ const br=(x0,y0,a,l,d)=>{const x1=x0+Math.cos(a)*l,y1=y0+Math.sin(a)*l;c.strokeStyle=OL;c.lineWidth=d*2+4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.strokeStyle=col;c.lineWidth=d*2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  if(d>2.2){br(x1,y1,a-.48+sway,l*.74,d-1.3);br(x1,y1,a+.42+sway,l*.74,d-1.3)}else{c.fillStyle='#fff0f4';c.beginPath();c.arc(x1,y1,d*.9,0,7);c.fill()}};
+ const tower=a=>{c.globalAlpha*=a;br(0,-16*s,-Math.PI/2,40*s,7*s);
+  c.strokeStyle=dk;c.lineWidth=1.5;for(let i=0;i<5;i++){c.beginPath();c.arc(-3*s+(i%2)*6*s,-24*s-i*7*s,1.6*s,0,7);c.stroke()}};
+ if(!p.fell){c.translate(sh,0);c.rotate(sh*.004);base();
+  const behind=P&&!P.hidden&&P.y<p.y-4&&P.y>p.y-150*s&&Math.abs(P.x-p.x)<56*s;tower(behind?.45:1)}
+ else{base();c.strokeStyle=OL;c.lineWidth=7*s*2+4;c.beginPath();c.moveTo(0,-16*s);c.lineTo(0,-26*s);c.stroke();c.strokeStyle=col;c.lineWidth=7*s*2;c.stroke();
+  const k=Math.min(1,p.fallT/.8),fa=p.fallT<2?1:Math.max(0,1-(p.fallT-2));
+  if(fa>0){c.globalAlpha*=fa;for(let i=0;i<6;i++){const a=hash(p.v*7+i)*6.28,d=k*(30+hash(i+p.v)*40)*s;c.save();c.translate(Math.cos(a)*d*p.dir,-20*s-Math.sin(a)*d*.3+k*k*14*s);c.rotate(a+k*2);c.strokeStyle=OL;c.lineWidth=9*s;c.beginPath();c.moveTo(-8*s,0);c.lineTo(8*s,0);c.stroke();c.strokeStyle=col;c.lineWidth=6*s;c.stroke();c.restore()}}}
+ c.restore()}

@@ -164,6 +164,7 @@ function drawGround(c,cam,sky){
 // ===== Lớp rừng phía trên sân (pre-render, lặp ngang) =====
 const TWALLS=[];
 function buildTreeWall(dk){const w=1920,h=260;const o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d');
+ if(dk===5&&typeof reefWall==='function'){reefWall(c,w,h);TWALLS[dk]=o;return}
  const tree=(x,by,s,pal,dk)=>{for(const ox of [-w,0,w]){const X=x+ox;if(X<-120||X>w+120)continue;
   c.fillStyle=pal[0];c.strokeStyle=dk;c.lineWidth=3;c.beginPath();c.moveTo(X-10*s,by);c.lineTo(X-7*s,by-80*s);c.lineTo(X+7*s,by-80*s);c.lineTo(X+10*s,by);c.quadraticCurveTo(X+20*s,by+4,X+24*s,by+2);c.lineTo(X-24*s,by+2);c.quadraticCurveTo(X-20*s,by+4,X-10*s,by);c.fill();c.stroke();
   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(X+1*s,by-80*s,6*s,80*s);
@@ -192,7 +193,7 @@ function drawTreeWall(c,cam){const tk=REG.tw||0;if(!TWALLS[tk])buildTreeWall(tk)
  c.restore();
 }
 // ===== Cây đánh gãy được =====
-function drawBTree(c,p,t){if(p.dead&&!p.fell)return;const s=p.s,sh=p.shake>0?Math.sin(t*70)*p.shake*14:0;c.save();c.translate(p.x,p.y);c.strokeStyle=OL;c.lineWidth=2.5;
+function drawBTree(c,p,t){if(p.dead&&!p.fell)return;if(p.sea&&typeof drawCoralTower==='function')return drawCoralTower(c,p,t);const s=p.s,sh=p.shake>0?Math.sin(t*70)*p.shake*14:0;c.save();c.translate(p.x,p.y);c.strokeStyle=OL;c.lineWidth=2.5;
  // bóng
  c.fillStyle='rgba(10,30,20,.28)';c.beginPath();c.ellipse(8*s,2,44*s,13*s,0,0,7);c.fill();
  const trunk=(h)=>{const g=c.createLinearGradient(-9*s,0,9*s,0);g.addColorStop(0,'#5a3a22');g.addColorStop(.6,'#8a5a32');g.addColorStop(1,'#6b4423');c.fillStyle=g;c.beginPath();c.moveTo(-9*s,0);c.quadraticCurveTo(-16*s,2,-18*s,4);c.lineTo(18*s,4);c.quadraticCurveTo(14*s,2,9*s,0);c.lineTo(7*s,-h);c.lineTo(-7*s,-h);c.closePath();c.fill();c.stroke();
