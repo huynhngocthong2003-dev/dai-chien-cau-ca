@@ -19,41 +19,43 @@ function slotRaw(i){try{return localStorage.getItem(slotKey(i))}catch(e){return 
 // ----- Bảng sao lưu -----
 const bkw=document.createElement('div');bkw.id='bkw';bkw.className='ly ov';bkw.hidden=true;document.querySelector('#title').parentNode.appendChild(bkw);
 let bkMsg='',bkOver=-1,bkCode='',bkSel=-1;
-function renderBk(){const inGame=typeof mode!=='undefined'&&mode!=='title'&&mode!=='create';const last=+localStorage.getItem(BK_LAST)||0;
- bkw.innerHTML=`<div class="panel setp bkp"><h2>Sao lưu dữ liệu</h2>
- <p>Dữ liệu chỉ nằm trong trình duyệt của máy này. Hãy <b>xuất mã</b> và cất ở nơi an toàn (Ghi chú, Zalo gửi chính mình, Drive...). Đổi máy chỉ cần nhập lại mã.${last?`<br><small>Lần sao lưu gần nhất: ${new Date(last).toLocaleString('vi-VN')}</small>`:'<br><small class="warn">Bạn chưa sao lưu lần nào.</small>'}</p>${bkMsg?`<p class="bkmsg">${bkMsg}</p>`:''}
- <h4>XUẤT MÃ</h4><div class="bks">${[...Array(SLOTS_N)].map((_,i)=>{const s=slotData(i);return`<div class="bkr ${bkSel===i?'on':''}"><div><b>Ô ${i+1}${s?' · '+esc(s.name):''}</b><small>${s?esc((s.job&&typeof JOBS!=='undefined'&&JOBS[s.job]?JOBS[s.job].n:CLASSES[s.cls].n))+' · Cấp '+s.lv:'Trống'}</small></div>
-  ${s?`<button class="sbtn" data-x="${i}">Lấy mã</button><button class="sbtn alt" data-f="${i}">Tải file</button>`:''}</div>`}).join('')}</div>
- ${bkCode?`<textarea class="bkt" readonly id="bkout">${esc(bkCode)}</textarea><div class="pgb2"><button class="sbtn" data-a="copy">Sao chép mã</button><small>${fmt(bkCode.length)} ký tự</small></div>`:''}
- <h4>NHẬP MÃ</h4>${inGame?'<p class="warn">Hãy "Lưu và về màn hình chính" trước khi nhập mã.</p>':`
- <textarea class="bkt" id="bkin" placeholder="Dán mã bắt đầu bằng HD2. hoặc HD1. vào đây"></textarea>
- <div class="pgb2"><label class="sbtn alt bkfile">Mở file sao lưu<input type="file" accept=".hdsave,.txt,text/plain" id="bkfile" hidden></label></div>
- <div class="bks">${[...Array(SLOTS_N)].map((_,i)=>{const s=slotData(i);return`<button class="sbtn ${s?'alt':''}" data-i="${i}">${bkOver===i?'Bấm lần nữa để ghi đè Ô '+(i+1):'Nhập vào Ô '+(i+1)+(s?' (đang có '+esc(s.name)+')':' (trống)')}</button>`}).join('')}</div>`}
-
- <div class="col" style="margin-top:10px"><button class="gbtn alt" data-a="close">Xong</button></div></div>`}
+function bkTA(){return document.getElementById('bkt')}
+function renderBk(){const inGame=typeof mode!=='undefined'&&mode!=='title'&&mode!=='create';const last=+localStorage.getItem(BK_LAST)||0;const keep=bkTA()?bkTA().value:'';
+ bkw.innerHTML=`<div class="panel bkp"><div class="bkh"><h2>Sao lưu dữ liệu</h2><small class="${last?'':'warn'}">${last?'Sao lưu gần nhất: '+new Date(last).toLocaleString('vi-VN'):'Chưa sao lưu lần nào'}</small></div>
+ <div class="bkc">${[...Array(SLOTS_N)].map((_,i)=>{const s=slotData(i);const J=s&&s.job&&typeof JOBS!=='undefined'?JOBS[s.job]:null;
+  return`<div class="bkcard ${bkSel===i?'on':''} ${s?'':'empty'}">${s?`<canvas width="96" height="96" data-bk="${i}"></canvas>`:'<div class="bkno">?</div>'}
+  <b>Ô ${i+1}${s?' · '+esc(s.name):''}</b><small>${s?esc(J?J.n:CLASSES[s.cls].n)+' · Cấp '+s.lv:'Trống'}</small>
+  <div class="bkbt">${s?`<button class="sbtn" data-x="${i}">Lấy mã</button><button class="sbtn alt" data-f="${i}">Tải file</button>`:''}</div>
+  <button class="sbtn ${s?'alt':''} bkin" data-i="${i}" ${inGame?'disabled title="Về màn hình chính để nhập"':''}>${bkOver===i?'Bấm lần nữa để ghi đè':'Nhập mã vào ô này'}</button></div>`}).join('')}</div>
+ <div class="bkio"><textarea id="bkt" placeholder="Bấm &quot;Lấy mã&quot; để xuất · hoặc dán mã HD2./HD1. vào đây rồi bấm &quot;Nhập mã vào ô này&quot;"></textarea>
+ <div class="bkside"><button class="sbtn" data-a="copy">Sao chép</button><label class="sbtn alt bkfile">Mở file<input type="file" accept=".hdsave,.txt,text/plain" id="bkfile" hidden></label></div></div>
+ <p class="bkmsg">${bkMsg||(inGame?'Đang trong trận: chỉ xuất được mã. Muốn nhập mã hãy về màn hình chính.':'Cất mã ở nơi an toàn (Ghi chú, Zalo gửi chính mình, Drive...). Đổi máy chỉ cần nhập lại.')}</p>
+ <button data-a="close" hidden></button></div>`;
+ const t=bkTA();if(t)t.value=bkCode||keep;
+ bkw.querySelectorAll('canvas[data-bk]').forEach(c=>{const s=slotData(+c.dataset.bk);try{drawPortrait(c.getContext('2d'),s.cls,96,0,s.sex,s.eq)}catch(e){}})}
 function openBk(){bkMsg='';bkOver=-1;bkCode='';bkSel=-1;try{if(typeof save==='function'&&typeof S!=='undefined'&&S&&mode!=='title')save()}catch(e){}renderBk();bkw.hidden=false;sfx('ui')}
 function markBk(){try{localStorage.setItem(BK_LAST,String(Date.now()))}catch(e){}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
- const a=document.getElementById('bkout');if(a){a.focus();a.select();try{if(document.execCommand('copy'))return true}catch(e){}}return false}
+ const a=bkTA();if(a){a.focus();a.select();try{if(document.execCommand('copy'))return true}catch(e){}}return false}
 bkw.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;sfx('ui');
  if(b.dataset.a==='close'){bkw.hidden=true;return}
- if(b.dataset.x!=null||b.dataset.f!=null){const i=+(b.dataset.x??b.dataset.f),raw=slotRaw(i);if(!raw)return;bkSel=i;
+ if(b.dataset.x!=null||b.dataset.f!=null){const i=+(b.dataset.x??b.dataset.f),raw=slotRaw(i);if(!raw)return;bkSel=i;bkOver=-1;
   bkCode=await bkEncode(raw);const s=JSON.parse(raw);
   if(b.dataset.f!=null){const name=('cong-hung-dong-o'+(i+1)+'-'+(s.name||'nv')+'-cap'+s.lv).replace(/[^\w\-]+/g,'_')+'.hdsave';
-   try{const url=URL.createObjectURL(new Blob([bkCode],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);markBk();bkMsg='✓ Đã tải file <b>'+esc(name)+'</b>. Nếu máy không tải được, hãy bấm "Sao chép mã".'}catch(err){bkMsg='Không tải được file trên máy này. Hãy dùng "Sao chép mã".'}}
-  else bkMsg='Mã của Ô '+(i+1)+' đã sẵn sàng bên dưới. Bấm "Sao chép mã" rồi cất ở nơi an toàn.';
+   try{const url=URL.createObjectURL(new Blob([bkCode],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);markBk();bkMsg='✓ Đã tải file <b>'+esc(name)+'</b>. Nếu máy không tải được, bấm "Sao chép".'}catch(err){bkMsg='<span class="warn">Không tải được file trên máy này. Hãy bấm "Sao chép".</span>'}}
+  else bkMsg='Mã của <b>Ô '+(i+1)+' · '+esc(s.name)+'</b> đã ở ô bên dưới. Bấm "Sao chép" rồi cất đi.';
   renderBk();return}
- if(b.dataset.a==='copy'){const ok=await copyText(bkCode);if(ok){markBk();bkMsg='✓ Đã sao chép mã. Hãy dán vào Ghi chú hoặc gửi cho chính mình.'}else bkMsg='Máy không cho tự sao chép. Hãy nhấn giữ vào ô mã → Chọn tất cả → Sao chép.';renderBk();
-  if(!ok){const a=document.getElementById('bkout');a&&a.select()}return}
- if(b.dataset.i!=null){const i=+b.dataset.i,code=(document.getElementById('bkin')||{}).value||'';
-  if(!code.trim()){bkMsg='<span class="warn">Hãy dán mã hoặc mở file sao lưu trước.</span>';renderBk();return}
-  if(slotRaw(i)&&bkOver!==i){bkOver=i;const keep=code;renderBk();document.getElementById('bkin').value=keep;return}
-  try{const json=await bkDecode(code);localStorage.setItem(slotKey(i),json);const s=JSON.parse(json);bkOver=-1;
-   bkMsg='✓ Đã khôi phục <b>'+esc(s.name)+'</b> (cấp '+s.lv+') vào Ô '+(i+1)+'. Vào "Chọn ô lưu" để chơi.';useSlot(i);try{showTitle()}catch(e){}sfx('ting')}
-  catch(err){bkMsg='<span class="warn">'+esc(err.message||'Mã không hợp lệ.')+'</span>';const keep=code;renderBk();document.getElementById('bkin').value=keep;return}
-  renderBk();return}});
+ if(b.dataset.a==='copy'){const v=(bkTA()||{}).value||'';if(!v.trim()){bkMsg='<span class="warn">Chưa có mã. Bấm "Lấy mã" ở một nhân vật trước.</span>';renderBk();return}
+  const ok=await copyText(v);if(ok){markBk();bkMsg='✓ Đã sao chép mã. Hãy dán vào Ghi chú hoặc gửi cho chính mình.'}else bkMsg='Máy không cho tự sao chép. Nhấn giữ vào ô mã → Chọn tất cả → Sao chép.';bkCode=v;renderBk();
+  if(!ok){const a=bkTA();a&&a.select()}return}
+ if(b.dataset.i!=null){const i=+b.dataset.i,code=(bkTA()||{}).value||'';bkCode='';
+  if(!code.trim()){bkMsg='<span class="warn">Hãy dán mã hoặc mở file sao lưu vào ô bên dưới trước.</span>';renderBk();return}
+  if(slotRaw(i)&&bkOver!==i){bkOver=i;bkMsg='<span class="warn">Ô '+(i+1)+' đang có nhân vật. Bấm lần nữa để ghi đè.</span>';renderBk();return}
+  try{const json=await bkDecode(code);localStorage.setItem(slotKey(i),json);const s=JSON.parse(json);bkOver=-1;bkSel=i;
+   bkMsg='✓ Đã khôi phục <b>'+esc(s.name)+'</b> (cấp '+s.lv+') vào Ô '+(i+1)+'.';useSlot(i);try{showTitle()}catch(e){}sfx('ting');renderBk();bkTA().value=''}
+  catch(err){bkMsg='<span class="warn">'+esc(err.message||'Mã không hợp lệ.')+'</span>';renderBk()}return}});
 bkw.addEventListener('change',e=>{if(e.target.id!=='bkfile')return;const f=e.target.files&&e.target.files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>{const t=document.getElementById('bkin');if(t)t.value=String(r.result).trim();bkMsg='Đã mở file <b>'+esc(f.name)+'</b>. Chọn ô để nhập vào.';const v=t&&t.value;renderBk();const t2=document.getElementById('bkin');if(t2)t2.value=v};r.readAsText(f)});
+ const r=new FileReader();r.onload=()=>{bkCode=String(r.result).trim();bkMsg='Đã mở file <b>'+esc(f.name)+'</b>. Chọn ô để nhập vào.';renderBk()};r.readAsText(f)});
 
 // nút vào bảng: màn hình chọn ô lưu + cài đặt
 const _renderSlotsB=renderSlots;
@@ -70,7 +72,16 @@ beginPlay=function(...a){const r=_beginPlayB(...a);try{const last=+localStorage.
 // xin trình duyệt giữ dữ liệu lâu dài (giảm nguy cơ tự xóa)
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 {const st=document.createElement('style');st.textContent=`#bkw{z-index:91}
-.bkp p{text-align:left}.bkp small{color:#9fb3c9}.bkp .warn{color:#ff9a8a}.bks{display:grid;gap:6px;margin:4px 0 8px}
-.bkr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:#ffffff0a;text-align:left}.bkr.on{box-shadow:inset 0 0 0 1px #ffb13d}
-.bkr b{display:block;color:#fff}.bkt{width:100%;min-height:72px;max-height:140px;resize:vertical;box-sizing:border-box;border-radius:10px;border:1px solid #5a6b8a;background:#0b1222;color:#cfe8ff;font:12px/1.35 ui-monospace,monospace;padding:8px;word-break:break-all}
-.pgb2{display:flex;gap:10px;align-items:center;margin:6px 0 8px}.bkfile{display:inline-flex;align-items:center}.bkmsg{background:#ffffff0d;border-radius:10px;padding:8px 10px;color:#e8f6ff}`;document.head.appendChild(st)}
+.bkp{width:min(860px,calc(100cqw - 20px));max-height:calc(100cqh - 16px);overflow:hidden!important;padding:12px 16px 10px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.bkh{display:flex;align-items:baseline;gap:12px;padding-right:44px}.bkh h2{font-size:22px!important;padding:0!important;margin:0!important}.bkh small{font-size:12px;color:#9fb3c9}.bkp .warn{color:#ff9a8a!important}
+.bkc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:0}
+.bkcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;border-radius:12px;background:#141b2c;border:1px solid #33405e;text-align:center;min-width:0}
+.bkcard.on{border-color:#ffb13d;box-shadow:0 0 0 1px #ffb13d inset}.bkcard.empty{opacity:.85}
+.bkcard canvas,.bkno{width:min(64px,13cqh);height:min(64px,13cqh);border-radius:50%;background:radial-gradient(circle at 50% 40%,#2a3a5a,#0b1222)}.bkno{display:grid;place-items:center;color:#5a6b8a;font:800 24px 'Baloo 2'}
+.bkcard b{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bkcard small{font-size:12px;color:#9fb3c9}
+.bkbt{display:flex;gap:6px;min-height:0}.bkcard .sbtn{min-height:30px;padding:3px 10px;font-size:13px}.bkcard .bkin{width:100%;margin-top:2px}
+.bkio{display:flex;gap:8px;align-items:stretch}.bkio textarea{flex:1;min-width:0;height:min(64px,14cqh);resize:none;box-sizing:border-box;border-radius:10px;border:1px solid #5a6b8a;background:#0b1222;color:#cfe8ff;font:11px/1.3 ui-monospace,monospace;padding:6px 8px;word-break:break-all}
+.bkside{display:flex;flex-direction:column;gap:6px}.bkside .sbtn{min-height:28px;padding:3px 12px;font-size:13px;display:grid;place-items:center}
+.bkmsg{margin:0!important;font-size:12px!important;color:#cfe0f0!important;text-align:left;min-height:16px}
+@container (max-height:340px){.bkcard{padding:5px}.bkcard small{display:none}.bkh small{display:none}}
+@container (max-width:560px){.bkc{grid-template-columns:1fr}.bkcard{flex-direction:row;flex-wrap:wrap;justify-content:space-between}}`;document.head.appendChild(st)}
