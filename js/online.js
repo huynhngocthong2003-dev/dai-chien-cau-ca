@@ -1,0 +1,178 @@
+// Chơi chung trực tuyến (Supabase Realtime, kênh broadcast công khai bằng khóa công khai):
+//  - Thấy nhau: mỗi vùng là một kênh; gửi vị trí/động tác khi CÓ người khác cùng vùng (đứng yên thì chỉ báo thưa).
+//  - Tổ đội tối đa 4 người: mời qua bảng 👥, khung máu đồng đội, chat nhanh soạn sẵn.
+//  - Đánh trùm chung: mỗi máy tự chạy trùm của mình nhưng MÁU TRÙM DÙNG CHUNG – sát thương của đồng đội cùng vùng
+//    được trừ vào trùm trên máy mình; trùm gục thì ai cũng nhận thưởng. Trùm thêm máu theo số đồng đội cùng vùng.
+const MP_CHAT=['Chào mọi người! 👋','Theo mình nhé!','Đợi mình chút','Đánh trùm thôi!','Cứu với! 🆘','Cảm ơn nhé! 🙏','Giỏi quá! 👍','Tạm biệt 👋'];
+const MP_MAXP=4,MP_SHOW=12;
+const MP={ch:null,key:'',ok:0,n:0,others:new Map(),party:null,pch:null,inv:null,sent:0,last:'',eqT:0,stT:0,bd:{},bdT:0,quiet:0};
+MP.pid=(()=>{let d=localStorage.getItem('hd_pid');if(!d){d=Math.random().toString(36).slice(2,10);try{localStorage.setItem('hd_pid',d)}catch(e){}}return d+Math.random().toString(36).slice(2,5)})();
+const mpOnline=()=>!!CL_CFG&&SET.online!==false;
+const mpReg=i=>(typeof CX_REG!=='undefined'&&CX_REG[i])||'Vùng '+(i+1);
+const mpNum=(v,a,b)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):a};
+const mpStr=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f<>]/g,'').slice(0,n);
+function mpWhere(){return typeof mode!=='undefined'&&['play','pause','sys'].includes(mode)&&S&&P&&G&&!G.inst&&!G.fade?'hd-map-'+REG.id:''}
+
+// ----- kênh theo vùng -----
+async function mpJoin(key){mpLeave();MP.key=key;if(!key)return;await clLoad();if(!sb||MP.key!==key)return;
+ const ch=sb.channel(key,{config:{broadcast:{self:false},presence:{key:MP.pid}}});MP.ch=ch;MP.ok=0;MP.n=0;
+ ch.on('broadcast',{event:'p'},({payload})=>mpRecv(payload));
+ ch.on('broadcast',{event:'hi'},()=>{MP.last='';mpSend(1)});
+ ch.on('broadcast',{event:'bye'},({payload})=>{payload&&MP.others.delete(payload.id);mpPanelR()});
+ ch.on('broadcast',{event:'q'},({payload})=>{const o=payload&&MP.others.get(payload.id);if(o&&MP_CHAT[payload.i]){o.chat=MP_CHAT[payload.i];o.chatT=performance.now()}});
+ ch.on('broadcast',{event:'inv'},({payload})=>{if(payload&&payload.to===MP.pid)mpGotInv(payload)});
+ ch.on('presence',{event:'sync'},()=>{MP.n=Math.max(0,Object.keys(ch.presenceState()).length-1);mpPanelR()});
+ ch.subscribe(st=>{if(st==='SUBSCRIBED'&&MP.ch===ch){MP.ok=1;ch.track({at:Date.now()}).catch(()=>{});ch.send({type:'broadcast',event:'hi',payload:{}}).catch(()=>{});MP.last='';mpSend(1);mpPanelR()}})}
+function mpLeave(){const ch=MP.ch;MP.ch=null;MP.ok=0;MP.n=0;MP.others.clear();if(ch){try{ch.send({type:'broadcast',event:'bye',payload:{id:MP.pid}})}catch(e){}try{sb.removeChannel(ch)}catch(e){}}MP.key=''}
+function mpState(full){const p=P,o={id:MP.pid,x:Math.round(p.x),y:Math.round(p.y),f:p.face>0?1:-1,m:p.mv?1:0,h:Math.round(100*Math.max(0,p.hp)/Math.max(1,D.hp))};
+ if(p.atk)o.a=[+(p.atk.t/p.atk.dur).toFixed(2),p.atk.step];if(p.cast)o.k=[+(p.cast.t/p.cast.dur).toFixed(2),p.cast.type];if(p.dead)o.d=1;
+ if(full){o.n=mpStr(S.name,16);o.c=S.cls;o.s=S.sex;o.l=S.lv;o.e=visEq();o.pt=MP.party?MP.party.id:''}return o}
+function mpSend(full){if(!MP.ch||!MP.ok||!P)return;const now=performance.now();
+ if(!MP.n&&!full){return}                                   // không có ai cùng vùng → không tốn tin nhắn
+ const o=mpState(full||now-MP.eqT>4000),k=JSON.stringify([o.x,o.y,o.f,o.m,o.a,o.k,o.d,o.h]);
+ const moving=k!==MP.last;if(!full&&!o.n&&!moving&&now-MP.sent<3000)return;if(!full&&now-MP.sent<(moving?240:3000))return;
+ if(o.n)MP.eqT=now;MP.last=k;MP.sent=now;MP.ch.send({type:'broadcast',event:'p',payload:o}).catch(()=>{})}
+function mpRecv(q){if(!q||typeof q.id!=='string'||q.id===MP.pid)return;let o=MP.others.get(q.id);const now=performance.now();
+ if(!o){if(!q.c)return;o={id:q.id,x:+q.x||0,y:+q.y||0,walk:0,seed:Math.random()*9};MP.others.set(q.id,o);mpPanelR()}
+ if(q.c&&CLASSES[q.c]){o.c=q.c;o.n=mpStr(q.n,16)||'?';o.s=q.s==='f'?'f':'m';o.l=mpNum(q.l,1,999)|0;o.pt=mpStr(q.pt,40);if(q.e&&typeof q.e==='object'){const e={};for(const s of SLOTS)if(typeof q.e[s]==='string')e[s]=q.e[s].slice(0,3);o.e=e}}
+ o.tx=mpNum(q.x,-500,20000);o.ty=mpNum(q.y,-500,3000);o.f=q.f<0?-1:1;o.m=!!q.m;o.h=mpNum(q.h,0,100);o.d=!!q.d;o.t=now;
+ if(Array.isArray(q.a)){const p0=mpNum(q.a[0],0,1),st=q.a[1]|0;if(!o.atk||o.atk.st!==st||p0<o.atk.p0)o.atk={st,p0,t0:now}}
+ if(Array.isArray(q.k)){const p0=mpNum(q.k[0],0,1);if(!o.cast||p0<o.cast.p0)o.cast={ty:mpStr(q.k[1],20),p0,t0:now}}
+ if(Math.abs(o.x-o.tx)>600){o.x=o.tx;o.y=o.ty}}
+
+// ----- vẽ người chơi khác (chen vào danh sách vẽ theo chiều sâu qua G.wild) -----
+let mpLastR=performance.now();
+function mpStep(){const now=performance.now(),dt=Math.min(.1,(now-mpLastR)/1000);mpLastR=now;
+ for(const [id,o] of MP.others){if(now-o.t>9000){MP.others.delete(id);mpPanelR();continue}
+  const k=Math.min(1,dt*9);const ox=o.x;o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;const mv=o.m||Math.abs(o.x-ox)>.6;if(mv)o.walk+=dt;o.mvv=mv}}
+function mpDraw(c,o){const now=performance.now();if(!o.c)return;
+ const fr={x:o.x,y:o.y,face:o.f,t:G.t+o.seed,walk:o.walk,mv:o.mvv,fem:o.s==='f',eq:o.e};
+ if(o.atk){const p=o.atk.p0+(now-o.atk.t0)/330;if(p<1)fr.atk={p,step:o.atk.st};else o.atk=null}
+ if(o.cast){const p=o.cast.p0+(now-o.cast.t0)/500;if(p<1)fr.cast={p,type:o.cast.ty};else o.cast=null}
+ if(o.d){fr.dead=1;fr.alpha=.45}
+ c.save();c.fillStyle='rgba(20,20,40,.22)';c.beginPath();c.ellipse(o.x,o.y,18,5.4,0,0,7);c.fill();c.restore();
+ c.save();try{drawChar(c,o.c,fr)}catch(e){}c.restore();
+ const mate=MP.party&&o.pt===MP.party.id,ty=o.y-118;
+ c.save();c.textAlign='center';c.font="800 13px 'Be Vietnam Pro',sans-serif";c.lineWidth=3;c.strokeStyle='rgba(10,6,18,.85)';
+ const lab=(mate?'⚑ ':'')+o.n+'  Lv'+o.l;c.strokeText(lab,o.x,ty);c.fillStyle=mate?'#8fe3a8':'#e8e2ff';c.fillText(lab,o.x,ty);
+ if(mate){c.fillStyle='rgba(10,6,18,.8)';c.fillRect(o.x-24,ty+5,48,5);c.fillStyle=o.h>35?'#5fe37a':'#ff5a5a';c.fillRect(o.x-24,ty+5,48*o.h/100,5)}
+ if(o.chat&&now-o.chatT<4500){c.font="700 13px 'Be Vietnam Pro',sans-serif";const w=c.measureText(o.chat).width+16,by=ty-34;c.globalAlpha=Math.min(1,(4500-(now-o.chatT))/400);
+  c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.roundRect?c.roundRect(o.x-w/2,by,w,24,10):c.rect(o.x-w/2,by,w,24);c.fill();c.beginPath();c.moveTo(o.x-5,by+24);c.lineTo(o.x+5,by+24);c.lineTo(o.x,by+30);c.fill();
+  c.fillStyle='#2a1838';c.fillText(o.chat,o.x,by+17)}
+ c.restore()}
+const _drawWildMP=drawWild;drawWild=function(c,m){if(m&&m.rp){mpDraw(c,m.rp);return}return _drawWildMP(c,m)};
+const _renderMP=render;
+render=function(){if(!G||!MP.others.size||!P)return _renderMP();mpStep();G.wild=G.wild||[];
+ const L=[...MP.others.values()].filter(o=>o.c).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,MP_SHOW).map(o=>({rp:o,x:o.x,y:o.y}));
+ const n0=G.wild.length;G.wild.push(...L);try{return _renderMP()}finally{G.wild.splice(n0,L.length)}};
+
+// ----- tổ đội -----
+function mpPartyJoin(id,lead){mpPartyLeave(1);const P0={id,lead,mem:{},jt:Date.now()};MP.party=P0;try{sessionStorage.setItem('hd_party',id)}catch(e){}
+ clLoad().then(()=>{if(!sb||MP.party!==P0)return;const ch=sb.channel('hd-pt-'+id,{config:{broadcast:{self:false}}});MP.pch=ch;
+  ch.on('broadcast',{event:'st'},({payload})=>mpPst(payload));
+  ch.on('broadcast',{event:'bye'},({payload})=>{if(payload&&MP.party&&MP.party.mem[payload.id]){const n=MP.party.mem[payload.id].n;delete MP.party.mem[payload.id];ui.sys('<b>Tổ đội</b>',esc(n)+' đã rời tổ.');mpPanelR();mpHud()}});
+  ch.on('broadcast',{event:'bd'},({payload})=>mpBossDmg(payload));
+  ch.on('broadcast',{event:'q'},({payload})=>{const m=payload&&MP.party&&MP.party.mem[payload.id];if(m&&MP_CHAT[payload.i]&&m.r!==REG.id)ui.sys('<b>Tổ · '+esc(m.n)+'</b>',esc(MP_CHAT[payload.i]))});
+  ch.subscribe(st=>{if(st==='SUBSCRIBED'){MP.stT=0;mpPstSend()}})});mpPanelR();mpHud()}
+function mpPartyLeave(silent){const ch=MP.pch;MP.pch=null;if(ch){try{ch.send({type:'broadcast',event:'bye',payload:{id:MP.pid}})}catch(e){}try{sb.removeChannel(ch)}catch(e){}}
+ const had=MP.party;MP.party=null;try{sessionStorage.removeItem('hd_party')}catch(e){}if(had&&!silent)ui.sys('<b>Tổ đội</b>','Bạn đã rời tổ.');MP.last='';mpSend(1);mpPanelR();mpHud()}
+function mpPstSend(){if(!MP.pch||!S||!P||!D)return;MP.pch.send({type:'broadcast',event:'st',payload:{id:MP.pid,n:mpStr(S.name,16),c:S.cls,l:S.lv,h:Math.round(100*Math.max(0,P.hp)/Math.max(1,D.hp)),r:REG.id,jt:MP.party.jt,inst:G&&G.inst?1:0}}).catch(()=>{})}
+function mpPst(q){if(!q||!MP.party||typeof q.id!=='string'||q.id===MP.pid)return;const M=MP.party.mem,isNew=!M[q.id];
+ M[q.id]={n:mpStr(q.n,16)||'?',c:CLASSES[q.c]?q.c:'knight',l:mpNum(q.l,1,999)|0,h:mpNum(q.h,0,100),r:mpNum(q.r,0,99)|0,jt:+q.jt||0,inst:!!q.inst,t:Date.now()};
+ if(isNew){ui.sys('<b>Tổ đội</b>',esc(M[q.id].n)+' đã vào tổ.');MP.stT=0;mpPstSend()}
+ // quá 4 người: người vào sau cùng tự rời
+ const all=[[MP.pid,MP.party.jt],...Object.entries(M).map(([k,v])=>[k,v.jt])].sort((a,b)=>a[1]-b[1]||(a[0]<b[0]?-1:1));
+ if(all.length>MP_MAXP&&all.slice(MP_MAXP).some(a=>a[0]===MP.pid)){mpPartyLeave(1);ui.sys('<b>Tổ đội</b>','Tổ đã đủ '+MP_MAXP+' người.');return}
+ mpPanelR();mpHud()}
+const mpMates=()=>MP.party?Object.values(MP.party.mem).filter(m=>Date.now()-m.t<12000):[];
+const mpMatesHere=()=>mpMates().filter(m=>m.r===REG.id&&!m.inst);
+function mpInvite(id){const o=MP.others.get(id);if(!o||!MP.ch)return;if(!MP.party)mpPartyJoin(MP.pid+Date.now().toString(36),MP.pid);
+ if(Object.keys(MP.party.mem).length+1>=MP_MAXP){callout('Tổ đã đủ người','#ff9a9a');return}
+ MP.ch.send({type:'broadcast',event:'inv',payload:{to:id,from:MP.pid,n:mpStr(S.name,16),pt:MP.party.id,lead:MP.party.lead}}).catch(()=>{});o.invT=Date.now();callout('Đã mời '+o.n,'#8fe3a8');mpPanelR()}
+function mpGotInv(q){if(!q.pt||(MP.party&&MP.party.id===q.pt))return;MP.inv={pt:mpStr(q.pt,40),n:mpStr(q.n,16),lead:mpStr(q.lead,40),t:Date.now()};sfx('ting');mpInvR()}
+function mpInvR(){let el=$('#mpinv');if(!el){el=document.createElement('div');el.id='mpinv';el.className='pe';document.getElementById('hud').appendChild(el)}
+ const I=MP.inv;if(!I||Date.now()-I.t>20000){el.hidden=true;el._k='';MP.inv=null;return}el.hidden=false;const k=I.pt+I.t+!!MP.party;if(el._k===k)return;el._k=k;
+ el.innerHTML=`<span>👥 <b>${esc(I.n)}</b> mời bạn vào tổ đội${MP.party?' (sẽ rời tổ hiện tại)':''}</span><button class="sbtn" data-mi="y">Vào tổ</button><button class="sbtn alt" data-mi="n">Từ chối</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#mpinv [data-mi]');if(!b)return;sfx('ui');const I=MP.inv;MP.inv=null;if(b.dataset.mi==='y'&&I)mpPartyJoin(I.pt,I.lead);mpInvR()});
+
+// ----- trùm chung máu -----
+const _dmgFoeMP=dmgFoe;
+dmgFoe=function(f,mul,o){const a=_dmgFoeMP(f,mul,o);if(a>0&&MP.pch&&f&&FOES[f.type]&&FOES[f.type].boss&&!G.inst&&mpMatesHere().length)MP.bd[f.type]=(MP.bd[f.type]||0)+a;return a};
+function mpBdFlush(){if(!MP.pch)return;for(const t in MP.bd){const a=MP.bd[t];if(a>0)MP.pch.send({type:'broadcast',event:'bd',payload:{id:MP.pid,r:REG.id,t,a:Math.round(a)}}).catch(()=>{})}MP.bd={}}
+function mpBossDmg(q){if(!q||!G||G.inst||mode==='title'||q.r!==REG.id||!FOES[q.t]||!FOES[q.t].boss)return;const f=G.foes.find(g=>g.type===q.t&&!g.dead);if(!f)return;
+ const a=mpNum(q.a,0,5e7);if(!a)return;mpScaleBoss(f);f.hp-=a;f.flash=Math.max(f.flash||0,.05);const m=MP.party&&MP.party.mem[q.id];
+ num(f.x+rand(-30,30),f.y-(150+rand(0,30)),a,'dot');if(m&&Math.random()<.15)callout(m.n,'#8fe3a8',f.x+rand(-60,60),f.y-200);
+ if(f.hp<=0&&!f.dead){f.hp=0;killFoe(f)}}
+// trùm thêm máu theo số đồng đội cùng vùng khi bắt đầu trận
+const _startBossMP=startBoss;
+function mpScaleBoss(f){if(f.mpS)return;f.mpS=1;const n=mpMatesHere().length;if(n>0){const k=1+.6*n;f.max=Math.round(f.max*k);f.hp=Math.round(f.hp*k);callout('Tổ đội '+(n+1)+' người · trùm mạnh hơn','#8fe3a8',f.x,f.y-230)}}
+startBoss=function(f){const was=f&&f.mode;_startBossMP(f);if(was==='idle'&&f.mode!=='idle')mpScaleBoss(f)};
+// đi cùng đồng đội trong vùng: +10% kinh nghiệm
+const _gainXPMP=gainXP;gainXP=function(n){return _gainXPMP(n*(mpMatesHere().length?1.1:1))};
+
+// ----- HUD tổ đội + nút 👥 -----
+function mpHud(){let el=$('#mpparty');if(!el){el=document.createElement('div');el.id='mpparty';document.getElementById('hud').appendChild(el)}
+ const M=MP.party?Object.entries(MP.party.mem):[];if(!M.length){el.hidden=true;return}el.hidden=false;
+ el.innerHTML=M.map(([k,m])=>{const off=Date.now()-m.t>12000,here=m.r===REG.id&&!m.inst;return`<div class="mpm ${off?'off':''}"><b>${esc(m.n)}</b><small>Lv${m.l} · ${off?'mất kết nối':m.inst?'đang thử thách':here?'cùng vùng':esc(mpReg(m.r))}</small><i style="width:${off?0:m.h}%" class="${m.h<35?'lo':''}"></i></div>`}).join('')}
+const mpb=document.createElement('div');mpb.id='mpbtn';mpb.className='pe';mpb.title='Người chơi / Tổ đội (P)';mpb.innerHTML='👥<b></b>';document.getElementById('hud').appendChild(mpb);
+mpb.addEventListener('click',()=>{sfx('ui');mpOpen()});
+function mpBtnPos(){const tm=document.querySelector('#t-sys'),mini=$('#mini'),anchor=tm&&tm.offsetParent?tm:mini;if(!anchor||!anchor.offsetParent)return;
+ const r=anchor.getBoundingClientRect(),h=$('#hud').getBoundingClientRect(),w=mpb.offsetWidth||40;mpb.style.left=(r.left-h.left-w-8)+'px';mpb.style.top=(r.top-h.top+(anchor===mini?0:(r.height-mpb.offsetHeight)/2))+'px';
+ const pf=$('#pf'),pp=$('#mpparty');if(pf&&pp&&!pp.hidden){const q=pf.getBoundingClientRect();pp.style.left=(q.right-h.left+10)+'px';pp.style.top=(q.top-h.top+4)+'px';pp.style.width=Math.max(90,parseFloat(mpb.style.left)-(q.right-h.left)-24)+'px'}
+ const n=MP.n,b=mpb.querySelector('b');b.textContent=n?String(n):'';b.hidden=!n;mpb.classList.toggle('pt',!!MP.party);mpb.classList.toggle('off',!mpOnline())}
+
+// ----- bảng 👥 -----
+const mpw=document.createElement('div');mpw.id='mpw';mpw.className='ly ov';mpw.hidden=true;document.querySelector('#title').parentNode.appendChild(mpw);
+function mpPanel(){const on=mpOnline(),here=MP.ok;const list=[...MP.others.values()].filter(o=>o.c).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));
+ const M=MP.party?Object.entries(MP.party.mem):[];const full=MP.party&&M.length+1>=MP_MAXP;
+ mpw.innerHTML=`<div class="panel mpp"><div class="bkh"><h2>👥 Chơi chung</h2><small>${!CL_CFG?'Bản game này chưa gắn máy chủ':!on?'Đang tắt trực tuyến':G&&G.inst?'Đang trong Thử Thách (chơi riêng)':here?esc(mpReg(REG.id))+' · '+(MP.n?MP.n+' người chơi khác':'chưa có ai khác'):'Đang kết nối…'}</small></div>
+ <div class="mp-cols"><div class="mp-col"><h4>NGƯỜI CHƠI CÙNG VÙNG</h4><div class="mp-l">${!on?'<p class="dim">Bật "Chơi trực tuyến" ở dưới để thấy người khác.</p>':list.length?list.map(o=>{const mate=MP.party&&o.pt===MP.party.id;
+  return`<div class="mp-r"><span><b>${esc(o.n)}</b><small>${esc(CLASSES[o.c]?CLASSES[o.c].n:'')} · Lv${o.l}${o.pt&&!mate?' · đã có tổ':''}</small></span>${mate?'<em>Đồng đội</em>':`<button class="sbtn" data-mp="inv" data-id="${esc(o.id)}" ${full||(o.invT&&Date.now()-o.invT<8000)?'disabled':''}>${o.invT&&Date.now()-o.invT<8000?'Đã mời':'Mời tổ đội'}</button>`}</div>`}).join(''):'<p class="dim">Chưa thấy ai trong vùng này. Rủ bạn bè vào cùng vùng nhé!</p>'}</div></div>
+ <div class="mp-col"><h4>TỔ ĐỘI ${MP.party?'('+(M.length+1)+'/'+MP_MAXP+')':''}</h4><div class="mp-l">${MP.party?`<div class="mp-r me"><span><b>${esc(S.name)} (bạn)</b><small>Lv${S.lv} · ${esc(mpReg(REG.id))}</small></span></div>`+M.map(([k,m])=>`<div class="mp-r"><span><b>${esc(m.n)}</b><small>Lv${m.l} · ${Date.now()-m.t>12000?'mất kết nối':esc(mpReg(m.r))}</small></span></div>`).join(''):'<p class="dim">Chưa có tổ. Bấm "Mời tổ đội" bên cạnh một người chơi.<br>Cùng vùng với đồng đội: <b>+10% kinh nghiệm</b> và <b>máu trùm dùng chung</b> – ai đánh cũng trừ, trùm gục thì cả tổ nhận thưởng.</p>'}</div>
+  ${MP.party?'<button class="sbtn alt" data-mp="leave">Rời tổ</button>':''}</div></div>
+ <h4>CHAT NHANH</h4><div class="mp-chat">${MP_CHAT.map((t,i)=>`<button class="sbtn alt" data-mp="q" data-i="${i}" ${!here?'disabled':''}>${t}</button>`).join('')}</div>
+ <label class="acc-auto"><input type="checkbox" id="mpon" ${on?'checked':''} ${CL_CFG?'':'disabled'}> Chơi trực tuyến (thấy người chơi khác)</label>
+ <button data-a="close" hidden></button></div>`}
+let mpPT=0;function mpPanelR(){if(mpw.hidden||mpPT)return;mpPT=setTimeout(()=>{mpPT=0;if(!mpw.hidden)mpPanel()},150)}
+function mpOpen(){if(typeof mode!=='undefined'&&mode==='title')return;mpPanel();mpw.hidden=false}
+mpw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;sfx('ui');if(b.dataset.a==='close'){mpw.hidden=true;return}
+ const a=b.dataset.mp;if(a==='inv')mpInvite(b.dataset.id);else if(a==='leave')mpPartyLeave();
+ else if(a==='q'){const i=+b.dataset.i;if(MP.ch)MP.ch.send({type:'broadcast',event:'q',payload:{id:MP.pid,i}}).catch(()=>{});if(MP.pch)MP.pch.send({type:'broadcast',event:'q',payload:{id:MP.pid,i}}).catch(()=>{});callout(MP_CHAT[i],'#ffffff');mpw.hidden=true}
+ mpPanelR()});
+mpw.addEventListener('change',e=>{if(e.target.id==='mpon'){SET.online=e.target.checked;saveSet();if(!SET.online){mpLeave();mpPartyLeave(1)}mpPanel()}});
+if(typeof XMAP!=='undefined')XMAP.mpw='[data-a=close]';
+addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat&&typeof mode!=='undefined'&&mode==='play'&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){if(mpw.hidden)mpOpen();else mpw.hidden=true}});
+
+// ----- vòng lặp mạng -----
+setInterval(()=>{const want=mpOnline()?mpWhere():'';
+ if(want!==MP.key&&!(want===''&&MP.key&&typeof mode!=='undefined'&&mode!=='title'&&G&&G.fade)){if(want)mpJoin(want);else mpLeave()}
+ if(MP.ok)mpSend(0);
+ const now=Date.now();if(MP.pch&&now-MP.stT>2500){MP.stT=now;mpPstSend();mpHud()}
+ if(now-MP.bdT>250){MP.bdT=now;mpBdFlush()}
+ if(MP.inv)mpInvR();mpBtnPos();
+ if(typeof mode!=='undefined'&&mode==='title'&&MP.party&&!mpOnline())mpPartyLeave(1);
+},120);
+addEventListener('pagehide',()=>{mpLeave();if(MP.pch)try{MP.pch.send({type:'broadcast',event:'bye',payload:{id:MP.pid}})}catch(e){}});
+// tải lại trang trong lúc đang có tổ → vào lại tổ cũ
+{const id=(()=>{try{return sessionStorage.getItem('hd_party')}catch(e){return null}})();if(id&&CL_CFG){const _bp=beginPlay;let done=0;beginPlay=function(...a){const r=_bp(...a);if(!done&&mpOnline()){done=1;mpPartyJoin(id,'')}return r}}}
+{const st=document.createElement('style');st.textContent=`#mpw{z-index:94}
+#mpbtn{position:absolute;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#0b0710b8;border:1px solid #ffd16655;cursor:pointer;z-index:6;backdrop-filter:blur(3px)}
+#mpbtn:hover{border-color:#ffd166}#mpbtn.pt{border-color:#8fe3a8}#mpbtn.off{opacity:.55}
+#mpbtn b{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#4fd27a;color:#0b1a10;font:800 11px/18px 'Be Vietnam Pro';text-align:center;padding:0 4px}
+#mpparty{position:absolute;display:flex;gap:6px;z-index:4;pointer-events:none}
+.mpm{position:relative;flex:0 1 150px;min-width:84px;padding:4px 8px 7px;border-radius:9px;background:#0b0710c0;border:1px solid #8fe3a855;overflow:hidden}
+.mpm b{display:block;font:800 12px 'Be Vietnam Pro';color:#d9ffe5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpm small{display:block;font:600 10px 'Be Vietnam Pro';color:#9fb3c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpm i{position:absolute;left:0;bottom:0;height:3px;background:#5fe37a}.mpm i.lo{background:#ff5a5a}.mpm.off{opacity:.55}
+#mpinv{position:absolute;left:50%;top:calc(9*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#140c22ee;border:1px solid #8fe3a8;z-index:20;font:600 14px 'Be Vietnam Pro';color:#fff;box-shadow:0 8px 24px #0008}
+#mpinv .sbtn{min-height:30px;padding:3px 12px;font-size:13px}
+.mpp{width:min(760px,calc(100cqw - 20px));max-height:calc(100cqh - 16px);overflow:hidden!important;padding:12px 16px 10px;text-align:left;display:flex;flex-direction:column;gap:7px}
+.mpp h4{margin:0!important;font-size:12px!important;letter-spacing:.12em;color:#ffd27a!important}
+.mp-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;min-height:0}.mp-col{display:flex;flex-direction:column;gap:5px;min-height:0}.mp-col>.sbtn{align-self:flex-start;min-height:28px;padding:2px 12px;font-size:12px}
+.mp-l{display:flex;flex-direction:column;gap:4px;max-height:min(200px,calc(100cqh - 230px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffb13d55 transparent;padding-right:3px}
+.mp-r{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:10px;background:#141b2c;border:1px solid #2a3550}.mp-r.me{border-color:#8fe3a866}
+.mp-r span{flex:1;min-width:0;display:flex;flex-direction:column}.mp-r b{font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-r small{font-size:11px;color:#9fb3c9}
+.mp-r .sbtn{min-height:28px;padding:2px 10px;font-size:12px;white-space:nowrap}.mp-r em{font-style:normal;font-size:12px;color:#8fe3a8}
+.mpp .dim{font-size:12px!important;color:#8ea0b8!important;margin:4px 0!important;line-height:1.45}
+.mp-chat{display:flex;flex-wrap:wrap;gap:5px}.mp-chat .sbtn{min-height:28px;padding:2px 10px;font-size:12px}
+@container (max-height:420px){.mpp{gap:4px;padding:8px 12px 6px}.mpp .bkh small{font-size:11px}.mp-l{max-height:calc(100cqh - 205px)}.mp-chat .sbtn{min-height:24px;font-size:11px;padding:1px 8px}}
+@container (max-width:600px){.mp-cols{grid-template-columns:1fr}}`;document.head.appendChild(st)}
