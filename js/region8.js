@@ -77,7 +77,7 @@ function drawProp8(c,p,t,night){switch(p.t){
  case 'skyruin':drawSkyRuin(c,p.x,p.y,p.s,p.v);return 1;
  case 'cloudbank':drawCloudBank(c,p.x,p.y,p.s,t,p.v);return 1;
  case 'halofrag':drawHaloFrag(c,p.x,p.y,p.s,t,p.v);return 1;
- case 'gate8':drawSkyGate(c,p.x,p.y,t,!!S.boss8);return 1}return 0}
+ case 'gate8':drawSkyGate(c,p.x,p.y,t,!!S.boss8);return 1}return drawProp9(c,p,t,night)}
 
 function puff(c,x,y,r,col,ol){c.fillStyle=col;if(ol){c.strokeStyle=ol;c.lineWidth=2.5}c.beginPath();c.arc(x,y,r,0,7);c.fill();if(ol)c.stroke()}
 function cloudShape(c,x,y,s,v,cols){const bl=[[-40,0,26],[-14,-14,32],[18,-10,30],[42,2,22],[0,6,28]];

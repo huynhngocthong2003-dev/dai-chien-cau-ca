@@ -3,7 +3,7 @@
 // Mọi ảnh trong thư mục assets/ được vẽ bằng Canva.
 // Muốn thay ảnh: giữ nguyên tên file, thay nội dung là xong.
 const IMG={};
-const ASSETS=['bg_village','bg_field','bg_arena','bg_city','bg_ash','bg_lava','bg_snowtown','bg_tundra','bg_icepeak','bg_startown','bg_starfield','bg_crater','bg_sanctum','bg_twilight','bg_throne','bg_coralcity','bg_reef','bg_abyss','bg_rootvillage','bg_mushwood','bg_rootheart','bg_cloudcity','bg_skyisles','bg_skypeak','bg_title','tex_grass','tex_dirt','tex_stone','boss_boar',
+const ASSETS=['bg_village','bg_field','bg_arena','bg_city','bg_ash','bg_lava','bg_snowtown','bg_tundra','bg_icepeak','bg_startown','bg_starfield','bg_crater','bg_sanctum','bg_twilight','bg_throne','bg_coralcity','bg_reef','bg_abyss','bg_rootvillage','bg_mushwood','bg_rootheart','bg_cloudcity','bg_skyisles','bg_skypeak','bg_oasis','bg_timedesert','bg_clocktower','bg_voidcamp','bg_voidedge','bg_gateheart','bg_title','tex_grass','tex_dirt','tex_stone','boss_boar',
  'fx_slash','fx_fire','fx_frost','fx_circle','fx_holy','fx_meteor','fx_hit','fx_poison','fx_whirl','fx_wings',
  ...['knight','archer','barb','rogue','mage','cleric'].flatMap(c=>['m','f'].flatMap(s=>['p_'+c+'_'+s,'b_'+c+'_'+s])),
  ...['elder','merchant','smith','kid'].flatMap(n=>['p_npc_'+n,'b_npc_'+n])];
