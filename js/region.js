@@ -56,7 +56,7 @@ const R1={id:1,vend:1700,arena:[5900,6620],gate:6790,bossX:6400,boss:'salam',bk:
  gc:['#5a4e48','#7a6a60','#4a3a34','#a89888'],fl:['#ff7a2a','#ffb02a','#ff4a1a','#ffd27a']};
 const REGIONS=[R0,R1];R0.leaf=['#7cc95a','#f2c14e'];R1.leaf=['#c8c0b8','#c8c0b8','#ff8a3a'];let REG=R0;
 const bossDone=()=>!!S[REG.bk];
-function rankOf(){return S.boss5?'S':S.boss4?'A':S.boss3?'B':S.boss2?'C':S.q>MAINQ.findIndex(q=>q.id==='city')?'D':'E'}
+function rankOf(){return S.boss6?'SS':S.boss5?'S':S.boss4?'A':S.boss3?'B':S.boss2?'C':S.q>MAINQ.findIndex(q=>q.id==='city')?'D':'E'}
 let PAT0=null,PAT1=null,PAT2=null;
 function setRegion(i){REG=REGIONS[i]||R0;VEND=REG.vend;ARENA=REG.arena;GATE_X=REG.gate;BOSS_X=REG.bossX;SPAWNS=REG.spawns;NPCS=REG.npcs;CHESTS=REG.chests;WELL=REG.well;STONE=REG.stone;
  if(PAT){if(!PAT0)PAT0={...PAT};if(REG.id===1){if(!PAT1)PAT1=mkPat1();Object.assign(PAT,PAT1)}else if(REG.id===2){if(!PAT2)PAT2=mkPat2();Object.assign(PAT,PAT2)}else if(REG.mkPat){REG._pat=REG._pat||REG.mkPat();Object.assign(PAT,REG._pat)}else Object.assign(PAT,PAT0)}
@@ -194,11 +194,13 @@ function arrive(fr,to){if(to===1&&MAINQ[S.q]&&MAINQ[S.q].id==='gate'){questProg(
   later(1.4,()=>{ui.sys('<b>Đài Tinh Lạc</b>','Nơi các nhà chiêm tinh dõi theo những ngôi sao rơi. Hãy gặp Nhà Chiêm Tinh Lam.','quest');say('Bầu trời ở đây gần đến mức có thể chạm vào sao.','sys')})}
  if(to===4&&MAINQ[S.q]&&MAINQ[S.q].id==='gate4'){questProg('gate4',1);S.gate4=1;save();
   later(1.4,()=>{ui.sys('<b>Thánh Đường Bình Minh</b>','Nơi giọng nói của Hệ Thống vang lên rõ nhất. Hãy gặp Nữ Tư Tế Hạ.','quest');say('Ngươi đã tới. Ta là Hừng Đông.','sys')})}
+ if(to===5&&MAINQ[S.q]&&MAINQ[S.q].id==='gate5'){questProg('gate5',1);S.gate5=1;save();
+  later(1.4,()=>{ui.sys('<b>Hải Thành San Hô</b>','Thành phố trong bong bóng khí dưới đáy biển. Hãy gặp Công Chúa Ngọc Trai.','quest');say('Nửa kia của bầu trời... đã rơi xuống biển.','sys')})}
  if(to===0)later(.8,()=>ui.sys('<b>Làng Sương Mai</b>','Muốn trở lại Thiên Môn, đứng vào vòng dịch chuyển ở cổng làng và bấm E.','sys'))}
 function drawFade(c){const F=G.fade;if(!F)return;const a=F.t<.5?F.t/.5:Math.max(0,1-(F.t-.5)/.55);c.fillStyle=`rgba(255,246,225,${a})`;c.fillRect(0,0,W,H)}
 
 // ----- Cổng dịch chuyển giữa hai vùng -----
-const PORTALS=[{x:1250,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>!!S.gate},{x:190,y:500,to:0,tx:1150,ty:470,n:'Làng Sương Mai',ok:()=>1},{x:190,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>1},{x:190,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>1},{x:190,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>1}];
+const PORTALS=[{x:1250,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>!!S.gate},{x:190,y:500,to:0,tx:1150,ty:470,n:'Làng Sương Mai',ok:()=>1},...[2,3,4,5,6,7].map(()=>({x:190,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>1}))];
 function portalU(){G.portal=null;const pt=PORTALS[REG.id];if(!pt||!pt.ok()||G.near||G.chest||P.dead||G.fade)return;if(Dd(P,pt)<70){G.portal=pt;if(tap('talk'))travel(pt.to,pt.tx,pt.ty)}}
 function captainTalk(q){const L={
  city:['Ngươi là kẻ đã hạ Lợn Rừng Gai Sắt ở Sương Mai? Ta là Hạc, thống lĩnh Hội Thợ Săn Thiên Môn.','Hệ Thống đã ghi tên ngươi. Từ hôm nay ngươi là thợ săn Hạng D.','Phía đông thành là Rừng Tro Tàn. Lửa dưới lòng đất đang thức dậy, kéo theo đủ thứ quái vật.','Dọn đường giúp ta. Bắt đầu với lũ Nhện Tro ở bìa rừng.'],
@@ -209,5 +211,5 @@ function captainTalk(q){const L={
  boss2:['Cuối rừng là Hồ Dung Nham. Kỳ Nhông Dung Nham nằm dưới đó, canh Cổng Hắc Diệu.','Nó phun lửa thành một hàng thẳng. Thấy hàng vòng đỏ trước mặt nó thì chạy chéo ra.'],
  gate2:['Cổng Hắc Diệu đã mở. Ngươi xứng với Hạng C rồi đấy.']}[q]||['Thiên Môn luôn cần những thợ săn như ngươi.'];
  return{lines:L,end:()=>{if(q==='city'){questProg('city',1);later(.8,()=>{ui.sys('<b>Thăng hạng!</b> Thợ săn Hạng D','Hội Thợ Săn Thiên Môn đã ghi danh bạn.','title');sfx('lvl')})}}}}
-function porterTalk(){const D=[[0,'Làng Sương Mai',1150,470,1],[1,'Thành Thiên Môn',320,470,1],[2,'Trấn Tuyết Ẩn',320,470,S.gate2],[3,'Đài Tinh Lạc',320,470,S.gate3],[4,'Thánh Đường Bình Minh',320,470,S.gate4]].filter(d=>d[4]&&d[0]!==REG.id);
+function porterTalk(){const D=[[0,'Làng Sương Mai',1150,470,1],[1,'Thành Thiên Môn',320,470,1],[2,'Trấn Tuyết Ẩn',320,470,S.gate2],[3,'Đài Tinh Lạc',320,470,S.gate3],[4,'Thánh Đường Bình Minh',320,470,S.gate4],[5,'Hải Thành San Hô',320,470,S.gate5]].filter(d=>d[4]&&d[0]!==REG.id);
  return{lines:['Ta giữ cổng dịch chuyển. Ngươi muốn tới đâu?'],choices:[...D.map(d=>({t:'Đi '+d[1],fn:()=>{closeDialog();travel(d[0],d[2],d[3])}})),{t:'Ở lại đây',fn:()=>closeDialog()}]}}

@@ -80,7 +80,7 @@ function drawProp5(c,p,t,night){switch(p.t){
  case 'blossom':drawBlossom(c,p.x,p.y,p.s,t,p.v);return 1;
  case 'mist':drawMist(c,p.x,p.y,p.s,t,p.v);return 1;
  case 'nspire':drawNightSpire(c,p.x,p.y,p.s,t,p.v);return 1;
- case 'gate5':drawSunGate(c,p.x,p.y,t,!!S.boss5);return 1}return 0}
+ case 'gate5':drawSunGate(c,p.x,p.y,t,!!S.boss5);return 1}return drawProp6(c,p,t,night)}
 function drawShrine(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=OL;c.lineWidth=2.5;c.lineJoin='round';
  c.fillStyle='#f4f0e6';for(const px of [-70,-30,30,70]){c.fillRect(px-8,-110,16,110);c.strokeRect(px-8,-110,16,110)}
  c.fillStyle='#e8dcc0';c.fillRect(-90,-122,180,14);c.strokeRect(-90,-122,180,14);c.fillStyle='#ffd27a';c.beginPath();c.moveTo(-96,-122);c.lineTo(0,-170);c.lineTo(96,-122);c.closePath();c.fill();c.stroke();
@@ -163,7 +163,7 @@ function drawNightKing(c,f,t,flash){const F=v=>flash?'#fff':v;c.save();c.transla
  c.restore()}
 
 // ----- Đòn đánh & hiệu ứng -----
-function root(d){if(!P||P.dead)return;if(!(P.rootT>0))callout('Bị trói!','#e0a0ff');P.rootT=Math.max(P.rootT||0,d)}
+function root(d,txt){if(!P||P.dead)return;if(!(P.rootT>0))callout(txt||'Bị trói!',txt?'#9be7ff':'#e0a0ff');P.rootT=Math.max(P.rootT||0,d)}
 function foeStrike5(f,F){
  if(f.type==='shade'){const s=Math.sign(P.x-f.x)||1;const nx=clamp(P.x-s*150,VEND+40,ARENA[1]-40);for(let k=0;k<8;k++)part({x:f.x,y:f.y,z:-rand(10,70),vx:rand(-60,60),vz:-rand(20,60),d:.5,s:rand(3,6),col:'#3a1050'});f.x=nx;f.y=clamp(P.y+rand(-20,20),TOP+10,BOT-10);f.face=s;
   f.lunge=.3;f.lhit=0;const ang=Math.atan2(P.y-f.y,P.x-f.x);f.lvx=Math.cos(ang)*620;f.lvy=Math.sin(ang)*620*.6;return 1}
