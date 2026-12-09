@@ -1,0 +1,34 @@
+'use strict';
+// ================= HIỆU NĂNG: giới hạn khung hình, tự giảm chất lượng, ngừng vẽ khi mở bảng =================
+// Mức: 0 Cao · 1 Cân bằng (viền nhân vật độ phân giải 1x) · 2 Tiết kiệm (+ màn hình 1x, ít hạt hiệu ứng)
+if(SET.perf==null)SET.perf='auto';if(SET.eco==null)SET.eco=0;
+const PERF_N={auto:'Tự động',high:'Cao',mid:'Cân bằng',low:'Tiết kiệm'};
+let PQ=SET.perf==='high'?0:SET.perf==='mid'?1:SET.perf==='low'?2:(SET.pq!=null?SET.pq:(MOB?1:0));
+const DPR0=dpr;
+function applyQ(){OLQ=PQ>=1?1:0;const nd=PQ>=2?1:PQ>=1&&MOB?Math.min(DPR0,1.25):DPR0;if(nd!==dpr){dpr=nd;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}}
+applyQ();
+// ít hạt hiệu ứng hơn ở mức thấp, luôn có trần
+const _partP=part;
+part=function(o){const n=G&&G.parts?G.parts.length:0;if(n>(PQ>=2?160:PQ>=1?300:450))return;if(PQ>=2&&Math.random()<.45)return;_partP(o)};
+// vòng lặp: trần 60 khung/giây (máy 90–120Hz cũng không chạy quá), 30 khi tiết kiệm pin, chậm hơn ở menu
+const _loopP=loop;let pLast=0,pAcc=0,pN=0,pBad=0,pWin=0;
+loop=function(now){const m=typeof mode!=='undefined'?mode:'';
+ const fps=(m==='sys'||m==='pause')?20:m==='title'?30:SET.eco?30:60;
+ if(now-pLast<1000/fps-3){requestAnimationFrame(loop);return}
+ const dt=now-pLast;pLast=now;
+ // đo độ mượt khi đang chơi để tự hạ chất lượng
+ if(SET.perf==='auto'&&m==='play'&&dt<250&&!document.hidden){pAcc+=dt;pN++;if(pAcc>3000){const avg=pAcc/pN,lim=SET.eco?1000/24:1000/45;
+   if(avg>lim&&PQ<2){pBad++;if(pBad>=2){PQ++;SET.pq=PQ;saveSet();applyQ();pBad=0;try{callout(PQ>=2?'Đã chuyển sang chế độ Tiết kiệm để mượt hơn':'Đã giảm chất lượng viền để mượt hơn','#9be7ff')}catch(e){}}}else pBad=0;pAcc=0;pN=0}}
+ return _loopP(now)};
+// đang mở bảng Hệ Thống / tạm dừng: cảnh đứng yên, chỉ vẽ lại 1 lần
+const _renderP=render;let pFroze=null;
+render=function(){const m=mode;if(m==='sys'||m==='pause'){if(pFroze===m)return;pFroze=m}else pFroze=null;return _renderP()};
+// bảng cài đặt: chất lượng + tiết kiệm pin
+const _renderSetP=renderSet;
+renderSet=function(){_renderSetP();const low=setw.querySelector('[data-c="low"]');const row=low&&low.closest('label');if(!row)return;
+ const h=`<label class="srow2"><span>Chất lượng</span><select data-s="perf">${Object.keys(PERF_N).map(k=>`<option value="${k}" ${SET.perf===k?'selected':''}>${PERF_N[k]}${k==='auto'?' (đang: '+['Cao','Cân bằng','Tiết kiệm'][PQ]+')':''}</option>`).join('')}</select><b></b></label>
+ <label class="srow2"><span>Tiết kiệm pin</span><input type="checkbox" data-c="eco" ${SET.eco?'checked':''}><b>${SET.eco?'30 FPS':'60 FPS'}</b></label>
+ <p class="pnote">Máy nóng hoặc giật: chọn "Tiết kiệm" và bật Tiết kiệm pin. Chế độ Tự động sẽ tự hạ chất lượng khi khung hình tụt.</p>`;
+ row.insertAdjacentHTML('afterend',h)};
+setw.addEventListener('change',e=>{if(e.target.dataset.s!=='perf')return;SET.perf=e.target.value;PQ=SET.perf==='high'?0:SET.perf==='mid'?1:SET.perf==='low'?2:(MOB?1:0);SET.pq=PQ;saveSet();applyQ();renderSet()});
+{const st=document.createElement('style');st.textContent=`.pnote{font-size:12px!important;color:#9fb3c9!important;margin:2px 0 6px!important;text-align:left}`;document.head.appendChild(st)}

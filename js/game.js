@@ -2,7 +2,7 @@
 // ================= KHỞI TẠO =================
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 // Kết xuất pixel: vẽ ở 1/2 độ phân giải rồi phóng to sắc nét (CSS image-rendering:pixelated)
-const MOB=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);const PIX=MOB?Math.min(1.5,Math.max(1,(window.devicePixelRatio||1))):Math.min(2.2,Math.max(1.25,(window.devicePixelRatio||1)*1.25)),dpr=PIX;cv.width=W*dpr;cv.height=H*dpr;
+const MOB=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);const PIX=MOB?Math.min(1.5,Math.max(1,(window.devicePixelRatio||1))):Math.min(2.2,Math.max(1.25,(window.devicePixelRatio||1)*1.25));let dpr=PIX;cv.width=W*dpr;cv.height=H*dpr;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const Dd=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.8);
 let mode='title',S=null,P=null,G=null,D=null;

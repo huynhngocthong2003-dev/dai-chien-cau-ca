@@ -64,6 +64,7 @@ const CSC=1.22;
 const OLD=document.createElement('canvas');const OLC_DT=1/12;
 // vẽ nhân vật kèm viền tối; key: lưu ảnh ghép lại ~12 lần/giây cho vật đứng yên (NPC)
 const OLFAST=typeof MOB!=='undefined'&&MOB;
+let OLQ=0;const OLPIX=()=>OLQ?Math.min(PIX,OLQ):PIX;
 // ----- Vẽ quái liền khối: viền đậm chỉ ở mép ngoài, đường nối bên trong mờ đi -----
 const OLDARK={};function isEdgeCol(v){if(typeof v!=='string')return false;let r=OLDARK[v];if(r!==undefined)return r;let h=v.trim();r=false;
  if(h[0]==='#'){if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1,7),16);if(!isNaN(n)){const R=(n>>16)&255,G2=(n>>8)&255,B=n&255;r=(.3*R+.59*G2+.11*B)<52}}
@@ -74,7 +75,7 @@ function seamPass(c,fn,edge){const P0=CanvasRenderingContext2D.prototype,st=P0.s
  try{fn(c)}finally{delete c.stroke;for(const m of M)delete c[m]}}
 const SEAMT=new Set(['slime','wolf','swolf','spider','golem','boar','salam','yeti','wisp','warden','starling','meteor','nightking','shade','eclipse','abyss','crab','jelly','rootlord','shroom','beetle','moth','treant','seraph','cloudling','harpy','storm','chronos','scarab','gearling','sandwraith','sphinx','devourer','voidling','voideye','riftbeast']);
 function seamless(c,fn){if(OLFAST){c.save();seamPass(c,fn,1);c.restore()}seamPass(c,fn,0)}
-function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!key&&!keep){fn(c);return}const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
+function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!key&&!keep){fn(c);return}const PIX=OLPIX();const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
  if(key&&key._olc&&G.t>=key._olt&&G.t-key._olt<OLC_DT&&Math.abs(key._olx-x)<.5&&Math.abs(key._oly-y)<.5&&key._olw===bw){olOut(c,key._olc,bw,bh,sx,sy,k,key._olq);return}
  if(OLA.width<bw||OLA.height<bh){OLA.width=OLB.width=Math.max(OLA.width,bw);OLA.height=OLB.height=Math.max(OLA.height,bh)}
  ola.setTransform(1,0,0,1,0,0);ola.globalAlpha=1;ola.globalCompositeOperation='source-over';ola.clearRect(0,0,bw+2,bh+2);
@@ -83,7 +84,7 @@ function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!key&&!keep){fn(c);return}
  olb.setTransform(1,0,0,1,0,0);olb.globalCompositeOperation='source-over';olb.clearRect(0,0,bw+2,bh+2);olb.drawImage(OLA,0,0);olb.globalCompositeOperation='source-in';olb.fillStyle='#120a14';olb.fillRect(0,0,bw,bh);
  const D=key?(key._olc||(key._olc=document.createElement('canvas'))):OLD;if(D.width<bw||D.height<bh){D.width=Math.max(D.width,bw);D.height=Math.max(D.height,bh)}
  const d=D.getContext('2d');d.setTransform(1,0,0,1,0,0);d.globalCompositeOperation='source-over';d.clearRect(0,0,bw+2,bh+2);
- const o=1.3*PIX,q=o*.72;for(const [dx,dy] of (OLFAST?[[-o,0],[o,0],[0,-o],[0,o]]:[[-o,0],[o,0],[0,-o],[0,o],[-q,-q],[q,-q],[-q,q],[q,q]]))d.drawImage(OLB,0,0,bw,bh,dx,dy,bw,bh);d.drawImage(OLA,0,0,bw,bh,0,0,bw,bh);
+ const o=1.3*PIX,q=o*.72;for(const [dx,dy] of (OLFAST||OLQ?[[-o,0],[o,0],[0,-o],[0,o]]:[[-o,0],[o,0],[0,-o],[0,o],[-q,-q],[q,-q],[-q,q],[q,q]]))d.drawImage(OLB,0,0,bw,bh,dx,dy,bw,bh);d.drawImage(OLA,0,0,bw,bh,0,0,bw,bh);
  if(key){key._olt=G.t;key._olx=x;key._oly=y;key._olw=bw;key._olq=Q}
  olOut(c,D,bw,bh,sx,sy,k,Q)}
 function olOut(c,D,bw,bh,sx,sy,k,Q){c.drawImage(D,0,0,bw,bh,sx,sy,bw*k,bh*k);
