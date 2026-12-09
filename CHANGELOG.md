@@ -1,5 +1,12 @@
 # Changelog
 
+## Trang gốc chọn game: Đấu Trường + Cổng Hừng Đông cùng một trang GitHub Pages
+- Trước đó trang Pages bị chuyển sang đăng thẳng nhánh `cong-hung-dong` nên `/dau-truong/` báo 404.
+- Workflow `Deploy web game` giờ build cả hai: Đấu Trường ở `/dau-truong/`, Cổng Hừng Đông (lấy từ nhánh `cong-hung-dong`, không cần build) ở `/cong-hung-dong/`.
+- Trang gốc thành trang chọn 2 game (trước chỉ tự chuyển tới `/dau-truong/`). Test cập nhật theo.
+- Nhánh `cong-hung-dong` có workflow gọi lại `Deploy web game` mỗi khi được cập nhật.
+- Cần 1 lần: Settings → Pages → Source: “GitHub Actions”.
+
 ## v1.0.0 – Gỡ game câu cá, repo chỉ còn Đấu Trường Quả Cầu Anime
 - Xoá toàn bộ game “Đại Chiến Câu Cá”: code Phaser (`apps/game-client/src`), dữ liệu & logic (`packages/*`), test, trang quản trị nạp, Edge Functions (`battle`, `death-match`, `pvp`, `world-boss`), kế hoạch server/mobile, tài liệu & ảnh của game câu cá.
 - Giữ nguyên game bóng: `apps/game-client/public/dau-truong/` (game, app quản trị, biểu tượng), các file `supabase/dau-truong-*.sql`, và toàn bộ `supabase/migrations` (lịch sử database; Đấu Trường dùng bảng `admins` tạo ở đó). Không xoá bảng hay dữ liệu nào trên Supabase.

@@ -51,6 +51,18 @@ jobs:
           host="$(echo '${{ vars.SUPABASE_URL }}' | sed -E 's#https?://##; s#/.*##')"
           grep -qF "$host" apps/game-client/dist/dau-truong/online-config.js || { echo "Khong tim thay URL trong online-config.js"; exit 1; }
           echo "OK: ban build co dia chi may chu"
+      # Cổng Hừng Đông (/cong-hung-dong/): game nhập vai tĩnh, mã nguồn ở nhánh cong-hung-dong (không cần build).
+      # Nhánh đó có quy trình gọi lại workflow này mỗi khi được cập nhật.
+      - uses: actions/checkout@v4
+        with:
+          ref: cong-hung-dong
+          path: apps/game-client/dist/cong-hung-dong
+      - name: "Cong Hung Dong: don ban build"
+        run: |
+          cd apps/game-client/dist/cong-hung-dong
+          rm -rf .git .github supabase
+          test -f index.html && test -f js/game.js
+          echo "OK: Cong Hung Dong tai /cong-hung-dong/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/game-client/dist
