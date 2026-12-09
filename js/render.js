@@ -157,7 +157,7 @@ function drawFoe(c,f){const F=FOES[f.type];const fl=f.flash>0;
  else if(f.type==='swolf')drawSnowWolf(c,{...f,face:f.face},G.t,fl);
  else if(f.type==='ghost')drawGhost(c,{...f,flash:fl},G.t);
  else if(f.type==='dummy')drawDummy(c,f,G.t);
- else{const o={x:f.x,y:f.y,face:f.face,t:G.t+f.home,walk:f.walk,mv:f.mv,flash:fl,hurt:f.hurt>0&&!f.wind?f.hurt/.28:0};if(f.wind>0)o.wind=1;if(f.atkT>0)o.atk={p:1-f.atkT/.25*.5,step:0};if(f.dead)o.dead=f.deadT;drawChar(c,f.type,o)}}));
+ else{const o={x:f.x,y:f.y,face:f.face,t:G.t+f.home,walk:f.walk,mv:f.mv,flash:fl,hurt:f.hurt>0&&!f.wind?f.hurt/.28:0};if(f.wind>0)o.wind=1;if(f.atkT>0)o.atk={p:1-f.atkT/.25*.5,step:0};if(f.dead)o.dead=f.deadT;if(f.type==='mirror')drawMirror(c,f,o);else drawChar(c,f.type,o)}}));
  c.restore();if(f.dead)return;
  const top=(f.elite?1.18:1)*(F.boss?150:f.type==='slime'?40:f.type==='wolf'||f.type==='spider'||f.type==='swolf'?52:f.type==='starling'?80:f.type==='shade'?84:f.type==='crab'?60:f.type==='shroom'?74:f.type==='cloudling'?70:f.type==='scarab'?56:f.type==='gearling'?96:f.type==='sandwraith'?120:f.type==='sphinx'?120:f.type==='voidling'?64:f.type==='voideye'?120:f.type==='riftbeast'?110:f.type==='harpy'?120:f.type==='storm'?120:f.type==='beetle'?64:f.type==='moth'?118:f.type==='treant'?140:f.type==='jelly'?110:f.type==='eclipse'?110:f.type==='meteor'?96:f.type==='wisp'?96:f.type==='golem'?124:f.type==='dummy'?80:80)*(F.boss?1.08:CSC);
  if(f.frz>0){c.save();c.globalAlpha=.55;c.fillStyle='#bfe8ff';c.strokeStyle='#e8f8ff';c.lineWidth=2;rr(c,f.x-f.r-6,f.y-top+6,f.r*2+12,top-4,8);c.fill();c.stroke();c.restore()}

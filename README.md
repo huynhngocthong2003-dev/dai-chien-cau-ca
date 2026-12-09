@@ -22,4 +22,6 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/region8.js` – vùng thiên giới trên mây giai đoạn 8
 - `js/region9.js` – sa mạc thời gian giai đoạn 9
 - `js/region10.js` – hư không và Tâm Cổng, trận cuối giai đoạn 10
+- `js/hidden.js` – bí ẩn: 10 Ấn Ký Hừng Đông, chuỗi sự kiện ẩn Lữ Khách Không Tên, Linh Vũ (linh hồn vũ khí), Ẩn Đạo Bình Minh/Hoàng Hôn, Bóng Của Chính Ngươi
+- `js/jobs.js` – chức nghiệp ẩn: chỉ nghề gốc phù hợp mới chuyển chức được (3 nghề ẩn trọn vẹn + 12 chức nghiệp ẩn theo nghề gốc, mỗi chức có kỹ năng riêng)
 - `assets/` – ảnh nền, hiệu ứng

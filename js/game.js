@@ -16,7 +16,7 @@ function loadSave(){try{const s=JSON.parse(localStorage.getItem('chd-save-v1'));
  if(!s.v2){s.bag=[...new Set(s.bag.map(id=>id.length===2&&id[1]==='2'?id+'a':id).map(id=>migId(id,s.cls)))].filter(id=>CATM[id]);for(const sl in s.eq)s.eq[sl]=migId(s.eq[sl],s.cls);s.v2=1}
  for(const sl of SLOTS){if(!s.eq[sl]||!CATM[s.eq[sl]])s.eq[sl]=sl+'0';if(!s.bag.includes(sl+'0'))s.bag.push(sl+'0')}
  for(const k in b)if(!(k in s))s[k]=b[k];return s}}catch(e){console.error(e)}return null}
-function checkUnlocks(){if(!S||!S.ev)return;const u=unlocks();let ch=0;for(const k of CK){const C=CLASSES[k];if(C.hidden&&!u[k]&&C.ul&&C.ul(S)){u[k]=1;ch=1;if(typeof mode!=='undefined'&&mode!=='title')later(.6,()=>{ui.sys('<b>Mở khóa nghề ẩn</b> · '+C.n,'Chọn nghề này khi tạo nhân vật mới.','new');sfx('ting')})}}if(ch)try{localStorage.setItem('hd_unlock',JSON.stringify(u))}catch(e){}}
+function checkUnlocks(){if(!S||!S.ev)return;S.jobs=S.jobs||{};for(const k of CK){const C=CLASSES[k];if(C.hidden&&!S.jobs[k]&&(HID_FROM[k]||[]).includes(S.cls)&&C.ul&&C.ul(S)){S.jobs[k]=1;if(typeof mode!=='undefined'&&mode!=='title'&&G)later(.6,()=>{ui.sys('<span class="enc">▓▓ Chức nghiệp ẩn thức tỉnh ▓▓</span><br><b>'+C.n+'</b>','Hợp với nghề '+CLASSES[S.cls].n+' của bạn. Mở Hệ Thống (C) → Bí Ẩn để chuyển chức.','secret');sfx('ting')})}}}
 function save(){checkUnlocks();try{localStorage.setItem('chd-save-v1',JSON.stringify(S))}catch(e){}}
 function wipeSave(){try{localStorage.removeItem('chd-save-v1')}catch(e){}}
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -141,9 +141,14 @@ function resolveAtk(step){const C=CLASSES[S.cls],p=P;const mul=[1,1.1,1.75][step
   for(const f of G.foes){if(f.dead)continue;const dx=(f.x-p.x)*p.face;if(dx>-back&&dx<rng+f.r*.5&&Math.abs(f.y-p.y)<34+(f.r>40?26:0))dmgFoe(f,mul,{kb:step===2?44:14})}
   hitTrees(t=>{const dx=(t.x-p.x)*p.face;return dx>-back&&dx<rng+12&&Math.abs(t.y-p.y)<30},p.x);
   if(step===2&&S.eq.w==='w6')dawnRay();if(step===2){if(S.cls==='cleric'){ring(p.x+p.face*46,p.y,80,'#ffe48a');aoe(p.x+p.face*46,p.y,80,.5,{kb:20})}if(S.cls==='knight'){ring(p.x+p.face*50,p.y,40,'#dcEAff')}dust(p.x+p.face*20,p.y)}}
- else if(C.kind==='holy'){if(step===2&&S.eq.w==='w6')dawnRay();shoot({k:step===2?'lorb':'light',mul:step===2?1.6:1.05,spd:step===2?520:700,r:step===2?16:11,explode:step===2?{r:84,mul:.8}:null,holy:1});if(step===2&&P.hp<D.hp){const h=Math.round(D.hp*.02);P.hp=Math.min(D.hp,P.hp+h);num(P.x,P.y-90,'+'+h,'heal')}}
+ else if(C.kind==='holy'){if(step===2&&S.eq.w==='w6')dawnRay();holyStrike(step)}
  else if(C.kind==='bow'){if(step===2&&S.eq.w==='w6')dawnRay();shoot({k:'arrow',mul:step===2?1.9:1,pierce:step===2?3:0,spd:step===2?980:800})}
- else{if(step===2&&S.eq.w==='w6')dawnRay();const nc=S.cls==='necro';shoot({k:step===2?(nc?'norb':'orb'):(nc?'nbolt':'bolt'),mul:step===2?1.6:1,spd:step===2?470:640,r:step===2?16:10,explode:step===2?{r:72,mul:.8}:null})}}
+ else{if(step===2&&S.eq.w==='w6')dawnRay();const nc=S.cls==='necro';if(step===1&&!nc){for(const v of [-150,0,150])shoot({k:'bolt',mul:v?.5:1.1,spd:660,r:9,vy:v});return}shoot({k:step===2?(nc?'norb':'orb'):(nc?'nbolt':'bolt'),mul:step===2?1.6:1,spd:step===2?470:640,r:step===2?16:10,explode:step===2?{r:72,mul:.8}:null})}}
+// Mục sư: thánh quang giáng từ trời xuống mục tiêu gần nhất phía trước (không phải đạn bay như Pháp sư)
+function holyStrike(step){const p=P,R=CLASSES.cleric.rng;let tg=null,bd=1e9;for(const f of G.foes){if(f.dead||f.type==='ghost'&&f.life<=0)continue;const dx=(f.x-p.x)*p.face,dy=Math.abs(f.y-p.y);if(dx<-20||dx>R||dy>150)continue;const d=dx+dy*1.5;if(d<bd){bd=d;tg=f}}
+ const x=tg?tg.x:p.x+p.face*200,y=tg?tg.y:clamp(p.y+(p.aimT>0?(p.aimY||0)*120:0),TOP,BOT),big=step===2,r=big?92:44;
+ fx('pillar',x,y,{col:big?'rgba(255,226,130,1)':'rgba(255,240,190,1)',d:big?.45:.28,r:big?46:22});sparks(p.x+p.face*16,p.y-70,'#fff3c4',5);sfx('cast');
+ later(.07,()=>{aoe(x,y,r,big?1.6:step===1?1.1:1.05,{kb:big?24:8});ring(x,y,r,'#ffe48a');if(big){fx('boom',x,y,{r,col:'#ffe48a'});sparkRise(x,y,'#ffe48a',14);if(P.hp<D.hp){const h=Math.round(D.hp*.02);P.hp=Math.min(D.hp,P.hp+h);num(P.x,P.y-90,'+'+h,'heal')}}else sparkRise(x,y,'#fff3c4',6)})}
 function dawnRay(){shoot({k:'dawn',mul:1.2,spd:1100,pierce:99,r:26,life:.7});sfx('cast')}
 function shoot(o){const p=P;const ay=p.aimT>0?p.aimY||0:0;G.proj.push({x:p.x+p.face*30,y:p.y,z:-36,vx:p.face*(o.spd||700),vy:(o.vy||0)+ay*(o.spd||700)*.55,k:o.k,mul:o.mul,pierce:o.pierce||0,explode:o.explode,life:o.life||1.2,max:o.life||1.2,hits:new Set(),r:o.r||10,poison:o.poison,crit:o.crit,ret:o.ret,spin:o.spin||0,a:0})}
 function hitTrees(test,sx){for(const t of PROPS){if(t.t!=='btree'||t.fell||t.dead||!test(t))continue;t.hp--;t.shake=.28;sfx('hit');
@@ -182,7 +187,7 @@ function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f
  if(f.type==='slime')questProg('slime',1);if(f.type==='goblin'||f.type==='spear')questProg('goblin',1);if(f.type==='wolf')questProg('wolf',1);if(['spider','skel','cult','golem','swolf','raider','frostm','wisp','starling','meteor','astral','seer','shade','dknight','hexer','eclipse','crab','jelly','merman','siren','shroom','beetle','moth','treant','cloudling','harpy','valkyr','storm','scarab','gearling','sandwraith','sphinx','voidling','echo','voideye','riftbeast'].includes(f.type))questProg(f.type,1);
  if(f.type==='ghost'){S.ev.ghosts++;checkUnlocks();S.pts+=2;if(S.ev.ghosts>=3){secret('Bóng ma lang thang','Ba mảnh linh hồn hợp nhất. +2 điểm chỉ số.');grantTitle('soul');later(3,()=>grantItem(pickOf(3),'Ba linh hồn để lại'))}else secret('Mảnh linh hồn '+S.ev.ghosts+'/3','+2 điểm chỉ số. Hình như còn những bóng ma khác...')}
  if(F.boss)bossKilled(f)}
-function cast(i){const p=P;if(p.dead||p.dodge||p.multi)return;const id=CLASSES[S.cls].skills[i],sk=SKILLS[id];
+function cast(i){const p=P;if(p.dead||p.dodge||p.multi)return;const id=skl()[i],sk=SKILLS[id];
  if(p.cd[i]>0){ui.slotFlash(i,'cd');sfx('nope');return}
  if(sk.ult){if(p.rage<100){ui.slotFlash(i,'rage');callout('Thanh Nộ chưa đầy','#ff9a5c');sfx('nope');return}}
  else if(p.mp<sk.mp){ui.slotFlash(i,'mp');callout('Không đủ năng lượng','#7fd3ff');sfx('nope');return}

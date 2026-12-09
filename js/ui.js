@@ -12,7 +12,7 @@ const ZONES={village:['Làng Sương Mai','Làng tân thủ · Khu an toàn'],fi
 // ================= THANH KỸ NĂNG =================
 function slotDefs(){return[{id:'atk',key:'J',icon:'b_'+S.cls,name:BASIC[S.cls],big:1},{id:'s0',key:'U',si:0},{id:'s1',key:'I',si:1},{sep:1},{id:'s2',key:'O',si:2,ult:1},{sep:1},{id:'dodge',key:'L',icon:'dodge',name:'Lướt né',sm:1},{id:'pot',key:'H',icon:'potion',name:'Bình Máu',sm:1}]}
 function buildSkills(){const box=$('#skills');box.innerHTML='';ui.slots=[];for(const s of slotDefs()){if(s.sep){box.insertAdjacentHTML('beforeend','<div class="sep"></div>');continue}
- const sid=s.si!=null?CLASSES[S.cls].skills[s.si]:null,sk=sid?SKILLS[sid]:null;const el=document.createElement('div');
+ const sid=s.si!=null?skl()[s.si]:null,sk=sid?SKILLS[sid]:null;const el=document.createElement('div');
  el.className='sk'+(s.big?' big':'')+(s.sm?' sm':'')+(s.ult?' ult':'');el.dataset.k=s.id;
  el.innerHTML=`${s.ult?'<div class="ring"></div><div class="ready-t" hidden>SẴN SÀNG</div>':''}<div class="ic"><canvas width="160" height="160"></canvas></div><div class="cd"></div><div class="cdt"></div><div class="k">${s.key}</div>${sk&&!sk.ult?`<div class="cost">${sk.mp}</div>`:s.id==='pot'?'<div class="cost"></div>':''}<div class="nm">${esc(sk?sk.n:s.name)}</div>`;
  drawIcon(el.querySelector('canvas').getContext('2d'),sid||s.icon,160);
@@ -33,7 +33,7 @@ ui.slotPress=i=>{const id=typeof i==='number'?'s'+i:i;const s=ui.slots.find(x=>x
 ui.slotFlash=i=>{const s=ui.slots.find(x=>x.id==='s'+i);if(!s)return;s.el.classList.remove('flash');void s.el.offsetWidth;s.el.classList.add('flash')};
 function showTip(el,s){if(coarse)return;const tip=$('#tip');let h='';const C=CLASSES[S.cls];
  if(s.sk){const sk=s.sk,mul=SKMUL[s.sid];h=`<h5>${esc(sk.n)}</h5><div class="tg"><span>${sk.ult?'Tối thượng':'Kỹ năng chủ động'}</span><span>${sk.ult?'Cần 100 Nộ':sk.mp+' năng lượng'}</span><span>Hồi chiêu ${(sk.cd*(1-D.cdr)).toFixed(1)} giây</span><span>Phím ${s.key}</span></div>${esc(sk.d)}${mul?`<div class="dmg">Ước tính: ~${fmt(D.atk*mul)} sát thương mỗi đòn trúng</div>`:''}`}
- else if(s.id==='atk')h=`<h5>${esc(BASIC[S.cls])}</h5><div class="tg"><span>Đánh thường</span><span>Chuỗi 3 đòn</span><span>Phím J</span></div>${C.kind==='melee'?'Đòn 3 mạnh nhất và hất văng kẻ địch.':C.kind==='bow'?'Phát thứ 3 là tên xuyên 3 mục tiêu.':C.kind==='holy'?'Phát thứ 3 là cầu thánh quang nổ lan, hồi 2% máu.':'Phát thứ 3 là cầu phép nổ lan.'} Bấm J khi đòn trước gần xong để nối combo. Mỗi đòn trúng nạp thanh Nộ.<div class="dmg">Đòn 1 / 2 / 3: ~${fmt(D.atk)} / ${fmt(D.atk*1.1)} / ${fmt(D.atk*1.75)}</div>`;
+ else if(s.id==='atk')h=`<h5>${esc(BASIC[S.cls])}</h5><div class="tg"><span>Đánh thường</span><span>Chuỗi 3 đòn</span><span>Phím J</span></div>${C.kind==='melee'?'Đòn 3 mạnh nhất và hất văng kẻ địch.':C.kind==='bow'?'Phát thứ 3 là tên xuyên 3 mục tiêu.':C.kind==='holy'?'Thánh quang giáng từ trời xuống kẻ địch gần nhất phía trước. Đòn 3 là vòng phán quyết lớn, hồi 2% máu.':S.cls==='mage'?'Đòn 2 bắn 3 tia phép xòe quạt. Đòn 3 là cầu phép nổ lan.':'Phát thứ 3 là cầu phép nổ lan.'} Bấm J khi đòn trước gần xong để nối combo. Mỗi đòn trúng nạp thanh Nộ.<div class="dmg">Đòn 1 / 2 / 3: ~${fmt(D.atk)} / ${fmt(D.atk*1.1)} / ${fmt(D.atk*1.75)}</div>`;
  else if(s.id==='dodge')h='<h5>Lướt né</h5><div class="tg"><span>Hồi chiêu 0,7 giây</span><span>L / Shift / Space</span></div>Lướt nhanh theo hướng đang bấm, bất tử trong lúc lướt. Né đúng khoảnh khắc đòn đánh tới sẽ kích hoạt <b>Né hoàn hảo</b>: thời gian chậm lại và đòn kế tiếp chắc chắn chí mạng.';
  else h=`<h5>Bình Máu</h5><div class="tg"><span>Còn ${S.pot} bình</span><span>Phím H</span></div>Hồi ngay 40% máu tối đa. Mua thêm ở sạp Cô Mận trong làng.`;
  tip.innerHTML=h;tip.hidden=false;const wr=$('#wrap').getBoundingClientRect(),r=el.getBoundingClientRect();const tw=tip.offsetWidth;let x=r.left-wr.left+r.width/2-tw/2;x=Math.max(8,Math.min(wr.width-tw-8,x));tip.style.left=x+'px';tip.style.bottom=(wr.bottom-r.top+12)+'px'}
@@ -44,7 +44,7 @@ function setBar(id,v,txt){const el=$(id),k=id+'v';v=clamp(v,0,1);if(ui.cache[k]!
 function setTxt(id,t){if(ui.cache[id]!==t){ui.cache[id]=t;$(id).textContent=t}}
 let miniT=0,portT=0;
 function hudTick(dt){
- setTxt('#pnm',S.name);setTxt('#pcls',CLASSES[S.cls].n+' · Hạng '+rankOf());setTxt('#plv',String(S.lv));
+ setTxt('#pnm',S.name);setTxt('#pcls',clsN()+' · Hạng '+rankOf());setTxt('#plv',String(S.lv));
  setBar('#bhp',P.hp/D.hp,`${fmt(Math.max(0,P.hp))} / ${fmt(D.hp)}`);setBar('#bmp',P.mp/D.mp,`${fmt(P.mp)} / ${fmt(D.mp)}`);setBar('#bxp',S.xp/need());
  setTxt('#gold',fmt(S.gold));const hp=S.pts>0;if(ui.cache.pts!==S.pts){ui.cache.pts=S.pts;$('#ptsb').hidden=!hp;$('#pts').textContent=S.pts}
  $('#rage .v').style.transform=`scaleX(${P.rage/100})`;
@@ -59,7 +59,7 @@ function hudTick(dt){
  // combo
  const cm=G.combo>=3;if(cm!==ui.cache.cm){ui.cache.cm=cm;$('#combo').hidden=!cm}if(cm){if(ui.cache.cn!==G.combo){ui.cache.cn=G.combo;$('#cnum').textContent=G.combo;const cb=$('#combo');cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}$('#cbar').style.transform=`scaleX(${Math.max(0,G.comboT/2.6)})`}
  // gợi ý tương tác
- setTxt('#prompt',mode!=='play'?'':G.near?`E · Nói chuyện với ${G.near.n}`:G.chest?(G.chest.seal?'E · Mở Rương Ấn cổ':'E · Mở rương báu'):G.wellAw?'E · Thức tỉnh trang bị bên Giếng':G.portal?'E · Dịch chuyển tới '+G.portal.n:'');
+ setTxt('#prompt',mode!=='play'?'':G.near?`E · Nói chuyện với ${G.near.n}`:G.chest?(G.chest.seal?'E · Mở Rương Ấn cổ':'E · Mở rương báu'):G.wellAw?'E · Thức tỉnh trang bị bên Giếng':G.glyph?'E · Chạm vào '+G.glyph.n:G.portal?'E · Dịch chuyển tới '+G.portal.n:'');
  setTxt('#clock',clockStr(G.day));
  miniT-=dt;if(miniT<=0){miniT=.1;drawMini();tickQuest()}
  portT-=dt;if(portT<=0){portT=.08;const pk=S.cls+S.sex;{ui.cache.pk=pk;drawPortrait($('#portc').getContext('2d'),S.cls,120,G.t,S.sex,visEq())}}
@@ -150,14 +150,14 @@ function openSys(tab){if(mode!=='play'&&mode!=='pause')return;$('#menu').hidden=
 function closeSys(){$('#sysw').hidden=true;mode='play'}
 $('#sysx').onclick=closeSys;$('#sysw').addEventListener('click',e=>{if(e.target.id==='sysw')closeSys()});
 function previewDerive(){for(const k of STATS)S.alloc[k]+=pend[k];const d=derive();for(const k of STATS)S.alloc[k]-=pend[k];return d}
-function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],['skills','Kỹ năng'],['quests','Nhiệm vụ'],['titles','Danh hiệu']];
+function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],['skills','Kỹ năng'],['quests','Nhiệm vụ'],['titles','Danh hiệu'],...(typeof hxTabOn==='function'&&hxTabOn()?[['hx','Bí Ẩn']]:[])];
  $('#tabs').innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${k===sysTab?'on':''}">${n}${(k==='status'&&S.pts>0)||(k==='gear'&&ui.gearDot)?'<span class="dot"></span>':''}</button>`).join('');
  const box=$('#sysc');const C=CLASSES[S.cls];
  if(sysTab==='status'){const used=STATS.reduce((a,k)=>a+pend[k],0),left=S.pts-used;const nd=previewDerive();const cur=D;
   const row=k=>{const base=cur.s[k];return`<div class="srow"><span class="ab">${STAT_S[k]}</span><span class="nm">${STAT_N[k]}<small>${STAT_D[k]}</small></span><span class="vl">${base}${pend[k]?`<i> +${pend[k]}</i>`:''}</span><button class="pm" data-m="${k}" ${pend[k]?'':'disabled'} aria-label="Bớt ${STAT_N[k]}">−</button><button class="pm" data-p="${k}" ${left>0?'':'disabled'} aria-label="Thêm ${STAT_N[k]}">+</button></div>`};
   const dv=(l,a,b,f=v=>fmt(v))=>`<span>${l}</span><b>${f(a)}${f(a)!==f(b)?` <span class="up">→ ${f(b)}</span>`:''}</b>`;const pc=v=>(v*100).toFixed(1).replace('.',',')+'%';
   box.innerHTML=`<div class="st"><div class="me"><canvas width="240" height="240" id="sysport"></canvas><h3>${esc(S.name)}</h3><div class="rk">Hạng ${rankOf()} · Cấp ${S.lv}</div><div class="tt">Danh hiệu: ${esc(TITLES[S.title].n)}</div>
-   <div class="kv"><span>Nghề</span><b>${C.n}</b><span>Kinh nghiệm</span><b>${fmt(S.xp)} / ${fmt(need())}</b><span>Vàng</span><b>${fmt(S.gold)}</b><span>Quái đã hạ</span><b>${fmt(S.kills)}</b><span>Combo cao nhất</span><b>${S.best}</b></div></div>
+   <div class="kv"><span>Nghề</span><b>${clsN()}</b><span>Kinh nghiệm</span><b>${fmt(S.xp)} / ${fmt(need())}</b><span>Vàng</span><b>${fmt(S.gold)}</b><span>Quái đã hạ</span><b>${fmt(S.kills)}</b><span>Combo cao nhất</span><b>${S.best}</b></div></div>
    <div class="alloc"><h4>CHỈ SỐ</h4><div class="ptsb"><span>Điểm chưa cộng</span><b>${left}</b></div>${STATS.map(row).join('')}
     <div class="acts"><button class="sbtn alt" id="sundo" ${used?'':'disabled'}>Hoàn tác</button><button class="sbtn" id="sok" ${used?'':'disabled'}>Xác nhận</button></div></div>
    <div class="der"><h4>THUỘC TÍNH</h4><div class="kv">${dv('Máu tối đa',cur.hp,nd.hp)}${dv('Năng lượng',cur.mp,nd.mp)}${dv('Sát thương',cur.atk,nd.atk)}${dv('Chí mạng',cur.crit,nd.crit,pc)}${dv('Tốc đánh',cur.aspd,nd.aspd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Tốc chạy',cur.spd,nd.spd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Giảm sát thương',cur.def,nd.def,pc)}${dv('Giảm hồi chiêu',cur.cdr,nd.cdr,pc)}${dv('Hồi năng lượng',cur.mpr,nd.mpr,v=>v.toFixed(1).replace('.',',')+'/giây')}${dv('Vàng rơi thêm',cur.gold,nd.gold,pc)}</div>
@@ -165,12 +165,13 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
   drawPortrait($('#sysport').getContext('2d'),S.cls,240,G.t,S.sex,visEq())}
  else if(sysTab==='gear'){ui.gearDot=0;renderInv()}
  else if(sysTab==='skills'){const card=(icon,n,tags,d,dm)=>`<div class="skc"><canvas width="96" height="96" data-i="${icon}"></canvas><div><h5>${esc(n)}</h5><div class="tg">${tags.map(t=>`<span>${t}</span>`).join('')}</div><p>${esc(d)}</p>${dm?`<p class="dm">${dm}</p>`:''}</div></div>`;
-  let h=`<h4>BỘ KỸ NĂNG · ${C.n.toUpperCase()}</h4><div class="skl">`;h+=card('b_'+S.cls,BASIC[S.cls],['Đánh thường','Phím J'],'Chuỗi ba đòn. Đòn thứ ba mạnh nhất. Mỗi đòn trúng nạp Nộ.',`Đòn 1/2/3: ~${fmt(D.atk)} / ${fmt(D.atk*1.1)} / ${fmt(D.atk*1.75)}`);
-  C.skills.forEach((id,i)=>{const sk=SKILLS[id];h+=card(id,sk.n,[sk.ult?'Tối thượng':'Chủ động','Phím '+'UIO'[i],sk.ult?'100 Nộ':sk.mp+' năng lượng','Hồi '+(sk.cd*(1-D.cdr)).toFixed(1).replace('.',',')+' giây'],sk.d,SKMUL[id]?'Ước tính ~'+fmt(D.atk*SKMUL[id])+' sát thương mỗi đòn':'')});
+  let h=`<h4>BỘ KỸ NĂNG · ${clsN().toUpperCase()}</h4><div class="skl">`;h+=card('b_'+S.cls,BASIC[S.cls],['Đánh thường','Phím J'],S.cls==='cleric'?'Thánh quang giáng từ trời xuống kẻ địch gần nhất phía trước, không cần ngắm. Đòn 3 là vòng phán quyết lớn, hồi 2% máu.':S.cls==='mage'?'Tia phép bay thẳng. Đòn 2 bắn 3 tia xòe quạt, đòn 3 là cầu phép nổ lan.':'Chuỗi ba đòn. Đòn thứ ba mạnh nhất. Mỗi đòn trúng nạp Nộ.',`Đòn 1/2/3: ~${fmt(D.atk)} / ${fmt(D.atk*1.1)} / ${fmt(D.atk*1.75)}`);
+  skl().forEach((id,i)=>{const sk=SKILLS[id];h+=card(id,sk.n,[sk.ult?'Tối thượng':'Chủ động','Phím '+'UIO'[i],sk.ult?'100 Nộ':sk.mp+' năng lượng','Hồi '+(sk.cd*(1-D.cdr)).toFixed(1).replace('.',',')+' giây'],sk.d,SKMUL[id]?'Ước tính ~'+fmt(D.atk*SKMUL[id])+' sát thương mỗi đòn':'')});
   h+=card('dodge','Lướt né',['Phím L','Hồi 0,7 giây'],'Bất tử trong lúc lướt. Né đúng khoảnh khắc: Né hoàn hảo, đòn kế tiếp chắc chắn chí mạng.','');h+='</div>';box.innerHTML=h;$$('#sysc canvas').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.i,96))}
  else if(sysTab==='quests'){checkDaily();let h='<h4>NHIỆM VỤ CHÍNH</h4><div class="ql">';MAINQ.forEach((q,i)=>{const st=i<S.q?'done':i===S.q?'cur':'lock';h+=`<div class="qi ${st}"><span class="mk">${st==='done'?'✓':st==='cur'?'!':'?'}</span><div><b>${st==='lock'?'???':esc(q.n)}</b><small>${st==='lock'?'Chưa mở':esc(q.o)}</small></div><small>${st==='cur'&&q.need>1?S.qn+'/'+q.need:''}</small></div>`});h+='</div>';
   h+='<h4>NHIỆM VỤ HẰNG NGÀY</h4><div class="ql">'+DAILY.map(d=>{const v=Math.min(d.need,S.daily[d.id]),ok=v>=d.need;return`<div class="qi ${ok?'done':'cur'}"><span class="mk">${ok?'✓':'!'}</span><div><b>${d.n}</b><small>Làm mới mỗi ngày</small></div><small>${v}/${d.need}</small></div>`}).join('')+`<div class="qi"><span class="mk">★</span><div><b>Phần thưởng</b><small>+3 điểm chỉ số, 50 vàng, 2 Bình Máu, danh hiệu Người Giữ Lời</small></div><small>${S.daily.done?'Đã nhận':''}</small></div></div>`;
   const found=SECRETS.filter(s=>s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k]);h+=`<h4>BÍ MẬT ĐÃ KHÁM PHÁ · ${found.length}/${SECRETS.length}</h4><div class="ql">`+SECRETS.map(s=>{const f=s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k];return`<div class="qi secret ${f?'done':'lock'}"><span class="mk">${f?'✓':'?'}</span><div><b>${f?s.n:'???'}</b><small>${f?(s.k==='ghosts'?'Mảnh linh hồn '+Math.min(3,S.ev.ghosts)+'/3':'Đã khám phá'):esc(s.h)}</small></div><small></small></div>`}).join('')+'</div>';box.innerHTML=h}
+ else if(sysTab==='hx')box.innerHTML=hxPanel();
  else{const own=S.titles;let h='<h4>DANH HIỆU</h4><p style="color:#8fb3c9;margin:0 0 calc(1*var(--u))">Mỗi lúc chỉ trang bị được một danh hiệu. Danh hiệu cho thêm chỉ số.</p>';h+=own.map(k=>`<div class="ti ${k===S.title?'eq':''}"><div><b>${esc(TITLES[k].n)}</b><br><small>${esc(TITLES[k].d)}</small></div>${k===S.title?'<span style="color:#ff8ad8;font-weight:700">Đang dùng</span>':`<button class="sbtn" data-eq="${k}">Trang bị</button>`}</div>`).join('');
   const lock=Object.keys(TITLES).length-own.length;if(lock)h+=`<div class="ti" style="opacity:.6"><div><b style="color:#8fb3c9">??? · ${lock} danh hiệu chưa mở khóa</b><br><small>Hoàn thành nhiệm vụ, hạ trùm và khám phá bí mật để nhận.</small></div></div>`;box.innerHTML=h}}
 $('#sysw').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){sysTab=t.dataset.t;sfx('ui');renderSys();return}
