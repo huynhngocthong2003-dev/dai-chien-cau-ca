@@ -29,6 +29,7 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/codex.js` – Sổ Tay (52 loài quái theo vùng + 20 trang truyền thuyết), 25 thành tựu, ngoại hình trang trí (9 sắc phục, 8 hào quang)
 - `js/hiddenboss.js` – Ẩn Vương: 5 trùm ẩn xuất hiện ngẫu nhiên, rất hiếm (từ cấp 15), tuyệt kỹ sát thương theo % máu tối đa, cuồng bạo dưới 50% máu
 - `js/postgame.js` – Hậu phá đảo: Tháp Vô Tận (tầng vô hạn, Hộ Vệ mỗi 5 tầng), Hầm Ngục Hằng Ngày (biến thể theo ngày, chuỗi 7 ngày), Chu Kỳ I–VII (độ khó thế giới)
+- `js/uifix.js` – Bố cục: sảnh chính 2 cột khi màn hình ngang, chữ cố định trong các bảng, thanh trượt riêng và nút ✕ đóng nhanh
 - `js/music.js` – nhạc nền tự tạo theo từng vùng, ngày/đêm và trận trùm
 - `js/settings.js` – bảng cài đặt (âm lượng nhạc/hiệu ứng/giọng đọc, đọc lời NPC, chọn giọng máy, giảm hiệu ứng, đổi phím) và 3 ô lưu
 - `assets/app_bg.jpg`, `manifest.webmanifest` – hình nền trang và biểu tượng khi cài lên màn hình chính
