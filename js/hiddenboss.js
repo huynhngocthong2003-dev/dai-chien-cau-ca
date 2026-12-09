@@ -12,7 +12,7 @@ const HBOSS={
 const HB_SKN={slashes:'Tam Liên Trảm',clone:'Ảnh Sát',howl:'Bầy Đàn Triệu Hồi',blackhole:'Hố Đen Nuốt Hồn',meteor:'Thiên Thạch Diệt Thế',nova:'Tam Trùng Chấn Bạo',prison:'Băng Ngục',laser:'Quét Tinh Quang'};
 Object.assign(TITLES,{hbhunter:{n:'Kẻ Săn Ẩn Vương',d:'+12% máu, +15% sát thương lên trùm',b:{hpP:.12,bossP:.15}}});
 
-function hbHit(x,y,r,pct,f,col){if(P.dead)return;if(Math.hypot(P.x-x,(P.y-y)*1.4)<r+10){hurtP(D.hp*pct/Math.max(.4,1-D.def),f)}}
+function hbHit(x,y,r,pct,f,col){if(P.dead)return;if(Math.hypot(P.x-x,(P.y-y)*1.4)<r+10){G._nodm=1;try{hurtP(D.hp*pct*(f.hbM||1)/Math.max(.4,1-D.def),f)}finally{G._nodm=0}}}
 function hbTele(x,y,r,dl,pct,f,col,fx2){tele(x,y,r,dl,()=>{if(f.dead)return;hbHit(x,y,r,pct,f,col);fx('boom',x,y,{r,col,d:.45});sparks(x,y-30,col,8);G.shake=Math.max(G.shake,8);sfx('boom');fx2&&fx2()},col)}
 const HB_SK={
  slashes(f,H){const n=f.rage?5:3;for(let i=0;i<n;i++)later(i*.55,()=>{if(f.dead)return;const a=Math.atan2(P.y-f.y,P.x-f.x);for(let j=1;j<=6;j++){const x=f.x+Math.cos(a)*j*70,y=f.y+Math.sin(a)*j*48;hbTele(x,y,46,.6,.3/6*2.2,f,H.col)}})},
@@ -36,7 +36,7 @@ function hbU(dt){if(!G||!P)return;if(G.hbT==null)G.hbT=rand(180,300);
  if(f){if(f.dead||!G.foes.includes(f)){G.hbF=null;G.hbHole=null}else{const H=HBOSS[f.hb];f.stun=Math.min(f.stun,.2);f.frz=Math.min(f.frz||0,.2);f.kb*=.2;f.aggro=99;f.hbLife-=dt;
    if(!f.rage&&f.hp<f.max*.5){f.rage=1;ring(f.x,f.y,280,'#ff3030');callout('CUỒNG BẠO!','#ff4040',f.x,f.y-200,1);G.shake=14;sfx('ult')}
    if(f.hbLife<=0&&Dd(f,P)>500){f.dead=1;f.deadT=0;G.hbF=null;ui.sys('<b>'+H.n+' đã biến mất</b>','Nó sẽ còn quay lại.','quest')}
-   else if(!P.dead&&Dd(f,P)<760){f.hbT-=dt;if(f.hbT<=0){const k=H.sk[Math.floor(Math.random()*H.sk.length)];f.hbT=f.rage?rand(2.4,3.2):rand(4,5.2);callout(HB_SKN[k],H.col,f.x,f.y-190,1);HB_SK[k](f,H)}}}}
+   else if(!P.dead&&Dd(f,P)<760){f.hbT-=dt;if(f.hbT<=0){const k=H.sk[Math.floor(Math.random()*H.sk.length)];f.hbT=f.rage?rand(2.4,3.2):rand(4,5.2);callout(HB_SKN[k],H.col,f.x,f.y-160,1);HB_SK[k](f,H)}}}}
  if(G.hbHole){const h=G.hbHole;h.t-=dt;if(!P.dead&&P.inv<=0){const dx=h.x-P.x,dy=h.y-P.y,d=Math.hypot(dx,dy);if(d>12&&d<520){P.x+=dx/d*170*dt;P.y+=dy/d*120*dt}}if(Math.random()<.6)part({x:h.x+rand(-180,180),y:h.y+rand(-80,80),z:-rand(0,40),vx:0,d:.5,s:3,col:h.col,add:1})}
  // xuất hiện
  if(!G.hbF&&!G.arena&&mode==='play'&&S.lv>=15&&P.x>VEND+300&&P.x<ARENA[0]-300){G.hbT-=dt;if(G.hbT<=0){G.hbT=rand(240,420);if(Math.random()<.35){const L=Object.keys(HBOSS).filter(k=>!HBOSS[k].req||HBOSS[k].req(S));hbSpawn(L[Math.floor(Math.random()*L.length)])}}}}
@@ -56,13 +56,13 @@ killFoe=function(f){_killFoeH(f);if(!f.hb)return;const H=HBOSS[f.hb],B=FOES[REG.
 
 // vẽ: hào quang, tên, thanh máu lớn
 const _drawFoeH=drawFoe;
-drawFoe=function(c,f){if(!f.hb)return _drawFoeH(c,f);const H=HBOSS[f.hb];
- if(!f.dead){c.save();c.globalCompositeOperation='lighter';glow(c,f.x,f.y-50,140+Math.sin(G.t*5)*12,`rgba(${f.rage?'255,40,40':H.rgb},1)`,.45);c.restore();
-  c.save();c.translate(f.x,f.y);c.scale(1,.4);c.strokeStyle=H.col;c.lineWidth=3;c.globalAlpha=.8;c.rotate(G.t*1.5);c.setLineDash([16,10]);c.beginPath();c.arc(0,0,86,0,7);c.stroke();c.restore();
+drawFoe=function(c,f){if(!f.hb&&!f.hbH)return _drawFoeH(c,f);const H=f.hbH||HBOSS[f.hb];
+ if(!f.dead){c.save();c.globalCompositeOperation='lighter';glow(c,f.x,f.y-45,95+Math.sin(G.t*5)*10,`rgba(${f.rage?'255,40,40':H.rgb},1)`,.45);c.restore();
+  c.save();c.translate(f.x,f.y);c.scale(1,.4);c.strokeStyle=H.col;c.lineWidth=3;c.globalAlpha=.8;c.rotate(G.t*1.5);c.setLineDash([16,10]);c.beginPath();c.arc(0,0,60,0,7);c.stroke();c.restore();
   if(Math.random()<.5)part({x:f.x+rand(-40,40),y:f.y,z:-rand(0,80),vz:-rand(40,100),d:.8,s:rand(2.5,4.5),col:H.col,add:1})}
- c.save();c.filter=f.hb==='vodanh'?'grayscale(1) brightness(1.7) contrast(1.25)':'grayscale(1) sepia(1) '+({huyet:'hue-rotate(-38deg) saturate(5) brightness(.85)',bang:'hue-rotate(160deg) saturate(2.6) brightness(1.15)',lang:'hue-rotate(225deg) saturate(3) brightness(.9)',tinh:'hue-rotate(5deg) saturate(3.2) brightness(1.1)'}[f.hb]||'');
- c.translate(f.x,f.y);c.scale(1.6,1.6);c.translate(-f.x,-f.y);try{_drawFoeH(c,f)}finally{c.restore()}
- if(f.dead)return;const top=f.y-190,w=170,x=f.x-w/2;c.save();c.font='900 17px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#100818';c.fillStyle=f.rage?'#ff6060':H.col;
+ c.save();c.filter=f.hbH?f.hbH.flt:f.hb==='vodanh'?'grayscale(1) brightness(1.7) contrast(1.25)':'grayscale(1) sepia(1) '+({huyet:'hue-rotate(-38deg) saturate(5) brightness(.85)',bang:'hue-rotate(160deg) saturate(2.6) brightness(1.15)',lang:'hue-rotate(225deg) saturate(3) brightness(.9)',tinh:'hue-rotate(5deg) saturate(3.2) brightness(1.1)'}[f.hb]||'');
+ const SC=f.hbH?f.hbH.sc||1.15:1;c.translate(f.x,f.y);c.scale(SC,SC);c.translate(-f.x,-f.y);try{_drawFoeH(c,f)}finally{c.restore()}
+ if(f.dead)return;const top=f.y-(f.hbH?150:132),w=150,x=f.x-w/2;c.save();c.font='900 17px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#100818';c.fillStyle=f.rage?'#ff6060':H.col;
  const nm='☠ '+H.n+(f.rage?' · CUỒNG BẠO':'');c.strokeText(nm,f.x,top-10);c.fillText(nm,f.x,top-10);
  c.fillStyle='rgba(16,8,24,.85)';rr(c,x-2,top-2,w+4,12,5);c.fill();c.fillStyle=f.rage?'#ff3030':H.col;rr(c,x,top,w*Math.max(0,f.hp/f.max),8,4);c.fill();c.restore()};
 // ẩn nhãn "Tinh anh" & thanh máu nhỏ cho Ẩn Vương (vẽ riêng ở trên)
