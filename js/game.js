@@ -12,13 +12,16 @@ function newSave(name,cls,sex='m'){return{v:1,name,cls,sex,lv:1,xp:0,pts:0,alloc
  daily:{date:'',kill:0,skill:0,pdodge:0,done:0},titles:['awaken'],title:'awaken',ev:{well:0,stone:0,ghosts:0,lone:0},boss:0,gate:0,kills:0,best:0,eq:{w:'w0',h:'h0',b:'b0',f:'f0',c:'c0'},bag:['w0','h0','b0','f0','c0'],mat:{cry:0,seal:0,core:0},chest:{},nk:0,ek:0,enh:{w:0,h:0,b:0,f:0,c:0},look:{},vis:1}}
 function migId(id,cls){if(typeof id!=='string')return id;const sl=id[0],r=id[1],v=id.slice(2);if(r==='6'||r==='0')return sl+r;
  if(r==='1'){if(v)return id;return sl+'1a'}if(v==='d')return sl+r+'a';if(v==='e')return sl+r+'b';if(r==='4'&&!v)return sl+'4'+(sl==='h'?'c':'a');if(r==='5'&&!v)return sl+'5a';return id}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem('chd-save-v1'));if(s&&s.cls&&CLASSES[s.cls]){const b=newSave(s.name,s.cls);if(!s.eq){s.eq={w:1,h:1,b:1};s.bag=['w0','h0','b0','w1','h1','b1']}for(const sl of ['w','h','b'])if(typeof s.eq[sl]==='number')s.eq[sl]=sl+(s.eq[sl]===2?'2a':s.eq[sl]);
+// 3 ô lưu: ô 0 dùng khóa cũ để giữ tiến trình đã có
+let SLOT=0;try{SLOT=+localStorage.getItem('hd_slot')||0}catch(e){}
+const SAVEK=()=>SLOT?'chd-save-v1-s'+SLOT:'chd-save-v1';
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEK()));if(s&&s.cls&&CLASSES[s.cls]){const b=newSave(s.name,s.cls);if(!s.eq){s.eq={w:1,h:1,b:1};s.bag=['w0','h0','b0','w1','h1','b1']}for(const sl of ['w','h','b'])if(typeof s.eq[sl]==='number')s.eq[sl]=sl+(s.eq[sl]===2?'2a':s.eq[sl]);
  if(!s.v2){s.bag=[...new Set(s.bag.map(id=>id.length===2&&id[1]==='2'?id+'a':id).map(id=>migId(id,s.cls)))].filter(id=>CATM[id]);for(const sl in s.eq)s.eq[sl]=migId(s.eq[sl],s.cls);s.v2=1}
  for(const sl of SLOTS){if(!s.eq[sl]||!CATM[s.eq[sl]])s.eq[sl]=sl+'0';if(!s.bag.includes(sl+'0'))s.bag.push(sl+'0')}
  for(const k in b)if(!(k in s))s[k]=b[k];return s}}catch(e){console.error(e)}return null}
 function checkUnlocks(){if(!S||!S.ev)return;S.jobs=S.jobs||{};for(const k of CK){const C=CLASSES[k];if(C.hidden&&!S.jobs[k]&&(HID_FROM[k]||[]).includes(S.cls)&&C.ul&&C.ul(S)){S.jobs[k]=1;if(typeof mode!=='undefined'&&mode!=='title'&&G)later(.6,()=>{ui.sys('<span class="enc">▓▓ Chức nghiệp ẩn thức tỉnh ▓▓</span><br><b>'+C.n+'</b>','Hợp với nghề '+CLASSES[S.cls].n+' của bạn. Mở Hệ Thống (C) → Bí Ẩn để chuyển chức.','secret');sfx('ting')})}}}
-function save(){checkUnlocks();try{localStorage.setItem('chd-save-v1',JSON.stringify(S))}catch(e){}}
-function wipeSave(){try{localStorage.removeItem('chd-save-v1')}catch(e){}}
+function save(){checkUnlocks();try{localStorage.setItem(SAVEK(),JSON.stringify(S))}catch(e){}}
+function wipeSave(){try{localStorage.removeItem(SAVEK())}catch(e){}}
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function checkDaily(){if(S.daily.date!==today())S.daily={date:today(),kill:0,skill:0,pdodge:0,done:0}}
 
@@ -55,9 +58,10 @@ const tap=a=>KM[a].some(k=>pressed.has(k))||tPressed.has(a);
 
 // ================= ÂM THANH =================
 let AC=null,muted=false,lastHitS=0;
+function sfxOut(){if(!AC._sg){AC._sg=AC.createGain();AC._sg.connect(AC.destination)}AC._sg.gain.value=typeof SET!=='undefined'?SET.sfx:1;return AC._sg}
 function audioOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
 const SFX={hit:[220,90,.07,'square',.045],crit:[600,120,.12,'sawtooth',.06],swing:[1100,300,.07,'triangle',.02],hurt:[180,60,.16,'sawtooth',.06],dodge:[500,1000,.1,'sine',.035],perfect:[880,1760,.3,'sine',.07],lvl:[520,1320,.6,'triangle',.08],ting:[1568,1568,.2,'sine',.05],coin:[1300,1800,.07,'square',.02],boom:[140,40,.4,'sawtooth',.08],ult:[180,900,.7,'sawtooth',.06],roar:[100,45,.9,'sawtooth',.1],brk:[320,70,.45,'square',.08],die:[300,60,.9,'triangle',.07],ui:[740,740,.05,'sine',.03],nope:[220,160,.12,'square',.04],cast:[400,1200,.25,'sine',.05],heal:[660,1320,.4,'sine',.05]};
-function sfx(n){if(!AC||muted)return;if(n==='hit'||n==='crit'){const now=performance.now();if(now-lastHitS<35)return;lastHitS=now}const s=SFX[n];if(!s)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=s[3];o.frequency.setValueAtTime(s[0],t);o.frequency.exponentialRampToValueAtTime(s[1],t+s[2]);g.gain.setValueAtTime(s[4],t);g.gain.exponentialRampToValueAtTime(.0001,t+s[2]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+s[2]+.02)}catch(e){}}
+function sfx(n){if(!AC||muted)return;if(n==='hit'||n==='crit'){const now=performance.now();if(now-lastHitS<35)return;lastHitS=now}const s=SFX[n];if(!s)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=s[3];o.frequency.setValueAtTime(s[0],t);o.frequency.exponentialRampToValueAtTime(s[1],t+s[2]);g.gain.setValueAtTime(s[4],t);g.gain.exponentialRampToValueAtTime(.0001,t+s[2]);o.connect(g).connect(sfxOut());o.start(t);o.stop(t+s[2]+.02)}catch(e){}}
 
 // ================= HIỆU ỨNG =================
 function fx(k,x,y,o={}){G.fx.push({k,x,y,t:0,d:o.d||.5,r:o.r||60,col:o.col||'#fff',...o})}

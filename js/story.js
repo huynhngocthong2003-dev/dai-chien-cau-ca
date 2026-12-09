@@ -7,9 +7,9 @@ function pickVoice(){if(!window.speechSynthesis)return;const v=speechSynthesis.g
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function hush(){if(voxA){voxA.pause();voxA=null}if(window.speechSynthesis)speechSynthesis.cancel()}
 // trả về số giây ước lượng
-function say(text,who='nar',key){hush();if(muted)return 0;const t=String(text).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!t)return 0;
- if(key&&VOX[key]){try{voxA=new Audio(VOX[key]);voxA.volume=.95;voxA.play().catch(()=>{});return VOX[key+'_d']||t.length/14}catch(e){}}
- if(window.speechSynthesis&&viVoice){const u=new SpeechSynthesisUtterance(t);const P=VOXP[who]||VOXP.nar;u.voice=viVoice;u.lang=viVoice.lang;u.pitch=P.p;u.rate=P.r;speechSynthesis.speak(u)}
+function say(text,who='nar',key){hush();if(muted||(typeof SET!=='undefined'&&!SET.voice))return 0;const VV=typeof SET!=='undefined'?SET.voice:1;const t=String(text).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!t)return 0;
+ if(key&&VOX[key]){try{voxA=new Audio(VOX[key]);voxA.volume=.95*VV;voxA.play().catch(()=>{});return VOX[key+'_d']||t.length/14}catch(e){}}
+ if(window.speechSynthesis&&viVoice){const u=new SpeechSynthesisUtterance(t);const P=VOXP[who]||VOXP.nar;u.voice=viVoice;u.lang=viVoice.lang;u.pitch=P.p;u.rate=P.r;u.volume=VV;speechSynthesis.speak(u)}
  return t.length/14}
 const NPCV={elder:'elder',merchant:'merchant',smith:'smith',kid:'kid',well:'elder'};
 
