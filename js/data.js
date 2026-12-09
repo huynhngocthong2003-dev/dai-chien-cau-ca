@@ -34,7 +34,7 @@ const CLASSES={
   d:'Kiếm khách lang bạt mang một thanh trường kiếm. Rút kiếm nhanh hơn chớp, chém ra cả kiếm khí.',lock:'Đạt cấp 10 với bất kỳ nghề nào.',ul:s=>s.lv>=10},
  necro:{n:'Tử Linh Sư',role:'Phép tử khí · Hút máu',diff:2,hidden:1,base:{str:3,agi:6,int:15,vit:9,per:7},coef:{int:2.4},hpM:.92,rng:520,kind:'magic',col:'#8dff6a',slash:'#d6ffc8',skills:['bone','drain','reaper'],
   d:'Kẻ trò chuyện với người đã khuất. Phép tử khí vừa sát thương vừa rút máu kẻ địch về cho mình.',lock:'Hạ 3 hồn ma lang thang ban đêm.',ul:s=>(s.ev&&s.ev.ghosts||0)>=3},
- dragoon:{n:'Long Kỵ Sĩ',role:'Cận chiến · Hỏa long',diff:2,hidden:1,base:{str:13,agi:9,int:4,vit:11,per:5},coef:{str:2.1,vit:.4},hpM:1.15,rng:98,kind:'melee',col:'#ff7a3d',slash:'#ffd8b8',skills:['leap','breath','dragon'],
+ dragoon:{n:'Long Kỵ Sĩ',role:'Cận chiến · Hỏa long',diff:2,hidden:1,base:{str:13,agi:9,int:4,vit:11,per:5},coef:{str:2.1,vit:.4},hpM:1.15,rng:150,kind:'melee',col:'#ff7a3d',slash:'#ffd8b8',skills:['leap','breath','dragon'],
   d:'Hậu duệ của người cưỡi rồng. Thương dài đâm xa, nhảy vọt từ trên trời và phun lửa rồng.',lock:'Hạ trùm Heo Rừng Vương.',ul:s=>!!s.boss}
 };
 const CK=Object.keys(CLASSES);

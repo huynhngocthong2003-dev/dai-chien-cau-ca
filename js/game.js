@@ -130,7 +130,7 @@ function startAtk(){const p=P,C=CLASSES[S.cls];const step=p.comboT>0?(p.combo+1)
  const dur=base/(D.aspd*(p.buffs.fury?1.3:1));p.atk={step,t:0,dur,done:0};p.lock=dur*.72;p.comboT=dur+.42;p.cast=null;
  if(C.kind==='melee')p.x+=p.face*(COMBO[S.cls][step].step*.7);sfx('swing')}
 function resolveAtk(step){const C=CLASSES[S.cls],p=P;const mul=[1,1.1,1.75][step];
- if(C.kind==='melee'){fx('slash',p.x+p.face*(30+step*6),p.y-34,{d:step===2?.26:.2,face:p.face,step,col:C.slash||'#fff'});const rng=C.rng*(step===2?1.15:1);const back=(S.cls==='barb'&&step===2)?rng:16;
+ if(C.kind==='melee'){if(S.cls==='dragoon')fx('lance',p.x,p.y-34,{d:step===2?.28:.2,face:p.face,step,len:C.rng*(step===2?1.15:1),col:C.slash});else fx('slash',p.x+p.face*(30+step*6),p.y-34,{d:step===2?.26:.2,face:p.face,step,col:C.slash||'#fff'});const rng=C.rng*(step===2?1.15:1);const back=(S.cls==='barb'&&step===2)?rng:16;
   for(const f of G.foes){if(f.dead)continue;const dx=(f.x-p.x)*p.face;if(dx>-back&&dx<rng+f.r*.6&&Math.abs(f.y-p.y)<34+(f.r>40?26:0))dmgFoe(f,mul,{kb:step===2?44:14})}
   hitTrees(t=>{const dx=(t.x-p.x)*p.face;return dx>-back&&dx<rng+12&&Math.abs(t.y-p.y)<30},p.x);
   if(step===2&&S.eq.w==='w6')dawnRay();if(step===2){if(S.cls==='cleric'){ring(p.x+p.face*46,p.y,80,'#ffe48a');aoe(p.x+p.face*46,p.y,80,.5,{kb:20})}if(S.cls==='knight'){ring(p.x+p.face*50,p.y,40,'#dcEAff')}dust(p.x+p.face*20,p.y)}}
