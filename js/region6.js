@@ -79,7 +79,7 @@ function drawProp6(c,p,t,night){switch(p.t){
  case 'coral':drawCoral(c,p.x,p.y,p.s,t,p.v);return 1;
  case 'wreck':drawWreck(c,p.x,p.y,p.s);return 1;
  case 'skyshard':drawSkyShard(c,p.x,p.y,p.s,t,p.v);return 1;
- case 'gate6':drawPearlGate(c,p.x,p.y,t,!!S.boss6);return 1}return 0}
+ case 'gate6':drawPearlGate(c,p.x,p.y,t,!!S.boss6);return 1}return drawProp7(c,p,t,night)}
 function drawShellHouse(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=OL;c.lineWidth=2.5;c.lineJoin='round';
  const g=c.createLinearGradient(0,-170,0,0);g.addColorStop(0,'#fff0e8');g.addColorStop(1,'#f0b8a8');c.fillStyle=g;
  c.beginPath();c.moveTo(-90,0);c.quadraticCurveTo(-100,-120,0,-170);c.quadraticCurveTo(100,-120,90,0);c.closePath();c.fill();c.stroke();

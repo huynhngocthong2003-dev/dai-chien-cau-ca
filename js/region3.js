@@ -154,7 +154,7 @@ function drawYeti(c,f,t,flash){const F=v=>flash?'#fff':v;c.save();c.translate(f.
  c.restore()}
 
 // ----- Đòn đánh của quái mới (gọi từ foeStrike) -----
-function chill(d){if(!P||P.dead)return;if(!(P.chillT>0))callout('Bị đóng băng: chậm','#9be7ff');P.chillT=Math.max(P.chillT||0,d)}
+function chill(d,txt,col){if(!P||P.dead)return;if(!(P.chillT>0))callout(txt||'Bị đóng băng: chậm',col||'#9be7ff');P.chillT=Math.max(P.chillT||0,d)}
 function foeStrike3(f,F){
  if(f.type==='swolf'){f.lunge=.36;f.lhit=0;const ang=Math.atan2(P.y-f.y,P.x-f.x);f.lvx=Math.cos(ang)*600;f.lvy=Math.sin(ang)*600*.6;return 1}
  if(f.type==='frostm'){const a=Math.atan2(P.y-f.y,P.x-f.x),v=360;G.proj.push({k:'frost',x:f.x+f.face*22,y:f.y,z:-52,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:12,life:2.6,max:2.6,a:0,hostile:1,dmg:F.dmg*(f.elite?1.5:1),src:f,hits:new Set(),mul:0});sfx('cast');return 1}
