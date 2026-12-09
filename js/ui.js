@@ -150,7 +150,7 @@ function openSys(tab){if(mode!=='play'&&mode!=='pause')return;$('#menu').hidden=
 function closeSys(){$('#sysw').hidden=true;mode='play'}
 $('#sysx').onclick=closeSys;$('#sysw').addEventListener('click',e=>{if(e.target.id==='sysw')closeSys()});
 function previewDerive(){for(const k of STATS)S.alloc[k]+=pend[k];const d=derive();for(const k of STATS)S.alloc[k]-=pend[k];return d}
-function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],['skills','Kỹ năng'],['quests','Nhiệm vụ'],['titles','Danh hiệu'],...(typeof hxTabOn==='function'&&hxTabOn()?[['hx','Bí Ẩn']]:[]),...(S.mounts&&S.mounts.length?[['mt','Thú Cưỡi']]:[])];
+function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],['skills','Kỹ năng'],['quests','Nhiệm vụ'],['titles','Danh hiệu'],...(typeof hxTabOn==='function'&&hxTabOn()?[['hx','Bí Ẩn']]:[]),...(S.mounts&&S.mounts.length?[['mt','Thú Cưỡi']]:[]),...(typeof extraTabs==='function'?extraTabs():[])];
  $('#tabs').innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${k===sysTab?'on':''}">${n}${(k==='status'&&S.pts>0)||(k==='gear'&&ui.gearDot)?'<span class="dot"></span>':''}</button>`).join('');
  const box=$('#sysc');const C=CLASSES[S.cls];
  if(sysTab==='status'){const used=STATS.reduce((a,k)=>a+pend[k],0),left=S.pts-used;const nd=previewDerive();const cur=D;
@@ -173,6 +173,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
   const found=SECRETS.filter(s=>s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k]);h+=`<h4>BÍ MẬT ĐÃ KHÁM PHÁ · ${found.length}/${SECRETS.length}</h4><div class="ql">`+SECRETS.map(s=>{const f=s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k];return`<div class="qi secret ${f?'done':'lock'}"><span class="mk">${f?'✓':'?'}</span><div><b>${f?s.n:'???'}</b><small>${f?(s.k==='ghosts'?'Mảnh linh hồn '+Math.min(3,S.ev.ghosts)+'/3':'Đã khám phá'):esc(s.h)}</small></div><small></small></div>`}).join('')+'</div>';box.innerHTML=h}
  else if(sysTab==='hx')box.innerHTML=hxPanel();
  else if(sysTab==='mt')box.innerHTML=mountPanel();
+ else if(typeof EXTRA_P!=='undefined'&&EXTRA_P[sysTab])box.innerHTML=EXTRA_P[sysTab]();
  else{const own=S.titles;let h='<h4>DANH HIỆU</h4><p style="color:#8fb3c9;margin:0 0 calc(1*var(--u))">Mỗi lúc chỉ trang bị được một danh hiệu. Danh hiệu cho thêm chỉ số.</p>';h+=own.map(k=>`<div class="ti ${k===S.title?'eq':''}"><div><b>${esc(TITLES[k].n)}</b><br><small>${esc(TITLES[k].d)}</small></div>${k===S.title?'<span style="color:#ff8ad8;font-weight:700">Đang dùng</span>':`<button class="sbtn" data-eq="${k}">Trang bị</button>`}</div>`).join('');
   const lock=Object.keys(TITLES).length-own.length;if(lock)h+=`<div class="ti" style="opacity:.6"><div><b style="color:#8fb3c9">??? · ${lock} danh hiệu chưa mở khóa</b><br><small>Hoàn thành nhiệm vụ, hạ trùm và khám phá bí mật để nhận.</small></div></div>`;box.innerHTML=h}}
 $('#sysw').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){sysTab=t.dataset.t;sfx('ui');renderSys();return}
