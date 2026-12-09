@@ -1,16 +1,23 @@
 // ================= GIỌNG ĐỌC =================
 // VOX: tệp giọng thu sẵn (nếu có). Không có thì dùng giọng đọc của máy (vi-VN).
 const VOX={};
-const VOXP={nar:{p:.85,r:.92},elder:{p:.6,r:.86},merchant:{p:1.35,r:1.08},smith:{p:.45,r:.9},kid:{p:1.8,r:1.15},sys:{p:1.15,r:1.02}};
-let voxA=null,viVoice=null;
-function pickVoice(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices();viVoice=v.find(x=>/^vi/i.test(x.lang))||null}
+// Không ép cao độ (nghe như máy biến giọng). Mỗi vai chỉ khác nhẹ tốc độ + chọn giọng nam/nữ.
+const VOXP={nar:{p:1,r:.9,g:'m'},elder:{p:.96,r:.88,g:'m'},merchant:{p:1.02,r:1,g:'m'},smith:{p:.94,r:.9,g:'m'},kid:{p:1.12,r:1.04,g:'f'},sys:{p:1,r:.94,g:'f'}};
+let voxA=null,viVoice=null,viVoices=[];
+const VFEM=/hoaimy|hoai my|\ban\b|linh|mai|lan|female|nữ|google/i,VMALE=/namminh|nam minh|minh|male|nam\b/i;
+function vScore(x){let s=0;if(/natural|online|neural|premium|enhanced/i.test(x.name))s+=4;if(/google/i.test(x.name))s+=2;if(!x.localService)s+=1;return s}
+function pickVoice(){if(!window.speechSynthesis)return;viVoices=speechSynthesis.getVoices().filter(x=>/^vi/i.test(x.lang)).sort((a,b)=>vScore(b)-vScore(a));
+ const want=typeof SET!=='undefined'&&SET.vname;viVoice=(want&&viVoices.find(x=>x.name===want))||viVoices[0]||null}
+function voiceFor(g){if(typeof SET!=='undefined'&&SET.vname)return viVoice;if(viVoices.length<2)return viVoice;
+ const re=g==='f'?VFEM:VMALE,alt=g==='f'?VMALE:VFEM;return viVoices.find(x=>re.test(x.name)&&!alt.test(x.name))||viVoice}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function hush(){if(voxA){voxA.pause();voxA=null}if(window.speechSynthesis)speechSynthesis.cancel()}
-// trả về số giây ước lượng
-function say(text,who='nar',key){hush();if(muted||(typeof SET!=='undefined'&&!SET.voice))return 0;const VV=typeof SET!=='undefined'?SET.voice:1;const t=String(text).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!t)return 0;
+// trả về số giây ước lượng. npc=1: lời thoại NPC thường (chỉ đọc khi bật "Đọc lời NPC")
+function say(text,who='nar',key,npc){hush();const HS=typeof SET!=='undefined';if(muted||(HS&&!SET.voice)||(npc&&HS&&!SET.npcv))return 0;const VV=HS?SET.voice:1;const t=String(text).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').replace(/…/g,', ').trim();if(!t)return 0;
  if(key&&VOX[key]){try{voxA=new Audio(VOX[key]);voxA.volume=.95*VV;voxA.play().catch(()=>{});return VOX[key+'_d']||t.length/14}catch(e){}}
- if(window.speechSynthesis&&viVoice){const u=new SpeechSynthesisUtterance(t);const P=VOXP[who]||VOXP.nar;u.voice=viVoice;u.lang=viVoice.lang;u.pitch=P.p;u.rate=P.r;u.volume=VV;speechSynthesis.speak(u)}
- return t.length/14}
+ const P=VOXP[who]||VOXP.nar,V=voiceFor(P.g);
+ if(window.speechSynthesis&&V){const u=new SpeechSynthesisUtterance(t);u.voice=V;u.lang=V.lang;u.pitch=P.p;u.rate=P.r;u.volume=VV;speechSynthesis.speak(u)}
+ return t.length/13}
 const NPCV={elder:'elder',merchant:'merchant',smith:'smith',kid:'kid',well:'elder'};
 
 // ================= CỐT TRUYỆN =================

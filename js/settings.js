@@ -1,6 +1,6 @@
 'use strict';
 // ================= CÀI ĐẶT & Ô LƯU =================
-const SET=Object.assign({mus:.6,sfx:1,voice:1,low:0,keys:{}},(()=>{try{return JSON.parse(localStorage.getItem('hd_set')||'{}')}catch(e){return{}}})());
+const SET=Object.assign({mus:.6,sfx:1,voice:1,low:0,npcv:0,vname:'',keys:{}},(()=>{try{return JSON.parse(localStorage.getItem('hd_set')||'{}')}catch(e){return{}}})());
 function saveSet(){try{localStorage.setItem('hd_set',JSON.stringify(SET))}catch(e){}}
 const KEYN={left:'Sang trái',right:'Sang phải',up:'Lên',down:'Xuống',atk:'Đánh thường',s0:'Kỹ năng 1',s1:'Kỹ năng 2',s2:'Tối thượng',dodge:'Lướt né',pot:'Bình máu',talk:'Nói chuyện / tương tác',sys:'Bảng Hệ Thống',pause:'Tạm dừng',mount:'Lên / xuống thú cưỡi'};
 if(!KM.mount)KM.mount=['KeyR'];
@@ -16,15 +16,17 @@ let setKeyWait=null,setFrom=null;
 function renderSet(){const sl=(k,n)=>`<label class="srow2"><span>${n}</span><input type="range" min="0" max="100" value="${Math.round(SET[k]*100)}" data-v="${k}"><b>${Math.round(SET[k]*100)}%</b></label>`;
  setw.innerHTML=`<div class="panel setp"><h2>Cài đặt</h2>
  <h4>ÂM THANH</h4>${sl('mus','Nhạc nền')}${sl('sfx','Hiệu ứng')}${sl('voice','Giọng đọc')}
+ <label class="srow2"><span>Đọc lời NPC</span><input type="checkbox" data-c="npcv" ${SET.npcv?'checked':''}><b>${SET.npcv?'Bật':'Tắt'}</b></label>
+ <label class="srow2"><span>Giọng máy</span><select data-s="vname" style="max-width:150px"><option value="">Tự động (nam/nữ theo vai)</option>${(typeof viVoices!=='undefined'?viVoices:[]).map(v=>`<option ${SET.vname===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select><button class="kb" data-a="vtest">Nghe thử</button></label>
  <h4>HÌNH ẢNH</h4><label class="srow2"><span>Giảm hiệu ứng (máy yếu)</span><input type="checkbox" data-c="low" ${SET.low?'checked':''}><b>${SET.low?'Bật':'Tắt'}</b></label>
  <h4>PHÍM ĐIỀU KHIỂN</h4><div class="keyg">${Object.keys(KEYN).filter(a=>KM[a]).map(a=>`<span>${KEYN[a]}</span><button class="kb ${setKeyWait===a?'wait':''}" data-k="${a}">${setKeyWait===a?'Nhấn phím…':keyLabel(KM[a][0])}</button>`).join('')}</div>
  <div class="col" style="flex-direction:row;justify-content:center;gap:8px;margin-top:10px"><button class="gbtn alt" data-a="reset">Phím mặc định</button><button class="gbtn" data-a="close">Xong</button></div></div>`}
 function openSet(){setFrom=mode;setKeyWait=null;renderSet();setw.hidden=false;sfx('ui')}
 function closeSet(){setw.hidden=true;setKeyWait=null;saveSet()}
 setw.addEventListener('input',e=>{const k=e.target.dataset.v;if(k){SET[k]=e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';saveSet();if(k==='sfx')sfx('ting')}});
-setw.addEventListener('change',e=>{const k=e.target.dataset.c;if(k){SET[k]=e.target.checked?1:0;renderSet();saveSet()}});
+setw.addEventListener('change',e=>{if(e.target.dataset.s==='vname'){SET.vname=e.target.value;saveSet();pickVoice();return}const k=e.target.dataset.c;if(k){SET[k]=e.target.checked?1:0;renderSet();saveSet()}});
 setw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){setKeyWait=b.dataset.k;renderSet();return}
- if(b.dataset.a==='reset'){for(const a in DEFK)KM[a][0]=DEFK[a];SET.keys={};saveSet();renderSet()}if(b.dataset.a==='close')closeSet()});
+ if(b.dataset.a==='reset'){for(const a in DEFK)KM[a][0]=DEFK[a];SET.keys={};saveSet();renderSet()}if(b.dataset.a==='close')closeSet();if(b.dataset.a==='vtest')say('Giữa cột sáng bình minh, một linh hồn được chọn đã mở mắt.','nar')});
 window.addEventListener('keydown',e=>{if(!setKeyWait)return;e.preventDefault();e.stopImmediatePropagation();if(e.code!=='Escape'){for(const a in KM)if(a!==setKeyWait&&KM[a][0]===e.code){KM[a][0]=KM[setKeyWait][0];SET.keys[a]=KM[a][0]}KM[setKeyWait][0]=e.code;SET.keys[setKeyWait]=e.code;saveSet()}setKeyWait=null;renderSet()},true);
 // nút Cài đặt ở màn hình chính & menu tạm dừng
 {const b=document.createElement('button');b.className='gbtn alt';b.id='bset';b.textContent='Cài đặt';$('#bkeys').before(b);b.onclick=openSet;
