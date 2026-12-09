@@ -79,7 +79,7 @@ function drawProp3(c,p,t,night){switch(p.t){
  case 'snowman':drawSnowman(c,p.x,p.y,t);return 1;
  case 'spine':drawSnowPine(c,p.x,p.y,p.s,p.v);return 1;
  case 'icec':drawIceCrystal(c,p.x,p.y,p.s,t,p.v);return 1;
- case 'icespire':drawIceSpire(c,p.x,p.y,p.s,t,p.v);return 1}return 0}
+ case 'icespire':drawIceSpire(c,p.x,p.y,p.s,t,p.v);return 1}return drawProp4(c,p,t,night)}
 function drawLodge(c,x,y,s,night){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=OL;c.lineWidth=2.5;c.lineJoin='round';
  c.fillStyle='#6a4a32';c.fillRect(-90,-90,180,90);c.strokeRect(-90,-90,180,90);c.strokeStyle='rgba(30,18,10,.5)';c.lineWidth=1.5;for(let i=1;i<6;i++){c.beginPath();c.moveTo(-90,-90+i*15);c.lineTo(90,-90+i*15);c.stroke()}c.strokeStyle=OL;c.lineWidth=2.5;
  c.fillStyle='#3a2418';rr(c,-18,-56,36,56,4);c.fill();c.stroke();
