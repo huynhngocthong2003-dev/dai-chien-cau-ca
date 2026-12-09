@@ -76,7 +76,7 @@ function drawProp7(c,p,t,night){switch(p.t){
  case 'gshroom':drawGShroom(c,p.x,p.y,p.s,t,p.v);return 1;
  case 'stump':drawBigStump(c,p.x,p.y,p.s);return 1;
  case 'deadroot':drawDeadRoot(c,p.x,p.y,p.s,t,p.v);return 1;
- case 'gate7':drawRootGate(c,p.x,p.y,t,!!S.boss7);return 1}return 0}
+ case 'gate7':drawRootGate(c,p.x,p.y,t,!!S.boss7);return 1}return drawProp8(c,p,t,night)}
 
 const MUSHC=[['#2a9aa8','#9bf0ff'],['#7a4ab0','#d8a8ff'],['#c8902a','#ffe08a']];
 function drawRootHouse(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=OL;c.lineWidth=2.5;c.lineJoin='round';

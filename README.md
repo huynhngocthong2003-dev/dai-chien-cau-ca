@@ -1,6 +1,6 @@
 # Cổng Hừng Đông
 
-ARPG 2D chạy trên trình duyệt (HTML5 canvas), chơi đơn. Giai đoạn 2: Thành Thiên Môn, Rừng Tro Tàn, Hồ Dung Nham và boss Kỳ Nhông Dung Nham. Giai đoạn 3: Trấn Tuyết Ẩn, Băng Nguyên Gió Hú, Đỉnh Băng Vĩnh Cửu và boss Bạch Mao Vương. Giai đoạn 4: Đài Tinh Lạc, Thảo Nguyên Sao Rơi, Vực Thiên Thạch và boss Hộ Vệ Tinh Hà. Giai đoạn 5: Thánh Đường Bình Minh, Đồi Nhập Nhoạng, Ngai Đêm và boss Vua Bóng Đêm. Giai đoạn 6: Hải Thành San Hô, Rạn San Hô Phát Sáng, Vực Xoáy và boss Thủy Quái Vạn Xúc. Giai đoạn 7: Bản Rễ Thiêng, Rừng Nấm Phát Quang, Lõi Cội Nguồn và boss Cội Vương Mục Rữa.
+ARPG 2D chạy trên trình duyệt (HTML5 canvas), chơi đơn. Giai đoạn 2: Thành Thiên Môn, Rừng Tro Tàn, Hồ Dung Nham và boss Kỳ Nhông Dung Nham. Giai đoạn 3: Trấn Tuyết Ẩn, Băng Nguyên Gió Hú, Đỉnh Băng Vĩnh Cửu và boss Bạch Mao Vương. Giai đoạn 4: Đài Tinh Lạc, Thảo Nguyên Sao Rơi, Vực Thiên Thạch và boss Hộ Vệ Tinh Hà. Giai đoạn 5: Thánh Đường Bình Minh, Đồi Nhập Nhoạng, Ngai Đêm và boss Vua Bóng Đêm. Giai đoạn 6: Hải Thành San Hô, Rạn San Hô Phát Sáng, Vực Xoáy và boss Thủy Quái Vạn Xúc. Giai đoạn 7: Bản Rễ Thiêng, Rừng Nấm Phát Quang, Lõi Cội Nguồn và boss Cội Vương Mục Rữa. Giai đoạn 8: Thành Mây Thiên Khải, Đảo Mây Lơ Lửng, Đỉnh Thiên Khung và boss Thiên Sứ Sa Ngã.
 
 Trên cảm ứng: giữ nút kỹ năng rồi kéo để chọn hướng, thả để tung chiêu; kéo vào ô ✕ Hủy để hủy.
 
@@ -19,4 +19,5 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/region5.js` – vùng bình minh và bóng đêm giai đoạn 5
 - `js/region6.js` – vùng biển san hô giai đoạn 6
 - `js/region7.js` – vùng hang rễ và rừng nấm giai đoạn 7
+- `js/region8.js` – vùng thiên giới trên mây giai đoạn 8
 - `assets/` – ảnh nền, hiệu ứng
