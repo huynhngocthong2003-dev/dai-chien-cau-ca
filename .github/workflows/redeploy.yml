@@ -1,0 +1,20 @@
+# Cổng Hừng Đông được đăng chung trang GitHub Pages với Đấu Trường (tại /cong-hung-dong/).
+# Mỗi khi nhánh này cập nhật → gọi workflow "Deploy web game" của nhánh main để build lại cả trang.
+name: Dang lai trang (Cong Hung Dong)
+
+on:
+  push:
+    branches: [cong-hung-dong]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Goi Deploy web game tren main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --repo "${{ github.repository }}" --ref main
