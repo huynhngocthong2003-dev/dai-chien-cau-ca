@@ -33,6 +33,8 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/perf.js` – Hiệu năng: trần 60 FPS (30 khi tiết kiệm pin), 3 mức chất lượng + tự hạ khi giật, ngừng vẽ lại khi mở bảng
 - `js/backup.js` – Sao lưu: xuất/nhập mã nhân vật (nén gzip, có kiểm tra lỗi), tải/mở file .hdsave, nhắc sao lưu sau 3 ngày
 - `js/lobby.js` – Sảnh kiểu MOBA: đội hình 3 nhân vật trên bệ, chọn nhân vật, nút Vào Trận, một khung cố định
+- `js/cloud.js` – Tài khoản + lưu nhân vật lên mây (Supabase, bảng `hd_saves`, dùng chung tài khoản với game câu cá / Đấu Trường). Phát hiện xung đột giữa hai máy bằng số phiên bản. Cấu hình ở `js/online-config.js` (chỉ khóa anon công khai); máy chủ cần chạy `supabase/hd-setup.sql` một lần.
+- `js/vendor-supabase.js` – thư viện supabase-js 2.119.0 (bản UMD), chỉ nạp khi có cấu hình máy chủ.
 - `js/music.js` – nhạc nền tự tạo theo từng vùng, ngày/đêm và trận trùm
 - `js/settings.js` – bảng cài đặt (âm lượng nhạc/hiệu ứng/giọng đọc, đọc lời NPC, chọn giọng máy, giảm hiệu ứng, đổi phím) và 3 ô lưu
 - `assets/app_bg.jpg`, `manifest.webmanifest` – hình nền trang và biểu tượng khi cài lên màn hình chính
