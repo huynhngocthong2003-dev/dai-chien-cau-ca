@@ -1,7 +1,7 @@
 'use strict';
 // ===== Thế giới =====
-let W=960;const WMAX=1760,H=540,TOP=170,BOT=800,WORLD=7000,VEND=1400;
-const ARENA=[5900,6620],GATE_X=6790,BOSS_X=6400;
+let W=960;const WMAX=1760,H=540,TOP=170,BOT=800,WORLD=7000;let VEND=1400;
+let ARENA=[5900,6620],GATE_X=6790,BOSS_X=6400;
 const DAY_LEN=360; // giây cho một ngày trong game
 
 // ===== Chỉ số =====
@@ -80,7 +80,7 @@ const FOES={
  boar:{n:'Lợn Rừng Gai Sắt',hp:5600,dmg:30,spd:90,rng:110,cd:1.6,xp:650,gold:[160,220],r:64,lv:8,boss:1,stag:700},
  dummy:{n:'Hình Nộm Luyện Tập',hp:1e9,r:16,lv:0}
 };
-const SPAWNS=[
+let SPAWNS=[
  {x:1640,t:['slime'],n:4,w:180},
  {x:2120,t:['slime','goblin'],n:3,w:200},
  {x:2600,t:['goblin'],n:4,w:220},
@@ -101,7 +101,7 @@ const MAINQ=[
  {id:'goblin',n:'Bóng xanh trên đồng',o:'Hạ Quỷ Lùn trên Đồng cỏ Lá Xanh',need:12,xp:160,gold:60,pot:2,item:'b1a'},
  {id:'wolf',n:'Tiếng hú trên đồi',o:'Hạ Sói Xám',need:4,xp:180,gold:60},
  {id:'boss',n:'Kẻ canh Cổng',o:'Hạ Lợn Rừng Gai Sắt ở cuối đồng cỏ',need:1,xp:300,gold:200},
- {id:'gate',n:'Cổng Lớn',o:'Bước qua Cổng Lớn đã mở',need:1,xp:0}
+ {id:'gate',n:'Cổng Lớn',o:'Bước qua Cổng Lớn đã mở để tới Thành Thiên Môn',need:1,xp:300}
 ];
 const DAILY=[
  {id:'kill',n:'Hạ 40 quái vật',need:40},
@@ -123,10 +123,10 @@ const SECRETS=[
  {k:'ghosts',n:'Bóng ma lang thang',h:'Một bí mật thoắt ẩn thoắt hiện'},
  {k:'lone',n:'Kẻ độc hành',h:'Một bí mật trong trận chiến lớn'}
 ];
-const WELL={x:790,y:470},STONE={x:3420,y:478};
+let WELL={x:790,y:470},STONE={x:3420,y:478};
 
 // ===== NPC =====
-const NPCS=[
+let NPCS=[
  {id:'elder',n:'Già Lục',look:'elder',x:640,y:352,face:1},
  {id:'merchant',n:'Cô Mận',look:'merchant',x:1012,y:232,face:-1},
  {id:'smith',n:'Lão rèn Đồng',look:'smith',x:250,y:330,face:1},
@@ -206,7 +206,7 @@ function itemInfo(cls,id){const sl=id[0],r=+id[1];const e=CATM[id];if(!e)return 
  if(tn&&id.slice(1)!=='1b'&&!o.n.includes(tn))o.n+=' '+tn;return o}
 function statText(st){const o=[];for(const k in st){const v=st[k];if(!v)continue;o.push('+'+(['main','per','mp'].includes(k)?v:Math.round(v*100)+'%')+' '+STN[k])}return o.join(', ')||'Không cộng thêm'}
 const EQ_PRICE={w:140,h:80,b:120,f:70,c:90};
-const CHESTS=[{id:'c1',x:2380,y:300},{id:'c2',x:3020,y:730},{id:'c3',x:3880,y:260},{id:'c4',x:4580,y:700},{id:'c5',x:5320,y:330},{id:'s1',x:2760,y:760,per:22,seal:1},{id:'s2',x:5060,y:240,per:32,seal:1}];
+let CHESTS=[{id:'c1',x:2380,y:300},{id:'c2',x:3020,y:730},{id:'c3',x:3880,y:260},{id:'c4',x:4580,y:700},{id:'c5',x:5320,y:330},{id:'s1',x:2760,y:760,per:22,seal:1},{id:'s2',x:5060,y:240,per:32,seal:1}];
 const CLSL={knight:'a',barb:'b',rogue:'c',mage:'d',cleric:'e',archer:'f',saint:'g',necro:'h',dragoon:'i'};
 // nghề ẩn đã mở (lưu chung cho cả trình duyệt, không theo từng nhân vật)
 function unlocks(){try{return JSON.parse(localStorage.getItem('hd_unlock')||'{}')}catch(e){return{}}}
