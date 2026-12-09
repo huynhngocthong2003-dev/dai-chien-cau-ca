@@ -7,7 +7,7 @@ function lbRender(){const saves=[...Array(SLOTS_N)].map((_,i)=>slotData(i));
  if(!saves[SLOT]){const f=saves.findIndex(Boolean);if(f>=0)useSlot(f)}
  const cur=saves[SLOT];
  lob.innerHTML=`<div class="lb-top"><div class="lb-brand"><b>Cổng Hừng Đông</b><small>Thức tỉnh · Săn quái · Vượt cổng</small></div>
- <div class="lb-tools"><button data-l="bk" title="Sao lưu"><i>💾</i><span>Sao lưu</span></button><button data-l="set" title="Cài đặt"><i>⚙</i><span>Cài đặt</span></button><button data-l="keys" title="Điều khiển"><i>🎮</i><span>Điều khiển</span></button></div></div>
+ <div class="lb-tools"><button data-l="bg" title="Đổi nền"><i>🖼</i><span>Nền</span></button><button data-l="bk" title="Sao lưu"><i>💾</i><span>Sao lưu</span></button><button data-l="set" title="Cài đặt"><i>⚙</i><span>Cài đặt</span></button><button data-l="keys" title="Điều khiển"><i>🎮</i><span>Điều khiển</span></button></div></div>
  <div class="lb-team"><div class="lb-tag">ĐỘI HÌNH · ${saves.filter(Boolean).length}/${SLOTS_N}</div>${saves.map((s,i)=>{const sel=i===SLOT&&s;
   if(!s)return`<div class="lb-mem empty" data-n="${i}"><div class="lb-plus">+</div><div class="lb-plate"><b>Ô ${i+1}</b><small>Tạo nhân vật mới</small></div></div>`;
   const J=s.job&&typeof JOBS!=='undefined'?JOBS[s.job]:null,C=CLASSES[s.cls];
@@ -32,10 +32,16 @@ lob.addEventListener('click',e=>{const el=e.target.closest('[data-l],[data-p],[d
  if(el.dataset.p!=null){const i=+el.dataset.p;if(i===SLOT){lbPlay(i);return}useSlot(i);lbDel=-1;lbRender();try{showTitle()}catch(e){}return}
  if(el.dataset.n!=null){useSlot(+el.dataset.n);audioOn();openCreate();return}
  const a=el.dataset.l;if(a==='go')lbPlay(SLOT);else if(a==='new'){audioOn();openCreate()}
+ else if(a==='bg'){lbBgIdx=(lbBgIdx+1)%LB_BG.length;SET.lbg=LB_BG[lbBgIdx][0];saveSet();lbBg(1)}
  else if(a==='set')openSet();else if(a==='keys')$('#keys').hidden=false;else if(a==='bk')openBk();
  else if(a==='del'){if(lbDel===SLOT){wipeSave();lbDel=-1;lbRender()}else{lbDel=SLOT;lbRender()}}});
+// ----- nền sảnh: đổi vòng qua các phong cảnh -----
+const LB_BG=[['bg_lobby','Quảng Trường Hừng Đông'],['bg_title','Cổng Hừng Đông'],['bg_city','Thành Thiên Môn'],['bg_snowtown','Trấn Tuyết Ẩn'],['bg_starfield','Thảo Nguyên Sao Rơi'],['bg_sanctum','Thánh Đường Bình Minh'],['bg_coralcity','Hải Thành San Hô'],['bg_mushwood','Rừng Nấm Phát Quang'],['bg_cloudcity','Thành Mây Thiên Khải'],['bg_oasis','Ốc Đảo Kim Giờ'],['bg_voidedge','Bờ Vực Hư Không']];
+let lbBgIdx=Math.max(0,LB_BG.findIndex(b=>b[0]===(SET.lbg||'bg_lobby')));
+function lbBg(show){const k=LB_BG[lbBgIdx][0],im=new Image();im.onload=()=>{const T=$('#title');T.style.setProperty('--tbg',`url(${im.src})`);T.style.backgroundPosition=k==='bg_lobby'?'center 82%':'center'};im.onerror=()=>{if(lbBgIdx){lbBgIdx=0;lbBg(show)}};im.src='assets/'+k+'.jpg';
+ if(show){let t=lob.querySelector('.lb-toast');if(!t){t=document.createElement('div');t.className='lb-toast';lob.appendChild(t)}t.textContent='Nền: '+LB_BG[lbBgIdx][1]+' ('+(lbBgIdx+1)+'/'+LB_BG.length+')';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}}
 const _showTitleL=showTitle;
-showTitle=function(){_showTitleL();lbDel=-1;lbRender();lbStart()};
+showTitle=function(){_showTitleL();lbDel=-1;lbRender();lbBg();lbStart()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='title')lbStart()});
 // cập nhật đội hình sau khi nhập mã sao lưu
 const _closeBkL=()=>{if(mode==='title')lbRender()};
@@ -64,4 +70,6 @@ new MutationObserver(()=>{if(bkw.hidden)_closeBkL()}).observe(bkw,{attributes:tr
 .lb-info{font:600 13px 'Be Vietnam Pro';color:#e6dcf2;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-info.r{text-align:right}
 .lb-go{min-width:min(260px,40cqw);font-size:20px!important;letter-spacing:.12em;min-height:46px}
 .lb-del{background:none;border:1px solid #ff8a8a66;color:#ffb0b0;border-radius:10px;padding:6px 10px;font:600 12px 'Be Vietnam Pro';cursor:pointer}
+.lb-toast{position:absolute;left:50%;top:13cqh;transform:translateX(-50%);padding:6px 14px;border-radius:12px;background:#0a0612d9;color:#ffd27a;font:700 13px 'Be Vietnam Pro';opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 0 0 1px #ffd16655}
+.lb-toast.on{animation:lbt 1.8s ease}@keyframes lbt{0%{opacity:0;transform:translate(-50%,-6px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 @container (max-height:340px){.lb-plate small{display:none}.lb-go{min-height:40px;font-size:17px!important}.lb-brand small{display:none}}`;document.head.appendChild(st)}
