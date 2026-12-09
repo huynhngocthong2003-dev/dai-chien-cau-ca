@@ -35,7 +35,9 @@ const CLASSES={
  necro:{n:'Tử Linh Sư',role:'Phép tử khí · Hút máu',diff:2,hidden:1,base:{str:3,agi:6,int:15,vit:9,per:7},coef:{int:2.4},hpM:.92,rng:520,kind:'magic',col:'#8dff6a',slash:'#d6ffc8',skills:['bone','drain','reaper'],
   d:'Kẻ trò chuyện với người đã khuất. Phép tử khí vừa sát thương vừa rút máu kẻ địch về cho mình.',lock:'Chức nghiệp ẩn: chỉ Pháp sư hoặc Mục sư mới chuyển chức được, sau khi hạ 3 hồn ma lang thang ban đêm.',ul:s=>(s.ev&&s.ev.ghosts||0)>=3},
  dragoon:{n:'Long Kỵ Sĩ',role:'Cận chiến · Hỏa long',diff:2,hidden:1,base:{str:13,agi:9,int:4,vit:11,per:5},coef:{str:2.1,vit:.4},hpM:1.15,rng:150,kind:'melee',col:'#ff7a3d',slash:'#ffd8b8',skills:['leap','breath','dragon'],
-  d:'Hậu duệ của người cưỡi rồng. Thương dài đâm xa, nhảy vọt từ trên trời và phun lửa rồng.',lock:'Chức nghiệp ẩn: chỉ Chiến binh rìu hoặc Hiệp sĩ mới chuyển chức được, sau khi hạ Lợn Rừng Gai Sắt.',ul:s=>!!s.boss}
+  d:'Hậu duệ của người cưỡi rồng. Thương dài đâm xa, nhảy vọt từ trên trời và phun lửa rồng.',lock:'Chức nghiệp ẩn: chỉ Chiến binh rìu hoặc Hiệp sĩ mới chuyển chức được, sau khi hạ Lợn Rừng Gai Sắt.',ul:s=>!!s.boss},
+ windsage:{n:'Phong Linh Xạ Thủ',role:'Tầm xa · Phong linh',diff:3,hidden:1,base:{str:5,agi:14,int:6,vit:7,per:12},coef:{agi:2.1,per:1},hpM:.92,rng:640,kind:'bow',col:'#5ff5c8',slash:'#d8fff2',skills:['gale','spirit','skyrain'],
+  d:'Cung thủ được linh hồn gió chọn làm bạn. Mũi tên gió xuyên thấu, lốc xoáy cuốn quái lại một chỗ, phong linh tự bắn theo chủ.',lock:'Chức nghiệp ẩn: chỉ Cung thủ mới chuyển chức được, khi đạt cấp 12 và đã thuần phục một thú cưỡi hoang dã.',ul:s=>s.lv>=12&&!!(s.mounts&&s.mounts.length)}
 };
 const CK=Object.keys(CLASSES);
 
@@ -68,7 +70,7 @@ const SKILLS={
  breath:{n:'Long Viêm',mp:16,cd:6,d:'Phun lửa rồng hình nón phía trước trong 1 giây: 45% mỗi nhịp, thiêu đốt.'},
  dragon:{n:'Long Hồn',ult:1,cd:2,d:'Tối thượng. Hồn rồng lửa lao xuyên màn hình: 450% sát thương, thiêu đốt mọi kẻ trúng.'}
 };
-const BASIC={knight:'Chém Kiếm',archer:'Bắn Tên',barb:'Bổ Rìu',rogue:'Song Đao',mage:'Tia Phép',cleric:'Thánh Quang',saint:'Nhất Đao',necro:'Tử Khí',dragoon:'Long Thương'};
+const BASIC={knight:'Chém Kiếm',archer:'Bắn Tên',barb:'Bổ Rìu',rogue:'Song Đao',mage:'Tia Phép',cleric:'Thánh Quang',saint:'Nhất Đao',necro:'Tử Khí',dragoon:'Long Thương',windsage:'Phong Tiễn'};
 
 // ===== Quái =====
 const FOES={
@@ -207,11 +209,11 @@ function itemInfo(cls,id){const sl=id[0],r=+id[1];const e=CATM[id];if(!e)return 
 function statText(st){const o=[];for(const k in st){const v=st[k];if(!v)continue;o.push('+'+(['main','per','mp'].includes(k)?v:Math.round(v*100)+'%')+' '+STN[k])}return o.join(', ')||'Không cộng thêm'}
 const EQ_PRICE={w:140,h:80,b:120,f:70,c:90};
 let CHESTS=[{id:'c1',x:2380,y:300},{id:'c2',x:3020,y:730},{id:'c3',x:3880,y:260},{id:'c4',x:4580,y:700},{id:'c5',x:5320,y:330},{id:'s1',x:2760,y:760,per:22,seal:1},{id:'s2',x:5060,y:240,per:32,seal:1}];
-const CLSL={knight:'a',barb:'b',rogue:'c',mage:'d',cleric:'e',archer:'f',saint:'g',necro:'h',dragoon:'i'};
+const CLSL={knight:'a',barb:'b',rogue:'c',mage:'d',cleric:'e',archer:'f',saint:'g',necro:'h',dragoon:'i',windsage:'j'};
 // nghề ẩn đã mở (lưu chung cho cả trình duyệt, không theo từng nhân vật)
 function unlocks(){try{return JSON.parse(localStorage.getItem('hd_unlock')||'{}')}catch(e){return{}}}
 // Nghề ẩn không chọn được khi tạo nhân vật: chỉ chuyển chức từ nghề gốc phù hợp (xem js/hidden.js)
-const HID_FROM={saint:['knight','rogue'],necro:['mage','cleric'],dragoon:['barb','knight']};
+const HID_FROM={windsage:['archer'],saint:['knight','rogue'],necro:['mage','cleric'],dragoon:['barb','knight']};
 function isOpen(k){return !CLASSES[k].hidden}
 // bộ kỹ năng & tên nghề hiện tại (tính cả chức nghiệp ẩn, xem js/jobs.js)
 function curJob(){return S&&S.job&&typeof JOBS!=='undefined'?JOBS[S.job]:null}

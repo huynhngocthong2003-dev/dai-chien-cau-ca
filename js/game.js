@@ -146,7 +146,7 @@ function resolveAtk(step){const C=CLASSES[S.cls],p=P;const mul=[1,1.1,1.75][step
   hitTrees(t=>{const dx=(t.x-p.x)*p.face;return dx>-back&&dx<rng+12&&Math.abs(t.y-p.y)<30},p.x);
   if(step===2&&S.eq.w==='w6')dawnRay();if(step===2){if(S.cls==='cleric'){ring(p.x+p.face*46,p.y,80,'#ffe48a');aoe(p.x+p.face*46,p.y,80,.5,{kb:20})}if(S.cls==='knight'){ring(p.x+p.face*50,p.y,40,'#dcEAff')}dust(p.x+p.face*20,p.y)}}
  else if(C.kind==='holy'){if(step===2&&S.eq.w==='w6')dawnRay();holyStrike(step)}
- else if(C.kind==='bow'){if(step===2&&S.eq.w==='w6')dawnRay();shoot({k:'arrow',mul:step===2?1.9:1,pierce:step===2?3:0,spd:step===2?980:800})}
+ else if(C.kind==='bow'){if(step===2&&S.eq.w==='w6')dawnRay();if(S.cls==='windsage'){if(step===2)for(const v of [-120,0,120])shoot({k:'wind',mul:.85,pierce:2,spd:1000,vy:v});else shoot({k:'wind',mul:1.05,pierce:1,spd:960});return}shoot({k:'arrow',mul:step===2?1.9:1,pierce:step===2?3:0,spd:step===2?980:800})}
  else{if(step===2&&S.eq.w==='w6')dawnRay();const nc=S.cls==='necro';if(step===1&&!nc){for(const v of [-150,0,150])shoot({k:'bolt',mul:v?.5:1.1,spd:660,r:9,vy:v});return}shoot({k:step===2?(nc?'norb':'orb'):(nc?'nbolt':'bolt'),mul:step===2?1.6:1,spd:step===2?470:640,r:step===2?16:10,explode:step===2?{r:72,mul:.8}:null})}}
 // Mục sư: thánh quang giáng từ trời xuống mục tiêu gần nhất phía trước (không phải đạn bay như Pháp sư)
 function holyStrike(step){const p=P,R=CLASSES.cleric.rng;let tg=null,bd=1e9;for(const f of G.foes){if(f.dead||f.type==='ghost'&&f.life<=0)continue;const dx=(f.x-p.x)*p.face,dy=Math.abs(f.y-p.y);if(dx<-20||dx>R||dy>150)continue;const d=dx+dy*1.5;if(d<bd){bd=d;tg=f}}

@@ -23,7 +23,9 @@ Mở `index.html` bằng trình duyệt để chơi. Trên điện thoại có c
 - `js/region9.js` – sa mạc thời gian giai đoạn 9
 - `js/region10.js` – hư không và Tâm Cổng, trận cuối giai đoạn 10
 - `js/hidden.js` – bí ẩn: 10 Ấn Ký Hừng Đông, chuỗi sự kiện ẩn Lữ Khách Không Tên, Linh Vũ (linh hồn vũ khí), Ẩn Đạo Bình Minh/Hoàng Hôn, Bóng Của Chính Ngươi
-- `js/jobs.js` – chức nghiệp ẩn: chỉ nghề gốc phù hợp mới chuyển chức được (3 nghề ẩn trọn vẹn + 12 chức nghiệp ẩn theo nghề gốc, mỗi chức có kỹ năng riêng)
+- `js/jobs.js` – chức nghiệp ẩn: chỉ nghề gốc phù hợp mới chuyển chức được (4 nghề ẩn trọn vẹn + 12 chức nghiệp ẩn theo nghề gốc, mỗi chức có kỹ năng riêng)
+- `js/mounts.js` – thú cưỡi hoang dã: 10 loài (mỗi vùng một loài) thỉnh thoảng xuất hiện ngoài bãi săn; thuần phục bằng cách dừng vạch sáng đúng vùng 3 lần, phím R để cưỡi
+- `js/windsage.js` – nghề ẩn trọn vẹn của Cung thủ: Phong Linh Xạ Thủ (cấp 12 + đã thuần phục 1 thú cưỡi)
 - `js/music.js` – nhạc nền tự tạo theo từng vùng, ngày/đêm và trận trùm
 - `js/settings.js` – bảng cài đặt (âm lượng nhạc/hiệu ứng/giọng đọc, đọc lời NPC, chọn giọng máy, giảm hiệu ứng, đổi phím) và 3 ô lưu
 - `assets/app_bg.jpg`, `manifest.webmanifest` – hình nền trang và biểu tượng khi cài lên màn hình chính
