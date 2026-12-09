@@ -22,7 +22,10 @@ async function clPush(i,force,dev){const raw=slotRaw(i);if(!raw||!clUser)return 
  if(!force&&row&&m.rev!==row.rev){clConflict[i]=1;return false}
  const s=JSON.parse(raw),code=await bkEncode(raw);
  const{data,error}=await sb.from('hd_saves').upsert({user_id:clUser.id,slot:i,code,name:String(s.name||'').slice(0,24),cls:String(s.cls||'').slice(0,16),lv:Math.max(1,Math.min(999,s.lv|0||1)),device:dev||clDev()},{onConflict:'user_id,slot'}).select('slot,name,cls,lv,rev,device,updated_at').single();
- if(error)throw error;clRows[i]=data;clSetMeta(i,{rev:data.rev,h});delete clConflict[i];clLast=Date.now();return true}
+ if(error)throw error;clRows[i]=data;clSetMeta(i,{rev:data.rev,h});delete clConflict[i];clLast=Date.now();clRankPut(i,s);return true}
+// gửi điểm xếp hạng cùng lúc lưu mây (lỗi thì bỏ qua – máy chủ chưa chạy hd-setup-3.sql)
+function clRankPut(i,s){const cb=s.cycB||{};let n=0;for(const k in cb)n+=Object.keys(cb[k]||{}).length;
+ sb.from('hd_rank').upsert({user_id:clUser.id,slot:i,name:String(s.name||'?').slice(0,24)||'?',cls:String(s.cls||'').slice(0,16),lv:Math.max(1,Math.min(999,s.lv|0||1)),tw:Math.max(0,Math.min(5000,(s.tw&&s.tw.best)|0)),cyc:Math.max(0,Math.min(20,s.cycMax|0)),cyc_b:Math.min(500,n)},{onConflict:'user_id,slot'}).then(()=>{},()=>{})}
 async function clPull(i){const{data,error}=await sb.from('hd_saves').select('code,rev,slot,name,cls,lv,device,updated_at').eq('slot',i).single();if(error)throw error;
  const json=await bkDecode(data.code);localStorage.setItem(slotKey(i),json);clSetMeta(i,{rev:data.rev,h:bkHash(json)});const{code,...row}=data;clRows[i]=row;delete clConflict[i];return JSON.parse(json)}
 async function clDel(i){const{error}=await sb.from('hd_saves').delete().eq('slot',i);if(error)throw error;delete clRows[i];clSetMeta(i,{});delete clConflict[i]}
@@ -31,7 +34,7 @@ async function clSyncAll(){if(!clUser||clBusy)return;clBusy=1;clRefresh();let pu
  try{await clFetch();for(let i=0;i<SLOTS_N;i++){const raw=slotRaw(i),row=clRows[i],m=clMeta(i);
    if(!raw&&row){if(!(typeof mode!=='undefined'&&mode!=='title'&&i===SLOT)){await clPull(i);pulled++}}
    else if(raw&&!row)await clPush(i,1);
-   else if(raw&&row){if(m.rev===row.rev){if(m.h!==bkHash(raw))await clPush(i)}else if(m.h===bkHash(raw)&&m.rev!=null&&!(typeof mode!=='undefined'&&mode!=='title'&&i===SLOT)){await clPull(i);pulled++}else clConflict[i]=1}}
+   else if(raw&&row){if(m.rev===row.rev){if(m.h!==bkHash(raw))await clPush(i);else try{clRankPut(i,JSON.parse(raw))}catch(e){}}else if(m.h===bkHash(raw)&&m.rev!=null&&!(typeof mode!=='undefined'&&mode!=='title'&&i===SLOT)){await clPull(i);pulled++}else clConflict[i]=1}}
   clMsg=Object.keys(clConflict).length?'<span class="warn">Có ô khác nhau giữa máy này và mây – chọn bản muốn giữ.</span>':'✓ Đã đồng bộ'+(pulled?' · tải về '+pulled+' nhân vật':'')+'.';
   if(pulled&&mode==='title'){try{showTitle()}catch(e){}}
   await clRcCheck()}
@@ -112,7 +115,7 @@ accw.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
   clBusy=1;renderAcc();try{const{error}=await sb.auth.updateUser({password:a});if(error)throw error;clMsg='✓ Đã đổi mật khẩu. Mật khẩu mới dùng chung cho game câu cá / Đấu Trường.';sfx('ting');accw.querySelectorAll('#acp1,#acp2').forEach(x=>x.value='')}
   catch(err){clMsg=W(esc(/different from the old/i.test(err&&err.message)?'Mật khẩu mới phải khác mật khẩu cũ.':clErr(err)))}clBusy=0;renderAcc();accw.querySelectorAll('#acp1,#acp2').forEach(x=>{if(/^✓/.test(clMsg))x.value=''});return}
  if(c==='wipe'){const n=(clOver.wipe||0)+1;if(n<3){clOver={wipe:n};clMsg=W(n===1?'Mọi nhân vật Cổng Hừng Đông trên mây sẽ bị xóa vĩnh viễn.':'Lần cuối: không thể hoàn tác.');renderAcc();return}
-  clOver={};clBusy=1;renderAcc();try{const r1=await sb.from('hd_saves').delete().eq('user_id',clUser.id);if(r1.error)throw r1.error;const r2=await sb.from('hd_save_hist').delete().eq('user_id',clUser.id);if(r2.error)throw r2.error;
+  clOver={};clBusy=1;renderAcc();try{const r1=await sb.from('hd_saves').delete().eq('user_id',clUser.id);if(r1.error)throw r1.error;await sb.from('hd_rank').delete().eq('user_id',clUser.id).then(()=>{},()=>{});const r2=await sb.from('hd_save_hist').delete().eq('user_id',clUser.id);if(r2.error)throw r2.error;
    clRows={};clConflict={};for(let i=0;i<SLOTS_N;i++)clSetMeta(i,{});SET.cloudAuto=false;saveSet();clMsg='Đã xóa dữ liệu Cổng Hừng Đông trên mây. Đã tắt "Tự lưu lên mây" để không đẩy lên lại.'}catch(err){clMsg=W(esc(clErr(err)))}clBusy=0;renderAcc();return}
  if(c==='recover'){const em=v('ace').trim(),cd=v('acr').trim(),pw=v('acp');
   if(!/^\S+@\S+\.\S+$/.test(em)){clMsg=W('Email chưa đúng.');renderAcc();return}
@@ -173,3 +176,36 @@ if(CL_CFG&&(()=>{try{return!!localStorage.getItem(CL_AUTH)}catch(e){return false
 @container (max-height:420px){.accp{gap:5px;padding:8px 12px 6px}.accp .bkh small,.acc-me small,.acc-sub small,.acc-side small,.lg{display:none}.acc-note{display:none}.acc-side em{display:none}
  .acc-row{padding:2px 8px}.acc-bt .sbtn,.acc-foot .sbtn,.acc-warn .sbtn,.acc-sub .sbtn,.acc-box .sbtn{min-height:26px;padding:1px 10px;font-size:12px}.acc-warn{padding:3px 8px;font-size:12px}
  .acc-box{padding:6px 8px;gap:4px}.acc-box input{height:28px}.acc-f input{height:32px}.acc-code p{font-size:12px!important}.acc-hist{max-height:calc(100cqh - 130px)}}`;document.head.appendChild(st)}
+
+// ----- Bảng xếp hạng -----
+const rkw=document.createElement('div');rkw.id='rkw';rkw.className='ly ov';rkw.hidden=true;document.querySelector('#title').parentNode.appendChild(rkw);
+const RK={tw:{n:'Tháp Vô Tận',u:v=>'Tầng '+v.score,ic:'♜'},cyc:{n:'Chu Kỳ',u:v=>'Chu Kỳ '+(typeof ROMAN!=='undefined'&&ROMAN[v.score]||v.score)+' · '+v.score2+' trùm',ic:'∞'},lv:{n:'Cấp',u:v=>'Cấp '+v.score,ic:'★'}};
+let rkKind='tw',rkData={},rkMsg='',rkBusy=0;
+function renderRk(){const L=rkData[rkKind];const me=L&&L.filter((r,j)=>r.me&&j>=50),anyMe=L&&L.some(r=>r.me);const top=L&&L.filter((r,j)=>j<50);
+ const row=r=>`<div class="rk-r ${r.me?'me':''} ${r.rnk<=3?'t'+r.rnk:''}"><b>${r.rnk<=3?['','🥇','🥈','🥉'][r.rnk]:r.rnk}</b><span>${esc(r.name)}</span><em>${esc(CLASSES[r.cls]?CLASSES[r.cls].n:r.cls)} · Cấp ${r.lv}</em><i>${RK[rkKind].u(r)}</i></div>`;
+ rkw.innerHTML=`<div class="panel rkp"><div class="bkh"><h2>🏆 Bảng xếp hạng</h2><small>${clUser?'Điểm được cập nhật mỗi lần lưu mây':'Đăng nhập (☁ Tài khoản) để có tên trên bảng'}</small></div>
+ <div class="acc-tabs">${Object.keys(RK).map(k=>`<button class="${rkKind===k?'on':''}" data-rk="${k}">${RK[k].ic} ${RK[k].n}</button>`).join('')}</div>
+ <div class="rk-l rail-y">${!CL_CFG?'<p class="dim">Bản game này chưa gắn máy chủ.</p>':rkBusy&&!L?'<p class="dim">Đang tải…</p>':!L?'':top.length?top.map(row).join(''):'<p class="dim">Chưa có ai trên bảng này. Hãy là người đầu tiên!</p>'}</div>
+ ${me&&me.length?`<div class="rk-me">${me.map(row).join('')}</div>`:clUser&&L&&!anyMe?'<div class="rk-me"><p class="dim">Nhân vật của bạn chưa có điểm ở bảng này.</p></div>':''}
+ <p class="bkmsg">${rkMsg}</p><button data-a="close" hidden></button></div>`}
+async function rkLoad(k){rkBusy=1;rkMsg='';renderRk();try{await clLoad();if(!sb)throw new Error('Failed to fetch');if(clUser&&!clBusy)await clAuto(1);
+ const{data,error}=await sb.rpc('hd_top',{p_kind:k,p_limit:50});if(error)throw error;rkData[k]=data||[]}catch(e){rkMsg='<span class="warn">'+esc(/hd_top|Could not find/i.test(e&&e.message)?'Máy chủ chưa có bảng xếp hạng (cần chạy hd-setup-3.sql).':clErr(e))+'</span>'}rkBusy=0;if(!rkw.hidden)renderRk()}
+async function openRank(){rkw.hidden=false;sfx('ui');rkData={};renderRk();if(CL_CFG){if(!sb){await clLoad();if(sb){const{data}=await sb.auth.getSession();clUser=data&&data.session&&data.session.user||null}}rkLoad(rkKind)}}
+rkw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='close'){rkw.hidden=true;return}if(b.dataset.rk){sfx('ui');rkKind=b.dataset.rk;renderRk();if(!rkData[rkKind])rkLoad(rkKind)}});
+if(typeof XMAP!=='undefined')XMAP.rkw='[data-a=close]';
+// nút 🏆: sảnh + bảng Thử Thách
+function rkBtn(){const t=document.querySelector('#lobby .lb-tools');if(t&&!t.querySelector('[data-l=rank]')){const a=t.querySelector('[data-l=acc]');(a||t.firstChild).insertAdjacentHTML(a?'afterend':'beforebegin','<button data-l="rank" title="Bảng xếp hạng"><i>🏆</i><span>Xếp hạng</span></button>')}}
+{const _lr=lbRender;lbRender=function(){_lr();rkBtn()};rkBtn()}
+document.querySelector('#lobby')&&document.querySelector('#lobby').addEventListener('click',e=>{if(e.target.closest('[data-l=rank]')){e.stopImmediatePropagation();openRank()}},true);
+if(typeof pgPanel==='function'){const _pp=pgPanel;pgPanel=function(){return'<div class="pgb" style="justify-content:flex-end;margin-bottom:6px"><button class="sbtn" data-rank="1">🏆 Bảng xếp hạng</button></div>'+_pp()};if(typeof EXTRA_P!=='undefined'&&EXTRA_P.pg)EXTRA_P.pg=pgPanel}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rank]')){e.stopPropagation();openRank()}},true);
+{const st=document.createElement('style');st.textContent=`#rkw{z-index:93}
+.rkp{width:min(640px,calc(100cqw - 20px));max-height:calc(100cqh - 16px);overflow:hidden!important;padding:12px 16px 10px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.rk-l{display:flex;flex-direction:column;gap:4px;min-height:0;flex:1;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#ffb13d55 transparent}
+.rk-r{display:grid;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:5px 10px;border-radius:10px;background:#141b2c;border:1px solid #2a3550}
+.rk-r b{grid-row:1/3;font:800 16px 'Baloo 2';color:#9fb3c9;text-align:center}.rk-r span{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk-r em{grid-column:2;font-style:normal;font-size:11px;color:#8ea0b8}
+.rk-r i{grid-row:1/3;grid-column:3;font-style:normal;font:700 13px 'Be Vietnam Pro';color:#ffd27a;white-space:nowrap}
+.rk-r.t1{border-color:#ffd16699;background:linear-gradient(90deg,#3a2c10,#141b2c)}.rk-r.t2{border-color:#cfd8e688}.rk-r.t3{border-color:#d08a5a88}.rk-r b:is(.t1 *,.t2 *,.t3 *){font-size:20px}
+.rk-r.me{border-color:#8fe3a8;box-shadow:0 0 0 1px #8fe3a855 inset}.rk-me{display:flex;flex-direction:column;gap:4px;border-top:1px dashed #33405e;padding-top:6px}
+.rkp .dim{font-size:13px!important;color:#7f93ad!important;margin:8px 0!important;text-align:center}
+@container (max-height:420px){.rkp{gap:5px;padding:8px 12px 6px}.rkp .bkh small{display:none}.rk-r{padding:3px 8px}.rk-r em{display:none}}`;document.head.appendChild(st)}
