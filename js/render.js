@@ -63,6 +63,16 @@ const CSC=1.22;
 const OLD=document.createElement('canvas');const OLC_DT=1/12;
 // vẽ nhân vật kèm viền tối; key: lưu ảnh ghép lại ~12 lần/giây cho vật đứng yên (NPC)
 const OLFAST=typeof MOB!=='undefined'&&MOB;
+// ----- Vẽ quái liền khối: viền đậm chỉ ở mép ngoài, đường nối bên trong mờ đi -----
+const OLDARK={};function isEdgeCol(v){if(typeof v!=='string')return false;let r=OLDARK[v];if(r!==undefined)return r;let h=v.trim();r=false;
+ if(h[0]==='#'){if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1,7),16);if(!isNaN(n)){const R=(n>>16)&255,G2=(n>>8)&255,B=n&255;r=(.3*R+.59*G2+.11*B)<52}}
+ return OLDARK[v]=r}
+function seamPass(c,fn,edge){const P0=CanvasRenderingContext2D.prototype,st=P0.stroke,keep={};const noop=function(){};
+ const M=edge?['fill','fillRect','fillText','strokeText','drawImage']:[];for(const m of M){keep[m]=c[m];c[m]=noop}
+ c.stroke=function(...a){const ss=this.strokeStyle;if(isEdgeCol(ss)){const lw=this.lineWidth,ga=this.globalAlpha;if(edge){this.lineWidth=lw*1.7+1.6;st.apply(this,a)}else{this.globalAlpha=ga*.28;this.lineWidth=lw*.75;st.apply(this,a)}this.lineWidth=lw;this.globalAlpha=ga}else if(!edge)st.apply(this,a)};
+ try{fn(c)}finally{delete c.stroke;for(const m of M)delete c[m]}}
+const SEAMT=new Set(['slime','wolf','swolf','spider','golem','boar','salam','yeti','wisp']);
+function seamless(c,fn){if(OLFAST){c.save();seamPass(c,fn,1);c.restore()}seamPass(c,fn,0)}
 function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!key&&!keep){fn(c);return}const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
  if(key&&key._olc&&G.t>=key._olt&&G.t-key._olt<OLC_DT&&Math.abs(key._olx-x)<.5&&Math.abs(key._oly-y)<.5&&key._olw===bw){olOut(c,key._olc,bw,bh,sx,sy,k,key._olq);return}
  if(OLA.width<bw||OLA.height<bh){OLA.width=OLB.width=Math.max(OLA.width,bw);OLA.height=OLB.height=Math.max(OLA.height,bh)}
@@ -108,7 +118,7 @@ function drawNpc(c,n){olDraw(c,n.x,n.y,90,170,30,b=>drawChar(b,n.look,{x:n.x,y:n
 function drawFoe(c,f){const F=FOES[f.type];const fl=f.flash>0;
  c.save();if(f.dead){c.globalAlpha=Math.max(0,1-f.deadT/1.2)}
  if(f.elite&&!f.dead){c.save();c.globalCompositeOperation='lighter';glow(c,f.x,f.y-30,64+Math.sin(G.t*6)*6,G.sky.d>.38?'rgba(190,110,255,1)':'rgba(255,200,80,1)',.55);c.restore();if(Math.random()<.25)part({x:f.x+rand(-18,18),y:f.y,z:-rand(0,50),vz:-rand(40,90),d:.6,s:rand(2,3.5),col:'#ffd166',add:1})}
- const B=F.boss?[250,330,60]:[160,240,56];olDraw(c,f.x,f.y,B[0],B[1],B[2],c=>{const ks=F.boss?1.08:CSC*(f.elite?1.18:1);if(f.enraged&&!f.dead){c.save();c.globalCompositeOperation='lighter';glow(c,f.x,f.y-80,150,'rgba(255,40,40,.9)',.4);c.restore()}c.translate(f.x,f.y);c.scale(ks,ks);c.translate(-f.x,-f.y);
+ const B=F.boss?[250,330,60]:[160,240,56];const SM=SEAMT.has(f.type);olDraw(c,f.x,f.y,B[0],B[1],B[2],c=>(SM?seamless:(c,fn)=>fn(c))(c,c=>{const ks=F.boss?1.08:CSC*(f.elite?1.18:1);if(f.enraged&&!f.dead){c.save();c.globalCompositeOperation='lighter';glow(c,f.x,f.y-80,150,'rgba(255,40,40,.9)',.4);c.restore()}c.translate(f.x,f.y);c.scale(ks,ks);c.translate(-f.x,-f.y);
  if(f.type==='slime')drawSlime(c,f,G.t,fl);
  else if(f.type==='wolf')drawWolf(c,{...f,face:f.face},G.t,fl);
  else if(f.type==='boar'){drawBoar(c,f,G.t,fl);if(f.mode==='idle'){c.fillStyle='#fff';c.font='800 18px "Baloo 2",sans-serif';c.textAlign='center';for(let i=0;i<3;i++){const k=(G.t*.6+i/3)%1;c.globalAlpha=(1-k);c.fillText('Z',f.x+60+k*30,f.y-130-k*50)}c.globalAlpha=1}}
@@ -120,7 +130,7 @@ function drawFoe(c,f){const F=FOES[f.type];const fl=f.flash>0;
  else if(f.type==='swolf')drawSnowWolf(c,{...f,face:f.face},G.t,fl);
  else if(f.type==='ghost')drawGhost(c,{...f,flash:fl},G.t);
  else if(f.type==='dummy')drawDummy(c,f,G.t);
- else{const o={x:f.x,y:f.y,face:f.face,t:G.t+f.home,walk:f.walk,mv:f.mv,flash:fl,hurt:f.hurt>0&&!f.wind?f.hurt/.28:0};if(f.wind>0)o.wind=1;if(f.atkT>0)o.atk={p:1-f.atkT/.25*.5,step:0};if(f.dead)o.dead=f.deadT;drawChar(c,f.type,o)}});
+ else{const o={x:f.x,y:f.y,face:f.face,t:G.t+f.home,walk:f.walk,mv:f.mv,flash:fl,hurt:f.hurt>0&&!f.wind?f.hurt/.28:0};if(f.wind>0)o.wind=1;if(f.atkT>0)o.atk={p:1-f.atkT/.25*.5,step:0};if(f.dead)o.dead=f.deadT;drawChar(c,f.type,o)}}));
  c.restore();if(f.dead)return;
  const top=(f.elite?1.18:1)*(F.boss?150:f.type==='slime'?40:f.type==='wolf'||f.type==='spider'||f.type==='swolf'?52:f.type==='wisp'?96:f.type==='golem'?124:f.type==='dummy'?80:80)*(F.boss?1.08:CSC);
  if(f.frz>0){c.save();c.globalAlpha=.55;c.fillStyle='#bfe8ff';c.strokeStyle='#e8f8ff';c.lineWidth=2;rr(c,f.x-f.r-6,f.y-top+6,f.r*2+12,top-4,8);c.fill();c.stroke();c.restore()}
