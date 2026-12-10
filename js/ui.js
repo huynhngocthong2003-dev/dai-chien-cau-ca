@@ -384,7 +384,9 @@ $('#bfull').onclick=()=>{const w=document.documentElement;try{if(document.fullsc
 
 // ================= VÒNG LẶP CHÍNH =================
 $('#title').classList.add('loading');
-loadAssets(()=>{buildWorldArt();buildProps();titleWorld();showTitle();$('#title').classList.remove('loading');if(IMG.bg_title)$('#title').style.setProperty('--tbg',`url(${IMG.bg_title.src})`);requestAnimationFrame(loop)},k=>{$('#lbar').style.width=(k*100)+'%'});
+// chỉ khởi động khi mọi file code đã chạy xong (mạng chậm + hình có sẵn trong bộ đệm từng làm game kẹt ở màn hình tải)
+function bootGame(){loadAssets(()=>{buildWorldArt();buildProps();titleWorld();showTitle();$('#title').classList.remove('loading');if(IMG.bg_title)$('#title').style.setProperty('--tbg',`url(${IMG.bg_title.src})`);requestAnimationFrame(loop)},k=>{$('#lbar').style.width=(k*100)+'%'});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootGame,{once:true});else setTimeout(bootGame,0);
 let last=performance.now();
 function loop(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
  try{

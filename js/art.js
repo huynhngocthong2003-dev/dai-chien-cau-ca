@@ -242,7 +242,7 @@ function hairBackN(c,k,L,F,t,hx,hy,fem){if(!fem)return;const hc=FEMHAIR[k]||L.ha
 let PSK=null;
 function head(c,k,L,F,o,t,mv,fem,k0=k){const hx=2,hy=-51,R=17;const ec=EYEC[k0]||'#3a2a22';PSK=F(L.skin);
  hairBackN(c,k0,L,F,t,hx,hy,fem);
- if(k0==='barb'){c.fillStyle=F(fem?L.hair:L.hair);c.beginPath();for(let i=0;i<=12;i++){const a=Math.PI*.55+i/12*Math.PI*1.25,r=i%2?R+3:R+10+Math.sin(t*3+i)*1;c.lineTo(hx-3+Math.cos(a)*r,hy+2+Math.sin(a)*r)}c.closePath();c.fill();c.stroke()}
+ if(k0==='barb'&&!fem){c.fillStyle=F(L.hair);c.beginPath();for(let i=0;i<=12;i++){const a=Math.PI*.55+i/12*Math.PI*1.25,r=i%2?R+3:R+10+Math.sin(t*3+i)*1;c.lineTo(hx-3+Math.cos(a)*r,hy+2+Math.sin(a)*r)}c.closePath();c.fill();c.stroke()}
  const skull=()=>cel(c,F,L.skin,()=>c.arc(hx,hy,R,0,7),2.6,-2,[hx+8,hy-6,4,2.6,-.4]);
  switch(k){
  case 'knight':{const hc=L.helm;
@@ -757,8 +757,13 @@ function novTunic(c,F,L){c.strokeStyle=F(shade(L.body,-.3));c.lineWidth=1;c.begi
 function novHead(c,L,F,o,t,hx,hy,R,ec,fem,k0,skull,noBand){const hc=fem?(FEMHAIR[k0]||L.hair):L.hair;
  skull();faceShade(c,hx,hy,R,hy-3,.3);eyes(c,o,t,hx,hy,ec,k0==='barb'?'a':'n',fem);
  if(k0==='barb'&&!fem){cel(c,F,L.beard,()=>{c.moveTo(hx-3,hy+5);c.quadraticCurveTo(hx+9,hy+8,hx+19,hy+3);c.quadraticCurveTo(hx+17,hy+15,hx+10,hy+19);c.quadraticCurveTo(hx-3,hy+15,hx-3,hy+5);c.closePath()},1.4,-1.4)}else{mouth(c,o,hx,hy,fem);blush(c,hx,hy)}
- cel(c,F,hc,()=>{c.moveTo(hx-R-1,hy+6);c.quadraticCurveTo(hx-R-3,hy-R-2,hx-2,hy-R-3);c.quadraticCurveTo(hx+R+3,hy-R-2,hx+R+1,hy-3);c.lineTo(hx+15,hy-6);c.lineTo(hx+11,hy-3);c.lineTo(hx+8,hy-8);c.lineTo(hx+3,hy-4);c.lineTo(hx-1,hy-9);c.quadraticCurveTo(hx-8,hy-3,hx-10,hy+4);c.quadraticCurveTo(hx-13,hy+9,hx-R-1,hy+6);c.closePath()},2.4,-2,[hx+5,hy-12,5,2.6]);
- c.beginPath();c.moveTo(hx-4,hy-R-2);c.quadraticCurveTo(hx+2,hy-R-12+Math.sin(t*3),hx+8,hy-R-5);c.stroke();
+ if(fem){ // tóc nữ: mái tròn phủ kín đỉnh đầu, mái lượn che trán, lọn tóc mai rủ trước tai (không lộ tóc ngắn kiểu nam)
+  cel(c,F,hc,()=>{c.moveTo(hx-R-3,hy+12);c.quadraticCurveTo(hx-R-5,hy-R-4,hx-1,hy-R-4);c.quadraticCurveTo(hx+R+4,hy-R-3,hx+R+2,hy-1);
+   c.quadraticCurveTo(hx+14,hy-8,hx+9,hy-6);c.quadraticCurveTo(hx+5,hy-10,hx-1,hy-6);c.quadraticCurveTo(hx-5,hy-2,hx-7,hy+4);
+   c.quadraticCurveTo(hx-5,hy+12,hx-4,hy+19);c.quadraticCurveTo(hx-9,hy+20,hx-11,hy+14);c.quadraticCurveTo(hx-14,hy+16,hx-R-3,hy+12);c.closePath()},2.6,-2.2,[hx+4,hy-12,6,2.8]);
+  c.strokeStyle=F(shade(hc,-.3));c.lineWidth=1.1;c.beginPath();c.moveTo(hx+2,hy-R-2);c.quadraticCurveTo(hx+8,hy-12,hx+10,hy-7);c.moveTo(hx-6,hy-R);c.quadraticCurveTo(hx-4,hy-8,hx-7,hy+2);c.stroke();c.strokeStyle=OL;c.lineWidth=1.5}
+ else{cel(c,F,hc,()=>{c.moveTo(hx-R-1,hy+6);c.quadraticCurveTo(hx-R-3,hy-R-2,hx-2,hy-R-3);c.quadraticCurveTo(hx+R+3,hy-R-2,hx+R+1,hy-3);c.lineTo(hx+15,hy-6);c.lineTo(hx+11,hy-3);c.lineTo(hx+8,hy-8);c.lineTo(hx+3,hy-4);c.lineTo(hx-1,hy-9);c.quadraticCurveTo(hx-8,hy-3,hx-10,hy+4);c.quadraticCurveTo(hx-13,hy+9,hx-R-1,hy+6);c.closePath()},2.4,-2,[hx+5,hy-12,5,2.6]);}
+ if(!fem){c.beginPath();c.moveTo(hx-4,hy-R-2);c.quadraticCurveTo(hx+2,hy-R-12+Math.sin(t*3),hx+8,hy-R-5);c.stroke()}
  if(!noBand){c.fillStyle=F('#c9a36a');rr(c,hx-R,hy-9,R*2-2,3.6,1.5);c.fill();c.stroke()}}
 
 // ===== THẦN THOẠI & ĐỘC NHẤT: cánh, vòng ấn, vương miện, phù văn =====

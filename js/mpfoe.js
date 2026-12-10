@@ -32,9 +32,11 @@ function mfRole(){mfElect();if(MF.host===null)return;const cli=mfOn()&&MF.host!=
 function mfSnap(){if(!mfOn()||MF.cli)return;const now=performance.now();if(now-MF.sent<250)return;MF.sent=now;const L=[];
  for(const f of G.foes){if(!mfField(f))continue;if(!f.nid)f.nid=MP.pid.slice(0,4)+(++MF.seq).toString(36);
   L.push([f.nid,f.type,Math.round(f.x),Math.round(f.y),f.dead?0:Math.max(1,Math.round(f.hp/f.max*1000)),f.face>0?1:-1,(f.wind>0?1:0)|(f.atkT>0?2:0)|(f.stun>0?4:0)|(f.elite?8:0)|(f.mv?16:0),Math.round(f.air||0),Math.round(f.home)])}
- mfSend('fs',{id:MP.pid,r:REG.id,s:MF.since,L})}
+ mfSend('fs',{id:MP.pid,r:REG.id,s:MF.since,n:MF.sn=(MF.sn||0)+1,L})}
 // --- máy khác: nhận ảnh chụp ---
 function mfRecvSnap(q){if(!q||typeof q.id!=='string'||q.r!==REG.id||!Array.isArray(q.L))return;const now=performance.now(),qs=+q.s||0;
+ // gói đến trễ (mạng chập chờn đảo thứ tự): bỏ qua để quái không giật lùi
+ const qn=+q.n||0;MF.ln=MF.ln||{};if(qn&&MF.ln[q.id]&&qn<=MF.ln[q.id]&&qn>MF.ln[q.id]-500)return;if(qn)MF.ln[q.id]=qn;
  MF.lastFs[q.id]=now;MF.lsince[q.id]=qs;MF.gone.delete(q.id);MF.bad.delete(q.id);
  if(q.id!==MF.host){
   if(MF.host===MP.pid){ // hai máy cùng làm chủ: máy nhận vai sau nhường

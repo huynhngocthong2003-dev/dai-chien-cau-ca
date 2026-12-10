@@ -19,7 +19,9 @@ EYEC.windsage='#2fdcb0';FEMHAIR.windsage='#dff4ff';EPIC.windsage='#5ff5c8';
 const WS_TB=[LOOK,EYEC,UNQ,MYTH,EPIC,FEMHAIR];
 const _drawCharW=drawChar;
 drawChar=function(c,k,o){if(k!=='windsage')return _drawCharW(c,k,o);const keep=WS_TB.map(T=>T.archer);WS_TB.forEach(T=>{T.archer=T.windsage});
- try{_drawCharW(c,'archer',o)}finally{WS_TB.forEach((T,i)=>{T.archer=keep[i]})}};
+ // vẽ bằng khung Cung thủ nhưng giữ phụ kiện riêng của Phong Linh (js/joblook.js)
+ const j0=o&&o.job;if(o)o.job=j0||(typeof JOBV!=='undefined'&&JOBV)||'windsage';
+ try{_drawCharW(c,'archer',o)}finally{if(o)o.job=j0;WS_TB.forEach((T,i)=>{T.archer=keep[i]})}};
 const _drawIconW=drawIcon,WIC=document.createElement('canvas');
 drawIcon=function(c,id,s){if(id!=='b_windsage')return _drawIconW(c,id,s);WIC.width=WIC.height=s;const o=WIC.getContext('2d');_drawIconW(o,'b_archer',s);
  o.save();o.globalCompositeOperation='source-atop';o.fillStyle='#2fdcb0';o.globalAlpha=.45;o.fillRect(0,0,s,s);o.restore();c.clearRect(0,0,s,s);c.drawImage(WIC,0,0)};
