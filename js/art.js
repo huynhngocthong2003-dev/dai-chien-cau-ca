@@ -97,7 +97,7 @@ function drawChar(c,k,o){
   kh=EH.s;if(LOOK[kh]&&kh!=='novice'){const LH=LOOK[kh],sh=rh>=2?TSTR[Math.min(rh,6)]:0;for(const q of ['helm','hood','hat','horn','scarf']){let v=LH[q]||null;if(v&&sh)v=tone(v,sh,EH.tint);L['H'+q]=v}L.Htrim=sh?tone(LH.trim,sh,EH.tint):LH.trim}
   L.Hcol=EH.tint;L.Hc2=EH.c2;
   const BF=eq.f;L.boot=BF.r===6?BF.tint:BF.tint?(BF.r<=1?BF.tint:tone(BOOTB[BF.s],TSTR[BF.r],BF.tint)):BOOTB[BF.s];if(!L.leg)L.leg='#6d5c49'}
- const JK=CLASSES[k]?(o.job!==undefined?o.job:typeof JOBV!=='undefined'?JOBV:null):null;if(JK&&typeof jobLookHook==='function')jobLookHook(L,JK);
+ const JK=CLASSES[k]?((o.job!==undefined?o.job:typeof JOBV!=='undefined'?JOBV:null)||(typeof JLOOK!=='undefined'&&JLOOK[k]?k:null)):null;if(JK&&typeof jobLookHook==='function')jobLookHook(L,JK);
  KB=kb;KBR=eq?(EB.shape===2&&rb<3?3:rb):1;KBT=tb;const W=(!eq||rw===1||o.flash)?F:rw===0?(v=>tone(v,-1)):(v=>tone(v,TSTR[rw],tw));
  c.save();c.translate(o.x,o.y);const sc=o.sc||1;
  let fc=o.face||1;if(o.spin)fc=Math.cos(o.spin)>=0?1:-1;
