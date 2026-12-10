@@ -24,7 +24,7 @@ function tickSkills(){for(const s of ui.slots){const el=s.el,c=s.c;let p=0,t='';
  if(s.si!=null){const cd=P.cd[s.si],max=s.sk.cd*(1-D.cdr);p=cd>0?cd/max:0;t=cd>0?(cd<1?cd.toFixed(1):String(Math.ceil(cd))):'';
   if(c.cd>0&&cd<=0){el.classList.remove('ready');void el.offsetWidth;el.classList.add('ready')}c.cd=cd;
   if(!s.sk.ult){const no=P.mp<s.sk.mp;if(no!==c.no){c.no=no;el.classList.toggle('nomp',no)}}
-  else{const r=Math.min(1,P.rage/100);if(Math.abs(r-(c.r||0))>.004){c.r=r;el.style.setProperty('--r',r)}const full=r>=1;if(full!==c.full){c.full=full;el.classList.toggle('full',full);el.querySelector('.ready-t').hidden=!full}if(full)el.style.setProperty('--spin',(G.t*240)%360)}}
+  else{const r=Math.min(1,P.rage/100);if(Math.abs(r-(c.r||0))>.004){c.r=r;el.style.setProperty('--r',r)}const full=r>=1;if(full!==c.full){c.full=full;el.classList.toggle('full',full);el.querySelector('.ready-t').hidden=!full}if(full&&!MOB)el.style.setProperty('--spin',(G.t*240)%360)}}
  else if(s.id==='dodge'){p=P.dodgeCd>0?P.dodgeCd/.7:0}
  else if(s.id==='pot'){p=P.potCd>0?P.potCd:0;if(c.n!==S.pot){c.n=S.pot;el.querySelector('.cost').textContent='×'+S.pot;el.classList.toggle('nomp',S.pot<=0)}}
  else if(s.id==='atk'&&P.atk){p=0}
@@ -57,7 +57,7 @@ function hudTick(dt){
  const B=G.boss&&!G.boss.dead&&G.boss.mode!=='idle'?G.boss:null;if(!!B!==ui.cache.boss){ui.cache.boss=!!B;$('#bossbar').hidden=!B}
  if(B){setTxt('#bname',FOES[B.type].n);setTxt('#bphase',B.stagT>0?'ĐANG CHOÁNG · nhận ×1,5 sát thương':B.stagImm>0?'Giai đoạn '+B.phase+' · giáp đang hồi':'Giai đoạn '+B.phase);setBar('#bbar',B.hp/B.max);setBar('#sbar',B.stagImm>0?0:B.stag/(B.stagMax||FOES[B.type].stag*(B.hpMul||1)))}
  // combo
- const cm=G.combo>=3;if(cm!==ui.cache.cm){ui.cache.cm=cm;$('#combo').hidden=!cm}if(cm){if(ui.cache.cn!==G.combo){ui.cache.cn=G.combo;$('#cnum').textContent=G.combo;const cb=$('#combo');cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}$('#cbar').style.transform=`scaleX(${Math.max(0,G.comboT/2.6)})`}
+ const cm=G.combo>=3;if(cm!==ui.cache.cm){ui.cache.cm=cm;$('#combo').hidden=!cm}if(cm){if(ui.cache.cn!==G.combo){ui.cache.cn=G.combo;$('#cnum').textContent=G.combo;const cb=$('#combo');cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}{const cv=Math.round(Math.max(0,G.comboT/2.6)*50)/50;if(ui.cache.cbv!==cv){ui.cache.cbv=cv;$('#cbar').style.transform=`scaleX(${cv})`}}}
  // gợi ý tương tác
  setTxt('#prompt',mode!=='play'?'':G.near?`E · Nói chuyện với ${G.near.n}`:G.chest?(G.chest.seal?'E · Mở Rương Ấn cổ':'E · Mở rương báu'):G.wellAw?'E · Thức tỉnh trang bị bên Giếng':G.tame?'E · Dừng vạch sáng trong vùng xanh':G.tameM?'E · Thuần phục '+MOUNTS[G.tameM.k].n:G.glyph?'E · Chạm vào '+G.glyph.n:G.portal?'E · Dịch chuyển tới '+G.portal.n:'');
  setTxt('#clock',clockStr(G.day));

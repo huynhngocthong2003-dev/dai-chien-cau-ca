@@ -44,7 +44,7 @@ function uiFix(){
   const sel=XMAP[ov.id];if(!sel)continue;let x=ov.querySelector(':scope > .xc');
   if(!x){x=document.createElement('button');x.className='xc';x.type='button';x.textContent='✕';x.title='Đóng';x.setAttribute('aria-label','Đóng');
    x.onclick=e=>{e.stopPropagation();const b=ov.querySelector(sel);if(b)b.click();else ov.hidden=true};ov.appendChild(x)}
-  if(show){const o=ov.getBoundingClientRect(),r=pn.getBoundingClientRect();x.style.left=(r.right-o.left-46)+'px';x.style.top=(r.top-o.top+10)+'px';x.hidden=false}else x.hidden=true}
+  if(show){const o=ov.getBoundingClientRect(),r=pn.getBoundingClientRect();x.style.left=(r.right-o.left-46)+'px';x.style.top=(r.top-o.top+10)+'px';if(x.hidden)x.hidden=false}else if(!x.hidden)x.hidden=true}
  const sw=document.getElementById('sysw'),sc=document.getElementById('sysc');if(sw&&sc)rail(sw,sc,!sw.hidden,'sysr')}
 function rail(host,el,show,cls){let r=el._rail;
  if(!r){r=document.createElement('div');r.className='rail '+cls;r.innerHTML='<i></i>';host.appendChild(r);el._rail=r;
@@ -54,7 +54,7 @@ function rail(host,el,show,cls){let r=el._rail;
   th.addEventListener('pointerdown',e=>{drag={y:e.clientY,s:el.scrollTop,h:r.clientHeight,t:th.offsetHeight};th.setPointerCapture(e.pointerId);e.stopPropagation();e.preventDefault()});
   th.addEventListener('pointermove',mv);th.addEventListener('pointerup',()=>drag=null);th.addEventListener('pointercancel',()=>drag=null);
   r.addEventListener('pointerdown',e=>{if(e.target!==r)return;const b=r.getBoundingClientRect();el.scrollTop=(e.clientY-b.top)/b.height*(el.scrollHeight-el.clientHeight);e.stopPropagation()})}
- r.hidden=!show||el.scrollHeight<=el.clientHeight+2;if(!r.hidden)place(host,el)}
+ const rh=!show||el.scrollHeight<=el.clientHeight+2;if(r.hidden!==rh)r.hidden=rh;if(!r.hidden)place(host,el)}
 function place(host,el){const r=el._rail;if(!r||r.hidden)return;const o=host.getBoundingClientRect(),b=el.getBoundingClientRect(),pad=host.id==='sysw'?0:12;
  const top=b.top-o.top+pad+(host.id!=='sysw'&&XMAP[host.id]?44:0),h=b.height-pad*2-(host.id!=='sysw'&&XMAP[host.id]?44:0);
  r.style.left=(b.right-o.left-(host.id==='sysw'?-2:9))+'px';r.style.top=top+'px';r.style.height=Math.max(30,h)+'px';

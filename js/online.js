@@ -147,24 +147,30 @@ function mpBvGo(q){const r=mpNum(q.r,0,99)|0;MP.bv=null;mpBvR();MP.bok={r,n:mpNu
 function mpBvTick(){const B=MP.bv;if(!B)return;const age=Date.now()-B.t;
  if(B.st==='wait'&&age>20000){mpBvSend('bvx',{vid:B.vid,why:'quá thời gian chờ'});mpBvEnd('có người chưa trả lời')}
  else if(B.st==='vote'&&age>20000){mpBvSend('bva',{vid:B.vid,ok:0,why:'không trả lời'});mpBvEnd('')}
- else if(B.st==='ask'&&age>20000)mpBvEnd('');
+ else if((B.st==='ask'||B.st==='solo')&&age>20000)mpBvEnd('');
  if(MP.goBoss!=null&&G&&!G.fade&&REG.id===MP.goBoss&&mode!=='title'){const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);MP.goBoss=null;if(f&&f.mode==='idle'){if(P.x<ARENA[0]+40)P.x=ARENA[0]+130;startBoss(f)}}
  mpBvR(1)}
 function mpBvR(tick){let el=$('#mpbv');if(!el){el=document.createElement('div');el.id='mpbv';el.className='pe';document.getElementById('hud').appendChild(el)}
  const B=MP.bv;if(!B){el.hidden=true;el._k='';return}el.hidden=false;const left=Math.max(0,20-Math.floor((Date.now()-B.t)/1000));const F=FOES[B.b],bn=F?F.n:'trùm';
  const k=B.st+(B.votes?Object.keys(B.votes).length:0)+'|'+left;if(el._k===k)return;el._k=k;
- if(B.st==='ask'){const n=mpMates().length+1;el.innerHTML=`<b>⚔ ${esc(bn)}</b><span>Bạn đang trong tổ ${n} người. Vào đánh trùm cần <b>cả tổ đồng ý</b>, sau đó mọi người sẽ được dịch chuyển vào đấu trường cùng lúc.</span><div><button class="sbtn" data-bv="go">Hỏi cả tổ</button><button class="sbtn alt" data-bv="no">Để sau</button></div>`}
+ if(B.st==='solo'){el.innerHTML=`<b>⚔ ${esc(bn)}</b><span>Phía trước là <b>đấu trường trùm</b>. Vào rồi sẽ bị khoá trong đấu trường cho tới khi hạ trùm hoặc gục ngã. Bạn có muốn vào không? (${left}s)</span><div><button class="sbtn" data-bv="solo">Vào đánh</button><button class="sbtn alt" data-bv="no">Để sau</button></div>`}
+ else if(B.st==='ask'){const n=mpMates().length+1;el.innerHTML=`<b>⚔ ${esc(bn)}</b><span>Bạn đang trong tổ ${n} người. Vào đánh trùm cần <b>cả tổ đồng ý</b>, sau đó mọi người sẽ được dịch chuyển vào đấu trường cùng lúc.</span><div><button class="sbtn" data-bv="go">Hỏi cả tổ</button><button class="sbtn alt" data-bv="no">Để sau</button></div>`}
  else if(B.st==='wait'){el.innerHTML=`<b>⚔ ${esc(bn)}</b><span>Đang chờ cả tổ đồng ý… (${left}s)</span><div class="bvl">${B.mem.map(k=>{const m=MP.party.mem[k]||{n:'?'};return`<i class="${B.votes[k]?'ok':''}">${B.votes[k]?'✓':'…'} ${esc(m.n)}</i>`}).join('')}</div><div><button class="sbtn alt" data-bv="cancel">Huỷ</button></div>`}
  else el.innerHTML=`<b>⚔ ${esc(bn)}</b><span><b>${esc(B.from)}</b> muốn cả tổ vào đánh trùm ở <b>${esc(mpReg(B.r))}</b>. Đồng ý thì bạn sẽ được dịch chuyển vào đấu trường. (${left}s)</span><div><button class="sbtn" data-bv="yes">Đồng ý</button><button class="sbtn alt" data-bv="nay">Từ chối</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('#mpbv [data-bv]');if(!b)return;sfx('ui');const B=MP.bv;if(!B)return;const a=b.dataset.bv;
- if(a==='go')mpBvStart();else if(a==='no')mpBvEnd('');else if(a==='cancel'){mpBvSend('bvx',{vid:B.vid,why:'người hỏi đã huỷ'});mpBvEnd('')}
+ if(a==='solo')mpSoloGo();else if(a==='go')mpBvStart();else if(a==='no')mpBvEnd('');else if(a==='cancel'){mpBvSend('bvx',{vid:B.vid,why:'người hỏi đã huỷ'});mpBvEnd('')}
  else if(a==='yes'){mpBvSend('bva',{vid:B.vid,ok:1});B.st='sent';el_wait(B)}else if(a==='nay'){mpBvSend('bva',{vid:B.vid,ok:0});mpBvEnd('')}});
 function el_wait(B){const el=$('#mpbv');if(el){el._k='';el.innerHTML=`<b>⚔ ${esc(FOES[B.b]?FOES[B.b].n:'')}</b><span>Đã đồng ý. Đang chờ những người khác…</span>`}}
 const _bossKilledBV=bossKilled;bossKilled=function(f){MP.bok=null;return _bossKilledBV(f)};
 const _startBossBV=startBoss;
-startBoss=function(f){if(f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&mpGateOn()&&!mpBossAllowed()){mpBossAsk(f);return}return _startBossBV(f)};
+const mpNeedAsk=f=>f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&!G.inst&&(mpGateOn()?!mpBossAllowed():!MP.soloOk);
+function mpSoloAsk(f){P.x=Math.min(P.x,ARENA[0]-30);if(MP.bv)return;if(MP.askT&&Date.now()-MP.askT<2500)return;MP.askT=Date.now();
+ MP.bv={st:'solo',b:f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
+function mpSoloGo(){const B=MP.bv;MP.bv=null;mpBvR();if(!B||B.r!==REG.id)return;const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);if(!f||f.mode!=='idle')return;
+ MP.soloOk=1;P.x=ARENA[0]+130;dustRing(P.x,P.y);sfx('dodge');startBoss(f);MP.soloOk=0}
+startBoss=function(f){if(mpNeedAsk(f)){mpGateOn()?mpBossAsk(f):mpSoloAsk(f);return}return _startBossBV(f)};
 const _dmgFoeBV=dmgFoe;
-dmgFoe=function(f,mul,o){if(f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&mpGateOn()&&!mpBossAllowed()){mpBossAsk(f);return 0}return _dmgFoeBV(f,mul,o)};
+dmgFoe=function(f,mul,o){if(mpNeedAsk(f)){mpGateOn()?mpBossAsk(f):mpSoloAsk(f);return 0}return _dmgFoeBV(f,mul,o)};
 // ----- chiêu hỗ trợ của Mục sư có tác dụng lên đồng đội cùng tổ -----
 const MP_BUFF={holy:1,angel:1,sanct:1};
 const _castBF=cast;cast=function(i){const id=skl()[i],c0=P&&P.cd?P.cd[i]:0;_castBF(i);
@@ -191,10 +197,10 @@ function mpHud(){let el=$('#mpparty');if(!el){el=document.createElement('div');e
  el.innerHTML=M.map(([k,m])=>{const off=Date.now()-m.t>12000,here=m.r===REG.id&&!m.inst;return`<div class="mpm ${off?'off':''}"><b>${esc(m.n)}</b><small>Lv${m.l} · ${off?'mất kết nối':m.inst?'đang thử thách':here?'cùng vùng':esc(mpReg(m.r))}</small><i style="width:${off?0:m.h}%" class="${m.h<35?'lo':''}"></i></div>`}).join('')}
 const mpb=document.createElement('div');mpb.id='mpbtn';mpb.className='pe';mpb.title='Người chơi / Tổ đội (P)';mpb.innerHTML='👥<b></b>';document.getElementById('hud').appendChild(mpb);
 mpb.addEventListener('click',()=>{sfx('ui');mpOpen()});
-function mpBtnPos(){const tm=document.querySelector('#t-sys'),mini=$('#mini'),anchor=tm&&tm.offsetParent?tm:mini;if(!anchor||!anchor.offsetParent)return;
+let mpBP=0;function mpBtnPos(){const nw=Date.now();if(nw-mpBP<600)return;mpBP=nw;const tm=document.querySelector('#t-sys'),mini=$('#mini'),anchor=tm&&tm.offsetParent?tm:mini;if(!anchor||!anchor.offsetParent)return;
  const r=anchor.getBoundingClientRect(),h=$('#hud').getBoundingClientRect(),w=mpb.offsetWidth||40;mpb.style.left=(r.left-h.left-w-8)+'px';mpb.style.top=(r.top-h.top+(anchor===mini?0:(r.height-mpb.offsetHeight)/2))+'px';
  const pf=$('#pf'),pp=$('#mpparty');if(pf&&pp&&!pp.hidden){const q=pf.getBoundingClientRect();if(G&&G.boss){pp.style.left=(q.left-h.left)+'px';pp.style.top=(q.bottom-h.top+6)+'px';pp.style.width=Math.max(160,q.width)+'px'}else{pp.style.left=(q.right-h.left+10)+'px';pp.style.top=(q.top-h.top+4)+'px';pp.style.width=Math.max(90,parseFloat(mpb.style.left)-(q.right-h.left)-24)+'px'}}
- const n=MP.n,b=mpb.querySelector('b');b.textContent=n?String(n):'';b.hidden=!n;mpb.classList.toggle('pt',!!MP.party);mpb.classList.toggle('off',!mpOnline())}
+ const n=MP.n,b=mpb.querySelector('b'),nt=n?String(n):'';if(b.textContent!==nt)b.textContent=nt;if(b.hidden!==!n)b.hidden=!n;mpb.classList.toggle('pt',!!MP.party);mpb.classList.toggle('off',!mpOnline())}
 
 // ----- bảng 👥 -----
 const mpw=document.createElement('div');mpw.id='mpw';mpw.className='ly ov';mpw.hidden=true;document.querySelector('#title').parentNode.appendChild(mpw);

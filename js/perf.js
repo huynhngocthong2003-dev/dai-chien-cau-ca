@@ -19,7 +19,7 @@ loop=function(now){const m=typeof mode!=='undefined'?mode:'';
  if(now-pLast<1000/fps-3){requestAnimationFrame(loop);return}
  const dt=now-pLast;pLast=now;
  // đo độ mượt khi đang chơi để tự hạ chất lượng
- if(SET.perf==='auto'&&m==='play'&&dt<250&&!document.hidden){pAcc+=dt;pN++;if(pAcc>3000){const avg=pAcc/pN,lim=SET.eco?1000/24:1000/45;
+ if(SET.perf==='auto'&&m==='play'&&dt<250&&!document.hidden){pAcc+=dt;pN++;if(pAcc>3000){const avg=pAcc/pN,lim=SET.eco?(MOB?1000/27:1000/24):1000/45;
    if(avg>lim&&PQ<2){pBad++;if(pBad>=2){PQ++;SET.pq=PQ;saveSet();applyQ();pBad=0;try{callout(PQ>=2?'Đã chuyển sang chế độ Tiết kiệm để mượt hơn':'Đã giảm chất lượng viền để mượt hơn','#9be7ff')}catch(e){}}}else pBad=0;pAcc=0;pN=0}}
  return _loopP(now)};
 // đang mở bảng Hệ Thống / tạm dừng: cảnh đứng yên, chỉ vẽ lại 1 lần

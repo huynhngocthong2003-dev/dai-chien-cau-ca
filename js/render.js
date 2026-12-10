@@ -75,7 +75,7 @@ function seamPass(c,fn,edge){const P0=CanvasRenderingContext2D.prototype,st=P0.s
  try{fn(c)}finally{delete c.stroke;for(const m of M)delete c[m]}}
 const SEAMT=new Set(['slime','wolf','swolf','spider','golem','boar','salam','yeti','wisp','warden','starling','meteor','nightking','shade','eclipse','abyss','crab','jelly','rootlord','shroom','beetle','moth','treant','seraph','cloudling','harpy','storm','chronos','scarab','gearling','sandwraith','sphinx','devourer','voidling','voideye','riftbeast']);
 function seamless(c,fn){if(OLFAST){c.save();seamPass(c,fn,1);c.restore()}seamPass(c,fn,0)}
-function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!key&&!keep){fn(c);return}const PIX=OLPIX();const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
+function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!keep&&(!key||(PQ>=1&&key.type&&FOES[key.type]&&!FOES[key.type].boss))){fn(c);return}const PIX=OLPIX();const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
  if(key&&key._olc&&G.t>=key._olt&&G.t-key._olt<OLC_DT&&Math.abs(key._olx-x)<.5&&Math.abs(key._oly-y)<.5&&key._olw===bw){olOut(c,key._olc,bw,bh,sx,sy,k,key._olq);return}
  if(OLA.width<bw||OLA.height<bh){OLA.width=OLB.width=Math.max(OLA.width,bw);OLA.height=OLB.height=Math.max(OLA.height,bh)}
  ola.setTransform(1,0,0,1,0,0);ola.globalAlpha=1;ola.globalCompositeOperation='source-over';ola.clearRect(0,0,bw+2,bh+2);

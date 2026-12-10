@@ -137,7 +137,7 @@ function pgHud(){if(!pgHudEl){pgHudEl=document.createElement('div');pgHudEl.id='
   t=I.kind==='tower'?`<b>THÁP VÔ TẬN</b> · Tầng ${I.floor} · Kỷ lục ${pgS().tw.best}${I.state==='fight'?' · Còn '+left+' quái':' · Chuẩn bị...'}`:`<b>${esc(I.name)}</b> · ${I.wave>=6?'Hộ Vệ':'Đợt '+Math.max(1,I.wave)+'/5'}${I.state==='fight'?' · Còn '+left+' quái':''}<br><small>${I.mods.map(m=>DG_MOD[m].n).join(' · ')}</small>`}
  else if(S&&S.cyc)t=`<b>CHU KỲ ${ROMAN[S.cyc]}</b>`;
  if(t!==pgHudTxt){pgHudTxt=t;pgHudEl.innerHTML=t;pgHudEl.hidden=!t||mode==='title'}}
-setInterval(()=>{try{if(typeof G!=='undefined'&&G&&S)pgHud();if(pgHudEl)pgHudEl.hidden=!pgHudTxt||mode==='title'}catch(e){}},400);
+setInterval(()=>{try{if(typeof G!=='undefined'&&G&&S)pgHud();if(pgHudEl){const h=!pgHudTxt||mode==='title';if(pgHudEl.hidden!==h)pgHudEl.hidden=h}}catch(e){}},400);
 
 // ----- Danh hiệu, thành tựu -----
 Object.assign(TITLES,{climber:{n:'Kẻ Leo Tháp',d:'+6% sát thương, +6% máu',b:{dmgP:.06,hpP:.06}},towerlord:{n:'Chủ Nhân Tháp',d:'+12% sát thương lên trùm, +10% máu',b:{bossP:.12,hpP:.1}},
