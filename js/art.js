@@ -473,7 +473,7 @@ function frontArm(c,k,L,F,o,t,mv,ph,W=F){const armC=L.arm||L.body2,gl=L.glove||L
   if(st.cross){c.rotate(.9);c.beginPath();c.arc(0,0,r1,s,e);c.arc(0,0,r0,e,s,true);c.closePath();c.fill()}c.restore()}
  c.save();c.translate(8,-31);c.rotate(a+Math.PI);FARM=c.getTransform();
  cel(c,F,armC,()=>rr(c,-4.6,-1,9.2,14,4),1.4,-1.2);armDetail(c,KB,L,F);c.translate(0,13.5);
- cel(c,F,gl,()=>c.arc(0,0,5.2,0,7),1.2,-1.2,[1.4,-1.8,1.6,1.2]);
+ const GA0=c.globalAlpha; const GT=c.getTransform();cel(c,F,gl,()=>c.arc(0,0,5.2,0,7),1.2,-1.2,[1.4,-1.8,1.6,1.2]);
  c.rotate(Math.PI);const WS=({saint:1.3,dragoon:1.15,knight:1.55,goblin:1.3,barb:1.3,rogue:1.6,cleric:1.5,smith:1.25}[k]||1)*(KW===0?.84:KW>=4?1.1:1);if(KW>=2&&!NOSHIELD){c.save();c.globalCompositeOperation='lighter';glow(c,0,-30,36+KW*8+Math.sin(t*5)*5,KWT||'#ffd166',.35+KW*.08);c.restore()}c.scale(WS,WS);c.lineWidth=1.5/WS;
  switch(k){
   case 'knight':if(KWS===1){c.save();c.scale(1.35,1.08);c.lineWidth=1.5/WS/1.2;sword(c,W,42,'#eef3f8','#9aa7b8');c.restore()}else if(KWS===2)saber(c,W);else sword(c,W,34,'#eef3f8','#9aa7b8');break;
@@ -514,6 +514,7 @@ function frontArm(c,k,L,F,o,t,mv,ph,W=F){const armC=L.arm||L.body2,gl=L.glove||L
    cel(c,W,pc?'#ffb03a':k==='siren'?'#ffb0c0':k==='seer'||k==='hexer'?'#e8d0ff':'#bfeaff',()=>{if(pc)c.arc(0,-62,5.5,0,7);else{c.moveTo(0,-74);c.lineTo(5,-62);c.lineTo(0,-54);c.lineTo(-5,-62);c.closePath()}},1,-1);break}
   case 'kid':c.strokeStyle=W('#8a5a2b');c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,-24);c.stroke();c.strokeStyle=OL;break;
  }
+ if(CLASSES[k]&&!o.noHand){c.setTransform(GT);c.globalAlpha=GA0;c.globalCompositeOperation='source-over';c.lineWidth=1.5;c.strokeStyle=OL;cel(c,F,gl,()=>c.arc(0,0,5.2,0,7),1.2,-1.2,[1.4,-1.8,1.6,1.2]);c.strokeStyle=F(shade(gl,-.35));c.lineWidth=1;c.beginPath();c.moveTo(-3.4,-1.4);c.lineTo(3.4,-1.4);c.moveTo(-3.4,1.6);c.lineTo(3.4,1.6);c.stroke();c.strokeStyle=OL}
  c.lineWidth=1.5;c.restore();
 }
 // tay cầm khiên riêng của Hiệp sĩ: thủ thế, đập khiên (Khiên Chấn), giơ khiên (Thánh Giáp), hạ khiên khi chém
