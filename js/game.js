@@ -171,11 +171,12 @@ function dmgFoe(f,mul,o={}){if(f.dead)return 0;const F=FOES[f.type];
  let crit=!o.dot&&(o.crit||P.critNext||Math.random()<D.crit);if(crit&&P.critNext)P.critNext=0;
  let a=o.raw!=null?o.raw:D.atk*mul*rand(.92,1.08)*(P.buffs.fury?1.5:1)*(F.boss?1+D.boss:1);const K=D.sk;if(K.execute&&!o.dot&&f.hp<f.max*.3)a*=1+K.execute;if(f.stagT>0)a*=1.5;const nb=S.eq.b==='b6'&&G.sky.d>.38;if(nb&&!o.raw)a*=1.3;if(crit)a*=1.7+(K.critdmg||0);a=Math.max(1,Math.round(a));
  if(f.type!=='dummy')f.hp-=a;f.flash=.1;f.hurt=.28;
+ if(!F.boss&&f.type!=='dummy')for(const g of G.foes)if(g!==f&&!g.dead&&g.type!=='dummy'&&Math.abs(g.x-f.x)<320&&Math.abs(g.y-f.y)<200)g.aggro=Math.max(g.aggro||0,4); // gọi đồng bọn
  const from=o.from||P;
  if(o.kb&&!F.boss&&f.type!=='dummy')f.kb=(Math.sign(f.x-from.x)||P.face)*o.kb*8;
  if(o.stun&&!F.boss){f.stun=Math.max(f.stun,o.stun);f.wind=0;f.lunge=0}
  if(o.frz&&!F.boss){f.frz=o.frz;f.wind=0;f.lunge=0}
- if(F.boss&&f.mode!=='idle'&&!(f.stagImm>0)&&f.stagT<=0){f.stag-=a*(o.stagM||1)*.35;if(f.stag<=0){f.stagN=(f.stagN||0)+1;const st=f.phase===3?1.4:1.8;f.stagT=st;f.stagMax=Math.round(F.stag*(1+f.stagN));f.stag=f.stagMax;f.mode='wait';f.modeT=st;f.wind=0;G.shake=12;callout('PHÁ GIÁP!','#ffe14d',f.x,f.y-170,1);sfx('brk')}}
+ if(F.boss&&f.mode!=='idle'&&!(f.stagImm>0)&&f.stagT<=0){f.stag-=a*(o.stagM||1)*.35;if(f.stag<=0){f.stagN=(f.stagN||0)+1;const st=f.phase===3?1.4:1.8;f.stagT=st;f.stagMax=Math.round(F.stag*(f.hpMul||1)*(1+f.stagN));f.stag=f.stagMax;f.mode='wait';f.modeT=st;f.wind=0;G.shake=12;callout('PHÁ GIÁP!','#ffe14d',f.x,f.y-170,1);sfx('brk')}}
  if(f.mode==='idle'&&F.boss)startBoss(f);
  if(o.poison){f.poison=4;f.poisonD=D.atk*o.poison/8;fx('poison',f.x,f.y-30,{d:.7,r:90})}
  if(!o.dot){G.hitstop=Math.max(G.hitstop,crit?.075:.04);G.shake=Math.max(G.shake,crit?5:2.2);P.rage=Math.min(100,P.rage+(crit?6:3.5));
@@ -237,7 +238,7 @@ function startDodge(mx,my){const p=P;if(p.dodgeCd>0||p.dodge||p.dead||p.multi)re
  p.dodge={t:0,dur:.32,vx:vx*640,vy:vy*640*.7};if(Math.abs(vx)>.2)p.face=Math.sign(vx);p.inv=.36;p.perfect=.2;p.dodgeCd=.7;p.atk=null;p.cast=null;p.lock=0;p.buf=0;sfx('dodge');if(D.sk.swift)p.swiftT=2;if(D.sk.burst){ring(p.x,p.y,90,'#9be7ff');for(const f of G.foes)if(!f.dead&&Dd(f,p)<100+f.r*.5)dmgFoe(f,0,{raw:D.atk*D.sk.burst,dot:1})}ui.slotPress('dodge')}
 function drink(){const p=P;if(p.dead||p.potCd>0)return;if(S.pot<=0){callout('Hết Bình Máu','#ff8a8a');sfx('nope');return}if(p.hp>=D.hp){callout('Máu đang đầy','#9be7a0');return}
  S.pot--;p.potCd=1;G.usedPot=1;const h=Math.round(D.hp*.4);p.hp=Math.min(D.hp,p.hp+h);num(p.x,p.y-96,'+'+h,'heal');sparkRise(p.x,p.y,'#7dff9a',24);sfx('heal');ui.slotPress('pot')}
-function hurtP(dmg,src){const p=P;if(p.dead)return;if(src&&src.type&&FOES[src.type]&&FOES[src.type].boss)dmg*=1.2;
+function hurtP(dmg,src){const p=P;if(p.dead)return;if(src&&src.type&&FOES[src.type]&&FOES[src.type].boss)dmg*=bossDmgMul(src.type);
  if(p.inv<=0&&D.sk.evade&&Math.random()<Math.min(.4,D.sk.evade)){p.inv=.25;callout('ẢO ẢNH','#c9b7ff',p.x,p.y-110);sparkRise(p.x,p.y,'#c9b7ff',8);return}
  if(p.inv>0){if(p.perfect>0){p.perfect=0;G.slow=.8;p.critNext=1;callout('NÉ HOÀN HẢO!','#9be7ff',p.x,p.y-120,1);daily('pdodge');sfx('perfect');ring(p.x,p.y,90,'#9be7ff');sparkRise(p.x,p.y,'#9be7ff',16)}return}
  let a=dmg*(1-D.def)*(p.buffs.aegis?.5:1);if(D.sk.stand&&p.hp<D.hp*.3)a*=1-Math.min(.6,D.sk.stand);a=Math.max(1,Math.round(a*rand(.9,1.1)));if(p.shield>0){const b=Math.min(p.shield,a);p.shield-=b;a-=b;sparks(p.x,p.y-40,'#bff4ff',5);if(!a){num(p.x,p.y-86,'Chặn','dot');return}}p.hp-=a;if(D.sk.thorns&&src&&!src.dead&&src.hp!=null)dmgFoe(src,0,{raw:a*D.sk.thorns,dot:1});p.hurt=.3;num(p.x,p.y-86,a,'hurt');G.shake=Math.max(G.shake,6);sfx('hurt');sparks(p.x,p.y-30,'#ff6a6a',6);
@@ -280,7 +281,7 @@ function pu(dt){const p=P;
 const WIND={scarab:.6,gearling:.45,sandwraith:.7,sphinx:.6,voidling:.5,echo:.4,voideye:.75,riftbeast:.55,cloudling:.5,harpy:.55,valkyr:.42,storm:.75,shroom:.55,beetle:.5,moth:.7,treant:.8,crab:.5,jelly:.9,merman:.45,siren:.7,shade:.5,dknight:.5,hexer:.7,eclipse:.9,starling:.5,meteor:.85,astral:.42,seer:.7,swolf:.55,raider:.4,frostm:.7,wisp:.9,slime:.55,goblin:.45,spear:.55,wolf:.6,spider:.6,skel:.45,cult:.7,golem:.85};
 function fu(f,dt){const F=FOES[f.type];
  if(f.dead){f.deadT+=dt;return}
- for(const k of ['flash','hurt','acd','atkT','stagT'])if(f[k]>0)f[k]-=dt;
+ for(const k of ['flash','hurt','acd','atkT','stagT','dodgeCd'])if(f[k]>0)f[k]-=dt;
  if(f.poison>0){f.poison-=dt;f.pt=(f.pt||0)-dt;if(f.pt<=0){f.pt=.5;part({x:f.x+rand(-8,8),y:f.y,z:-40,vz:-40,d:.6,s:4,col:'#7ed957',add:1});dmgFoe(f,0,{dot:1,raw:f.poisonD})}if(f.dead)return}
  if(f.kb){f.x+=f.kb*dt;f.kb*=Math.pow(.002,dt);if(Math.abs(f.kb)<6)f.kb=0}
  if(f.type==='dummy')return;
@@ -294,7 +295,12 @@ function fu(f,dt){const F=FOES[f.type];
  if(f.lunge>0){f.lunge-=dt;f.x+=f.lvx*dt;f.y+=f.lvy*dt;f.walk+=dt;if(f.type==='slime')f.air=Math.sin((1-f.lunge/.45)*Math.PI)*34;
   if(!f.lhit&&Math.abs(P.x-f.x)<f.r+18&&Math.abs(P.y-f.y)<30){f.lhit=1;hurtP(F.dmg*(f.elite?1.5:1),f)}if(f.lunge<=0)f.air=0;f.x=clamp(f.x,VEND+30,ARENA[0]+300);return}
  f.mv=0;let tx,ty,sp=F.spd;
- if(f.aggro>0&&!P.dead){tx=P.x-Math.sign(dx||1)*F.rng*.7;ty=P.y;f.face=Math.sign(dx)||f.face;
+ // né đòn: thấy người chơi vung vũ khí/ra chiêu ngay trước mặt thì nhảy lùi
+ const pa=P.atk||P.cast;if(pa&&f.lastPA!==pa){f.lastPA=pa;if(!(f.dodgeCd>0)&&f.aggro>0&&(f.x-P.x)*P.face>0&&Math.abs(f.x-P.x)<170&&Math.abs(dy)<45&&Math.random()<(f.elite?.45:.25)){f.kb=Math.sign(f.x-P.x)*560;f.dodgeCd=3;f.wind=0;dust(f.x,f.y);callout('Né!','#c8d6e8',f.x,f.y-70)}}
+ if(f.aggro>0&&!P.dead){if(f.flank==null){f.flank=Math.random()<.4?(Math.random()<.5?1:-1):0;f.lane=rand(-12,12)}
+  let side=-Math.sign(dx||1);if(f.flank&&!F.ranged&&Math.abs(dx)<F.rng*2.5)side=f.flank;      // bọc hai bên, không xếp hàng một phía
+  if(F.ranged&&Math.abs(dx)<F.rng*.45){side=-Math.sign(dx||1);sp*=1.1}                       // quái tầm xa giữ khoảng cách
+  tx=P.x+side*F.rng*(F.ranged?.75:.7);ty=P.y+(f.lane||0);sp*=1.15;f.face=Math.sign(dx)||f.face;
   if(f.acd<=0&&Math.abs(dx)<F.rng+12&&Math.abs(dy)<(F.ranged?140:26)){f.wind=WIND[f.type]||.5;f.acd=F.cd*rand(.85,1.25);return}}
  else{f.wt=(f.wt||0)-dt;if(f.wt<=0){f.wt=rand(1.5,3.5);f.wx=f.home+rand(-140,140);f.wy=rand(TOP+10,BOT-10)}tx=f.wx;ty=f.wy;sp*=.4}
  if(f.type==='slime'){f.hop=(f.hop+dt*1.6)%1;sp*=Math.max(0,Math.sin(f.hop*Math.PI))*1.6}
@@ -308,7 +314,12 @@ function foeStrike(f,F){f.atkT=.25;const dx=(P.x-f.x)*f.face;
  if(f.type==='golem'){const x=f.x+f.face*70,y=f.y,dm=F.dmg*(f.elite?1.5:1);tele(x,y,95,.3,()=>{if(Dd(P,{x,y})<100)hurtP(dm,f);G.shake=Math.max(G.shake,8);dustRing(x,y);ring(x,y,95,'#ff8a3a');sfx('boom')});return}
  if(dx>-12&&dx<F.rng+18&&Math.abs(P.y-f.y)<30)hurtP(F.dmg*(f.elite?1.5:1),f);if(f.type==='spear')fx('thrust',f.x+f.face*50,f.y,{d:.2,face:f.face})}
 // ---- Trùm ----
-function startBoss(f){if(f.mode!=='idle')return;if(!f.hpUp){f.hpUp=1;f.max=Math.round(f.max*1.25);f.hp=Math.round(f.hp*1.25)}if(G.sky.d>.38&&!f.enraged){f.enraged=1;f.max=f.hp=Math.round(f.max*1.5);callout('TRÙM CUỒNG BẠO!','#ff4d4d',f.x,f.y-200,1)}G.arena=1;G.bossStart=G.t;f.mode='intro';f.modeT=2;G.boss=f;G.usedPot=0;G.shake=16;sfx('roar');ui.bossIntro(f)}
+// trùm càng ở vùng sau càng trâu: vùng 1 ×1,5 máu ... vùng 10 ×10 máu; sát thương ×1,2 ... ×2,4
+function bossIdx(t){const i=typeof REGIONS!=='undefined'?REGIONS.findIndex(r=>r.boss===t):-1;return i<0?0:i}
+function bossHpMul(t){return 1.5+bossIdx(t)*8.5/9}
+function bossDmgMul(t){return 1.2*(1+bossIdx(t)/9)}
+function bossHpUp(f){if(f.hpUp||!FOES[f.type].boss||f.hb)return;f.hpUp=1;const m=bossHpMul(f.type);f.hpMul=m;f.max=Math.round(f.max*m);f.hp=Math.round(f.hp*m);f.stag=Math.round(FOES[f.type].stag*m)}
+function startBoss(f){if(f.mode!=='idle')return;bossHpUp(f);if(G.sky.d>.38&&!f.enraged){f.enraged=1;f.max=f.hp=Math.round(f.max*1.5);callout('TRÙM CUỒNG BẠO!','#ff4d4d',f.x,f.y-200,1)}G.arena=1;G.bossStart=G.t;f.mode='intro';f.modeT=2;G.boss=f;G.usedPot=0;G.shake=16;sfx('roar');ui.bossIntro(f)}
 function bossU(f,F,dt){
  if(f.mode==='idle'){f.walk=0;if(!P.dead&&P.x>ARENA[0]+90)startBoss(f);return}
  if(f.mode==='intro'){f.modeT-=dt;f.face=Math.sign(P.x-f.x)||-1;if(Math.random()<.4)dust(f.x+rand(-50,50),f.y);if(f.modeT<=0){f.mode='chase';f.modeT=2.4}return}

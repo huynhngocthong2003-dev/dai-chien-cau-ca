@@ -116,7 +116,7 @@ function mpBossDmg(q){if(!q||!G||G.inst||mode==='title'||q.r!==REG.id||!FOES[q.t
  if(f.hp<=0&&!f.dead){f.hp=0;killFoe(f)}}
 // trùm thêm máu theo số đồng đội cùng vùng khi bắt đầu trận
 const _startBossMP=startBoss;
-function mpScaleBoss(f){if(f.mpS)return;f.mpS=1;if(!f.hpUp&&FOES[f.type].boss){f.hpUp=1;f.max=Math.round(f.max*1.25);f.hp=Math.round(f.hp*1.25)}const n=mpMatesHere().length;if(n>0){const k=1+.6*n;f.max=Math.round(f.max*k);f.hp=Math.round(f.hp*k);callout('Tổ đội '+(n+1)+' người · trùm mạnh hơn','#8fe3a8',f.x,f.y-230)}}
+function mpScaleBoss(f){if(f.mpS)return;f.mpS=1;bossHpUp(f);const n=mpMatesHere().length;if(n>0){const k=1+.6*n;f.max=Math.round(f.max*k);f.hp=Math.round(f.hp*k);callout('Tổ đội '+(n+1)+' người · trùm mạnh hơn','#8fe3a8',f.x,f.y-230)}}
 startBoss=function(f){const was=f&&f.mode;_startBossMP(f);if(was==='idle'&&f.mode!=='idle')mpScaleBoss(f)};
 // đi cùng đồng đội trong vùng: +10% kinh nghiệm
 const _gainXPMP=gainXP;gainXP=function(n){return _gainXPMP(n*(mpMatesHere().length?1.1:1))};

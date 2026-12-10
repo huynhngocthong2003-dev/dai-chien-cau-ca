@@ -59,6 +59,10 @@ bossMove=function(f,F){if(BSIG[f.type]&&!f.hb){f.sigN=(f.sigN||0)+1;if(f.sigN>=(
  _bossMoveSig(f,F);if(f.mode==='wait'&&f.modeT>1)f.modeT*=.75};
 // Lăn Gai: hết một lần lao thì lao tiếp
 const _bossUSig=bossU;
-bossU=function(f,F,dt){const m0=f.mode;_bossUSig(f,F,dt);
+bossU=function(f,F,dt){const m0=f.mode;
+ // né đạn: thấy mũi tên / phép bay tới thì lách người lên hoặc xuống
+ if(f.ssCd>0)f.ssCd-=dt;if(f.ssT>0){f.ssT-=dt;f.y=clamp(f.y+f.ssV*dt,TOP+10,BOT-10)}
+ else if(m0==='chase'&&!(f.ssCd>0)&&!(f.stagT>0)){for(const p of G.proj){if(p.hostile||p.deco||!p.vx)continue;const d=f.x-p.x;if(Math.sign(d)===Math.sign(p.vx)&&Math.abs(d)<280&&Math.abs(p.y-f.y)<60){f.ssCd=f.phase===3?2:3;if(Math.random()<.5){f.ssT=.3;f.ssV=(f.y<(TOP+BOT)/2?1:-1)*360;dust(f.x,f.y)}break}}}
+ _bossUSig(f,F,dt);
  if(m0==='charge'&&f.mode==='wait'&&f.chainN>0){f.chainN--;f.mode='charge';f.cwind=.35;f.ty=P.y;f.face=Math.sign(P.x-f.x)||-f.face;f.chit=0;f.modeT=2.4}
  if(f.mode==='chase'&&f.modeT>1.6)f.modeT=1.6};
