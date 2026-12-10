@@ -42,7 +42,7 @@ function render(){
  // viền tối & cảnh báo máu thấp
  const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,5,20,.45)');c.fillStyle=vg;c.fillRect(0,0,W,H);
  if(P&&!P.hidden&&D&&P.hp<D.hp*.3&&!P.dead){const a=.25+.2*Math.sin(G.t*6);const rg=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.9);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,`rgba(200,0,20,${a})`);c.fillStyle=rg;c.fillRect(0,0,W,H)}
- if(G.cut){const k=Math.min(1,G.cut.t*6)*(G.cut.t>.9?1-(G.cut.t-.9)/.15:1);c.fillStyle=`rgba(5,8,20,${.55*k})`;c.fillRect(0,0,W,H)}
+ if(G.cut){const ct=G.cut.t*1.05/CUT_T,k=Math.min(1,ct*6)*(ct>.9?1-(ct-.9)/.15:1);c.fillStyle=`rgba(5,8,20,${.55*k})`;c.fillRect(0,0,W,H)}
  if(G.slow>0){c.fillStyle=`rgba(120,200,255,${Math.min(.12,G.slow*.15)})`;c.fillRect(0,0,W,H)}
 }
 function drawBarrier(c){for(const x of ARENA){const g=c.createLinearGradient(x-14,0,x+14,0);g.addColorStop(0,'rgba(255,80,60,0)');g.addColorStop(.5,`rgba(255,90,60,${.45+.2*Math.sin(G.t*6)})`);g.addColorStop(1,'rgba(255,80,60,0)');c.fillStyle=g;c.fillRect(x-14,TOP-80,28,BOT-TOP+100);

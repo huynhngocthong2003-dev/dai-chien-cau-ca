@@ -7,7 +7,7 @@ if(!SET.eco2){SET.eco2=1;if(MOB)SET.eco=1;try{saveSet()}catch(e){}}
 const PERF_N={auto:'Tự động',high:'Cao',mid:'Cân bằng',low:'Tiết kiệm'};
 let PQ=SET.perf==='high'?0:SET.perf==='mid'?1:SET.perf==='low'?2:(SET.pq!=null?SET.pq:(MOB?1:0));
 const DPR0=dpr;
-function applyQ(){OLQ=PQ>=1?1:0;const nd=PQ>=2?1:PQ>=1&&MOB?Math.min(DPR0,1.25):DPR0;if(nd!==dpr){dpr=nd;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}}
+function applyQ(){OLQ=PQ>=1?1:0;const nd=PQ>=2?1:PQ>=1&&MOB?Math.min(DPR0,1):DPR0;if(nd!==dpr){dpr=nd;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}}
 applyQ();
 // ít hạt hiệu ứng hơn ở mức thấp, luôn có trần
 const _partP=part;
