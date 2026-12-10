@@ -136,13 +136,13 @@ function startAtk(){const p=P,C=CLASSES[S.cls];const step=p.comboT>0?(p.combo+1)
  if(C.kind==='melee')p.x+=p.face*(COMBO[S.cls][step].step*.7);sfx('swing')}
 // Tầm đánh cận chiến lấy theo hình vũ khí thật (đo một lần cho mỗi nghề + bộ trang bị)
 const REACH={};
-function reachOf(){const k=S.cls,eq=visEq(),key='v2|'+k+'|'+S.sex+'|'+JSON.stringify(eq);if(REACH[key])return REACH[key];
+function reachOf(eqo){const k=S.cls,eq=eqo||visEq(),key='v2|'+k+'|'+S.sex+'|'+JSON.stringify(eq);if(REACH[key])return REACH[key];
  try{const W2=420,H2=260,o=document.createElement('canvas');o.width=W2;o.height=H2;const c=o.getContext('2d',{willReadFrequently:true});const res=[];
   for(const step of [0,1,2]){let m=0;for(let pp=.2;pp<=.8;pp+=.05){c.clearRect(0,0,W2,H2);c.save();c.translate(140,200);c.scale(.5,.5);drawChar(c,k,{x:0,y:0,face:1,t:1,walk:0,mv:0,fem:S.sex==='f',eq,atk:{p:pp,step},sc:CSC,noTrail:1,job:null});c.restore();
    const d=c.getImageData(0,0,W2,H2).data;for(let y=0;y<H2;y++)for(let x=W2-1;x>140+m/2;x--)if(d[(y*W2+x)*4+3]>215){m=(x-140)*2;break}}res.push(m)}
   return REACH[key]=res}catch(e){const r=CLASSES[k].rng;return REACH[key]=[r,r,r*1.15]}}
 function resolveAtk(step){const C=CLASSES[S.cls],p=P;const mul=[1,1.1,1.75][step];
- if(C.kind==='melee'){if(S.cls==='dragoon')fx('lance',p.x,p.y-34,{d:step===2?.28:.2,face:p.face,step,len:Math.max(52,reachOf()[step]*.97),col:C.slash});else fx('slash',p.x+p.face*(30+step*6),p.y-34,{d:step===2?.26:.2,face:p.face,step,col:C.slash||'#fff'});const rng=Math.max(52,reachOf()[step]*.97);const back=(S.cls==='barb'&&step===2)?rng:16;
+ if(C.kind==='melee'){if(S.cls==='dragoon')fx('lance',p.x,p.y-34,{d:step===2?.28:.2,face:p.face,step,len:Math.max(52,reachOf()[step]*.97),col:C.slash});else{const R0=reachOf()[step],sz=Math.max(.85,Math.min(1.9,R0/(step===2?112:100)));fx('slash',p.x+p.face*(30+step*6)*sz,p.y-34,{d:step===2?.26:.2,face:p.face,step,col:C.slash||'#fff',sz})}const rng=Math.max(52,reachOf()[step]*.97);const back=(S.cls==='barb'&&step===2)?rng:16;
   for(const f of G.foes){if(f.dead)continue;const dx=(f.x-p.x)*p.face;if(dx>-back&&dx<rng+f.r*.5&&Math.abs(f.y-p.y)<34+(f.r>40?26:0))dmgFoe(f,mul,{kb:step===2?44:14})}
   hitTrees(t=>{const dx=(t.x-p.x)*p.face;return dx>-back&&dx<rng+12&&Math.abs(t.y-p.y)<30},p.x);
   if(step===2&&S.eq.w==='w6')dawnRay();if(step===2){if(S.cls==='cleric'){ring(p.x+p.face*46,p.y,80,'#ffe48a');aoe(p.x+p.face*46,p.y,80,.5,{kb:20})}if(S.cls==='knight'){ring(p.x+p.face*50,p.y,40,'#dcEAff')}dust(p.x+p.face*20,p.y)}}
@@ -258,9 +258,9 @@ function pu(dt){const p=P;
  if(p.atk){p.atk.t+=dt;if(!p.atk.done&&p.atk.t>=p.atk.dur*.42){p.atk.done=1;resolveAtk(p.atk.step)}if(p.atk.t>=p.atk.dur){p.atk=null;if(p.buf){p.buf=0;startAtk()}}}
  if(p.cast){p.cast.t+=dt;if(p.cast.ev&&!p.cast.fired&&p.cast.t>=p.cast.at){p.cast.fired=1;p.cast.ev()}if(p.cast&&p.cast.t>=p.cast.dur)p.cast=null}
  if(p.dodge){const d=p.dodge;d.t+=dt;const k=1-d.t/d.dur;p.x+=d.vx*dt*(.35+k);p.y+=d.vy*dt*(.35+k);if(Math.random()<.7)afterimage();
-  if(d.dash){for(const f of G.foes)if(!f.dead&&!d.dash.has(f)&&Math.abs(f.x-p.x)<34+f.r*.5&&Math.abs(f.y-p.y)<36){d.dash.add(f);dmgFoe(f,d.mul||1.8,{crit:1,kb:8});fx('slashx',f.x,f.y,{d:.3})}}
+  if(d.dash){const wf=d.wf||(d.wf=typeof wReachF==='function'?wReachF():1);for(const f of G.foes)if(!f.dead&&!d.dash.has(f)&&Math.abs(f.x-p.x)<34*wf+f.r*.5&&Math.abs(f.y-p.y)<36){d.dash.add(f);dmgFoe(f,d.mul||1.8,{crit:1,kb:8});fx('slashx',f.x,f.y,{d:.3})}}
   if(d.t>=d.dur){if(d.iai){const hs=[...d.dash];fx('iai',d.x0,p.y,{x2:p.x,d:.45});later(.2,()=>{for(const f of hs)if(!f.dead){dmgFoe(f,2.6,{crit:1,kb:26});fx('slashx',f.x,f.y,{d:.35})}if(hs.length){G.shake=Math.max(G.shake,9);sfx('crit')}})}p.dodge=null}}
- if(p.spin>0){p.spin-=dt;p.spinA+=dt*24;p.spinT-=dt;if(p.spinT<=0){p.spinT=.15;aoe(p.x,p.y,108,.55,{kb:8});sfx('swing')}}
+ if(p.spin>0){p.spin-=dt;p.spinA+=dt*24;p.spinT-=dt;if(p.spinT<=0){p.spinT=.15;aoe(p.x,p.y,108*(typeof wReachF==='function'?wReachF():1),.55,{kb:8});sfx('swing')}}
  if(p.multi){p.multi.t-=dt;if(p.multi.t<=0){p.multi.t=.11;const tg=G.foes.filter(f=>!f.dead&&f.type!=='dummy'&&Dd(f,p)<420);
   if(tg.length){const f=tg[Math.floor(Math.random()*tg.length)];afterimage();p.x=f.x+(Math.random()<.5?-1:1)*(36+f.r*.5);p.y=clamp(f.y+rand(-8,8),TOP,BOT);p.face=Math.sign(f.x-p.x)||1;dmgFoe(f,.9,{crit:1,kb:3});fx('slashx',f.x,f.y,{d:.28})}
   else{afterimage();fx('slashx',p.x+p.face*40,p.y,{d:.28})}
