@@ -180,7 +180,7 @@ function dmgFoe(f,mul,o={}){if(f.dead)return 0;const F=FOES[f.type];
  if(F.boss&&f.mode!=='idle'&&!(f.stagImm>0)&&f.stagT<=0){f.stag-=a*(o.stagM||1)*.35;if(f.stag<=0){f.stagN=(f.stagN||0)+1;const st=f.phase===3?1.4:1.8;f.stagT=st;f.stagMax=Math.round(F.stag*(f.hpMul||1)*(1+f.stagN));f.stag=f.stagMax;f.mode='wait';f.modeT=st;f.wind=0;G.shake=12;callout('PHÁ GIÁP!','#ffe14d',f.x,f.y-170,1);sfx('brk')}}
  if(f.mode==='idle'&&F.boss)startBoss(f);
  if(o.poison){f.poison=4;f.poisonD=D.atk*o.poison/8;fx('poison',f.x,f.y-30,{d:.7,r:90})}
- if(!o.dot){G.hitstop=Math.max(G.hitstop,crit?.075:.04);G.shake=Math.max(G.shake,crit?5:2.2);P.rage=Math.min(100,P.rage+(crit?6:3.5));
+ if(!o.dot){if(!F.boss||crit)G.hitstop=Math.max(G.hitstop,F.boss?.03:crit?.075:.04);G.shake=Math.max(G.shake,F.boss?(crit?3:1.2):crit?5:2.2);P.rage=Math.min(100,P.rage+(crit?6:3.5));
   itemProc(f,a,crit);if(P.buffs.fury)P.hp=Math.min(D.hp,P.hp+a*.08);if(nb)P.hp=Math.min(D.hp,P.hp+a*.05);G.combo++;G.comboT=2.6;S.best=Math.max(S.best,G.combo);
   fx('hit',f.x+rand(-8,8),f.y-(F.boss?70:f.type==='slime'?16:38),{d:crit?.24:.16,r:crit?110:70,rot:rand(0,6.28)});sparks(f.x,f.y-(F.boss?70:f.type==='slime'?16:34),crit?'#ffd166':'#ffffff',crit?12:6);sfx(crit?'crit':'hit')}
  num(f.x+rand(-12,12),f.y-(F.boss?140:f.type==='slime'?44:78),a,crit?'crit':o.dot?'dot':'n');
