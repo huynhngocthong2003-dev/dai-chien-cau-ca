@@ -83,6 +83,10 @@ function mpPartyJoin(id,lead){mpPartyLeave(1);const P0={id,lead,mem:{},jt:Date.n
   ch.on('broadcast',{event:'st'},({payload})=>mpPst(payload));
   ch.on('broadcast',{event:'bye'},({payload})=>{if(payload&&MP.party&&MP.party.mem[payload.id]){const n=MP.party.mem[payload.id].n;delete MP.party.mem[payload.id];ui.sys('<b>Tổ đội</b>',esc(n)+' đã rời tổ.');mpPanelR();mpHud()}});
   ch.on('broadcast',{event:'bd'},({payload})=>mpBossDmg(payload));
+  ch.on('broadcast',{event:'bv'},({payload})=>mpBvGot(payload));
+  ch.on('broadcast',{event:'bva'},({payload})=>payload&&mpBvAns(payload));
+  ch.on('broadcast',{event:'bvx'},({payload})=>{if(payload&&MP.bv&&MP.bv.vid===payload.vid)mpBvEnd(esc(mpStr(payload.why,60)))});
+  ch.on('broadcast',{event:'bgo'},({payload})=>{if(payload&&MP.bv&&MP.bv.vid===payload.vid)mpBvGo(payload)});
   ch.on('broadcast',{event:'q'},({payload})=>{const m=payload&&MP.party&&MP.party.mem[payload.id];if(m&&MP_CHAT[payload.i]&&m.r!==REG.id)ui.sys('<b>Tổ · '+esc(m.n)+'</b>',esc(MP_CHAT[payload.i]))});
   ch.subscribe(st=>{if(st==='SUBSCRIBED'){MP.stT=0;mpPstSend()}})});mpPanelR();mpHud()}
 function mpPartyLeave(silent){const ch=MP.pch;MP.pch=null;if(ch){try{ch.send({type:'broadcast',event:'bye',payload:{id:MP.pid}})}catch(e){}try{sb.removeChannel(ch)}catch(e){}}
@@ -116,8 +120,50 @@ function mpBossDmg(q){if(!q||!G||G.inst||mode==='title'||q.r!==REG.id||!FOES[q.t
  if(f.hp<=0&&!f.dead){f.hp=0;killFoe(f)}}
 // trùm thêm máu theo số đồng đội cùng vùng khi bắt đầu trận
 const _startBossMP=startBoss;
-function mpScaleBoss(f){if(f.mpS)return;f.mpS=1;bossHpUp(f);const n=mpMatesHere().length;if(n>0){const k=1+.6*n;f.max=Math.round(f.max*k);f.hp=Math.round(f.hp*k);callout('Tổ đội '+(n+1)+' người · trùm mạnh hơn','#8fe3a8',f.x,f.y-230)}}
+function mpScaleBoss(f){if(f.mpS)return;f.mpS=1;bossHpUp(f);const n=mpBossAllowed()?Math.max(0,(MP.bok.n||1)-1):mpMatesHere().length;if(n>0){const k=1+.6*n;f.max=Math.round(f.max*k);f.hp=Math.round(f.hp*k);callout('Tổ đội '+(n+1)+' người · trùm mạnh hơn','#8fe3a8',f.x,f.y-230)}}
 startBoss=function(f){const was=f&&f.mode;_startBossMP(f);if(was==='idle'&&f.mode!=='idle')mpScaleBoss(f)};
+// ----- vào trùm cùng tổ: cả tổ phải đồng ý, đồng ý xong cả tổ được dịch chuyển vào đấu trường -----
+MP.bv=null;MP.bok=null;MP.goBoss=null;
+const mpGateOn=()=>!!(MP.pch&&MP.party&&mpMates().length&&G&&!G.inst);
+const mpBossAllowed=()=>!!(MP.bok&&MP.bok.r===REG.id&&Date.now()-MP.bok.t<15*60000);
+const mpRegOk=i=>i===0||!!(i===1?S.gate:S['gate'+i]);
+function mpBvSend(ev,pl){if(MP.pch)MP.pch.send({type:'broadcast',event:ev,payload:{...pl,id:MP.pid}}).catch(()=>{})}
+function mpBossAsk(f){P.x=Math.min(P.x,ARENA[0]-30);if(MP.bv)return;if(MP.askT&&Date.now()-MP.askT<2500)return;MP.askT=Date.now();
+ MP.bv={st:'ask',b:f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
+function mpBvStart(){const B=MP.bv;if(!B||B.st!=='ask')return;const mem=mpMates().map(m=>Object.keys(MP.party.mem).find(k=>MP.party.mem[k]===m));
+ Object.assign(B,{st:'wait',lead:1,vid:MP.pid+Date.now().toString(36),mem,votes:{},t:Date.now()});mpBvSend('bv',{vid:B.vid,n:mpStr(S.name,16),r:B.r,b:B.b});mpBvR()}
+function mpBvGot(q){if(!q||!q.vid||!FOES[q.b]||!MP.party)return;const r=mpNum(q.r,0,99)|0;let why='';
+ if(G.inst)why='đang trong thử thách';else if(P.dead)why='đang gục';else if(!mpRegOk(r))why='chưa mở vùng này';else if(mode==='title')why='chưa vào game';
+ if(why){mpBvSend('bva',{vid:q.vid,ok:0,why});return}
+ MP.bv={st:'vote',vid:q.vid,from:mpStr(q.n,16),b:q.b,r,t:Date.now()};sfx('ting');mpBvR()}
+function mpBvAns(q){const B=MP.bv;if(!B||!B.lead||B.st!=='wait'||q.vid!==B.vid)return;const n=(MP.party.mem[q.id]||{}).n||'Đồng đội';
+ if(!q.ok){mpBvSend('bvx',{vid:B.vid,why:n+' từ chối'+(q.why?' ('+mpStr(q.why,40)+')':'')});mpBvEnd(n+' từ chối'+(q.why?' ('+esc(mpStr(q.why,40))+')':''));return}
+ B.votes[q.id]=1;mpBvR();if(B.mem.every(k=>B.votes[k])){const pl={vid:B.vid,r:B.r,b:B.b,n:B.mem.length+1};mpBvSend('bgo',pl);mpBvGo(pl)}}
+function mpBvEnd(msg){MP.bv=null;mpBvR();if(msg)ui.sys('<b>Vào trùm cùng tổ</b>','Đã huỷ: '+msg+'.')}
+function mpBvGo(q){const r=mpNum(q.r,0,99)|0;MP.bv=null;mpBvR();MP.bok={r,n:mpNum(q.n,1,4)|0,t:Date.now()};MP.goBoss=r;
+ const R=REGIONS[r];if(!R)return;const x=R.arena[0]+130+rand(0,90),y=(TOP+BOT)/2+rand(-40,40);callout('Cả tổ vào đấu trường!','#8fe3a8');
+ if(r===REG.id){P.x=x;P.y=y;dustRing(P.x,P.y);sfx('dodge')}else travel(r,x,y)}
+function mpBvTick(){const B=MP.bv;if(!B)return;const age=Date.now()-B.t;
+ if(B.st==='wait'&&age>20000){mpBvSend('bvx',{vid:B.vid,why:'quá thời gian chờ'});mpBvEnd('có người chưa trả lời')}
+ else if(B.st==='vote'&&age>20000){mpBvSend('bva',{vid:B.vid,ok:0,why:'không trả lời'});mpBvEnd('')}
+ else if(B.st==='ask'&&age>20000)mpBvEnd('');
+ if(MP.goBoss!=null&&G&&!G.fade&&REG.id===MP.goBoss&&mode!=='title'){const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);MP.goBoss=null;if(f&&f.mode==='idle'){if(P.x<ARENA[0]+40)P.x=ARENA[0]+130;startBoss(f)}}
+ mpBvR(1)}
+function mpBvR(tick){let el=$('#mpbv');if(!el){el=document.createElement('div');el.id='mpbv';el.className='pe';document.getElementById('hud').appendChild(el)}
+ const B=MP.bv;if(!B){el.hidden=true;el._k='';return}el.hidden=false;const left=Math.max(0,20-Math.floor((Date.now()-B.t)/1000));const F=FOES[B.b],bn=F?F.n:'trùm';
+ const k=B.st+(B.votes?Object.keys(B.votes).length:0)+'|'+left;if(el._k===k)return;el._k=k;
+ if(B.st==='ask'){const n=mpMates().length+1;el.innerHTML=`<b>⚔ ${esc(bn)}</b><span>Bạn đang trong tổ ${n} người. Vào đánh trùm cần <b>cả tổ đồng ý</b>, sau đó mọi người sẽ được dịch chuyển vào đấu trường cùng lúc.</span><div><button class="sbtn" data-bv="go">Hỏi cả tổ</button><button class="sbtn alt" data-bv="no">Để sau</button></div>`}
+ else if(B.st==='wait'){el.innerHTML=`<b>⚔ ${esc(bn)}</b><span>Đang chờ cả tổ đồng ý… (${left}s)</span><div class="bvl">${B.mem.map(k=>{const m=MP.party.mem[k]||{n:'?'};return`<i class="${B.votes[k]?'ok':''}">${B.votes[k]?'✓':'…'} ${esc(m.n)}</i>`}).join('')}</div><div><button class="sbtn alt" data-bv="cancel">Huỷ</button></div>`}
+ else el.innerHTML=`<b>⚔ ${esc(bn)}</b><span><b>${esc(B.from)}</b> muốn cả tổ vào đánh trùm ở <b>${esc(mpReg(B.r))}</b>. Đồng ý thì bạn sẽ được dịch chuyển vào đấu trường. (${left}s)</span><div><button class="sbtn" data-bv="yes">Đồng ý</button><button class="sbtn alt" data-bv="nay">Từ chối</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#mpbv [data-bv]');if(!b)return;sfx('ui');const B=MP.bv;if(!B)return;const a=b.dataset.bv;
+ if(a==='go')mpBvStart();else if(a==='no')mpBvEnd('');else if(a==='cancel'){mpBvSend('bvx',{vid:B.vid,why:'người hỏi đã huỷ'});mpBvEnd('')}
+ else if(a==='yes'){mpBvSend('bva',{vid:B.vid,ok:1});B.st='sent';el_wait(B)}else if(a==='nay'){mpBvSend('bva',{vid:B.vid,ok:0});mpBvEnd('')}});
+function el_wait(B){const el=$('#mpbv');if(el){el._k='';el.innerHTML=`<b>⚔ ${esc(FOES[B.b]?FOES[B.b].n:'')}</b><span>Đã đồng ý. Đang chờ những người khác…</span>`}}
+const _bossKilledBV=bossKilled;bossKilled=function(f){MP.bok=null;return _bossKilledBV(f)};
+const _startBossBV=startBoss;
+startBoss=function(f){if(f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&mpGateOn()&&!mpBossAllowed()){mpBossAsk(f);return}return _startBossBV(f)};
+const _dmgFoeBV=dmgFoe;
+dmgFoe=function(f,mul,o){if(f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&mpGateOn()&&!mpBossAllowed()){mpBossAsk(f);return 0}return _dmgFoeBV(f,mul,o)};
 // đi cùng đồng đội trong vùng: +10% kinh nghiệm
 const _gainXPMP=gainXP;gainXP=function(n){return _gainXPMP(n*(mpMatesHere().length?1.1:1))};
 
@@ -129,7 +175,7 @@ const mpb=document.createElement('div');mpb.id='mpbtn';mpb.className='pe';mpb.ti
 mpb.addEventListener('click',()=>{sfx('ui');mpOpen()});
 function mpBtnPos(){const tm=document.querySelector('#t-sys'),mini=$('#mini'),anchor=tm&&tm.offsetParent?tm:mini;if(!anchor||!anchor.offsetParent)return;
  const r=anchor.getBoundingClientRect(),h=$('#hud').getBoundingClientRect(),w=mpb.offsetWidth||40;mpb.style.left=(r.left-h.left-w-8)+'px';mpb.style.top=(r.top-h.top+(anchor===mini?0:(r.height-mpb.offsetHeight)/2))+'px';
- const pf=$('#pf'),pp=$('#mpparty');if(pf&&pp&&!pp.hidden){const q=pf.getBoundingClientRect();pp.style.left=(q.right-h.left+10)+'px';pp.style.top=(q.top-h.top+4)+'px';pp.style.width=Math.max(90,parseFloat(mpb.style.left)-(q.right-h.left)-24)+'px'}
+ const pf=$('#pf'),pp=$('#mpparty');if(pf&&pp&&!pp.hidden){const q=pf.getBoundingClientRect();if(G&&G.boss){pp.style.left=(q.left-h.left)+'px';pp.style.top=(q.bottom-h.top+6)+'px';pp.style.width=Math.max(160,q.width)+'px'}else{pp.style.left=(q.right-h.left+10)+'px';pp.style.top=(q.top-h.top+4)+'px';pp.style.width=Math.max(90,parseFloat(mpb.style.left)-(q.right-h.left)-24)+'px'}}
  const n=MP.n,b=mpb.querySelector('b');b.textContent=n?String(n):'';b.hidden=!n;mpb.classList.toggle('pt',!!MP.party);mpb.classList.toggle('off',!mpOnline())}
 
 // ----- bảng 👥 -----
@@ -160,6 +206,7 @@ setInterval(()=>{const want=mpOnline()?mpWhere():'';
  if(MP.ok)mpSend(0);
  const now=Date.now();if(MP.pch&&now-MP.stT>2500){MP.stT=now;mpPstSend();mpHud()}
  if(now-MP.bdT>250){MP.bdT=now;mpBdFlush()}
+ try{mpBvTick()}catch(e){}
  if(MP.inv)mpInvR();mpBtnPos();
  if(typeof mode!=='undefined'&&mode==='title'&&MP.party&&!mpOnline())mpPartyLeave(1);
 },120);
@@ -174,6 +221,7 @@ addEventListener('pagehide',()=>{mpLeave();if(MP.pch)try{MP.pch.send({type:'broa
 .mpm{position:relative;flex:0 1 150px;min-width:84px;padding:4px 8px 7px;border-radius:9px;background:#0b0710c0;border:1px solid #8fe3a855;overflow:hidden}
 .mpm b{display:block;font:800 12px 'Be Vietnam Pro';color:#d9ffe5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpm small{display:block;font:600 10px 'Be Vietnam Pro';color:#9fb3c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mpm i{position:absolute;left:0;bottom:0;height:3px;background:#5fe37a}.mpm i.lo{background:#ff5a5a}.mpm.off{opacity:.55}
+#mpbv{position:absolute;left:50%;top:calc(9*var(--u));transform:translateX(-50%);width:min(440px,86%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;border-radius:14px;background:#140c22f2;border:1px solid #ffb13d;z-index:21;font:600 13px 'Be Vietnam Pro';color:#fff;box-shadow:0 8px 24px #0008;text-align:center}#mpbv>b{font:800 17px 'Baloo 2';color:#ffd27a}#mpbv div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#mpbv .bvl i{font-style:normal;padding:2px 8px;border-radius:99px;background:#ffffff14;color:#c8d6e8}#mpbv .bvl i.ok{background:#2f6a3f;color:#d9ffe5}
 #mpinv{position:absolute;left:50%;top:calc(9*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#140c22ee;border:1px solid #8fe3a8;z-index:20;font:600 14px 'Be Vietnam Pro';color:#fff;box-shadow:0 8px 24px #0008}
 #mpinv .sbtn{min-height:30px;padding:3px 12px;font-size:13px}
 .mpp{width:min(760px,calc(100cqw - 20px));max-height:calc(100cqh - 16px);overflow:hidden!important;padding:12px 16px 10px;text-align:left;display:flex;flex-direction:column;gap:7px}
