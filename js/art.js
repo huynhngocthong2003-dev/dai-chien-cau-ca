@@ -466,7 +466,7 @@ function frontArm(c,k,L,F,o,t,mv,ph,W=F){const armC=L.arm||L.body2,gl=L.glove||L
   else{c.beginPath();c.arc(0,-40,6,Math.PI,0);c.lineWidth=3;c.stroke();c.lineWidth=1.5}
   c.restore();c.save();c.translate(8,-31);c.rotate(-.5+tilt*.6);FARM=c.getTransform();cel(c,F,L.robe?L.body:armC,()=>rr(c,-4.6,-1,9.2,13,4),1.4,-1.2);cel(c,F,gl,()=>c.arc(0,14,5,0,7),1,-1);c.restore();return}
  const a=weaponAngle(k,o);
- if(o.atk&&o.atk.p>.28&&o.atk.p<.75&&CLASSES[k]){const st=COMBO[k][o.atk.step%3];const A=st.a,cur=a;const fade=o.atk.p<.55?1:1-(o.atk.p-.55)/.2;
+ if(o.atk&&!o.noTrail&&o.atk.p>.28&&o.atk.p<.75&&CLASSES[k]){const st=COMBO[k][o.atk.step%3];const A=st.a,cur=a;const fade=o.atk.p<.55?1:1-(o.atk.p-.55)/.2;
   c.save();c.translate(8,-31);c.globalAlpha*=.85*fade;const r1=(k==='barb'?58:k==='saint'?62:k==='dragoon'?70:k==='rogue'?36:k==='cleric'?44:52)*1.22,r0=r1*.45;
   const s=Math.min(A[0],cur)-Math.PI/2,e=Math.max(A[0],cur)-Math.PI/2;const gr=c.createRadialGradient(0,0,r0,0,0,r1);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.7,CLASSES[k].slash);gr.addColorStop(1,'#ffffff');
   c.fillStyle=gr;c.beginPath();c.arc(0,0,r1,s,e);c.arc(0,0,r0,e,s,true);c.closePath();c.fill();
