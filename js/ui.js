@@ -1,7 +1,9 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Math.round(n).toLocaleString('vi-VN');
+// số rất lớn (Thượng Giới) rút gọn: 12,3 Tỷ, 4,5 NTỷ...
+const BIGU=[[1e18,'TỷTỷ'],[1e15,'TrTỷ'],[1e12,'NTỷ'],[1e9,'Tỷ'],[1e6,'Tr']];
+const fmt=n=>{n=Math.round(n);const a=Math.abs(n);if(a>=1e7)for(let i=0;i<BIGU.length;i++){const [v,u]=BIGU[i];if(a>=v*.9995||i===BIGU.length-1&&a>=v){if(a<v)continue;const x=n/v;const y=x>=100?Math.round(x):+x.toFixed(1);if(Math.abs(y)>=1000&&i>0){const [v2,u2]=BIGU[i-1];return (+(n/v2).toFixed(1)).toLocaleString('vi-VN')+' '+u2}return y.toLocaleString('vi-VN')+' '+u}}return n.toLocaleString('vi-VN')};
 const ui={slots:[],cache:{}};
 const coarse=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);
 const SKMUL={shock:1.6,judge:5,rain:.9,flip:1.1,storm:5,spin:.55,slam:1.4,dash:1.8*1.7,venom:.8,thousand:.9*1.7,fireball:2.2,frost:1.2,meteor:2.4,holy:1.3,hammer:1.4,angel:.8};

@@ -387,7 +387,7 @@ function secretsU(dt){
  uqCheck();G.chest=null;if(!G.near&&!P.dead){let bd=58;for(const ch of CHESTS){if(ch.per&&D.s.per<ch.per)continue;if(!chestReady(ch))continue;const d=Dd(P,ch);if(d<bd){bd=d;G.chest=ch}}if(G.chest&&tap('talk'))openChest(G.chest)}
  G.wellAw=!G.near&&!G.chest&&night&&Dd(P,WELL)<80&&Object.keys(AWK).some(id=>S.bag.includes(id)&&!S.bag.includes(AWK[id]));if(G.wellAw&&tap('talk')&&mode==='play')ui.openDialog({id:'well',n:'Giếng làng',look:'elder'});
  const z=P.x<VEND?'village':P.x<ARENA[0]?'field':'arena';if(z!==G.zone){G.zone=z;ui.zone(z)}
- if(bossDone()&&P.x>GATE_X-70&&!G.endShown&&!G.fade){if(REG.id<REGIONS.length-1)travel(REG.id+1,560,440);else{const gk='gate'+(REG.id+1);G.endShown=1;questProg(gk,1);S[gk]=1;save();ui.showEnd()}}
+ if(bossDone()&&P.x>GATE_X-70&&!G.endShown&&!G.fade){if(REG.id<REGIONS.length-1&&(REG.id!==9||S.gate10))travel(REG.id+1,560,440);else{const gk='gate'+(REG.id+1);G.endShown=1;questProg(gk,1);S[gk]=1;save();ui.showEnd()}}
  if(G.endShown&&P.x<GATE_X-260)G.endShown=0;portalU()}
 function spawnU(dt){const cx=G.cam+W/2;for(const s of G.spawners){const nE=MOB?Math.max(1,Math.ceil(s.n*.7)):s.n;for(let i=0;i<nE;i++){const m=s.mem[i];if(m&&!m.dead)continue;if(m&&!m.cnt){m.cnt=1;s.timers[i]=32}s.timers[i]-=dt;if(s.timers[i]>0)continue;if(m&&Math.abs(s.x-cx)<W/2+160)continue;
   const t=s.t[Math.floor(Math.random()*s.t.length)];const f=mkFoe(t,s.x+rand(-s.w,s.w),rand(TOP+15,BOT-15),s.x);if(Math.random()<(G.sky.d>.38?.13:.06)){f.elite=1;f.max=f.hp=Math.round(f.max*3.2);f.r=Math.round(f.r*1.15)}s.mem[i]=f;G.foes.push(f);s.timers[i]=20}}}

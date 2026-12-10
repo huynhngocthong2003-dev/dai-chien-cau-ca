@@ -1,13 +1,15 @@
 'use strict';
+// hậu phá đảo (Chu Kỳ, Tháp, hầm ngục) tính theo 10 vùng gốc; Thượng Giới (vùng 11–20, js/ascend.js) không làm đổi điều kiện
+const BASE_N=10;
 // ================= HẬU PHÁ ĐẢO: THÁP VÔ TẬN · HẦM NGỤC HẰNG NGÀY · CHU KỲ =================
 // Phòng đấu riêng dựng ở cuối bãi săn của vùng hiện tại, có rào ánh sáng hai đầu.
 const PG_X0=4880,PG_X1=5860;
 const ROMAN=['0','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const CYC_MAX=7;
 function pgS(){S.tw=S.tw||{best:0,runs:0};S.dg=S.dg||{last:'',streak:0,total:0};if(S.cyc==null)S.cyc=0;if(S.cycMax==null)S.cycMax=0;S.cycB=S.cycB||{};return S}
-const bossesBeaten=()=>REGIONS.filter(r=>S[r.bk]).length;
-const pgFinal=()=>!!S[REGIONS[REGIONS.length-1].bk];
-const regPool=i=>{const R=REGIONS[Math.max(0,Math.min(REGIONS.length-1,i))];const t=[];for(const s of R.spawns||[])for(const k of s.t)if(k!=='ghost'&&FOES[k]&&!t.includes(k))t.push(k);return t.length?t:['slime']};
+const bossesBeaten=()=>REGIONS.slice(0,BASE_N).filter(r=>S[r.bk]).length;
+const pgFinal=()=>!!S[REGIONS[BASE_N-1].bk];
+const regPool=i=>{const R=REGIONS[Math.max(0,Math.min(BASE_N-1,i))];const t=[];for(const s of R.spawns||[])for(const k of s.t)if(k!=='ghost'&&FOES[k]&&!t.includes(k))t.push(k);return t.length?t:['slime']};
 const regName=i=>{const R=REGIONS[i];return R&&R.zones?R.zones.field[0]:'Vùng '+(i+1)};
 function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
@@ -45,7 +47,7 @@ function pgLeave(win){const I=G.inst;if(!I)return;G.inst=null;pgHud();travel(REG
 function pgSpawn(type,mulH,mulD,eliteP){const f=mkFoe(type,rand(PG_X0+80,PG_X1-80),rand(TOP+20,BOT-20),P.x);f.hp=f.max=Math.round(f.max*mulH);f.dmM=(f.dmM||1)*mulD;
  if(Math.random()<eliteP){f.elite=1;f.max=f.hp=Math.round(f.max*3.2);f.r=Math.round(f.r*1.15)}f.inst=1;f.aggro=9;G.foes.push(f);sparkRise(f.x,f.y,'#5fe3ff',8);return f}
 function towerMul(fl){const base=1+((fl-1)%5)*.12;const over=fl>50?Math.pow(1.09,fl-50):1;return{h:base*over,d:(1+((fl-1)%5)*.06)*(fl>50?Math.pow(1.05,fl-50):1)}}
-function towerWave(I){const fl=I.floor,ri=Math.min(REGIONS.length-1,Math.floor((fl-1)/5)),pool=regPool(ri),m=towerMul(fl);
+function towerWave(I){const fl=I.floor,ri=Math.min(BASE_N-1,Math.floor((fl-1)/5)),pool=regPool(ri),m=towerMul(fl);
  if(fl%5===0){const bt=pool[pool.length-1],BF=FOES[REGIONS[ri].boss]||FOES.boar,L=GUARD_LOOK[(fl/5-1)%GUARD_LOOK.length];
   const all=Object.keys(HB_SKN).filter(k=>fl>=15||k!=='howl'),sk=[];while(sk.length<3){const k=all[Math.floor(Math.random()*all.length)];if(!sk.includes(k))sk.push(k)}
   const g=mkGuard(bt,PG_X1-200,(TOP+BOT)/2,BF.hp*.75*m.h,L.n+' · Tầng '+fl,L,sk,Math.min(.85,.35+fl*.01));g.dmM=(g.dmM||1)*m.d;G.foes.push(g);G.shake=14;sfx('roar');ring(g.x,g.y,260,L.col);sparkRise(g.x,g.y,L.col,30);
@@ -58,7 +60,7 @@ const DG_MOD={
  no:{n:'Xác Nổ',d:'Quái chết sẽ phát nổ sau 0,8 giây',bad:1},dong:{n:'Đông Nghịt',d:'Mỗi đợt nhiều quái hơn 60%',bad:1},kho:{n:'Khô Cạn',d:'Không dùng được Bình Máu',bad:1},
  hoi:{n:'Tái Sinh',d:'Quái hồi 2% máu mỗi giây',bad:1},
  hut:{n:'Hút Hồn',d:'Hạ quái hồi 4% máu',bad:0},vang:{n:'Mưa Vàng',d:'Thưởng vàng ×2,5',bad:0},notrao:{n:'Nộ Trào',d:'Hạ quái +12 Nộ',bad:0},satthu:{n:'Sát Thủ',d:'+20% tỉ lệ chí mạng',bad:0}};
-function dgToday(){const k=dayKey(),r=seeded('hd-'+k),nb=Math.max(1,Math.min(REGIONS.length,bossesBeaten()+1)),ri=Math.floor(r()*nb);
+function dgToday(){const k=dayKey(),r=seeded('hd-'+k),nb=Math.max(1,Math.min(BASE_N,bossesBeaten()+1)),ri=Math.floor(r()*nb);
  const bad=Object.keys(DG_MOD).filter(m=>DG_MOD[m].bad),good=Object.keys(DG_MOD).filter(m=>!DG_MOD[m].bad),mods=[];
  while(mods.length<2){const m=bad[Math.floor(r()*bad.length)];if(!mods.includes(m))mods.push(m)}mods.push(good[Math.floor(r()*good.length)]);
  const L=GUARD_LOOK[Math.floor(r()*GUARD_LOOK.length)],all=Object.keys(HB_SKN),sk=[];while(sk.length<3){const s=all[Math.floor(r()*all.length)];if(!sk.includes(s))sk.push(s)}
@@ -105,10 +107,10 @@ killFoe=function(f){const F=FOES[f.type];_killFoePG(f);const c=S.cyc||0;
   pgHud()}};
 const _bossKilledPG=bossKilled;
 bossKilled=function(f){_bossKilledPG(f);pgS();if(pgFinal()&&!S.cycMax){S.cycMax=1;later(5,()=>ui.sys('<span class="enc">▓▓ Chu Kỳ đã mở ▓▓</span><br><b>Thế giới bắt đầu lặp lại</b>','Mở Hệ Thống (C) → Thử Thách để bước vào Chu Kỳ I: quái mạnh hơn, thưởng lớn hơn.','secret'))}
- const c=S.cyc||0;if(!c)return;const B=S.cycB[c]=S.cycB[c]||{};if(B[f.type])return;B[f.type]=1;const F=FOES[f.type];
+ const c=S.cyc||0;if(!c||FOES[f.type].asc)return;const B=S.cycB[c]=S.cycB[c]||{};if(B[f.type])return;B[f.type]=1;const F=FOES[f.type];
  const g=Math.round((F.gold?F.gold[1]:200)*5*c);S.gold+=g;later(2,()=>{callout('+'+fmt(g)+' vàng Chu Kỳ','#ffd166',P.x,P.y-170,1);grantItem(SLOTS[Math.floor(Math.random()*SLOTS.length)]+(Math.random()<.06+.03*c?'5b':'4b'))});
- const n=Object.keys(B).length;later(3,()=>ui.sys('<b>Chu Kỳ '+ROMAN[c]+' · '+n+'/'+REGIONS.length+' trùm</b>',n>=REGIONS.length?'Đã phá vòng lặp này!':'Hạ đủ '+REGIONS.length+' trùm trong Chu Kỳ này để mở Chu Kỳ kế tiếp.','quest'));
- if(n>=REGIONS.length){if(S.cycMax<Math.min(CYC_MAX,c+1)){S.cycMax=c+1;later(5,()=>ui.sys('<span class="enc">▓▓ Mở Chu Kỳ '+ROMAN[c+1]+' ▓▓</span>','Thế giới lại sâu thêm một tầng. Chọn trong Hệ Thống → Thử Thách.','secret'))}if(!S.titles.includes('cycler'))later(6,()=>grantTitle('cycler'))}save()};
+ const n=Object.keys(B).length;later(3,()=>ui.sys('<b>Chu Kỳ '+ROMAN[c]+' · '+n+'/'+BASE_N+' trùm</b>',n>=BASE_N?'Đã phá vòng lặp này!':'Hạ đủ '+BASE_N+' trùm trong Chu Kỳ này để mở Chu Kỳ kế tiếp.','quest'));
+ if(n>=BASE_N){if(S.cycMax<Math.min(CYC_MAX,c+1)){S.cycMax=c+1;later(5,()=>ui.sys('<span class="enc">▓▓ Mở Chu Kỳ '+ROMAN[c+1]+' ▓▓</span>','Thế giới lại sâu thêm một tầng. Chọn trong Hệ Thống → Thử Thách.','secret'))}if(!S.titles.includes('cycler'))later(6,()=>grantTitle('cycler'))}save()};
 function cycSet(c){c=Math.max(0,Math.min(S.cycMax||0,c));if(c===S.cyc)return;if(G&&(G.arena||G.boss||G.inst)){callout('Không thể đổi lúc này','#ff8a8a');sfx('nope');return}
  S.cyc=c;save();ui.sys(c?'<b>Chu Kỳ '+ROMAN[c]+'</b>':'<b>Thế giới gốc</b>',c?'Quái +'+Math.round((cycHP(c)-1)*100)+'% máu, +'+Math.round((cycDM(c)-1)*100)+'% sát thương. Vàng & kinh nghiệm +'+Math.round((cycRW(c)-1)*100)+'%. Áp dụng cho quái mới xuất hiện.':'Độ khó trở về như ban đầu.','secret');
  if(!G.inst){if(mode==='sys')closeSys();travel(REG.id,REG.id?560:620,420)}}
@@ -164,7 +166,7 @@ function pgPanel(){const s=pgS(),I=G&&G.inst,why=pgCanEnter();let h='';
  h+=`<h4>CHU KỲ · ĐỘ KHÓ THẾ GIỚI</h4><div class="ql">`;
  if(!s.cycMax)h+=`<div class="qi lock"><span class="mk">∞</span><div><b>Chưa mở</b><small>Hạ trùm cuối cùng của câu chuyện để thế giới bước vào vòng lặp mới.</small></div></div>`;
  else{const c=S.cyc,B=c?Object.keys(S.cycB[c]||{}).length:0;
-  h+=`<div class="qi cur"><span class="mk">∞</span><div><b>${c?'Đang ở Chu Kỳ '+ROMAN[c]:'Đang ở thế giới gốc'}</b><small>${c?`Quái +${Math.round((cycHP(c)-1)*100)}% máu, +${Math.round((cycDM(c)-1)*100)}% sát thương · Vàng/kinh nghiệm +${Math.round((cycRW(c)-1)*100)}% · Mỗi trùm hạ lần đầu trong chu kỳ: nhiều vàng + đồ Huyền thoại/Thần thoại. Tiến độ: ${B}/${REGIONS.length} trùm.`:'Chọn một Chu Kỳ để tăng độ khó và phần thưởng. Giữ nguyên cấp, đồ và cốt truyện.'}</small></div></div>
+  h+=`<div class="qi cur"><span class="mk">∞</span><div><b>${c?'Đang ở Chu Kỳ '+ROMAN[c]:'Đang ở thế giới gốc'}</b><small>${c?`Quái +${Math.round((cycHP(c)-1)*100)}% máu, +${Math.round((cycDM(c)-1)*100)}% sát thương · Vàng/kinh nghiệm +${Math.round((cycRW(c)-1)*100)}% · Mỗi trùm hạ lần đầu trong chu kỳ: nhiều vàng + đồ Huyền thoại/Thần thoại. Tiến độ: ${B}/${BASE_N} trùm.`:'Chọn một Chu Kỳ để tăng độ khó và phần thưởng. Giữ nguyên cấp, đồ và cốt truyện.'}</small></div></div>
   <div class="cxs"><span>Chọn</span>${Array.from({length:s.cycMax+1},(_,i)=>`<button class="sbtn ${i===c?'on':''}" data-cyc="${i}">${i?'Chu Kỳ '+ROMAN[i]:'Gốc'}</button>`).join('')}</div>`}
  h+='</div>';if(why&&!I)h+=`<p class="pgnote">${esc(why)}</p>`;return h}
 EXTRA_P.pg=pgPanel;
