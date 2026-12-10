@@ -4,8 +4,9 @@
 // → cấp 50: chọn MỘT trong hai: lên Bậc III (nghề huyền thoại riêng của nghề gốc) hoặc Thăng Hoa chức Bậc II (thêm kỹ năng mới)
 // → cấp 100: Tinh Thông (nâng cấp kỹ năng của chức đang theo).
 // Mỗi nghề gốc có đúng MỘT hướng Bậc III, bám sát vai trò ban đầu, không dùng chung với nghề khác.
-HID_FROM.saint=['knight'];HID_FROM.necro=['mage'];HID_FROM.dragoon=[];HID_FROM.windsage=['archer'];
-const T3OF={knight:'saint',mage:'necro',archer:'windsage',barb:'titan',rogue:'nightblade',cleric:'hierarch'};
+HID_FROM.saint=['knight'];HID_FROM.necro=['mage'];HID_FROM.dragoon=['knight'];HID_FROM.windsage=['archer'];
+const T3OF={knight:['saint','dragoon'],mage:'necro',archer:'windsage',barb:'titan',rogue:'nightblade',cleric:'hierarch'};
+const t3L=b=>[].concat(T3OF[b]||[]);
 const JT2_LV=20,JT3_LV=50,JM_LV=100;
 
 // ---- Bậc II: cần thêm cấp 20 ----
@@ -90,6 +91,7 @@ function jReq(k){const s=S,t=jTier(),R=[];
  R.push(['Đã chuyển chức Bậc II',t>=2&&!!jT2()],['Đạt cấp '+JT3_LV,s.lv>=JT3_LV],['Hạ '+bN('abyss'),!!s.boss6]);
  if(k==='saint')R.push(['Hạ tổng cộng 800 quái vật ('+Math.min(800,s.kills||0)+'/800)',(s.kills||0)>=800]);
  else if(k==='necro')R.push(['Hạ 3 hồn ma lang thang ban đêm',((s.ev&&s.ev.ghosts)||0)>=3],['Hạ '+bN('rootlord'),!!s.boss7]);
+ else if(k==='dragoon')R.push(['Hạ '+bN('rootlord'),!!s.boss7],['Đã thuần phục một thú cưỡi hoang dã',(()=>{try{return !!CLASSES.windsage.ul({...s,lv:99})}catch(e){return false}})()]);
  else if(k==='windsage')R.push(['Đã thuần phục một thú cưỡi hoang dã',(()=>{try{return !!CLASSES.windsage.ul({...s,lv:99})}catch(e){return false}})()]);
  else if(k==='titan')R.push(['Hạ 40 quái Tinh anh ('+Math.min(40,s.ek||0)+'/40)',(s.ek||0)>=40]);
  else if(k==='nightblade')R.push(['Hạ 200 quái vật vào ban đêm ('+Math.min(200,s.nk||0)+'/200)',(s.nk||0)>=200]);
@@ -97,7 +99,7 @@ function jReq(k){const s=S,t=jTier(),R=[];
  return R}
 const jOk=k=>jReq(k).every(r=>r[1]);
 function jCan(k){const t=jTier();if(k==='up')return t===2&&!S.jobUp&&jOk('up');if(k==='m')return t>=2&&!S.jobM&&jOk('m');
- const J=JOBS[k];if(J&&!J.t3)return t===1&&J.base===S.cls&&jOk(k);return t===2&&!S.jobUp&&T3OF[jBase()]===k&&jOk(k)}
+ const J=JOBS[k];if(J&&!J.t3)return t===1&&J.base===S.cls&&jOk(k);return t===2&&!S.jobUp&&t3L(jBase()).includes(k)&&jOk(k)}
 
 // ---- chỉ số: Thăng Hoa ×1,5 nội tại; Tinh Thông thêm ×1,5 nữa ----
 const _deriveJ2=derive;
@@ -119,7 +121,7 @@ dmgFoe=function(f,mul,o){if(S&&S.jobM&&G.jmT>G.t&&!(P&&P.atk))mul*=1.3;return _d
 checkUnlocks=function(){if(!S||!S.ev)return;S.jobs=S.jobs||{};S.jn=S.jn||{};const t=jTier();
  const say=(key,h,b)=>{if(S.jn[key])return;S.jn[key]=1;if(typeof mode!=='undefined'&&mode!=='title'&&G)later(.8,()=>{ui.sys('<span class="enc">▓▓ '+h+' ▓▓</span>',b+' Mở Hệ Thống (C) → Chuyển Chức.','secret');sfx('ting')})};
  if(t===1)for(const k in JOBS){const J=JOBS[k];if(J.t3||J.base!==S.cls||!jOk(k))continue;S.jobs[k]=1;say('2'+k,'Có thể chuyển chức Bậc II','<b>'+J.n+'</b> đã thức tỉnh.')}
- if(t===2&&!S.jobUp&&S.lv>=JT3_LV){say('up','Mốc cấp 50','Bạn có thể Thăng Hoa chức hiện tại để có kỹ năng mới.');const k3=T3OF[jBase()];if(k3&&jOk(k3))say('3'+k3,'Có thể chuyển chức Bậc III','<b>'+jName(k3)+'</b> đã sẵn sàng.')}
+ if(t===2&&!S.jobUp&&S.lv>=JT3_LV){say('up','Mốc cấp 50','Bạn có thể Thăng Hoa chức hiện tại để có kỹ năng mới.');for(const k3 of t3L(jBase()))if(jOk(k3))say('3'+k3,'Có thể chuyển chức Bậc III','<b>'+jName(k3)+'</b> đã sẵn sàng.')}
  if(t>=2&&!S.jobM&&S.lv>=JM_LV)say('m','Mốc cấp 100','Có thể Tinh Thông để nâng cấp kỹ năng của chức đang theo.')};
 
 // ---- cây chức nghiệp mới ----
@@ -139,8 +141,8 @@ function jCard2(k,st,opt={}){const col=opt.col||jCol(k),tier=opt.tier||jTierOf(k
 function jobTreePanel2(){const base=jBase(),t=jTier(),t2c=jT2();
  const T2=Object.keys(JOBS).filter(k=>!JOBS[k].t3&&JOBS[k].base===base);
  const st2=k=>k===t2c?(t===2?'cur':'past'):t>=2?'other':jCan(k)?'ok':'lock';
- let k3=T3OF[base];const legacy=S.fromCls&&S.cls!==k3?S.cls:null;if(legacy)k3=legacy;
- const st3=t===3?'cur':S.jobUp?'other':jCan(k3)?'ok':'lock';
+ const K3=t3L(base).slice();if(S.fromCls&&!K3.includes(S.cls))K3.push(S.cls);const myT3=t===3?(S.fromCls?S.cls:S.job):null;
+ const st3=k3=>k3===myT3?'cur':t===3||S.jobUp?'other':jCan(k3)?'ok':'lock';
  const J2=t2c?JOBS[t2c]:null;
  const upCard=J2?jCard2('up',S.jobUp?'cur':t===3?'other':jCan('up')?'ok':'lock',{act:'up',bt:'Thăng Hoa',tier:2,col:J2.col,pic:t2c,star:'★★✦',trn:'Thăng Hoa · Bậc II+',n:J2.n+' · Thăng Hoa',role:'Giữ chức Bậc II, thêm kỹ năng mới',
    d:'Không đổi nghề mà khai mở sức mạnh tiềm ẩn của '+J2.n+': nhận thêm một kỹ năng đặc trưng mới và nội tại mạnh hơn 50%.',sd:'Nội tại ×1,5: '+J2.sd,sk:[J2.up[1]],req:jReq('up')})
@@ -153,7 +155,7 @@ function jobTreePanel2(){const base=jBase(),t=jTier(),t2c=jT2();
  <p class="jnote">Mỗi mốc chỉ chọn <b>một</b> con đường và không thể hoàn tác. Chuyển chức giữ nguyên cấp, chỉ số, trang bị và danh hiệu.</p>
  <div class="jrow"><div class="jlab">Bậc I</div><div class="jcs">${jCard2(base,'base')}</div></div>
  <div class="jarr">▼ cấp 20</div><div class="jrow"><div class="jlab">Bậc II</div><div class="jcs">${T2.map(k=>jCard2(k,st2(k))).join('')}</div></div>
- <div class="jarr">▼ cấp 50 · chọn một</div><div class="jrow"><div class="jlab l3">Cấp 50</div><div class="jcs">${k3?jCard2(k3,st3):''}${upCard}</div></div>
+ <div class="jarr">▼ cấp 50 · chọn một</div><div class="jrow"><div class="jlab l3">Cấp 50</div><div class="jcs">${K3.map(k3=>jCard2(k3,st3(k3))).join('')}${upCard}</div></div>
  <div class="jarr">▼ cấp 100</div><div class="jrow"><div class="jlab l3">Cấp 100</div><div class="jcs">${mCard}</div></div></div>`}
 if(typeof EXTRA_P!=='undefined')EXTRA_P.job=jobTreePanel2;
 extraTabs=(f=>function(){const L=f();return L.some(x=>x[0]==='job')?L:[['job','Chuyển Chức'],...L]})(extraTabs);
@@ -173,4 +175,4 @@ function jDo(a){if(!S||!P||P.dead)return;const base=jBase();
 $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-j2]');if(!b)return;e.stopPropagation();const a=b.dataset.j2;if(G.jobAsk===a)jDo(a);else{G.jobAsk=a;sfx('ui');renderSys()}});
 // màn chuyển chức: thêm dòng bậc cho Thăng Hoa
 {const st=document.createElement('style');st.textContent=`.jpath{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:4px 0 6px}.jpath span{padding:3px 9px;border-radius:99px;background:#ffffff10;color:#8fa3b9;font:700 12px 'Be Vietnam Pro'}.jpath span.on{background:#ffd27a26;color:#ffd27a}.jpath i{color:#5a6a80;font-style:normal}
-.jrq{list-style:none;margin:4px 0 6px;padding:0;font:600 12px 'Be Vietnam Pro';color:#ff9a9a;text-align:left}.jrq li{margin:1px 0}.jrq li.y{color:#8fe3a8}`;document.head.appendChild(st)}
+.jrq{list-style:none;margin:4px 0 6px;padding:0;color:#ff9a9a;text-align:left}.jrq li{margin:1px 0;font:600 12px 'Be Vietnam Pro'!important}.jrq li.y{color:#8fe3a8}`;document.head.appendChild(st)}
