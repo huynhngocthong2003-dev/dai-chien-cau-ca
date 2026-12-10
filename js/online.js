@@ -83,6 +83,7 @@ function mpPartyJoin(id,lead){mpPartyLeave(1);const P0={id,lead,mem:{},jt:Date.n
   ch.on('broadcast',{event:'st'},({payload})=>mpPst(payload));
   ch.on('broadcast',{event:'bye'},({payload})=>{if(payload&&MP.party&&MP.party.mem[payload.id]){const n=MP.party.mem[payload.id].n;delete MP.party.mem[payload.id];ui.sys('<b>Tổ đội</b>',esc(n)+' đã rời tổ.');mpPanelR();mpHud()}});
   ch.on('broadcast',{event:'bd'},({payload})=>mpBossDmg(payload));
+  ch.on('broadcast',{event:'bf'},({payload})=>mpBuffGot(payload));
   ch.on('broadcast',{event:'bv'},({payload})=>mpBvGot(payload));
   ch.on('broadcast',{event:'bva'},({payload})=>payload&&mpBvAns(payload));
   ch.on('broadcast',{event:'bvx'},({payload})=>{if(payload&&MP.bv&&MP.bv.vid===payload.vid)mpBvEnd(esc(mpStr(payload.why,60)))});
@@ -164,6 +165,23 @@ const _startBossBV=startBoss;
 startBoss=function(f){if(f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&mpGateOn()&&!mpBossAllowed()){mpBossAsk(f);return}return _startBossBV(f)};
 const _dmgFoeBV=dmgFoe;
 dmgFoe=function(f,mul,o){if(f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&mpGateOn()&&!mpBossAllowed()){mpBossAsk(f);return 0}return _dmgFoeBV(f,mul,o)};
+// ----- chiêu hỗ trợ của Mục sư có tác dụng lên đồng đội cùng tổ -----
+const MP_BUFF={holy:1,angel:1,sanct:1};
+const _castBF=cast;cast=function(i){const id=skl()[i],c0=P&&P.cd?P.cd[i]:0;_castBF(i);
+ try{if(MP_BUFF[id]&&P.cd[i]>(c0||0)+.01&&MP.pch&&mpMatesHere().length)MP.pch.send({type:'broadcast',event:'bf',payload:{id:MP.pid,k:id,x:Math.round(P.x),y:Math.round(P.y),r:REG.id,n:mpStr(S.name,16)}}).catch(()=>{})}catch(e){}};
+MP.sanct=[];
+function mpBuffGot(q){if(!q||!MP_BUFF[q.k]||!G||!P||P.dead||G.inst||mode==='title'||(mpNum(q.r,0,99)|0)!==REG.id)return;
+ const x=mpNum(q.x,-500,20000),y=mpNum(q.y,-500,3000),d=Math.hypot(P.x-x,(P.y-y)*1.6),n=mpStr(q.n,16)||'Mục sư';
+ if(q.k==='holy'&&d<340){const h=Math.round(D.hp*.3);P.hp=Math.min(D.hp,P.hp+h);num(P.x,P.y-96,'+'+h,'heal');sparkRise(P.x,P.y,'#ffe48a',14);callout(n+' · Ánh Sáng Thánh','#ffe48a',P.x,P.y-130);sfx('heal')}
+ else if(q.k==='angel'&&d<700){P.buffs.allyAngel=8;sparkRise(P.x,P.y,'#fff1c1',20);callout(n+' · Thiên Thần Giáng','#fff1c1',P.x,P.y-130);sfx('heal')}
+ else if(q.k==='sanct'){MP.sanct.push({x,y,t:5,k:0});fx('pillar',x,y,{col:'rgba(255,243,196,1)',d:.6,r:50})}}
+let mpBfLast=performance.now();
+function mpBuffTick(){const now=performance.now(),dt=Math.min(.5,(now-mpBfLast)/1000);mpBfLast=now;if(!G||!P||P.dead||mode!=='play')return;
+ if(P.buffs.allyAngel&&P.hp<D.hp)P.hp=Math.min(D.hp,P.hp+D.hp*.04*dt);
+ for(const z of MP.sanct){z.t-=dt;z.k-=dt;if(z.k<=0){z.k=.5;ring(z.x,z.y,150,'#fff3c4');if(Dd(P,z)<160&&P.hp<D.hp){const h=Math.round(D.hp*.02);P.hp=Math.min(D.hp,P.hp+h);num(P.x,P.y-90,'+'+h,'heal')}}}
+ MP.sanct=MP.sanct.filter(z=>z.t>0)}
+// cánh thiên thần do đồng đội ban: chỉ hồi máu, vẫn hiện đôi cánh
+const _drawPlayerBF=drawPlayer;drawPlayer=function(c){const a=P.buffs.allyAngel&&!P.buffs.angel;if(a)P.buffs.angel=P.buffs.allyAngel;try{return _drawPlayerBF(c)}finally{if(a)delete P.buffs.angel}};
 // đi cùng đồng đội trong vùng: +10% kinh nghiệm
 const _gainXPMP=gainXP;gainXP=function(n){return _gainXPMP(n*(mpMatesHere().length?1.1:1))};
 
@@ -207,6 +225,7 @@ setInterval(()=>{const want=mpOnline()?mpWhere():'';
  const now=Date.now();if(MP.pch&&now-MP.stT>2500){MP.stT=now;mpPstSend();mpHud()}
  if(now-MP.bdT>250){MP.bdT=now;mpBdFlush()}
  try{mpBvTick()}catch(e){}
+ try{mpBuffTick()}catch(e){}
  if(MP.inv)mpInvR();mpBtnPos();
  if(typeof mode!=='undefined'&&mode==='title'&&MP.party&&!mpOnline())mpPartyLeave(1);
 },120);

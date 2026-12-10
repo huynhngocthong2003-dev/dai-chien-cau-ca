@@ -50,7 +50,7 @@ function hudTick(dt){
  $('#rage .v').style.transform=`scaleX(${P.rage/100})`;
  tickSkills();
  // trạng thái buff
- const bl=[];if(P.buffs.fury)bl.push(['fury',P.buffs.fury,'#ff5a3a']);if(P.buffs.aegis)bl.push(['aegis',P.buffs.aegis,'#ffe48a']);if(P.buffs.angel)bl.push(['angel',P.buffs.angel,'#fff1c1']);if(P.critNext)bl.push(['dodge',0,'#9be7ff']);
+ const bl=[];if(P.buffs.fury)bl.push(['fury',P.buffs.fury,'#ff5a3a']);if(P.buffs.aegis)bl.push(['aegis',P.buffs.aegis,'#ffe48a']);if(P.buffs.angel||P.buffs.allyAngel)bl.push(['angel',P.buffs.angel||P.buffs.allyAngel,'#fff1c1']);if(P.critNext)bl.push(['dodge',0,'#9be7ff']);
  const key=bl.map(b=>b[0]).join();if(key!==ui.cache.bk){ui.cache.bk=key;$('#buffs').innerHTML=bl.map(b=>`<div class="bf" style="--c:${b[2]}" title="${b[0]==='dodge'?'Đòn kế tiếp chắc chắn chí mạng':''}"><canvas width="48" height="48" data-i="${b[0]}"></canvas><b></b></div>`).join('');$$('#buffs canvas').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.i,48))}
  $$('#buffs b').forEach((b,i)=>{const v=bl[i]?bl[i][1]:0;b.textContent=v>0?Math.ceil(v):''});
  // trùm
