@@ -5,7 +5,7 @@
 // Đánh trúng quái ở máy khác → gửi % sát thương về máy chủ. Quái đuổi theo người gần nhất (kể cả người chơi khác);
 // đòn cận chiến trúng người chơi khác được gửi sang máy họ. Ai đã đánh trúng quái đều nhận thưởng khi quái gục.
 // Trùm, lính trùm gọi ra, thử thách, hầm ngục: vẫn chạy riêng trên từng máy như trước.
-const MF={host:null,cli:0,seq:0,sent:0,dq:new Map(),dqT:0,tomb:new Map(),px:null,pxT:0};
+const MF={pq:[],host:null,cli:0,seq:0,sent:0,dq:new Map(),dqT:0,tomb:new Map(),px:null,pxT:0};
 const mfField=f=>f&&FOES[f.type]&&!FOES[f.type].boss&&!f.summon&&!f.hb&&f.type!=='ghost'&&f.type!=='dummy'&&!f.inst;
 function mfOn(){return !!(MP.ch&&MP.ok&&MP.n>0&&G&&!G.inst&&mode!=='title')}
 function mfElect(){if(!MP.ch||!MP.ok){MF.host=MP.pid;return}let ks=[];try{ks=Object.keys(MP.ch.presenceState())}catch(e){}if(!ks.includes(MP.pid))ks.push(MP.pid);ks.sort();MF.host=ks[0]}
@@ -50,12 +50,20 @@ fu=function(f,dt){if(f.mir){if(f.dead){f.deadT+=dt;return}for(const k of ['flash
   if(f.tx!=null){const k=Math.min(1,dt*7),ox=f.x;f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k;f.mv=f.mvH||Math.abs(f.x-ox)>.4;if(f.mv)f.walk=(f.walk||0)+dt}
   for(const k of ['wind','atkT','stun'])if(f[k]>0)f[k]-=dt*.3;if(f.snT&&performance.now()-f.snT>4000)mfMirDie(f);return}
  // máy chủ: quái nhắm người gần nhất, có thể là người chơi khác
- if(MF.cli||!mfOn()||!mfField(f)||f.dead)return _fuMF(f,dt);
+ if(MF.cli||!mfOn()||!mfField(f)||f.dead)return _fuMF(f,dt)}
+function mfFuHost(f,dt){
  let best=null,bd=Math.hypot(P.x-f.x,(P.y-f.y)*1.6);if(P.dead)bd=1e9;
  for(const o of MP.others.values()){if(o.d||!o.c)continue;const d=Math.hypot(o.x-f.x,(o.y-f.y)*1.6);if(d<bd-30){bd=d;best=o}}
  if(!best)return _fuMF(f,dt);
  const real=P,px=Object.create(real);px.x=best.x;px.y=best.y;px.dead=0;px.inv=0;px.hidden=0;px.mpo=best;MF.px=px;P=px;
  try{return _fuMF(f,dt)}finally{P=real;MF.px=null}};
+const _fuMF2=fu;
+fu=function(f,dt){if(f.mir||MF.cli||!mfOn()||!mfField(f)||f.dead)return _fuMF2(f,dt);const n0=G.proj.length;const r=mfFuHost(f,dt);
+ for(let i=n0;i<G.proj.length;i++){const p=G.proj[i];if(p&&p.hostile&&!p.net&&!p.sent&&MF.pq.length<40){p.sent=1;MF.pq.push([p.k,Math.round(p.x),Math.round(p.y),Math.round(p.z||0),Math.round(p.vx),Math.round(p.vy),p.r|0,+(p.life||1).toFixed(2),Math.round(p.dmg||0),f.nid||'',f.type])}}return r};
+function mfFlushProj(){if(!MF.pq.length)return;const L=MF.pq.splice(0,40);mfSend('fp',{id:MP.pid,r:REG.id,L})}
+function mfRecvProj(q){if(!q||q.id!==MF.host||!MF.cli||q.r!==REG.id||!Array.isArray(q.L))return;
+ for(const a of q.L.slice(0,40)){if(!Array.isArray(a)||typeof a[0]!=='string')continue;const src=G.foes.find(g=>g.nid===a[9])||(FOES[a[10]]?{type:a[10],x:mpNum(a[1],0,WORLD),y:mpNum(a[2],TOP,BOT)}:null);
+  const life=mpNum(a[7],.1,5);G.proj.push({k:mpStr(a[0],12),x:mpNum(a[1],-500,WORLD+500),y:mpNum(a[2],TOP-100,BOT+100),z:mpNum(a[3],-200,50),vx:mpNum(a[4],-3000,3000),vy:mpNum(a[5],-3000,3000),r:mpNum(a[6],2,80),life,max:life,a:0,hostile:1,net:1,dmg:mpNum(a[8],0,99999),src,hits:new Set(),mul:0})}}
 const _hurtPMF=hurtP;
 hurtP=function(dmg,src){if(MF.px&&P===MF.px){const o=MF.px.mpo;if(o&&src&&src.nid)mfSend('fh',{to:o.id,r:REG.id,nid:src.nid,t:src.type,d:Math.round(dmg),dx:Math.round(src.x-o.x)});return}return _hurtPMF(dmg,src)};
 // máy khác: không tự sinh quái ngoài bãi
@@ -64,6 +72,7 @@ const _spawnUMF=spawnU;spawnU=function(dt){if(MF.cli)return;return _spawnUMF(dt)
 const _newWorldMF=newWorld;newWorld=function(){MF.cli=0;MF.tomb.clear();MF.dq.clear();return _newWorldMF.apply(this,arguments)};
 function mfBind(ch){ch.on('broadcast',{event:'fs'},({payload})=>{try{mfRecvSnap(payload)}catch(e){}});
  ch.on('broadcast',{event:'fd'},({payload})=>{try{mfRecvDmg(payload)}catch(e){}});
+ ch.on('broadcast',{event:'fp'},({payload})=>{try{mfRecvProj(payload)}catch(e){}});
  ch.on('broadcast',{event:'fh'},({payload})=>{try{mfRecvHit(payload)}catch(e){}})}
-setInterval(()=>{try{if(typeof mode==='undefined'||mode==='title'||!G||!P)return;mfRole();mfSnap();const now=performance.now();if(now-MF.dqT>120){MF.dqT=now;mfFlushDmg()}
+setInterval(()=>{try{if(typeof mode==='undefined'||mode==='title'||!G||!P)return;mfRole();mfSnap();const now=performance.now();if(now-MF.dqT>120){MF.dqT=now;mfFlushDmg()}mfFlushProj();
  const t=Date.now();for(const [k,v] of MF.tomb)if(t-v>60000)MF.tomb.delete(k)}catch(e){}},80);
