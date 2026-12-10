@@ -27,7 +27,7 @@ async function mpJoin(key){mpLeave();MP.key=key;if(!key)return;await clLoad();if
 function mpLeave(){const ch=MP.ch;MP.ch=null;MP.ok=0;MP.n=0;MP.others.clear();if(ch){try{ch.send({type:'broadcast',event:'bye',payload:{id:MP.pid}})}catch(e){}try{sb.removeChannel(ch)}catch(e){}}MP.key=''}
 function mpState(full){const p=P,o={id:MP.pid,x:Math.round(p.x),y:Math.round(p.y),f:p.face>0?1:-1,m:p.mv?1:0,h:Math.round(100*Math.max(0,p.hp)/Math.max(1,D.hp))};
  if(p.atk)o.a=[+(p.atk.t/p.atk.dur).toFixed(2),p.atk.step];if(p.cast)o.k=[+(p.cast.t/p.cast.dur).toFixed(2),p.cast.type];if(p.dead)o.d=1;if(p.ride&&!p.dead)o.r=p.ride;
- if(full){o.n=mpStr(S.name,16);o.c=S.cls;o.s=S.sex;o.l=S.lv;o.e=visEq();o.pt=MP.party?MP.party.id:''}return o}
+ if(full){o.n=mpStr(S.name,16);o.c=S.cls;o.s=S.sex;o.l=S.lv;o.e=visEq();o.j=S.job||'';o.ju=(S.jobUp?1:0)+(S.jobM?2:0);o.pt=MP.party?MP.party.id:''}return o}
 function mpSend(full){if(!MP.ch||!MP.ok||!P)return;const now=performance.now();
  if(!MP.n&&!full){return}                                   // không có ai cùng vùng → không tốn tin nhắn
  const o=mpState(full||now-MP.eqT>4000),k=JSON.stringify([o.x,o.y,o.f,o.m,o.a,o.k,o.d,o.h,o.r]);
@@ -35,7 +35,7 @@ function mpSend(full){if(!MP.ch||!MP.ok||!P)return;const now=performance.now();
  if(o.n)MP.eqT=now;MP.last=k;MP.sent=now;MP.ch.send({type:'broadcast',event:'p',payload:o}).catch(()=>{})}
 function mpRecv(q){if(!q||typeof q.id!=='string'||q.id===MP.pid)return;let o=MP.others.get(q.id);const now=performance.now();
  if(!o){if(!q.c)return;o={id:q.id,x:+q.x||0,y:+q.y||0,walk:0,seed:Math.random()*9};MP.others.set(q.id,o);mpPanelR()}
- if(q.c&&CLASSES[q.c]){o.c=q.c;o.n=mpStr(q.n,16)||'?';o.s=q.s==='f'?'f':'m';o.l=mpNum(q.l,1,999)|0;o.pt=mpStr(q.pt,40);if(q.e&&typeof q.e==='object'){const e={};for(const s of SLOTS)if(typeof q.e[s]==='string')e[s]=q.e[s].slice(0,3);o.e=e}}
+ if(q.c&&CLASSES[q.c]){o.c=q.c;o.n=mpStr(q.n,16)||'?';o.s=q.s==='f'?'f':'m';o.l=mpNum(q.l,1,999)|0;o.pt=mpStr(q.pt,40);o.j=typeof JOBS!=='undefined'&&JOBS[q.j]?q.j:null;o.ju=mpNum(q.ju,0,3)|0;if(q.e&&typeof q.e==='object'){const e={};for(const s of SLOTS)if(typeof q.e[s]==='string')e[s]=q.e[s].slice(0,3);o.e=e}}
  o.tx=mpNum(q.x,-500,20000);o.ty=mpNum(q.y,-500,3000);o.f=q.f<0?-1:1;o.m=!!q.m;o.h=mpNum(q.h,0,100);o.d=!!q.d;o.r=typeof q.r==='string'&&typeof MOUNTS!=='undefined'&&MOUNTS[q.r]?q.r:null;o.t=now;
  if(Array.isArray(q.a)){const p0=mpNum(q.a[0],0,1),st=q.a[1]|0;if(!o.atk||o.atk.st!==st||p0<o.atk.p0)o.atk={st,p0,t0:now}}
  if(Array.isArray(q.k)){const p0=mpNum(q.k[0],0,1);if(!o.cast||p0<o.cast.p0)o.cast={ty:mpStr(q.k[1],20),p0,t0:now}}
@@ -56,7 +56,7 @@ function mpStep(){const now=performance.now(),dt=Math.min(.1,(now-mpLastR)/1000)
  for(const [id,o] of MP.others){if(now-o.t>9000){MP.others.delete(id);mpPanelR();continue}
   const k=Math.min(1,dt*9);const ox=o.x;o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;const mv=o.m||Math.abs(o.x-ox)>.6;if(mv)o.walk+=dt;o.mvv=mv}}
 function mpDraw(c,o){const now=performance.now();if(!o.c)return;
- const fr={x:o.x,y:o.y,face:o.f,t:G.t+o.seed,walk:o.walk,mv:o.mvv,fem:o.s==='f',eq:o.e};
+ const fr={x:o.x,y:o.y,face:o.f,t:G.t+o.seed,walk:o.walk,mv:o.mvv,fem:o.s==='f',eq:o.e,job:o.j?o.j+(o.ju?'|'+o.ju:''):null};
  if(o.atk){const p=o.atk.p0+(now-o.atk.t0)/330;if(p<1)fr.atk={p,step:o.atk.st};else o.atk=null}
  if(o.cast){const p=o.cast.p0+(now-o.cast.t0)/500;if(p<1)fr.cast={p,type:o.cast.ty};else o.cast=null}
  if(o.d){fr.dead=1;fr.alpha=.45}

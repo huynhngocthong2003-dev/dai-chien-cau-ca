@@ -97,6 +97,7 @@ function drawChar(c,k,o){
   kh=EH.s;if(LOOK[kh]&&kh!=='novice'){const LH=LOOK[kh],sh=rh>=2?TSTR[Math.min(rh,6)]:0;for(const q of ['helm','hood','hat','horn','scarf']){let v=LH[q]||null;if(v&&sh)v=tone(v,sh,EH.tint);L['H'+q]=v}L.Htrim=sh?tone(LH.trim,sh,EH.tint):LH.trim}
   L.Hcol=EH.tint;L.Hc2=EH.c2;
   const BF=eq.f;L.boot=BF.r===6?BF.tint:BF.tint?(BF.r<=1?BF.tint:tone(BOOTB[BF.s],TSTR[BF.r],BF.tint)):BOOTB[BF.s];if(!L.leg)L.leg='#6d5c49'}
+ const JK=CLASSES[k]?(o.job!==undefined?o.job:typeof JOBV!=='undefined'?JOBV:null):null;if(JK&&typeof jobLookHook==='function')jobLookHook(L,JK);
  KB=kb;KBR=eq?(EB.shape===2&&rb<3?3:rb):1;KBT=tb;const W=(!eq||rw===1||o.flash)?F:rw===0?(v=>tone(v,-1)):(v=>tone(v,TSTR[rw],tw));
  c.save();c.translate(o.x,o.y);const sc=o.sc||1;
  let fc=o.face||1;if(o.spin)fc=Math.cos(o.spin)>=0?1:-1;
@@ -118,6 +119,7 @@ function drawChar(c,k,o){
  // ---- đồ sau lưng ----
  const ga0=c.globalAlpha;if(o.wpOnly)c.globalAlpha=0;
  if(eq&&o.dead==null&&o.dodge==null)backPiece(c,F,k,eq.c,t,mv,o,bob);
+ if(JK&&o.dead==null&&typeof jobBackHook==='function')jobBackHook(c,F,JK,t,bob,mv);
  if(o.backOnly){c.restore();return}
  if(L.cape){const fl=(mv?8:2)+Math.sin(t*6)*2.5+(o.atk?4:0);cel(c,F,L.cape,()=>{c.moveTo(-8,-35+bob);c.bezierCurveTo(-16,-30+bob,-18-fl,-18,-21-fl*1.2,-3+Math.sin(t*7)*2);c.quadraticCurveTo(-12,0,-4,-6);c.closePath()},2,-2)}
  if(L.scarf){const fl=(mv?14:5)+Math.sin(t*8)*3;cel(c,F,L.scarf,()=>{c.moveTo(-2,-38+bob);c.quadraticCurveTo(-14,-40+bob+Math.sin(t*9)*3,-22-fl,-34+Math.sin(t*7)*4);c.lineTo(-20-fl,-27+Math.sin(t*7)*4);c.quadraticCurveTo(-10,-31+bob,-2,-32+bob);c.closePath()},1.5,-1.5)}
@@ -147,7 +149,7 @@ function drawChar(c,k,o){
  {const g=c.createRadialGradient(3,-37,2,3,-37,17);g.addColorStop(0,'rgba(20,10,30,.38)');g.addColorStop(1,'rgba(20,10,30,0)');c.fillStyle=g;c.beginPath();c.ellipse(3,-36,18,8,0,0,7);c.fill()}
  c.fillStyle=F(L.trim);rr(c,-14.5,-20,29,5.5,2);c.fill();c.stroke();cel(c,F,L.trim,()=>rr(c,1,-21.5,7,8,2),1,-1);
  // ---- đầu to ----
- KHS=kh;c.save();c.translate(2,-36);c.scale(1.16,1.16);c.translate(-2,36);head(c,kh,eq?{...L,helm:L.Hhelm,hood:L.Hhood,hat:L.Hhat,horn:L.Hhorn,scarf:L.Hscarf,trim:L.Htrim||L.trim}:L,F,o,t,mv,fem,k);c.restore();
+ KHS=kh;c.save();c.translate(2,-36);c.scale(1.16,1.16);c.translate(-2,36);head(c,kh,eq?{...L,helm:L.Hhelm,hood:L.Hhood,hat:L.Hhat,horn:L.Hhorn,scarf:L.Hscarf,trim:L.Htrim||L.trim}:L,F,o,t,mv,fem,k);if(JK&&typeof jobHeadHook==='function')jobHeadHook(c,F,JK,t,o);c.restore();
  if(eq&&rh>=5&&o.dead==null)headGear(c,F,k,rh,t,bob,EH);
  // ---- tay trước + vũ khí ----
  if(o.wpOnly)c.globalAlpha=ga0;if(!o.bare){FARM=null;const BT=c.getTransform();if(KSH)shieldArm(c,L,F,W,o,t,mv,ph);else frontArm(c,k,L,F,o,t,mv,ph,W);if(FARM){const q=BT.inverse().multiply(FARM).transformPoint({x:0,y:2.5});c.save();c.translate(q.x,q.y);c.scale(.74,.74);c.lineWidth=1.5/.74;pauldron(c,kb,L,F,0,0);c.restore()}}
