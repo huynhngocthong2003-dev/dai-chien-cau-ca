@@ -167,7 +167,7 @@ addEventListener('pagehide',()=>{mpLeave();if(MP.pch)try{MP.pch.send({type:'broa
 // tải lại trang trong lúc đang có tổ → vào lại tổ cũ
 {const id=(()=>{try{return sessionStorage.getItem('hd_party')}catch(e){return null}})();if(id&&CL_CFG){const _bp=beginPlay;let done=0;beginPlay=function(...a){const r=_bp(...a);if(!done&&mpOnline()){done=1;mpPartyJoin(id,'')}return r}}}
 {const st=document.createElement('style');st.textContent=`#mpw{z-index:94}
-#mpbtn{position:absolute;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#0b0710b8;border:1px solid #ffd16655;cursor:pointer;z-index:6;backdrop-filter:blur(3px)}
+#mpbtn{position:absolute;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#0b0710b8;border:1px solid #ffd16655;cursor:pointer;z-index:6}
 #mpbtn:hover{border-color:#ffd166}#mpbtn.pt{border-color:#8fe3a8}#mpbtn.off{opacity:.55}
 #mpbtn b{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#4fd27a;color:#0b1a10;font:800 11px/18px 'Be Vietnam Pro';text-align:center;padding:0 4px}
 #mpparty{position:absolute;display:flex;gap:6px;z-index:4;pointer-events:none}

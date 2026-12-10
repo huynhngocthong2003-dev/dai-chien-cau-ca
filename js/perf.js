@@ -40,6 +40,8 @@ if(MOB){
  // bóng mờ (shadowBlur) rất tốn trên điện thoại: tắt ở mức Cân bằng/Tiết kiệm
  const SBd=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');
  if(SBd&&SBd.set)Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{get:SBd.get,set(v){SBd.set.call(this,PQ>=1?0:v)},configurable:true});
+ // hạt bay lên (uống máu, né hoàn hảo...): một nửa số hạt
+ const _srP=sparkRise;sparkRise=function(x,y,col,n){return _srP(x,y,col,Math.ceil(n*(PQ>=1?.5:.75)))};
  // trần số hiệu ứng và số chữ sát thương bay lên
  const _fxP=fx;fx=function(k,x,y,o){if(G&&G.fx&&G.fx.length>(PQ>=2?40:70))G.fx.shift();return _fxP(k,x,y,o)};
  const _numP=num;num=function(...a){const r=_numP(...a);if(G&&G.nums&&G.nums.length>(PQ>=2?18:28))G.nums.splice(0,G.nums.length-(PQ>=2?18:28));return r};

@@ -241,7 +241,7 @@ function drink(){const p=P;if(p.dead||p.potCd>0)return;if(S.pot<=0){callout('H�
  S.pot--;p.potCd=1;G.usedPot=1;const h=Math.round(D.hp*.4);p.hp=Math.min(D.hp,p.hp+h);num(p.x,p.y-96,'+'+h,'heal');sparkRise(p.x,p.y,'#7dff9a',24);sfx('heal');ui.slotPress('pot')}
 function hurtP(dmg,src){const p=P;if(p.dead)return;if(src&&src.type&&FOES[src.type]){if(FOES[src.type].boss)dmg*=bossDmgMul(src.type);else dmg*=FOE_DMM}
  if(p.inv<=0&&D.sk.evade&&Math.random()<Math.min(.4,D.sk.evade)){p.inv=.25;callout('ẢO ẢNH','#c9b7ff',p.x,p.y-110);sparkRise(p.x,p.y,'#c9b7ff',8);return}
- if(p.inv>0){if(p.perfect>0){p.perfect=0;G.slow=.8;p.critNext=1;callout('NÉ HOÀN HẢO!','#9be7ff',p.x,p.y-120,1);daily('pdodge');sfx('perfect');ring(p.x,p.y,90,'#9be7ff');sparkRise(p.x,p.y,'#9be7ff',16)}return}
+ if(p.inv>0){if(p.perfect>0){p.perfect=0;G.slow=Math.max(G.slow,.25);p.critNext=1;callout('NÉ HOÀN HẢO!','#9be7ff',p.x,p.y-120,1);daily('pdodge');sfx('perfect');ring(p.x,p.y,90,'#9be7ff');sparkRise(p.x,p.y,'#9be7ff',16)}return}
  let a=dmg*(1-D.def)*(p.buffs.aegis?.5:1);if(D.sk.stand&&p.hp<D.hp*.3)a*=1-Math.min(.6,D.sk.stand);a=Math.max(1,Math.round(a*rand(.9,1.1)));if(p.shield>0){const b=Math.min(p.shield,a);p.shield-=b;a-=b;sparks(p.x,p.y-40,'#bff4ff',5);if(!a){num(p.x,p.y-86,'Chặn','dot');return}}p.hp-=a;if(D.sk.thorns&&src&&!src.dead&&src.hp!=null)dmgFoe(src,0,{raw:a*D.sk.thorns,dot:1});p.hurt=.3;num(p.x,p.y-86,a,'hurt');G.shake=Math.max(G.shake,6);sfx('hurt');sparks(p.x,p.y-30,'#ff6a6a',6);
  if(p.buffs.aegis&&src&&!src.dead&&src.hp!=null)dmgFoe(src,0,{raw:a*.4,dot:1});
  G.combo=0;if(p.atk&&a>D.hp*.08){p.atk=null;p.lock=.15}
@@ -394,7 +394,7 @@ function ambientU(dt){G.ambT-=dt;if(G.ambT>0)return;G.ambT=.12;const night=G.sky
 function update(rdt){let dt=rdt;if(G.fade)fadeU(rdt);chillFx();rootFx();
  if(G.cut){G.cut.t+=rdt;if(G.cut.t>=1.05){const id=G.cut.id;G.cut=null;callout(SKILLS[id].n,CLASSES[S.cls].col,P.x,P.y-118,1);SK[id]()}else dt=0}
  if(G.hitstop>0){G.hitstop-=rdt;dt*=.05}
- if(G.slow>0){G.slow-=rdt;dt*=.32}
+ if(G.slow>0){G.slow-=rdt;dt*=G.slow>.3?.32:.6}
  G.t+=dt;G.day+=dt/DAY_LEN;G.sky=skyAt(G.day);
  if(G.shake>0)G.shake=Math.max(0,G.shake-rdt*40);
  if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}
