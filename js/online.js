@@ -23,6 +23,7 @@ async function mpJoin(key){mpLeave();MP.key=key;if(!key)return;await clLoad();if
  ch.on('broadcast',{event:'q'},({payload})=>{const o=payload&&MP.others.get(payload.id);if(o&&MP_CHAT[payload.i]){o.chat=MP_CHAT[payload.i];o.chatT=performance.now()}});
  ch.on('broadcast',{event:'inv'},({payload})=>{if(payload&&payload.to===MP.pid)mpGotInv(payload)});
  ch.on('presence',{event:'sync'},()=>{MP.n=Math.max(0,Object.keys(ch.presenceState()).length-1);mpPanelR()});
+ if(typeof mfBind==='function')mfBind(ch);
  ch.subscribe(st=>{if(st==='SUBSCRIBED'&&MP.ch===ch){MP.ok=1;ch.track({at:Date.now()}).catch(()=>{});ch.send({type:'broadcast',event:'hi',payload:{}}).catch(()=>{});MP.last='';mpSend(1);mpPanelR()}})}
 function mpLeave(){const ch=MP.ch;MP.ch=null;MP.ok=0;MP.n=0;MP.others.clear();if(ch){try{ch.send({type:'broadcast',event:'bye',payload:{id:MP.pid}})}catch(e){}try{sb.removeChannel(ch)}catch(e){}}MP.key=''}
 function mpState(full){const p=P,o={id:MP.pid,x:Math.round(p.x),y:Math.round(p.y),f:p.face>0?1:-1,m:p.mv?1:0,h:Math.round(100*Math.max(0,p.hp)/Math.max(1,D.hp))};
@@ -37,10 +38,19 @@ function mpRecv(q){if(!q||typeof q.id!=='string'||q.id===MP.pid)return;let o=MP.
  if(!o){if(!q.c)return;o={id:q.id,x:+q.x||0,y:+q.y||0,walk:0,seed:Math.random()*9};MP.others.set(q.id,o);mpPanelR()}
  if(q.c&&CLASSES[q.c]){o.c=q.c;o.n=mpStr(q.n,16)||'?';o.s=q.s==='f'?'f':'m';o.l=mpNum(q.l,1,999)|0;o.pt=mpStr(q.pt,40);o.j=typeof JOBS!=='undefined'&&JOBS[q.j]?q.j:null;o.ju=mpNum(q.ju,0,3)|0;if(q.e&&typeof q.e==='object'){const e={};for(const s of SLOTS)if(typeof q.e[s]==='string')e[s]=q.e[s].slice(0,3);o.e=e}}
  o.tx=mpNum(q.x,-500,20000);o.ty=mpNum(q.y,-500,3000);o.f=q.f<0?-1:1;o.m=!!q.m;o.h=mpNum(q.h,0,100);o.d=!!q.d;o.r=typeof q.r==='string'&&typeof MOUNTS!=='undefined'&&MOUNTS[q.r]?q.r:null;o.t=now;
- if(Array.isArray(q.a)){const p0=mpNum(q.a[0],0,1),st=q.a[1]|0;if(!o.atk||o.atk.st!==st||p0<o.atk.p0)o.atk={st,p0,t0:now}}
+ if(Array.isArray(q.a)){const p0=mpNum(q.a[0],0,1),st=q.a[1]|0;if(!o.atk||o.atk.st!==st||p0<o.atk.p0){o.atk={st,p0,t0:now};try{mpAtkFx(o,st)}catch(e){}}}
  if(Array.isArray(q.k)){const p0=mpNum(q.k[0],0,1);if(!o.cast||p0<o.cast.p0)o.cast={ty:mpStr(q.k[1],20),p0,t0:now}}
  if(Math.abs(o.x-o.tx)>600){o.x=o.tx;o.y=o.ty}}
 
+// ----- đòn đánh thường của người khác: chỉ hiện hình (vệt chém, tên, cầu phép), không gây sát thương ở máy mình -----
+function mpAtkFx(o,step){if(!o.c||!CLASSES[o.c]||mode==='title'||o.d||Math.abs(o.x-(G.cam+W/2))>W*.75)return;const C=CLASSES[o.c],f=o.f,x=o.x,y=o.y;
+ const pj=(k,spd,r,o2={})=>G.proj.push({x:x+f*30,y:y,z:-36,vx:f*spd,vy:o2.vy||0,k,vis:1,mul:0,pierce:0,life:o2.life||.9,max:o2.life||.9,hits:new Set(),r,a:0,spin:0});
+ if(C.kind==='melee'){if(o.c==='dragoon')fx('lance',x,y-34,{d:step===2?.28:.2,face:f,step,len:C.rng*(step===2?1.15:1),col:C.slash});else fx('slash',x+f*(30+step*6),y-34,{d:step===2?.26:.2,face:f,step,col:C.slash||'#fff'});sfx('swing')}
+ else if(C.kind==='bow'){if(o.c==='windsage'){if(step===2)for(const v of [-120,0,120])pj('wind',1000,10,{vy:v});else pj('wind',960,10)}else pj('arrow',step===2?980:800,10)}
+ else if(C.kind==='holy'){const tx=x+f*200;fx('pillar',tx,y,{col:step===2?'rgba(255,226,130,1)':'rgba(255,240,190,1)',d:step===2?.45:.28,r:step===2?46:22});later(.07,()=>ring(tx,y,step===2?92:44,'#ffe48a'))}
+ else{const nc=o.c==='necro';if(step===1&&!nc){for(const v of [-150,0,150])pj('bolt',660,9,{vy:v})}else pj(step===2?(nc?'norb':'orb'):(nc?'nbolt':'bolt'),step===2?470:640,step===2?16:10)}}
+// ra đòn thường: gửi trạng thái ngay để người khác thấy đủ từng nhát
+const _startAtkMP=startAtk;startAtk=function(){const r=_startAtkMP.apply(this,arguments);MP.sent=0;return r};
 // ----- chiêu của người khác: chỉ hiện hiệu ứng hình, không gây sát thương ở máy mình -----
 const _castMP=cast;cast=function(i){const id=skl()[i],c0=P&&P.cd?P.cd[i]:0;_castMP(i);
  try{if(P&&SKILLS[id]&&P.cd[i]>(c0||0)+.01&&MP.ch&&MP.ok&&MP.n>0)MP.ch.send({type:'broadcast',event:'sk',payload:{id:MP.pid,s:id}}).catch(()=>{})}catch(e){}};

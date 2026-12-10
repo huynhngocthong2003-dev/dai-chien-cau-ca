@@ -1,0 +1,69 @@
+'use strict';
+// ================= QUÁI DÙNG CHUNG KHI CHƠI TRỰC TUYẾN =================
+// Trong mỗi vùng, một máy làm "chủ quái" (mã người chơi nhỏ nhất trong kênh vùng): chỉ máy đó sinh quái ngoài bãi và chạy AI.
+// Máy chủ gửi ảnh chụp quái (vị trí, máu %, động tác) ~4 lần/giây; các máy khác vẽ lại đúng những con quái đó.
+// Đánh trúng quái ở máy khác → gửi % sát thương về máy chủ. Quái đuổi theo người gần nhất (kể cả người chơi khác);
+// đòn cận chiến trúng người chơi khác được gửi sang máy họ. Ai đã đánh trúng quái đều nhận thưởng khi quái gục.
+// Trùm, lính trùm gọi ra, thử thách, hầm ngục: vẫn chạy riêng trên từng máy như trước.
+const MF={host:null,cli:0,seq:0,sent:0,dq:new Map(),dqT:0,tomb:new Map(),px:null,pxT:0};
+const mfField=f=>f&&FOES[f.type]&&!FOES[f.type].boss&&!f.summon&&!f.hb&&f.type!=='ghost'&&f.type!=='dummy'&&!f.inst;
+function mfOn(){return !!(MP.ch&&MP.ok&&MP.n>0&&G&&!G.inst&&mode!=='title')}
+function mfElect(){if(!MP.ch||!MP.ok){MF.host=MP.pid;return}let ks=[];try{ks=Object.keys(MP.ch.presenceState())}catch(e){}if(!ks.includes(MP.pid))ks.push(MP.pid);ks.sort();MF.host=ks[0]}
+function mfSend(ev,pl){if(MP.ch&&MP.ok)MP.ch.send({type:'broadcast',event:ev,payload:pl}).catch(()=>{})}
+// --- chuyển vai ---
+function mfBecomeCli(){MF.cli=1;G.foes=G.foes.filter(f=>!mfField(f)||f.mir);for(const s of G.spawners){s.mem=[];s.timers=s.timers.map(()=>2)}}
+function mfBecomeHost(){MF.cli=0;for(const f of G.foes){if(!f.mir)continue;f.mir=0;f.aggro=0;let best=null,bd=1e9;for(const s of G.spawners){const d=Math.abs(s.x-f.home);if(d<bd){bd=d;best=s}}
+  if(best){const n=MOB?Math.max(1,Math.ceil(best.n*.7)):best.n;for(let i=0;i<n;i++)if(!best.mem[i]||best.mem[i].dead){best.mem[i]=f;break}}}}
+function mfRole(){mfElect();const cli=mfOn()&&MF.host!==MP.pid;if(cli&&!MF.cli)mfBecomeCli();else if(!cli&&MF.cli)mfBecomeHost()}
+// --- máy chủ: gửi ảnh chụp quái ---
+function mfSnap(){if(!mfOn()||MF.cli)return;const now=performance.now();if(now-MF.sent<250)return;MF.sent=now;const L=[];
+ for(const f of G.foes){if(!mfField(f))continue;if(!f.nid)f.nid=MP.pid.slice(0,4)+(++MF.seq).toString(36);
+  L.push([f.nid,f.type,Math.round(f.x),Math.round(f.y),f.dead?0:Math.max(1,Math.round(f.hp/f.max*1000)),f.face>0?1:-1,(f.wind>0?1:0)|(f.atkT>0?2:0)|(f.stun>0?4:0)|(f.elite?8:0)|(f.mv?16:0),Math.round(f.air||0),Math.round(f.home)])}
+ mfSend('fs',{id:MP.pid,r:REG.id,L})}
+// --- máy khác: nhận ảnh chụp ---
+function mfRecvSnap(q){if(!q||q.id!==MF.host||q.r!==REG.id||!MF.cli||!Array.isArray(q.L))return;const seen=new Set(),now=performance.now();
+ for(const a of q.L.slice(0,80)){if(!Array.isArray(a)||typeof a[0]!=='string'||!FOES[a[1]]||FOES[a[1]].boss)continue;const nid=a[0];seen.add(nid);if(MF.tomb.has(nid))continue;
+  let f=G.foes.find(g=>g.nid===nid);const hp=mpNum(a[4],0,1000)/1000,fl=a[6]|0;
+  if(!f){if(!hp)continue;f=mkFoe(a[1],mpNum(a[2],0,WORLD),mpNum(a[3],TOP,BOT),mpNum(a[8],0,WORLD));f.nid=nid;f.mir=1;if(fl&8){f.elite=1;f.max=Math.round(f.max*3.2);f.r=Math.round(f.r*1.15)}f.hp=Math.round(f.max*hp);G.foes.push(f)}
+  if(f.dead)continue;f.tx=mpNum(a[2],0,WORLD);f.ty=mpNum(a[3],TOP-40,BOT+40);f.face=a[5]<0?-1:1;f.wind=fl&1?.3:0;f.atkT=fl&2?.2:0;f.stun=fl&4?.3:0;f.mvH=!!(fl&16);f.air=mpNum(a[7],0,400);f.snT=now;
+  if(!hp)mfMirDie(f);else f.hp=Math.min(f.hp,Math.round(f.max*hp))}
+ for(const f of G.foes)if(f.mir&&!f.dead&&!seen.has(f.nid))mfMirDie(f)}
+function mfMirDie(f){if(f.dead)return;MF.tomb.set(f.nid,Date.now());if(f.myHit&&Date.now()-f.myHit<15000){f.hp=0;killFoe(f)}else{f.dead=1;f.deadT=0;burst(f.x,f.y,10)}}
+// --- sát thương từ máy khác ---
+function mfFlushDmg(){if(!MF.dq.size)return;const L=[...MF.dq.entries()].map(([nid,v])=>[nid,+v.p.toFixed(4),Math.round(v.kb),+v.st.toFixed(2)]);MF.dq.clear();mfSend('fd',{id:MP.pid,r:REG.id,L})}
+function mfRecvDmg(q){if(!q||MF.cli||q.r!==REG.id||!Array.isArray(q.L))return;
+ for(const a of q.L.slice(0,40)){const f=G.foes.find(g=>g.nid===a[0]&&!g.dead);if(!f)continue;const p=mpNum(a[1],0,1);f.hp-=p*f.max;f.flash=.12;f.hurt=.2;
+  f.kb=(f.kb||0)+mpNum(a[2],-2000,2000)*.6;const st=mpNum(a[3],0,3);if(st&&!FOES[f.type].boss)f.stun=Math.max(f.stun||0,st);
+  const o=MP.others.get(q.id);if(o&&!o.d)f.aggro=Math.max(f.aggro||0,4);
+  if(f.hp<=0){f.hp=0;f.dead=1;f.deadT=0;burst(f.x,f.y,12);sfx('hit')}}}
+// --- đòn của quái trúng người chơi khác ---
+function mfRecvHit(q){if(!q||q.to!==MP.pid||!P||P.dead||q.r!==REG.id)return;const f=G.foes.find(g=>g.nid===q.nid)||null;hurtP(mpNum(q.d,0,99999),f&&!f.dead?f:{type:FOES[q.t]?q.t:null,x:P.x+(q.dx||0),y:P.y})}
+
+// ---- móc vào trò chơi ----
+const _dmgFoeMF=dmgFoe;
+dmgFoe=function(f,mul,o){if(!f||!f.mir)return _dmgFoeMF(f,mul,o);if(f.dead)return 0;const hp0=f.hp,kb0=f.kb||0,st0=f.stun||0;
+ const r=_dmgFoeMF(f,mul,o);const d=Math.max(0,hp0-Math.max(0,f.hp));if(d>0||f.dead){f.myHit=Date.now();const q=MF.dq.get(f.nid)||{p:0,kb:0,st:0};q.p+=Math.max(d,f.dead?hp0:0)/f.max;q.kb+=(f.kb||0)-kb0;q.st=Math.max(q.st,(f.stun||0)-st0);MF.dq.set(f.nid,q)}
+ if(f.dead)MF.tomb.set(f.nid,Date.now());return r};
+// quái gương ở máy khác: chỉ trượt theo vị trí máy chủ, không tự chạy AI
+const _fuMF=fu;
+fu=function(f,dt){if(f.mir){if(f.dead){f.deadT+=dt;return}for(const k of ['flash','hurt'])if(f[k]>0)f[k]-=dt;if(f.kb){f.x+=f.kb*dt;f.kb*=Math.pow(.002,dt);if(Math.abs(f.kb)<6)f.kb=0}
+  if(f.tx!=null){const k=Math.min(1,dt*7),ox=f.x;f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k;f.mv=f.mvH||Math.abs(f.x-ox)>.4;if(f.mv)f.walk=(f.walk||0)+dt}
+  for(const k of ['wind','atkT','stun'])if(f[k]>0)f[k]-=dt*.3;if(f.snT&&performance.now()-f.snT>4000)mfMirDie(f);return}
+ // máy chủ: quái nhắm người gần nhất, có thể là người chơi khác
+ if(MF.cli||!mfOn()||!mfField(f)||f.dead)return _fuMF(f,dt);
+ let best=null,bd=Math.hypot(P.x-f.x,(P.y-f.y)*1.6);if(P.dead)bd=1e9;
+ for(const o of MP.others.values()){if(o.d||!o.c)continue;const d=Math.hypot(o.x-f.x,(o.y-f.y)*1.6);if(d<bd-30){bd=d;best=o}}
+ if(!best)return _fuMF(f,dt);
+ const real=P,px=Object.create(real);px.x=best.x;px.y=best.y;px.dead=0;px.inv=0;px.hidden=0;px.mpo=best;MF.px=px;P=px;
+ try{return _fuMF(f,dt)}finally{P=real;MF.px=null}};
+const _hurtPMF=hurtP;
+hurtP=function(dmg,src){if(MF.px&&P===MF.px){const o=MF.px.mpo;if(o&&src&&src.nid)mfSend('fh',{to:o.id,r:REG.id,nid:src.nid,t:src.type,d:Math.round(dmg),dx:Math.round(src.x-o.x)});return}return _hurtPMF(dmg,src)};
+// máy khác: không tự sinh quái ngoài bãi
+const _spawnUMF=spawnU;spawnU=function(dt){if(MF.cli)return;return _spawnUMF(dt)};
+// đổi vùng / vào thử thách: quay về chơi riêng
+const _newWorldMF=newWorld;newWorld=function(){MF.cli=0;MF.tomb.clear();MF.dq.clear();return _newWorldMF.apply(this,arguments)};
+function mfBind(ch){ch.on('broadcast',{event:'fs'},({payload})=>{try{mfRecvSnap(payload)}catch(e){}});
+ ch.on('broadcast',{event:'fd'},({payload})=>{try{mfRecvDmg(payload)}catch(e){}});
+ ch.on('broadcast',{event:'fh'},({payload})=>{try{mfRecvHit(payload)}catch(e){}})}
+setInterval(()=>{try{if(typeof mode==='undefined'||mode==='title'||!G||!P)return;mfRole();mfSnap();const now=performance.now();if(now-MF.dqT>120){MF.dqT=now;mfFlushDmg()}
+ const t=Date.now();for(const [k,v] of MF.tomb)if(t-v>60000)MF.tomb.delete(k)}catch(e){}},80);
