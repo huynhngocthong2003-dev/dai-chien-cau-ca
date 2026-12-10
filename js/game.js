@@ -37,7 +37,8 @@ const need=()=>Math.round(50+S.lv*40+S.lv*S.lv*6);
 
 // ================= NGƯỜI CHƠI & THẾ GIỚI =================
 function mkPlayer(x=560,y=410){return{x,y,face:1,hp:D.hp,mp:D.mp,rage:0,walk:0,mv:0,atk:null,cast:null,lock:0,combo:0,comboT:0,buf:0,cd:[0,0,0],inv:0,dodge:null,dodgeCd:0,perfect:0,critNext:0,hurt:0,dead:0,buffs:{},dustT:0,potCd:0,spin:0,spinA:0,spinT:0,multi:null,hidden:0}}
-function mkFoe(type,x,y,home){const F=FOES[type];return{type,x,y,home:home??x,hp:F.hp,max:F.hp,face:-1,r:F.r,acd:rand(.6,1.6),wind:0,lunge:0,stun:0,frz:0,hurt:0,walk:0,mv:0,aggro:0,atkT:0,flash:0,poison:0,hop:Math.random(),air:0,kb:0,dead:0,deadT:0,life:14,stag:F.stag||0,stagT:0,phase:1,mode:F.boss?'idle':'',modeT:0}}
+const FOE_HPM=1.6,FOE_DMM=1.7; // quái thường trâu và đau hơn
+function mkFoe(type,x,y,home){const F=FOES[type];const hm=F.boss||type==='dummy'||type==='ghost'?1:FOE_HPM;return{type,x,y,home:home??x,hp:Math.round(F.hp*hm),max:Math.round(F.hp*hm),face:-1,r:F.r,acd:rand(.6,1.6),wind:0,lunge:0,stun:0,frz:0,hurt:0,walk:0,mv:0,aggro:0,atkT:0,flash:0,poison:0,hop:Math.random(),air:0,kb:0,dead:0,deadT:0,life:14,stag:F.stag||0,stagT:0,phase:1,mode:F.boss?'idle':'',modeT:0}}
 const CAMYMAX=BOT+140-H;function camYT(){return clamp(P.y-H*.58,0,CAMYMAX)}
 function newWorld(){
  G={t:0,day:.07,cam:0,foes:[],proj:[],fx:[],parts:[],nums:[],tele:[],calls:[],npcs:NPCS.map(n=>({...n,walk:0,mv:0,tx:n.x,wt:0})),
@@ -185,7 +186,7 @@ function dmgFoe(f,mul,o={}){if(f.dead)return 0;const F=FOES[f.type];
  num(f.x+rand(-12,12),f.y-(F.boss?140:f.type==='slime'?44:78),a,crit?'crit':o.dot?'dot':'n');
  if(f.type==='dummy')questProg('dummy',1);
  if(f.hp<=0)killFoe(f);return a}
-function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f.elite?3:f.enraged?1.5:1;gainXP(F.xp*em);
+function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f.elite?3:f.enraged?1.5:1;gainXP(F.xp*em*(F.boss?1:1.3));
  const gold=Math.round(rand(F.gold[0],F.gold[1])*(1+D.gold)*em);S.gold+=gold;num(f.x,f.y-100,'+'+gold+' vàng','gold');sfx('coin');burst(f.x,f.y,F.boss?70:14);
  if(Math.random()<.06){S.pot++;num(f.x,f.y-124,'+1 Bình Máu','heal')}rollDrop(f,F);
  if(f.elite){S.ek=(S.ek||0)+1;if(S.ek>=30&&!S.bag.includes('f6'))grantUnique('f','Ba mươi Tinh anh đã ngã xuống dưới chân bạn.')}daily('kill');if(G.sky.d>.38&&f.type!=='dummy'){S.nk=(S.nk||0)+1;if(S.nk>=150&&!S.bag.includes('b6'))grantUnique('b','Đêm Dài đã công nhận bạn.')}
@@ -238,7 +239,7 @@ function startDodge(mx,my){const p=P;if(p.dodgeCd>0||p.dodge||p.dead||p.multi)re
  p.dodge={t:0,dur:.32,vx:vx*640,vy:vy*640*.7};if(Math.abs(vx)>.2)p.face=Math.sign(vx);p.inv=.36;p.perfect=.2;p.dodgeCd=.7;p.atk=null;p.cast=null;p.lock=0;p.buf=0;sfx('dodge');if(D.sk.swift)p.swiftT=2;if(D.sk.burst){ring(p.x,p.y,90,'#9be7ff');for(const f of G.foes)if(!f.dead&&Dd(f,p)<100+f.r*.5)dmgFoe(f,0,{raw:D.atk*D.sk.burst,dot:1})}ui.slotPress('dodge')}
 function drink(){const p=P;if(p.dead||p.potCd>0)return;if(S.pot<=0){callout('Hết Bình Máu','#ff8a8a');sfx('nope');return}if(p.hp>=D.hp){callout('Máu đang đầy','#9be7a0');return}
  S.pot--;p.potCd=1;G.usedPot=1;const h=Math.round(D.hp*.4);p.hp=Math.min(D.hp,p.hp+h);num(p.x,p.y-96,'+'+h,'heal');sparkRise(p.x,p.y,'#7dff9a',24);sfx('heal');ui.slotPress('pot')}
-function hurtP(dmg,src){const p=P;if(p.dead)return;if(src&&src.type&&FOES[src.type]&&FOES[src.type].boss)dmg*=bossDmgMul(src.type);
+function hurtP(dmg,src){const p=P;if(p.dead)return;if(src&&src.type&&FOES[src.type]){if(FOES[src.type].boss)dmg*=bossDmgMul(src.type);else dmg*=FOE_DMM}
  if(p.inv<=0&&D.sk.evade&&Math.random()<Math.min(.4,D.sk.evade)){p.inv=.25;callout('ẢO ẢNH','#c9b7ff',p.x,p.y-110);sparkRise(p.x,p.y,'#c9b7ff',8);return}
  if(p.inv>0){if(p.perfect>0){p.perfect=0;G.slow=.8;p.critNext=1;callout('NÉ HOÀN HẢO!','#9be7ff',p.x,p.y-120,1);daily('pdodge');sfx('perfect');ring(p.x,p.y,90,'#9be7ff');sparkRise(p.x,p.y,'#9be7ff',16)}return}
  let a=dmg*(1-D.def)*(p.buffs.aegis?.5:1);if(D.sk.stand&&p.hp<D.hp*.3)a*=1-Math.min(.6,D.sk.stand);a=Math.max(1,Math.round(a*rand(.9,1.1)));if(p.shield>0){const b=Math.min(p.shield,a);p.shield-=b;a-=b;sparks(p.x,p.y-40,'#bff4ff',5);if(!a){num(p.x,p.y-86,'Chặn','dot');return}}p.hp-=a;if(D.sk.thorns&&src&&!src.dead&&src.hp!=null)dmgFoe(src,0,{raw:a*D.sk.thorns,dot:1});p.hurt=.3;num(p.x,p.y-86,a,'hurt');G.shake=Math.max(G.shake,6);sfx('hurt');sparks(p.x,p.y-30,'#ff6a6a',6);
@@ -382,7 +383,7 @@ function secretsU(dt){
  const z=P.x<VEND?'village':P.x<ARENA[0]?'field':'arena';if(z!==G.zone){G.zone=z;ui.zone(z)}
  if(bossDone()&&P.x>GATE_X-70&&!G.endShown&&!G.fade){if(REG.id<REGIONS.length-1)travel(REG.id+1,560,440);else{const gk='gate'+(REG.id+1);G.endShown=1;questProg(gk,1);S[gk]=1;save();ui.showEnd()}}
  if(G.endShown&&P.x<GATE_X-260)G.endShown=0;portalU()}
-function spawnU(dt){const cx=G.cam+W/2;for(const s of G.spawners){for(let i=0;i<s.n;i++){const m=s.mem[i];if(m&&!m.dead)continue;if(m&&!m.cnt){m.cnt=1;s.timers[i]=20}s.timers[i]-=dt;if(s.timers[i]>0)continue;if(m&&Math.abs(s.x-cx)<W/2+160)continue;
+function spawnU(dt){const cx=G.cam+W/2;for(const s of G.spawners){const nE=MOB?Math.max(1,Math.ceil(s.n*.7)):s.n;for(let i=0;i<nE;i++){const m=s.mem[i];if(m&&!m.dead)continue;if(m&&!m.cnt){m.cnt=1;s.timers[i]=20}s.timers[i]-=dt;if(s.timers[i]>0)continue;if(m&&Math.abs(s.x-cx)<W/2+160)continue;
   const t=s.t[Math.floor(Math.random()*s.t.length)];const f=mkFoe(t,s.x+rand(-s.w,s.w),rand(TOP+15,BOT-15),s.x);if(Math.random()<(G.sky.d>.38?.13:.06)){f.elite=1;f.max=f.hp=Math.round(f.max*3.2);f.r=Math.round(f.r*1.15)}s.mem[i]=f;G.foes.push(f);s.timers[i]=20}}}
 function ambientU(dt){G.ambT-=dt;if(G.ambT>0)return;G.ambT=.12;const night=G.sky.d;
  if(night>.35){part({x:G.cam+rand(0,W),y:(G.camY||0)+rand(0,H),z:-rand(10,60),vx:rand(-15,15),vz:rand(-10,10),d:rand(2,4),s:2.4,col:'#eaff9a',add:1,k:'fly'})}
