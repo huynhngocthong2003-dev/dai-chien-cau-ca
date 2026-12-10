@@ -78,8 +78,9 @@ function navTarget(){const q=MAINQ[S.q];if(!q)return null;const id=q.id;
 function navToggle(){const q=MAINQ[S.q];if(!q||mode!=='play')return;if(q.id==='stat'){openSys('status');return}
  G.nav=G.nav&&G.navQ===S.q?0:1;G.navQ=S.q;ui.cache.qk='';sfx('ui');if(G.nav){const t=navTarget();callout(t&&t.n?'Chỉ đường: '+t.n:'Chỉ đường bật','#7dff9a',P.x,P.y-120)}}
 function tickQuest(){const q=MAINQ[S.q];checkDaily();const nt=q?navTarget():null,tx=nt?nt.x:null;const dir=tx!=null&&Math.abs(tx-P.x)>220?(tx>P.x?'Đi về phía đông ›':'‹ Đi về phía tây'):'';
- const nv=G.nav&&G.navQ===S.q;const key=[S.q,S.qn,dir,nv,S.daily.kill,S.daily.skill,S.daily.pdodge,S.daily.done].join('|');if(key===ui.cache.qk)return;ui.cache.qk=key;
+ const nv=G.nav&&G.navQ===S.q;const key=[S.q,S.qn,dir,nv,S.daily.kill,S.daily.skill,S.daily.pdodge,S.daily.done,Math.ceil(bossWait()/1000)].join('|');if(key===ui.cache.qk)return;ui.cache.qk=key;
  let h='<h4>NHIỆM VỤ CHÍNH</h4>';if(q){h+=`<div class="qn">${esc(q.n)}</div><div class="qo">${esc(q.o)}</div>`;if(q.need>1)h+=`<span class="qp">${S.qn} / ${q.need}</span> `;if(dir)h+=`<span class="qp">${dir}</span>`;h+=`<div class="qnav${nv?' on':''}">${q.id==='stat'?'👆 Chạm để mở Hệ Thống':nv?'📍 Đang chỉ đường · chạm để tắt':'📍 Chạm để chỉ đường'}</div>`}else h+='<div class="qn">Mọi nhiệm vụ đã xong</div>';
+ const bw=bossWait();if(bw){const m=Math.floor(bw/60000),sc=Math.floor(bw/1000)%60;h+=`<div class="dl bw">⏳ ${esc(FOES[REG.boss].n)} hồi sinh sau <b>${m}:${String(sc).padStart(2,'0')}</b></div>`}
  h+='<div class="dl">Hằng ngày: '+(S.daily.done?'<s>✓ Đã nhận thưởng</s>':DAILY.map(d=>{const v=Math.min(d.need,S.daily[d.id]);return v>=d.need?`<s>✓ ${d.n}</s>`:`${d.n} · ${v}/${d.need}`}).join('<br>'))+'</div>';$('#quest').innerHTML=h}
 function drawMini(){const cv=$('#minic'),c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);const sx=x=>x/WORLD*w;
  const band=(a,b,col)=>{const g=c.createLinearGradient(0,20,0,40);g.addColorStop(0,shade(col,.15));g.addColorStop(1,shade(col,-.2));c.fillStyle=g;c.fillRect(sx(a),20,sx(b)-sx(a),20)};
