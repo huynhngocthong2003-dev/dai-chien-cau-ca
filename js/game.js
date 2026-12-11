@@ -34,7 +34,9 @@ function derive(){const C=CLASSES[S.cls],T=(TITLES[S.title]||{}).b||{};const s={
  d.crit=Math.min(.75,.05+s.agi*.004+(S.cls==='rogue'?.1:0)+(Q.crit||0));d.aspd=1+s.agi*.006+(Q.aspd||0);d.spd=1+s.agi*.003+(Q.spd||0);d.def=Math.min(.6,s.vit*.004+(Q.def||0));
  d.cdr=Math.min(.45,s.per*.004+(Q.cdr||0));d.gold=s.per*.006+(Q.gold||0);d.mpr=1.6+s.int*.09;d.boss=T.bossP||0;d.sk={};if(S.eq)for(const sl of SLOTS){const k=itemSkill(S.eq[sl],(S.enh||{})[sl]||0);if(k)d.sk[k.k]=(d.sk[k.k]||0)+k.v}d.gold+=d.sk.fortune||0;return d}
 function refresh(){const oh=D?D.hp:0;D=derive();if(P){if(oh&&D.hp>oh)P.hp+=D.hp-oh;P.hp=Math.min(P.hp,D.hp);P.mp=Math.min(P.mp,D.mp)}}
-const need=()=>Math.round(50+S.lv*40+S.lv*S.lv*6);
+const needB=l=>Math.round(50+l*40+l*l*6);
+// từ cấp 200: mỗi cấp cần gấp 3 lần kinh nghiệm của cấp trước
+const need=()=>S.lv<200?needB(S.lv):Math.round(needB(199)*Math.pow(3,S.lv-199));
 
 // ================= NGƯỜI CHƠI & THẾ GIỚI =================
 function mkPlayer(x=560,y=410){return{x,y,face:1,hp:D.hp,mp:D.mp,rage:0,walk:0,mv:0,atk:null,cast:null,lock:0,combo:0,comboT:0,buf:0,cd:[0,0,0],inv:0,dodge:null,dodgeCd:0,perfect:0,critNext:0,hurt:0,dead:0,buffs:{},dustT:0,potCd:0,spin:0,spinA:0,spinT:0,multi:null,hidden:0}}
@@ -161,7 +163,7 @@ function hitTrees(test,sx){for(const t of PROPS){if(t.t!=='btree'||t.fell||t.dea
  for(let i=0;i<8;i++)part({x:t.x+rand(-30,30)*t.s,y:t.y,z:-rand(60,120)*t.s,vx:rand(-60,60),vz:rand(-40,40),d:rand(1.2,2),s:rand(3,5),col:t.void?(Math.random()<.5?'#c8a0ff':'#ffd27a'):t.desert?(Math.random()<.5?'#6aa04a':'#ffe08a'):t.sky?(Math.random()<.5?'#ffffff':'#ffe08a'):t.myco?(Math.random()<.5?'#9bf0ff':'#d8a8ff'):t.sea?(Math.random()<.5?'#ff9aa8':'#c8ffff'):Math.random()<.5?'#4a9a48':'#7cc35a',k:t.sea||t.myco||t.sky||t.desert||t.void?undefined:'leaf'});
  for(let i=0;i<5;i++)part({x:t.x,y:t.y,z:-rand(10,40),vx:rand(-160,160),vy:rand(-20,20),vz:rand(-260,-80),g:900,d:.7,s:rand(2,4),col:t.void?'#6a4a9a':t.desert?'#d8b878':t.sky?'#bfe8ff':t.myco?'#e8e0d0':t.sea?'#ff6a8a':'#c8955a'});
  if(t.hp<=0){t.fell=1;t.fallT=0;t.dir=Math.sign(t.x-sx)||1;t.regrow=rand(40,60);G.shake=Math.max(G.shake,6);sfx('boom');later(.75,()=>{dustRing(t.x+t.dir*70*t.s,t.y);G.shake=Math.max(G.shake,4)});
-  if(Math.random()<.45){const g=Math.round(rand(2,6));S.gold+=g;num(t.x,t.y-90,'+'+g+' vàng','gold');sfx('coin')}if(Math.random()<.08&&S.pot<9){S.pot++;callout('Nhặt được Bình Máu!','#7dff9a',t.x,t.y-110)}}}}
+  if(Math.random()<.45){const g=Math.round(rand(2,6));S.gold+=g;num(t.x,t.y-90,'+'+g+' vàng','gold');sfx('coin')}if(Math.random()<.015&&S.pot<5){S.pot++;callout('Nhặt được Bình Máu!','#7dff9a',t.x,t.y-110)}}}}
 function treesU(dt){for(const t of PROPS){if(t.t!=='btree')continue;if(t.shake>0)t.shake-=dt;if(t.fell){t.fallT+=dt;t.regrow-=dt;if(t.regrow<=0&&Math.abs(t.x-P.x)>W*.7){t.fell=0;t.hp=t.max}}}}
 function itemProc(f,a,crit){const K=D.sk;
  if(K.bleed&&f.hp>0){f.poison=Math.max(f.poison||0,3);f.poisonD=Math.max(f.poisonD||0,a*K.bleed/6)}
@@ -189,7 +191,7 @@ function dmgFoe(f,mul,o={}){if(f.dead)return 0;const F=FOES[f.type];
  if(f.hp<=0)killFoe(f);return a}
 function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f.elite?3:f.enraged?1.5:1;gainXP(F.xp*em*(F.boss?1:1.3));
  const gold=Math.round(rand(F.gold[0],F.gold[1])*(1+D.gold)*em);S.gold+=gold;num(f.x,f.y-100,'+'+gold+' vàng','gold');sfx('coin');burst(f.x,f.y,F.boss?70:14);
- if(Math.random()<.06){S.pot++;num(f.x,f.y-124,'+1 Bình Máu','heal')}rollDrop(f,F);
+ if(Math.random()<.012){S.pot++;num(f.x,f.y-124,'+1 Bình Máu','heal')}rollDrop(f,F);
  if(f.elite){S.ek=(S.ek||0)+1;if(S.ek>=30&&!S.bag.includes('f6'))grantUnique('f','Ba mươi Tinh anh đã ngã xuống dưới chân bạn.')}daily('kill');if(G.sky.d>.38&&f.type!=='dummy'){S.nk=(S.nk||0)+1;if(S.nk>=150&&!S.bag.includes('b6'))grantUnique('b','Đêm Dài đã công nhận bạn.')}
  if(f.type==='slime')questProg('slime',1);if(f.type==='goblin'||f.type==='spear')questProg('goblin',1);if(f.type==='wolf')questProg('wolf',1);if(['spider','skel','cult','golem','swolf','raider','frostm','wisp','starling','meteor','astral','seer','shade','dknight','hexer','eclipse','crab','jelly','merman','siren','shroom','beetle','moth','treant','cloudling','harpy','valkyr','storm','scarab','gearling','sandwraith','sphinx','voidling','echo','voideye','riftbeast'].includes(f.type))questProg(f.type,1);
  if(f.type==='ghost'){S.ev.ghosts++;checkUnlocks();S.pts+=2;if(S.ev.ghosts>=3){secret('Bóng ma lang thang','Ba mảnh linh hồn hợp nhất. +2 điểm chỉ số.');grantTitle('soul');later(3,()=>grantItem(pickOf(3),'Ba linh hồn để lại'))}else secret('Mảnh linh hồn '+S.ev.ghosts+'/3','+2 điểm chỉ số. Hình như còn những bóng ma khác...')}
