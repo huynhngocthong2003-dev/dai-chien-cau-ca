@@ -10,7 +10,7 @@ const STAT_N={str:'Sức mạnh',agi:'Nhanh nhẹn',int:'Trí tuệ',vit:'Thể 
 const STAT_S={str:'STR',agi:'AGI',int:'INT',vit:'VIT',per:'PER'};
 const STAT_D={
  str:'Sát thương của nghề dùng sức (Hiệp sĩ, Chiến binh rìu, Mục sư).',
- agi:'Tốc đánh, chí mạng, tốc chạy. Chỉ số chính của Cung thủ và Sát thủ.',
+ agi:'Tốc đánh, chí mạng, tốc chạy. Chỉ số chính của Cung thủ, Sát thủ, Phong Linh Xạ Thủ.',
  int:'Sát thương phép, năng lượng tối đa và tốc độ hồi năng lượng.',
  vit:'Máu tối đa và giảm sát thương nhận vào.',
  per:'Giảm hồi chiêu, tăng vàng rơi, giúp nhìn thấy những thứ bị ẩn giấu.'};
