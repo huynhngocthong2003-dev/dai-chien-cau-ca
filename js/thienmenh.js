@@ -5,7 +5,7 @@
 // Cân bằng: trùm Thượng Giới mạnh ×10 mỗi tầng, Ấn vùng cho người chơi ×8,5 và lên 5 cấp được khoảng ×1,06.
 // Mỗi Thiên Ấn bù phần còn thiếu (×1,11 máu và sát thương khi ở Thượng Giới), nên mỗi trận trùm dài và khó như trận trước.
 // Phần thưởng riêng của Đạo giúp người chơi mạnh hơn một chút so với trùm, nhưng không biến trùm thành dễ.
-const TM_LV=70,TM_MAX=20,TM_STEP=1.11;
+const TM_LV=70,TM_MAX=40,TM_STEP=1.11;
 const TMD={
  pha:{n:'Đạo Phá Quân',role:'Công · Diệt trùm',col:'#ff5a3a',ico:'⚔',
   d:'Dồn toàn bộ Thiên Mệnh vào sát thương. Đánh trùm mạnh hơn, chí mạng đau hơn, kết liễu nhanh hơn.',
@@ -19,7 +19,7 @@ const TMD={
   d:'Thấu hiểu nhịp vận hành của trời đất. Kỹ năng hồi nhanh, nối liền nhau, tối thượng đến sớm hơn.',
   per:'Mỗi Thiên Ấn: +1,5% giảm hồi chiêu, +5% năng lượng, +4% sát thương kỹ năng',
   ms:[[3,'Linh Lực','Mỗi lần dùng kỹ năng nhận 8 Nộ'],[6,'Tụ Khí','+8% giảm hồi chiêu'],[10,'Thiên Cơ','Dùng tối thượng xong, mọi kỹ năng hồi chiêu ngay']]}};
-const tmN=()=>{if(!S)return 0;let n=0;for(let r=10;r<=29;r++)if(S['boss'+(r+1)])n++;return Math.min(TM_MAX,n)};
+const tmN=()=>{if(!S)return 0;let n=0;for(let r=10;r<=49;r++)if(S['boss'+(r+1)])n++;return Math.min(TM_MAX,n)};
 const tmHas=(p,m)=>S&&S.tm===p&&tmN()>=m;
 function tmReq(){const t=jTier();return[['Đã chuyển chức Bậc II trở lên',t>=2],['Hạ '+(FOES.devourer?FOES.devourer.n:'trùm vùng 10'),!!S.boss10],['Đạt cấp '+TM_LV,S.lv>=TM_LV]]}
 const tmOk=()=>tmReq().every(r=>r[1]);
@@ -79,7 +79,7 @@ function tmCard(k){const T=TMD[k],cur=S.tm===k,other=S.tm&&!cur,ok=!S.tm&&tmOk()
  <ul class="tmms">${ms}</ul>${rq}${btn}</div></div>`}
 function tmBlock(){const n=tmN();
  return`<div class="jarr">▼ Thượng Giới · chọn một Đạo</div><div class="jrow"><div class="jlab l3">Bậc IV</div><div class="jcs">${Object.keys(TMD).map(tmCard).join('')}</div></div>
- <p class="jnote tmnote">Thiên Ấn: <b>${n}/${TM_MAX}</b>. Mỗi trùm Thượng Giới và Hỗn Nguyên Giới bị hạ cho 1 Thiên Ấn. Khi ở hai giới này, mỗi Ấn tăng thêm ×${String(TM_STEP).replace('.',',')} máu và sát thương, đủ để theo kịp trùm mạnh ×10 ở tầng kế tiếp.${S.tm?'':' Ấn đã nhận vẫn được tính khi bạn chọn Đạo sau này.'}</p>`}
+ <p class="jnote tmnote">Thiên Ấn: <b>${n}/${TM_MAX}</b>. Mỗi trùm Thượng Giới, Hỗn Nguyên Giới và Vô Cực Giới bị hạ cho 1 Thiên Ấn. Khi ở ba giới này, mỗi Ấn tăng thêm ×${String(TM_STEP).replace('.',',')} máu và sát thương, đủ để theo kịp trùm mạnh ×10 ở tầng kế tiếp.${S.tm?'':' Ấn đã nhận vẫn được tính khi bạn chọn Đạo sau này.'}</p>`}
 if(typeof EXTRA_P!=='undefined'&&EXTRA_P.job){const _tp=EXTRA_P.job;EXTRA_P.job=function(){const h=_tp();return h.replace('Cấp 100 · Tinh Thông</span>','Cấp 100 · Tinh Thông</span><i>›</i><span class="'+(S.tm?'on':'')+'">Thượng Giới · Bậc IV</span>').replace(/<\/div>\s*$/,tmBlock()+'</div>')}}
 const _jpTM=jobPanel;jobPanel=function(){const h=_jpTM();if(!S||!S.tm)return h;return h.replace(/(<b>[^<]*)(<\/b>)/,'$1 · '+esc(TMD[S.tm].n)+' (Ấn '+tmN()+')$2')};
 function tmDo(k){if(!S||!P||P.dead||S.tm||!TMD[k]||!tmOk())return;S.tm=k;const T=TMD[k];refresh();P.hp=D.hp;P.mp=D.mp;ui.cache={};G.jobAsk=null;closeSys();save();

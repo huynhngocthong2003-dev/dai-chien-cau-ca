@@ -47,8 +47,8 @@ const ASC=[
   boss:['Hắc Dạ Nguyên Thủy','nightking','Đêm Trước Mọi Bình Minh'],gd:['Hừng Đông','dawn'],
   t:['Đây là nơi bình minh đầu tiên ra đời. Và cũng là nơi đêm tối đầu tiên chờ nó.','Hắc Dạ Nguyên Thủy là cái bóng mà ánh sáng để lại khi sinh ra. Nó mạnh hơn mọi thứ ngươi từng đối mặt.','Thắng nó, và ngươi sẽ là người đứng trên đỉnh Thượng Giới.']}];
 const ASC_ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-const ASC_LAST=20; // bậc cuối (Hỗn Nguyên Giới thêm bậc 11–20 ở js/hongnguyen.js)
-const ascTier=k=>k>10?'Hỗn Nguyên '+ASC_ROM[k-11]:'Thượng Giới '+ASC_ROM[k-1];
+const ASC_LAST=40; // bậc cuối (Hỗn Nguyên 11–20 ở js/hongnguyen.js, Vô Cực 21–40 ở js/vocuc.js)
+const ascTier=k=>k>20?'Vô Cực '+ASC_ROM[k-21]:k>10?'Hỗn Nguyên '+ASC_ROM[k-11]:'Thượng Giới '+ASC_ROM[k-1];
 let ASW=null; // loại quái biến thể đang được "mượn" khung của loại gốc (trong lúc chạy AI/vẽ)
 const ascX=m=>m<1000?(+m.toFixed(1)).toLocaleString('vi-VN'):fmt(m);
 const ascK=()=>REG&&REG.asc?REG.asc:0;
@@ -109,7 +109,7 @@ bossDmgMul=function(t){if((FOES[t]&&FOES[t].asc)||(ASW&&FOES[ASW]&&FOES[ASW].bas
 // ---- nhiệm vụ ----
 const _killFoeA=killFoe;killFoe=function(f){const t=f.type;const r=_killFoeA(f);if(FOES[t]&&FOES[t].asc&&!FOES[t].boss)questProg(t,1);return r};
 const _bossKilledA=bossKilled;bossKilled=function(f){const V=FOES[f.type];const r=_bossKilledA(f);
- if(V&&V.asc){questProg('boss'+(REG.id+1),1);const k=V.asc;later(3,()=>ui.sys('<b>Đã hạ trùm '+ascTier(k)+'</b>',k<ASC_LAST?(k===10?'Cổng Khởi Nguyên đã mở lối vào Hỗn Nguyên Giới. Trùm kế tiếp mạnh gấp 10 lần.':'Cổng phía đông đã mở. Trùm kế tiếp mạnh gấp 10 lần.'):'Bạn đã đứng trên đỉnh Hỗn Nguyên Giới.','quest'))}return r};
+ if(V&&V.asc){questProg('boss'+(REG.id+1),1);const k=V.asc;later(3,()=>ui.sys('<b>Đã hạ trùm '+ascTier(k)+'</b>',k<ASC_LAST?(k===10?'Cổng Khởi Nguyên đã mở lối vào Hỗn Nguyên Giới. Trùm kế tiếp mạnh gấp 10 lần.':k===20?'Cổng Nguyên Sơ đã mở lối vào Vô Cực Giới. Trùm kế tiếp mạnh gấp 10 lần.':'Cổng phía đông đã mở. Trùm kế tiếp mạnh gấp 10 lần.'):'Bạn đã đứng trên đỉnh Vô Cực Giới.','quest'))}return r};
 const _arriveA=arrive;arrive=function(fr,to){_arriveA(fr,to);if(to>=10&&REGIONS[to]&&REGIONS[to].asc){const k=REGIONS[to].asc;if(fr===to-1){const gk='gate'+to;if(MAINQ[S.q]&&MAINQ[S.q].id===gk)questProg(gk,1);S[gk]=1;save()}
  later(1.4,()=>ui.sys('<b>'+REGIONS[to].zones.village[0]+'</b>','Ấn '+ascTier(k)+': máu & sát thương của bạn ×'+ascX(Math.pow(ASC_PM,k))+' khi ở vùng này.','quest'))}};
 const _navA=navTarget;navTarget=function(){const q=MAINQ[S.q];if(!q||(q.reg||0)<10||(q.reg||0)!==REG.id)return _navA();const id=q.id;
@@ -124,7 +124,7 @@ const _npcTalkA=npcTalk;npcTalk=function(n){if(/^asc\d+$/.test(n.id))return ascT
 // hạng & màn kết
 const _rankOfA=rankOf;rankOf=function(){for(let r=9+ASC.length;r>=10;r--)if(S['boss'+(r+1)])return ascTier(r-9);return _rankOfA()};
 if(typeof stageOf==='function'){const _stA=stageOf;stageOf=function(s){let n=_stA(s);for(let i=11;i<=10+ASC.length;i++)if(s['gate'+(i-1)])n=i;return n}}
-const _showEndA=ui.showEnd;ui.showEnd=function(){_showEndA();if(REG.id>=10){const e=$('#endov');const top=ASC[REG.asc-1]||ASC[ASC.length-1];e.querySelector('h2').textContent=REG.asc>10?'Đỉnh Hỗn Nguyên Giới':'Đỉnh Thượng Giới';const p=e.querySelector('p');if(p)p.textContent='Bạn đã hạ '+top.boss[0]+' và đứng trên đỉnh '+(REG.asc>10?'Hỗn Nguyên Giới':'Thượng Giới')+'. Không ai từng đi xa đến thế.'}};
+const _showEndA=ui.showEnd;ui.showEnd=function(){_showEndA();if(REG.id>=10){const e=$('#endov');const top=ASC[REG.asc-1]||ASC[ASC.length-1];e.querySelector('h2').textContent=REG.asc>20?'Đỉnh Vô Cực Giới':REG.asc>10?'Đỉnh Hỗn Nguyên Giới':'Đỉnh Thượng Giới';const p=e.querySelector('p');if(p)p.textContent=(REG.asc>20?'Bạn đã hạ '+top.boss[0]+'. Cây Thế Giới lại nở hoa, và mọi cái tên bị xoá đã được viết lại. Không ai từng đi xa đến thế.':'Bạn đã hạ '+top.boss[0]+' và đứng trên đỉnh '+(REG.asc>10?'Hỗn Nguyên Giới':'Thượng Giới')+'. Không ai từng đi xa đến thế.')}};
 // nhạc: dùng giai điệu của vùng gốc
 if(typeof musState==='function'){const _msA=musState;musState=function(){if(typeof REG!=='undefined'&&REG&&REG.asc){const R=REG;REG=REGIONS[R.base];try{return _msA()}finally{REG=R}}return _msA()}}
 // số sát thương/hồi máu rất lớn: rút gọn
