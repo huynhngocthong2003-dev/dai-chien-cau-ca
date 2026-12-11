@@ -153,6 +153,14 @@ function openSys(tab){if(mode!=='play'&&mode!=='pause')return;$('#menu').hidden=
 function closeSys(){$('#sysw').hidden=true;mode='play'}
 $('#sysx').onclick=closeSys;$('#sysw').addEventListener('click',e=>{if(e.target.id==='sysw')closeSys()});
 function previewDerive(){for(const k of STATS)S.alloc[k]+=pend[k];const d=derive();for(const k of STATS)S.alloc[k]-=pend[k];return d}
+// tẩy điểm: trả lại toàn bộ điểm chỉ số đã cộng, tốn vàng (càng cấp cao, càng nhiều điểm thì càng đắt)
+let respecAsk=0;
+const respecN=()=>STATS.reduce((a,k)=>a+(S.alloc[k]||0),0);
+const respecCost=()=>Math.round(50*S.lv+10*respecN());
+function respecBox(){const n=respecN(),c=respecCost(),ok=n>0&&S.gold>=c;
+ return `<div class="respec"><span>Đã cộng <b>${n}</b> điểm${n?'':' (chưa có gì để hoàn tác)'}</span><button class="sbtn alt${respecAsk?' warn':''}" id="srespec" ${ok?'':'disabled'}>${respecAsk?'Bấm lần nữa để xác nhận · '+fmt(c)+' vàng':'Hoàn tác điểm đã cộng · '+fmt(c)+' vàng'}</button>${n&&S.gold<c?'<small>Thiếu '+fmt(c-S.gold)+' vàng</small>':''}</div>`}
+function doRespec(){const n=respecN(),c=respecCost();if(!n||S.gold<c)return;if(!respecAsk){respecAsk=1;sfx('ui');renderSys();clearTimeout(doRespec.t);doRespec.t=setTimeout(()=>{respecAsk=0;if(mode==='sys'&&sysTab==='status')renderSys()},4000);return}
+ respecAsk=0;S.gold-=c;for(const k of STATS)S.alloc[k]=0;S.pts+=n;pend={str:0,agi:0,int:0,vit:0,per:0};refresh();sfx('ting');ui.sys('<b>Đã hoàn tác điểm chỉ số</b>',`Nhận lại ${n} điểm · Tốn ${fmt(c)} vàng. Hãy cộng lại theo ý bạn.`,'quest');save();renderSys()}
 function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],['skills','Kỹ năng'],['quests','Nhiệm vụ'],['titles','Danh hiệu'],...(typeof hxTabOn==='function'&&hxTabOn()?[['hx','Bí Ẩn']]:[]),...(S.mounts&&S.mounts.length?[['mt','Thú Cưỡi']]:[]),...(typeof extraTabs==='function'?extraTabs():[])];
  $('#tabs').innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${k===sysTab?'on':''}">${n}${(k==='status'&&S.pts>0)||(k==='gear'&&ui.gearDot)?'<span class="dot"></span>':''}</button>`).join('');
  const box=$('#sysc');const C=CLASSES[S.cls];
@@ -164,7 +172,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
   box.innerHTML=`<div class="st"><div class="me"><canvas width="240" height="240" id="sysport"></canvas><h3>${esc(S.name)}</h3><div class="rk">Hạng ${rankOf()} · Cấp ${S.lv}</div><div class="tt">Danh hiệu: ${esc(TITLES[S.title].n)}</div>
    <div class="kv"><span>Nghề</span><b>${clsN()}</b><span>Kinh nghiệm</span><b>${fmt(S.xp)} / ${fmt(need())}</b><span>Vàng</span><b>${fmt(S.gold)}</b><span>Quái đã hạ</span><b>${fmt(S.kills)}</b><span>Combo cao nhất</span><b>${S.best}</b></div></div>
    <div class="alloc"><h4>CHỈ SỐ</h4><div class="ptsb"><span>Điểm chưa cộng</span><b>${left}</b></div>${STATS.map(row).join('')}
-    <div class="acts"><button class="sbtn alt" id="sundo" ${used?'':'disabled'}>Hoàn tác</button><button class="sbtn" id="sok" ${used?'':'disabled'}>Xác nhận</button></div></div>
+    <div class="acts"><button class="sbtn alt" id="sundo" ${used?'':'disabled'}>Hoàn tác</button><button class="sbtn" id="sok" ${used?'':'disabled'}>Xác nhận</button></div>${respecBox()}</div>
    <div class="der"><h4>THUỘC TÍNH</h4><div class="kv">${dv('Máu tối đa',cur.hp,nd.hp)}${dv('Năng lượng',cur.mp,nd.mp)}${dv('Sát thương',cur.atk,nd.atk)}${dv('Chí mạng',cur.crit,nd.crit,pc)}${dv('Tốc đánh',cur.aspd,nd.aspd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Tốc chạy',cur.spd,nd.spd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Giảm sát thương',cur.def,nd.def,pc)}${dv('Giảm hồi chiêu',cur.cdr,nd.cdr,pc)}${dv('Hồi năng lượng',cur.mpr,nd.mpr,v=>v.toFixed(1).replace('.',',')+'/giây')}${dv('Vàng rơi thêm',cur.gold,nd.gold,pc)}</div>
    <p style="color:#8fb3c9;margin-top:calc(1*var(--u))">Chỉ số chính của ${C.n}: <b style="color:#9fefff">${Object.keys(C.coef).map(k=>STAT_N[k]).join(', ')}</b>. Mỗi cấp nhận 5 điểm. Giữ Shift khi bấm + để cộng 5 điểm.</p></div></div>`;
   drawPortrait($('#sysport').getContext('2d'),S.cls,240,G.t,S.sex,visEq())}
@@ -185,6 +193,7 @@ $('#sysw').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(
  if(invClick(e))return;
  const p=e.target.closest('[data-p]');if(p){const used=STATS.reduce((a,k)=>a+pend[k],0);const n=Math.min(e.shiftKey?5:1,S.pts-used);pend[p.dataset.p]+=n;sfx('ui');renderSys();return}
  const m=e.target.closest('[data-m]');if(m){pend[m.dataset.m]=Math.max(0,pend[m.dataset.m]-(e.shiftKey?5:1));sfx('ui');renderSys();return}
+ if(e.target.id==='srespec'){doRespec();return}
  if(e.target.id==='sundo'){pend={str:0,agi:0,int:0,vit:0,per:0};renderSys();return}
  if(e.target.id==='sok'){const used=STATS.reduce((a,k)=>a+pend[k],0);if(!used)return;for(const k of STATS)S.alloc[k]+=pend[k];S.pts-=used;pend={str:0,agi:0,int:0,vit:0,per:0};refresh();sfx('lvl');ui.sys('<b>Chỉ số đã được cập nhật</b>',`Đã cộng ${used} điểm.`,'quest');questProg('stat',1);save();renderSys();return}
  const ge=e.target.closest('[data-gear]');if(ge){equip(ge.dataset.gear);renderSys();return}
