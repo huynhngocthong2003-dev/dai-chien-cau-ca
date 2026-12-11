@@ -93,6 +93,7 @@ function mpPartyJoin(id,lead){mpPartyLeave(1);const P0={id,lead,mem:{},jt:Date.n
   ch.on('broadcast',{event:'st'},({payload})=>mpPst(payload));
   ch.on('broadcast',{event:'bye'},({payload})=>{if(payload&&MP.party&&MP.party.mem[payload.id]){const n=MP.party.mem[payload.id].n;delete MP.party.mem[payload.id];ui.sys('<b>Tổ đội</b>',esc(n)+' đã rời tổ.');mpPanelR();mpHud()}});
   ch.on('broadcast',{event:'bd'},({payload})=>mpBossDmg(payload));
+  ch.on('broadcast',{event:'bk'},({payload})=>mpTeamWin(payload));
   ch.on('broadcast',{event:'bf'},({payload})=>mpBuffGot(payload));
   ch.on('broadcast',{event:'bv'},({payload})=>mpBvGot(payload));
   ch.on('broadcast',{event:'bva'},({payload})=>payload&&mpBvAns(payload));
@@ -171,7 +172,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('#mpbv [data-bv]'
  if(a==='solo')mpSoloGo();else if(a==='go')mpBvStart();else if(a==='no')mpBvEnd('');else if(a==='cancel'){mpBvSend('bvx',{vid:B.vid,why:'người hỏi đã huỷ'});mpBvEnd('')}
  else if(a==='yes'){mpBvSend('bva',{vid:B.vid,ok:1});B.st='sent';el_wait(B)}else if(a==='nay'){mpBvSend('bva',{vid:B.vid,ok:0});mpBvEnd('')}});
 function el_wait(B){const el=$('#mpbv');if(el){el._k='';el.innerHTML=`<b>⚔ ${esc(FOES[B.b]?FOES[B.b].n:'')}</b><span>Đã đồng ý. Đang chờ những người khác…</span>`}}
-const _bossKilledBV=bossKilled;bossKilled=function(f){MP.bok=null;return _bossKilledBV(f)};
+const _bossKilledBV=bossKilled;bossKilled=function(f){MP.bok=null;const r=REG.id,t=f&&f.type;
+ if(MP.pch&&MP.party&&t&&!G.inst&&!f.hb&&!MP.tkGive)mpBvSend('bk',{r,t});MP.tk=null;MP.tkWin=null;return _bossKilledBV(f)};
+// ----- thắng chung tổ: gục giữa trận nhưng đồng đội hạ được trùm thì vẫn tính là thắng -----
+MP.tk=null;MP.tkWin=null;
+function mpTkTick(){if(!G||typeof mode==='undefined'||mode==='title'||G.inst)return;
+ if(P&&P.dead&&G.boss&&MP.party&&!MP.tk&&(mpBossAllowed()||mpMatesHere().length))MP.tk={r:REG.id,t:G.boss.type,ts:Date.now()};
+ if(MP.tk&&Date.now()-MP.tk.ts>20*60000)MP.tk=null;
+ const W=MP.tkWin;if(W&&REG.id===W.r&&!G.fade){const f=G.foes.find(g=>g.type===W.t&&!g.dead);MP.tkWin=null;if(f)mpTkGive(f)}}
+function mpTkGive(f){MP.tk=null;MP.tkWin=null;f.hp=0;MP.tkGive=1;try{killFoe(f)}finally{MP.tkGive=0}
+ ui.sys('<b>Tổ đội chiến thắng!</b>','Đồng đội đã hạ <b>'+esc(FOES[f.type].n)+'</b>. Bạn gục giữa trận nhưng vẫn được tính là đã thắng trùm.')}
+function mpTeamWin(q){if(!q||!G||!MP.party||!MP.party.mem[q.id]||!FOES[q.t]||!FOES[q.t].boss)return;const r=mpNum(q.r,0,99)|0;
+ const K=MP.tk,inFight=G.boss&&G.boss.type===q.t&&r===REG.id;
+ if(!inFight&&!(K&&K.r===r&&K.t===q.t))return;
+ if(r!==REG.id||G.fade||mode==='title'||G.inst){MP.tkWin={r,t:q.t};return}
+ const f=G.foes.find(g=>g.type===q.t&&!g.dead);if(f)mpTkGive(f);else MP.tk=null}
 const _startBossBV=startBoss;
 const mpNeedAsk=f=>f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&!G.inst&&(mpGateOn()?!mpBossAllowed():!MP.soloOk);
 function mpSoloAsk(f){P.x=Math.min(P.x,ARENA[0]-30);if(MP.bv)return;if(MP.askT&&Date.now()-MP.askT<2500)return;MP.askT=Date.now();
@@ -241,6 +256,7 @@ setInterval(()=>{const want=mpOnline()?mpWhere():'';
  const now=Date.now();if(MP.pch&&now-MP.stT>2500){MP.stT=now;mpPstSend();mpHud()}
  if(now-MP.bdT>250){MP.bdT=now;mpBdFlush()}
  try{mpBvTick()}catch(e){}
+ try{mpTkTick()}catch(e){}
  try{mpBuffTick()}catch(e){}
  if(MP.inv)mpInvR();mpBtnPos();
  if(typeof mode!=='undefined'&&mode==='title'&&MP.party&&!mpOnline())mpPartyLeave(1);
