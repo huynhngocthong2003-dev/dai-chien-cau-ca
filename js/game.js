@@ -26,10 +26,11 @@ function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function checkDaily(){if(S.daily.date!==today())S.daily={date:today(),kill:0,skill:0,pdodge:0,done:0}}
 
 // ================= CHỈ SỐ DẪN XUẤT =================
+const OFF_COEF=.6; // mỗi điểm ở chỉ số không phải chỉ số chính vẫn cộng 0,6 sát thương
 function derive(){const C=CLASSES[S.cls],T=(TITLES[S.title]||{}).b||{};const s={};
  const Q=eqStats();for(const k of STATS)s[k]=C.base[k]+S.alloc[k]+S.bonus[k]+(T[k]||0)+(T.all||0)+(C.coef[k]?Q.main||0:0)+(k==='per'?Q.per||0:0);
  const d={s};d.hp=Math.round((100+s.vit*13+S.lv*14)*C.hpM*(1+(T.hpP||0))*(1+(Q.hp||0)));d.mp=Math.round(40+s.int*5+S.lv*3+(Q.mp||0));
- let a=8+S.lv*2.5;for(const k in C.coef)a+=s[k]*C.coef[k];d.atk=Math.round(a*(1+(T.dmgP||0))*(1+(Q.dmg||0)));
+ let a=8+S.lv*2.5;for(const k of STATS)a+=s[k]*Math.max(C.coef[k]||0,OFF_COEF);d.atk=Math.round(a*(1+(T.dmgP||0))*(1+(Q.dmg||0)));
  d.crit=Math.min(.75,.05+s.agi*.004+(S.cls==='rogue'?.1:0)+(Q.crit||0));d.aspd=1+s.agi*.006+(Q.aspd||0);d.spd=1+s.agi*.003+(Q.spd||0);d.def=Math.min(.6,s.vit*.004+(Q.def||0));
  d.cdr=Math.min(.45,s.per*.004+(Q.cdr||0));d.gold=s.per*.006+(Q.gold||0);d.mpr=1.6+s.int*.09;d.boss=T.bossP||0;d.sk={};if(S.eq)for(const sl of SLOTS){const k=itemSkill(S.eq[sl],(S.enh||{})[sl]||0);if(k)d.sk[k.k]=(d.sk[k.k]||0)+k.v}d.gold+=d.sk.fortune||0;return d}
 function refresh(){const oh=D?D.hp:0;D=derive();if(P){if(oh&&D.hp>oh)P.hp+=D.hp-oh;P.hp=Math.min(P.hp,D.hp);P.mp=Math.min(P.mp,D.mp)}}

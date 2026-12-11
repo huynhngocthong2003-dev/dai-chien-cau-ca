@@ -166,7 +166,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
  const box=$('#sysc');const C=CLASSES[S.cls];
  if(sysTab==='status'){const used=STATS.reduce((a,k)=>a+pend[k],0),left=S.pts-used;const nd=previewDerive();const cur=D;
   const per1=k=>{S.alloc[k]+=10;const d=derive();S.alloc[k]-=10;return (d.atk-cur.atk)/10};
-  const dmgB=k=>{const g=per1(k);return g>0?`<em class="dmgb on">+${(+g.toFixed(g<10?1:0)).toLocaleString('vi-VN')} sát thương mỗi điểm (${esc(clsN())})</em>`:`<em class="dmgb">Không tăng sát thương của ${esc(clsN())}</em>`};
+  const dmgB=k=>{const g=per1(k);return g>0?`<em class="dmgb on">+${(+g.toFixed(g<10?1:0)).toLocaleString('vi-VN')} sát thương mỗi điểm${(CLASSES[S.cls].coef[k]||0)>=1?' · chỉ số chính':''}</em>`:`<em class="dmgb">Không tăng sát thương</em>`};
   const row=k=>{const base=cur.s[k];return`<div class="srow"><span class="ab">${STAT_S[k]}</span><span class="nm">${STAT_N[k]}<small>${STAT_D[k]}</small>${dmgB(k)}</span><span class="vl">${base}${pend[k]?`<i> +${pend[k]}</i>`:''}</span><button class="pm" data-m="${k}" ${pend[k]?'':'disabled'} aria-label="Bớt ${STAT_N[k]}">−</button><button class="pm" data-p="${k}" ${left>0?'':'disabled'} aria-label="Thêm ${STAT_N[k]}">+</button></div>`};
   const dv=(l,a,b,f=v=>fmt(v))=>`<span>${l}</span><b>${f(a)}${f(a)!==f(b)?` <span class="up">→ ${f(b)}</span>`:''}</b>`;const pc=v=>(v*100).toFixed(1).replace('.',',')+'%';
   box.innerHTML=`<div class="st"><div class="me"><canvas width="240" height="240" id="sysport"></canvas><h3>${esc(S.name)}</h3><div class="rk">Hạng ${rankOf()} · Cấp ${S.lv}</div><div class="tt">Danh hiệu: ${esc(TITLES[S.title].n)}</div>
@@ -174,7 +174,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
    <div class="alloc"><h4>CHỈ SỐ</h4><div class="ptsb"><span>Điểm chưa cộng</span><b>${left}</b></div>${STATS.map(row).join('')}
     <div class="acts"><button class="sbtn alt" id="sundo" ${used?'':'disabled'}>Hoàn tác</button><button class="sbtn" id="sok" ${used?'':'disabled'}>Xác nhận</button></div>${respecBox()}</div>
    <div class="der"><h4>THUỘC TÍNH</h4><div class="kv">${dv('Máu tối đa',cur.hp,nd.hp)}${dv('Năng lượng',cur.mp,nd.mp)}${dv('Sát thương',cur.atk,nd.atk)}${dv('Chí mạng',cur.crit,nd.crit,pc)}${dv('Tốc đánh',cur.aspd,nd.aspd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Tốc chạy',cur.spd,nd.spd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Giảm sát thương',cur.def,nd.def,pc)}${dv('Giảm hồi chiêu',cur.cdr,nd.cdr,pc)}${dv('Hồi năng lượng',cur.mpr,nd.mpr,v=>v.toFixed(1).replace('.',',')+'/giây')}${dv('Vàng rơi thêm',cur.gold,nd.gold,pc)}</div>
-   <p style="color:#8fb3c9;margin-top:calc(1*var(--u))">Chỉ số chính của ${C.n}: <b style="color:#9fefff">${Object.keys(C.coef).map(k=>STAT_N[k]).join(', ')}</b>. Mỗi cấp nhận 5 điểm. Giữ Shift khi bấm + để cộng 5 điểm.</p></div></div>`;
+   <p style="color:#8fb3c9;margin-top:calc(1*var(--u))">Chỉ số chính của ${C.n}: <b style="color:#9fefff">${Object.keys(C.coef).map(k=>STAT_N[k]).join(', ')}</b>. Các chỉ số khác vẫn tăng sát thương nhưng ít hơn. Mỗi cấp nhận 5 điểm. Giữ Shift khi bấm + để cộng 5 điểm.</p></div></div>`;
   drawPortrait($('#sysport').getContext('2d'),S.cls,240,G.t,S.sex,visEq())}
  else if(sysTab==='gear'){ui.gearDot=0;renderInv()}
  else if(sysTab==='skills'){const card=(icon,n,tags,d,dm)=>`<div class="skc"><canvas width="96" height="96" data-i="${icon}"></canvas><div><h5>${esc(n)}</h5><div class="tg">${tags.map(t=>`<span>${t}</span>`).join('')}</div><p>${esc(d)}</p>${dm?`<p class="dm">${dm}</p>`:''}</div></div>`;
