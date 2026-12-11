@@ -47,6 +47,8 @@ const ASC=[
   boss:['Hắc Dạ Nguyên Thủy','nightking','Đêm Trước Mọi Bình Minh'],gd:['Hừng Đông','dawn'],
   t:['Đây là nơi bình minh đầu tiên ra đời. Và cũng là nơi đêm tối đầu tiên chờ nó.','Hắc Dạ Nguyên Thủy là cái bóng mà ánh sáng để lại khi sinh ra. Nó mạnh hơn mọi thứ ngươi từng đối mặt.','Thắng nó, và ngươi sẽ là người đứng trên đỉnh Thượng Giới.']}];
 const ASC_ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const ASC_LAST=20; // bậc cuối (Hỗn Nguyên Giới thêm bậc 11–20 ở js/hongnguyen.js)
+const ascTier=k=>k>10?'Hỗn Nguyên '+ASC_ROM[k-11]:'Thượng Giới '+ASC_ROM[k-1];
 let ASW=null; // loại quái biến thể đang được "mượn" khung của loại gốc (trong lúc chạy AI/vẽ)
 const ascX=m=>m<1000?(+m.toFixed(1)).toLocaleString('vi-VN'):fmt(m);
 const ascK=()=>REG&&REG.asc?REG.asc:0;
@@ -55,7 +57,7 @@ function ascMk(id,base,k,name,tint){const B=FOES[base],[rh,rd]=ascRel(base),g=Ma
  FOES[id]={...B,n:name,hp:Math.round(ASC_HP0*T*rh),dmg:Math.round(ASC_DM0*T*rd),xp:Math.round(800*g*(B.xp/Math.max(1,B.xp))*rh),gold:[Math.round(60*g),Math.round(82*g)],lv:66+k*5,base,asc:k,tint};
  if(LOOK[base]&&!LOOK[id])LOOK[id]=LOOK[base];if(EYEC[base]&&!EYEC[id])EYEC[id]=EYEC[base];return id}
 // quái gốc (lính trùm gọi ra...) xuất hiện ở Thượng Giới: đổi thành biến thể cùng bậc
-function ascVar(t,k){const id='x'+k+'_'+t;if(!FOES[id])ascMk(id,t,k,FOES[t].n+' · Thượng Giới '+ASC_ROM[k-1],ASC[k-1].tint);return id}
+function ascVar(t,k){const id='x'+k+'_'+t;if(!FOES[id])ascMk(id,t,k,FOES[t].n+' · '+ascTier(k),ASC[k-1].tint);return id}
 ASC.forEach((A,i)=>{const k=i+1,r=9+k,B=REGIONS[A.b],ids=A.m.map((m,j)=>ascMk('a'+r+'_'+j,m[1],k,m[0],A.tint));
  const bt=A.boss[1],BF=FOES[bt],bid='a'+r+'_boss',hp=ASC_BHP0*Math.pow(10,k),bg=Math.pow(1.4,k);
  FOES[bid]={...BF,n:A.boss[0],hp:Math.round(hp),dmg:Math.round(ASC_BDM0*Math.pow(10,k)),stag:Math.round(hp*.056),xp:Math.round(60000*bg),gold:[Math.round(10000*bg),Math.round(13000*bg)],lv:70+k*5,boss:1,base:bt,asc:k,tint:A.tint,sig:A.boss[2]};
@@ -77,7 +79,7 @@ ASC.forEach((A,i)=>{const k=i+1,r=9+k,B=REGIONS[A.b],ids=A.m.map((m,j)=>ascMk('a
  MAINQ.push({id:gid,reg:r,n:'Thượng Giới '+ASC_ROM[i]+': '+A.v[0],o:'Nói chuyện với '+A.gd[0]+' ở '+A.v[0]+' (E)',need:1,xp:Math.round(20000*bg),gold:Math.round(3000*bg)},
   ...ids.map((t,j)=>({id:t,reg:r,n:FOES[t].n,o:'Hạ '+FOES[t].n+' ở '+A.f,need:[8,10,8,5][j],xp:Math.round(22000*bg*(1+j*.15)),gold:Math.round(3200*bg)})),
   {id:'boss'+(r+1),reg:r,n:A.boss[0],o:'Hạ '+A.boss[0]+' ở '+A.a,need:1,xp:Math.round(80000*bg),gold:Math.round(20000*bg)},
-  {id:'gate'+(r+1),reg:r,n:k<10?'Bước qua '+A.g:'Đỉnh Thượng Giới',o:k<10?'Bước qua '+A.g+' sau đấu trường':'Bước vào ánh sáng ở '+A.a,need:1,xp:0});
+  {id:'gate'+(r+1),reg:r,n:k<ASC_LAST?'Bước qua '+A.g:'Đỉnh Thượng Giới',o:k<ASC_LAST?'Bước qua '+A.g+' sau đấu trường':'Bước vào ánh sáng ở '+A.a,need:1,xp:0});
  QX[gid]=npos(B.npcs[0].id).x;ids.forEach(t=>QX[t]=sx(t));QX['boss'+(r+1)]=B.bossX;QX['gate'+(r+1)]=B.gate;
  PORTALS[r]={x:190,y:500,to:1,tx:320,ty:470,n:'Thành Thiên Môn',ok:()=>1};
 });
@@ -107,9 +109,9 @@ bossDmgMul=function(t){if((FOES[t]&&FOES[t].asc)||(ASW&&FOES[ASW]&&FOES[ASW].bas
 // ---- nhiệm vụ ----
 const _killFoeA=killFoe;killFoe=function(f){const t=f.type;const r=_killFoeA(f);if(FOES[t]&&FOES[t].asc&&!FOES[t].boss)questProg(t,1);return r};
 const _bossKilledA=bossKilled;bossKilled=function(f){const V=FOES[f.type];const r=_bossKilledA(f);
- if(V&&V.asc){questProg('boss'+(REG.id+1),1);const k=V.asc;later(3,()=>ui.sys('<b>Đã hạ trùm Thượng Giới '+ASC_ROM[k-1]+'</b>',k<10?'Cổng phía đông đã mở. Trùm kế tiếp mạnh gấp 10 lần.':'Bạn đã đứng trên đỉnh Thượng Giới.','quest'))}return r};
+ if(V&&V.asc){questProg('boss'+(REG.id+1),1);const k=V.asc;later(3,()=>ui.sys('<b>Đã hạ trùm '+ascTier(k)+'</b>',k<ASC_LAST?(k===10?'Cổng Khởi Nguyên đã mở lối vào Hỗn Nguyên Giới. Trùm kế tiếp mạnh gấp 10 lần.':'Cổng phía đông đã mở. Trùm kế tiếp mạnh gấp 10 lần.'):'Bạn đã đứng trên đỉnh Hỗn Nguyên Giới.','quest'))}return r};
 const _arriveA=arrive;arrive=function(fr,to){_arriveA(fr,to);if(to>=10&&REGIONS[to]&&REGIONS[to].asc){const k=REGIONS[to].asc;if(fr===to-1){const gk='gate'+to;if(MAINQ[S.q]&&MAINQ[S.q].id===gk)questProg(gk,1);S[gk]=1;save()}
- later(1.4,()=>ui.sys('<b>'+REGIONS[to].zones.village[0]+'</b>','Ấn Thượng Giới '+ASC_ROM[k-1]+': máu & sát thương của bạn ×'+ascX(Math.pow(ASC_PM,k))+' khi ở vùng này.','quest'))}};
+ later(1.4,()=>ui.sys('<b>'+REGIONS[to].zones.village[0]+'</b>','Ấn '+ascTier(k)+': máu & sát thương của bạn ×'+ascX(Math.pow(ASC_PM,k))+' khi ở vùng này.','quest'))}};
 const _navA=navTarget;navTarget=function(){const q=MAINQ[S.q];if(!q||(q.reg||0)<10||(q.reg||0)!==REG.id)return _navA();const id=q.id;
  if(/^asc\d+$/.test(id)){const n=G.npcs.find(n=>n.id===id);return n?{x:n.x,y:n.y,r:90,n:n.n}:null}
  if(FOES[id]&&FOES[id].asc&&!FOES[id].boss){let b=null,bd=1e9;for(const f of G.foes){if(f.dead||f.type!==id)continue;const d=Math.abs(f.x-P.x);if(d<bd){bd=d;b=f}}if(b&&bd<900)return{x:b.x,y:b.y,r:60,n:FOES[id].n,foe:1};const x=QX[id]||3000;return{x,y:pathTop(x)+30,r:150,n:'Bãi '+FOES[id].n}}
@@ -117,12 +119,12 @@ const _navA=navTarget;navTarget=function(){const q=MAINQ[S.q];if(!q||(q.reg||0)<
  if(/^gate\d+$/.test(id))return{x:GATE_X,y:440,r:70,n:REG.gateN};return _navA()};
 function ascTalk(n){const r=+n.id.slice(3),A=ASC[r-10],q=MAINQ[S.q];
  if(q&&q.id===n.id)return{lines:A.t,end:()=>questProg(n.id,1)};
- const b=S['boss'+(r+1)];return{lines:[b?'Ngươi đã hạ '+A.boss[0]+'. '+(r<19?A.g+' ở phía đông đang chờ ngươi.':'Không còn gì cao hơn nơi này nữa.'):'Ở đây, mọi thứ mạnh gấp mười. Hãy cẩn thận, Người Thức Tỉnh.']}}
+ const b=S['boss'+(r+1)];return{lines:[b?'Ngươi đã hạ '+A.boss[0]+'. '+(r<9+ASC_LAST?A.g+' ở phía đông đang chờ ngươi.':'Không còn gì cao hơn nơi này nữa.'):'Ở đây, mọi thứ mạnh gấp mười. Hãy cẩn thận, Người Thức Tỉnh.']}}
 const _npcTalkA=npcTalk;npcTalk=function(n){if(/^asc\d+$/.test(n.id))return ascTalk(n);return _npcTalkA(n)};
 // hạng & màn kết
-const _rankOfA=rankOf;rankOf=function(){for(let r=19;r>=10;r--)if(S['boss'+(r+1)])return 'Thượng Giới '+ASC_ROM[r-10];return _rankOfA()};
-if(typeof stageOf==='function'){const _stA=stageOf;stageOf=function(s){let n=_stA(s);for(let i=11;i<=20;i++)if(s['gate'+(i-1)])n=i;return n}}
-const _showEndA=ui.showEnd;ui.showEnd=function(){_showEndA();if(REG.id>=10){const e=$('#endov');e.querySelector('h2').textContent='Đỉnh Thượng Giới';const p=e.querySelector('p');if(p)p.textContent='Bạn đã hạ Hắc Dạ Nguyên Thủy và đứng trên đỉnh Thượng Giới. Không ai từng đi xa đến thế.'}};
+const _rankOfA=rankOf;rankOf=function(){for(let r=9+ASC.length;r>=10;r--)if(S['boss'+(r+1)])return ascTier(r-9);return _rankOfA()};
+if(typeof stageOf==='function'){const _stA=stageOf;stageOf=function(s){let n=_stA(s);for(let i=11;i<=10+ASC.length;i++)if(s['gate'+(i-1)])n=i;return n}}
+const _showEndA=ui.showEnd;ui.showEnd=function(){_showEndA();if(REG.id>=10){const e=$('#endov');const top=ASC[REG.asc-1]||ASC[ASC.length-1];e.querySelector('h2').textContent=REG.asc>10?'Đỉnh Hỗn Nguyên Giới':'Đỉnh Thượng Giới';const p=e.querySelector('p');if(p)p.textContent='Bạn đã hạ '+top.boss[0]+' và đứng trên đỉnh '+(REG.asc>10?'Hỗn Nguyên Giới':'Thượng Giới')+'. Không ai từng đi xa đến thế.'}};
 // nhạc: dùng giai điệu của vùng gốc
 if(typeof musState==='function'){const _msA=musState;musState=function(){if(typeof REG!=='undefined'&&REG&&REG.asc){const R=REG;REG=REGIONS[R.base];try{return _msA()}finally{REG=R}}return _msA()}}
 // số sát thương/hồi máu rất lớn: rút gọn

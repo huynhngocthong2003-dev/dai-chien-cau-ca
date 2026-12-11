@@ -141,7 +141,7 @@ const mpBossAllowed=()=>!!(MP.bok&&MP.bok.r===REG.id&&Date.now()-MP.bok.t<15*600
 const mpRegOk=i=>i===0||!!(i===1?S.gate:S['gate'+i]);
 function mpBvSend(ev,pl){if(MP.pch)MP.pch.send({type:'broadcast',event:ev,payload:{...pl,id:MP.pid}}).catch(()=>{})}
 function mpBossAsk(f){P.x=Math.min(P.x,ARENA[0]-30);if(MP.bv)return;if(MP.askT&&Date.now()-MP.askT<2500)return;MP.askT=Date.now();
- MP.bv={st:'ask',b:f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
+ MP.bv={st:'ask',b:(typeof ASW!=='undefined'&&ASW)||f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
 function mpBvStart(){const B=MP.bv;if(!B||B.st!=='ask')return;const mem=mpMates().map(m=>Object.keys(MP.party.mem).find(k=>MP.party.mem[k]===m));
  Object.assign(B,{st:'wait',lead:1,vid:MP.pid+Date.now().toString(36),mem,votes:{},t:Date.now()});mpBvSend('bv',{vid:B.vid,n:mpStr(S.name,16),r:B.r,b:B.b});mpBvR()}
 function mpBvGot(q){if(!q||!q.vid||!FOES[q.b]||!MP.party)return;const r=mpNum(q.r,0,99)|0;let why='';
@@ -190,7 +190,7 @@ function mpTeamWin(q){if(!q||!G||!MP.party||!MP.party.mem[q.id]||!FOES[q.t]||!FO
 const _startBossBV=startBoss;
 const mpNeedAsk=f=>f&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&!G.inst&&(mpGateOn()?!mpBossAllowed():!MP.soloOk);
 function mpSoloAsk(f){P.x=Math.min(P.x,ARENA[0]-30);if(MP.bv)return;if(MP.askT&&Date.now()-MP.askT<2500)return;MP.askT=Date.now();
- MP.bv={st:'solo',b:f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
+ MP.bv={st:'solo',b:(typeof ASW!=='undefined'&&ASW)||f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
 function mpSoloGo(){const B=MP.bv;MP.bv=null;mpBvR();if(!B||B.r!==REG.id)return;const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);if(!f||f.mode!=='idle')return;
  MP.soloOk=1;P.x=ARENA[0]+130;dustRing(P.x,P.y);sfx('dodge');startBoss(f);MP.soloOk=0}
 startBoss=function(f){if(mpNeedAsk(f)){mpGateOn()?mpBossAsk(f):mpSoloAsk(f);return}return _startBossBV(f)};
