@@ -3,11 +3,12 @@
 // Hệ Thống (C): những gì thuộc về nhân vật. Hành Trình (B), Nghề Phụ (N), Giao Thương (M: mọi thứ mua bán, trao đổi)
 // là các mục riêng, mỗi mục có nút trên màn hình và phím tắt riêng.
 const SG=[
- {k:'sys',n:'Hệ Thống',key:'C',ic:'⚔',tabs:['status','gear','skills','titles','job','mt']},
+ {k:'sys',n:'Hệ Thống',key:'C',ic:'⚔',tabs:['status','skills','titles','job','mt']},
+ {k:'bag',n:'Túi Đồ',key:'G',ic:'🎒',tabs:['gear']},
  {k:'jr',n:'Hành Trình',key:'B',ic:'📜',tabs:['quests','hx','cdx','ach','pg']},
  {k:'np',n:'Nghề Phụ',key:'N',ic:'🌿',tabs:['np']},
  {k:'tr',n:'Giao Thương',key:'M',ic:'⚖',tabs:['tr','tk']}];
-const SG_KEY={KeyB:'jr',KeyN:'np',KeyM:'tr'};
+const SG_KEY={KeyG:'bag',KeyB:'jr',KeyN:'np',KeyM:'tr'};
 // tab không nằm trong danh sách (do tính năng khác thêm vào) mặc định thuộc Hệ Thống
 const sgOf=t=>(SG.find(g=>g.tabs.includes(t))||SG[0]);
 let sgCur='sys';
@@ -16,6 +17,8 @@ const SG_DEF='<svg width="0" height="0" style="position:absolute"><defs><linearG
 const SG_IC={
  // Hệ Thống: khiên có kiếm chéo và viên ngọc
  sys:'<path d="M16 3l10 3.5v8.2c0 6.4-4.3 11-10 13.3C10.3 25.7 6 21.1 6 14.7V6.5z" fill="url(#sgB)" stroke="#0d2342" stroke-width="1.6"/><path d="M16 6.5l7 2.4v6c0 4.6-3 8-7 9.8-4-1.8-7-5.2-7-9.8v-6z" fill="none" stroke="#e6f8ff" stroke-width="1" opacity=".6"/><path d="M10.5 9.5l11 11M21.5 9.5l-11 11" stroke="url(#sgG)" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 9.5l11 11M21.5 9.5l-11 11" stroke="#5a3608" stroke-width=".7" stroke-linecap="round" opacity=".6"/><circle cx="16" cy="15" r="2.6" fill="#ff5d7a" stroke="#fff1b8" stroke-width="1.1"/>',
+ // Túi Đồ: ba lô da có nắp, khoá vàng và túi phụ
+ bag:'<path d="M12 7V5.5a4 4 0 0 1 8 0V7" fill="none" stroke="#5a3210" stroke-width="2"/><path d="M7 13a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v12a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#b46a2a" stroke="#3d2208" stroke-width="1.5"/><path d="M7.4 11.5C9 9 11 8 13 8h6c2 0 4 1 5.6 3.5L24 15H8z" fill="#8a4c1a" stroke="#3d2208" stroke-width="1.2" stroke-linejoin="round"/><rect x="13.6" y="13.4" width="4.8" height="4" rx="1" fill="url(#sgG)" stroke="#6b4210" stroke-width=".9"/><rect x="10" y="20" width="12" height="6" rx="1.5" fill="#9a5622" stroke="#3d2208" stroke-width="1.1"/><path d="M10 22.2h12" stroke="#d99a55" stroke-width=".8"/><circle cx="16" cy="15.4" r=".7" fill="#6b4210"/>',
  // Hành Trình: cuộn giấy mở với đường đi và dấu đích
  jr:'<path d="M8 6h15a3 3 0 0 1 3 3v15H11a3 3 0 0 1-3-3z" fill="#f6e3b4" stroke="#6b4210" stroke-width="1.5"/><rect x="5" y="4.5" width="6" height="4" rx="2" fill="url(#sgG)" stroke="#6b4210" stroke-width="1.2"/><rect x="20" y="23" width="8" height="4" rx="2" fill="url(#sgG)" stroke="#6b4210" stroke-width="1.2"/><path d="M12 20c2-1 1.5-4 4-4.5s3-2.5 2.5-4.5" fill="none" stroke="#b5462b" stroke-width="1.5" stroke-dasharray="2 1.8" stroke-linecap="round"/><path d="M18.5 9.5l1.8-2.6 1.8 2.6-1.8 1.4z" fill="#e2332f" stroke="#7a1414" stroke-width=".7"/><circle cx="12" cy="20" r="1.4" fill="#2a7fd6"/>',
  // Nghề Phụ: bình luyện chế với chiếc lá thảo dược
@@ -65,7 +68,7 @@ document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.alt
 #sgdock{position:absolute;left:calc(1.2*var(--u));top:calc(11.7*var(--u));width:calc(27*var(--u));display:grid;grid-template-columns:repeat(2,1fr);gap:calc(.35*var(--u));z-index:5}
 #sgdock button{display:flex;align-items:center;justify-content:center;gap:calc(.3*var(--u));padding:calc(.35*var(--u)) calc(.2*var(--u));border-radius:calc(.6*var(--u));border:1px solid rgba(160,200,255,.35);background:rgba(10,14,32,.74);color:#e8eeff;font-weight:700;font-size:calc(1.05*var(--u));font-family:inherit;cursor:pointer;white-space:nowrap;min-height:26px;justify-content:flex-start;padding-left:calc(.7*var(--u))}
 #sgdock kbd{display:inline;margin-left:auto;margin-right:calc(.4*var(--u));font-size:calc(.8*var(--u));padding:0 4px;border-radius:4px;background:rgba(255,255,255,.12);color:#c8d0f0;font-family:inherit}
-#hud #notes{top:calc(18.4*var(--u))}
+#hud #notes{top:calc(21*var(--u))}#sgdock button[data-sg="tr"]{grid-column:1/-1}
 #sgdock button:hover,#sgdock button.on{border-color:#ffd166;background:rgba(40,34,10,.82)}
 #sgdock .sgi{width:calc(1.9*var(--u));height:calc(1.9*var(--u));flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 #sgdock button:hover .sgi,#sgdock button.on .sgi{transform:scale(1.12)}
