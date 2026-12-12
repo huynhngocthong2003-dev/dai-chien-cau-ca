@@ -116,6 +116,15 @@ qOn('hacchu',()=>{for(const f of jNear(5,520))qF('qcurse',f.x,f.y,{r:46,col:'#b0
 qOn('huthon',()=>{for(const f of jNear(4,420))for(let t=0;t<3;t++)later(t*.33,()=>{if(P&&!f.dead)qF('qsoul',f.x,f.y,{x2:P.x,y2:P.y,col:'#c8a0ff',d:.6})})});
 qOn('vuctham',()=>{const c=mbFace();qF('qabyss',c.x,c.y,{r:210,col:'#9a60f0',d:5.2});later(5,()=>qF('qwave',c.x,c.y,{r:240,col:'#b07aff',d:.7}))});
 qOn('thanhhoapx',()=>{const tg=jNear(6,620);for(let i=0;i<6;i++){const f=tg.length?tg[i%tg.length]:null,x=f?f.x:P.x+P.face*(100+i*70),y=f?f.y:P.y;later(.3+i*.15,()=>{qF('qflames',x,y,{r:40,col:'#ffb040',d:.8});qF('qcross',x,y,{r:30,col:'#ffd080',d:.5})})}});
+// Hiệp Sĩ
+qOn('kimphong',()=>qF('qarc',P.x+P.face*80,P.y,{r:120,col:'#fff6c0',face:P.face,d:.32}));
+qOn('thietbich',()=>qF('qshield',P.x,P.y,{r:90,col:'#e8e0b0',d:1.2}));
+qOn('thienkim',()=>later(.35,()=>{if(!P)return;const x=P.x+P.face*160;qF('qwave',x,P.y,{r:200,col:'#fff6c0',d:.7});qF('qrock',x,P.y,{r:150,n:12,d:.9,col:'#c8c0a0'})}));
+qOn('loithuong',()=>later(.3,()=>{if(P)qF('qbolt',P.x,P.y,{r:60,col:'#a8f0ff',d:.35})}));
+qOn('loitran',()=>{qF('qseal',P.x,P.y,{r:240,col:'#6fd0ff',d:4.2});for(let i=0;i<8;i++)later(i*.5,()=>{if(!P||P.dead)return;for(const f of jNear(3,260))qF('qbolt',f.x,f.y,{r:44,col:'#a8f0ff',d:.3})})});
+qOn('loiky',()=>later(1.25,()=>{if(!P)return;qF('qwave',P.x,P.y,{r:240,col:'#a8f0ff',d:.7});for(const f of jNear(6,260))qF('qbolt',f.x,f.y,{r:60,col:'#dff6ff',d:.4})}));
+qOn('sonha',()=>{qF('qshield',P.x,P.y,{r:110,col:'#d0a060',d:1.6});for(let w=0;w<3;w++)later(w*.3,()=>{if(P){qF('qrock',P.x,P.y,{r:170+w*80,n:14,d:1});qF('qwave',P.x,P.y,{r:170+w*80,col:'#e0b070',d:.6})}})});
+qOn('thienquang',()=>later(.42,()=>{if(!P)return;qF('qwings',P.x,P.y,{r:130,col:'#fff0b0',d:1.2});for(let i=0;i<5;i++)later(i*.08,()=>{if(P)qF('qcross',P.x-P.face*(40+i*90),P.y,{r:34,col:'#fff0b0',d:.6})})}));
 // nguyên tố trong chiêu dung hợp và tam nguyên
 const EL_QFX={hoa:(x,y,r)=>qF('qflames',x,y,{r:r*.35,col:'#ff7a2a',d:.8}),thuy:(x,y,r)=>qF('qicicle',x,y,{r,col:'#bff0ff',d:1,n:12}),moc:(x,y,r)=>qF('qroots',x,y,{r,col:'#6ad060',d:1.3}),
  tho:(x,y,r)=>qF('qrock',x,y,{r,n:14,d:.9}),kim:(x,y,r)=>{for(let i=0;i<4;i++)fx('sword',x+rand(-r*.6,r*.6),y+rand(-15,15),{d:.6})},loi:(x,y,r)=>qF('qbolt',x,y,{r:r*.5,col:'#8fd8ff',d:.35}),
