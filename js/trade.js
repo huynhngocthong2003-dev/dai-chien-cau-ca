@@ -12,7 +12,7 @@ function tdRollCls(){try{if(typeof MP!=='undefined'&&MP.party&&!G.inst){const L=
 function tdIcon(cls,id){if(!cls||cls===S.cls)return itemIcon(id);const c0=S.cls;S.cls=cls;try{return itemIcon(id)}finally{S.cls=c0}}
 function tdGrant(id,cls,src){if(!cls||cls===S.cls)return grantItem(id,src);const it=itemInfo(cls,id),R=RAR[it.r];
  tdBox().push({k:tdUid(),id,c:cls});sfx(it.r>=3?'ult':'lvl');burst(P.x,P.y-40,14+it.r*6);callout(it.n+' ('+CLASSES[cls].n+')',R.c,P.x,P.y-130,1);
- ui.sys(`<b style="color:${R.c}">${R.n.toUpperCase()} · ${esc(it.n)}</b>`,(src?esc(src)+'. ':'')+'Trang bị của nghề <b>'+CLASSES[cls].n+'</b> đã vào <b>Kho Trao Đổi</b> (Hệ Thống › Trao Đổi). Bán cho thương nhân hoặc rao bán cho đồng đội.','title');save()}
+ ui.sys(`<b style="color:${R.c}">${R.n.toUpperCase()} · ${esc(it.n)}</b>`,(src?esc(src)+'. ':'')+'Trang bị của nghề <b>'+CLASSES[cls].n+'</b> đã vào <b>Kho Trao Đổi</b> (mục Giao Thương · phím M). Bán cho thương nhân hoặc rao bán cho đồng đội.','title');save()}
 const tdNpc=x=>{const r=itemInfo(x.c,x.id).r;return Math.round((typeof npU==='function'?npU():2)*[0,5,10,20,40,80,150,300,600,1200][r])};
 // ----- CHỢ ĐẤU GIÁ (kênh trực tuyến chung cho mọi người chơi) -----
 // Người bán: giá khởi điểm, thời gian, giá mua ngay (0 = không có). Người mua trả giá cao hơn giá hiện tại;
@@ -55,7 +55,7 @@ function tdBid(o,p){p=Math.floor(p);const min=Math.max(o.p,o.hb+1);if(p<min){cal
  const E=TD.esc[o.oid],need=p-(E?E.p:0);if(S.gold<need){callout('Không đủ vàng','#ff9a9a');sfx('nope');return}
  S.gold-=need;TD.esc[o.oid]={p,t:Date.now()};tdSend('ta',{oid:o.oid,p,n:S.name});sfx('coin');callout('Đã trả '+fmt(p)+' vàng','#bfe8ff');save();tdRe()}
 // ----- bảng Chợ Đấu Giá -----
-function tdRe(){if(typeof mode!=='undefined'&&mode==='sys'&&typeof sysTab!=='undefined'&&sysTab==='tr')renderSys()}
+function tdRe(){if(typeof mode!=='undefined'&&mode==='sys'&&typeof sysTab!=='undefined'&&(sysTab==='tr'||sysTab==='tk'))renderSys()}
 const tdLeft=end=>{const s=Math.max(0,Math.round((end-Date.now())/1000));return s>=60?Math.floor(s/60)+' phút '+(s%60)+' giây':s+' giây'};
 function tdCard(cls,id,inner,extra){const it=itemInfo(cls,id),R=RAR[it.r];return`<div class="tdc" style="--rc:${R.c}"><img src="${tdIcon(cls,id)}" alt=""><div class="tdi"><b class="r">${it.r>=4?'★ ':''}${esc(R.n)}</b><b>${esc(it.n)}</b>
  <span class="cl ${cls===S.cls?'ok':''}">${esc(CLASSES[cls].n)}${cls===S.cls?' · hợp nghề bạn':''}</span><small>${esc(statText(it.st))}</small>${extra||''}</div><div class="tda">${inner}</div></div>`}
@@ -74,7 +74,7 @@ function tdPanel(){const B=tdBox(),on=tdOn();let h=`<h3>Chợ Đấu Giá</h3><p
   const act=`<input type="number" min="${min}" class="tdp" data-tdo="${esc(o.oid)}" value="${Math.ceil(min*1.05)}"><button class="sbtn" data-tdbid="${esc(o.oid)}">Trả giá</button>${o.bn?`<button class="sbtn alt" data-tdbuy="${esc(o.oid)}">Mua ngay · ${fmt(o.bn)}</button>`:''}`;
   h+=tdCard(o.c,o.id,act,ex)}
  return h}
-setInterval(()=>{if(typeof sysTab!=='undefined'&&sysTab==='tr'&&mode==='sys'&&!(document.activeElement&&document.activeElement.classList.contains('tdp')))renderSys()},1000);
+setInterval(()=>{if(typeof sysTab!=='undefined'&&(sysTab==='tr'||sysTab==='tk')&&mode==='sys'&&!(document.activeElement&&document.activeElement.classList.contains('tdp')))renderSys()},1000);
 if(typeof EXTRA_P!=='undefined'){EXTRA_P.tr=tdPanel;const _xtTD=extraTabs;extraTabs=function(){return[..._xtTD(),['tr','Chợ Đấu Giá']]}}
 $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-tdl],[data-tdx],[data-tdn],[data-tdk],[data-tdbid],[data-tdbuy]');if(!b||b.disabled)return;const D0=b.dataset,B=tdBox();sfx('ui');
  const val=sel=>{const i=$('#sysc '+sel);return i?Math.floor(+i.value||0):0};
