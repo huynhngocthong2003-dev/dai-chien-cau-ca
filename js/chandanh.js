@@ -88,6 +88,51 @@ const CDJ={
   core:'Thánh Nguyên: hồi 1,5% máu tối đa mỗi giây, mỗi lần dùng kỹ năng hồi thêm 8% máu',
   ms:[[5,'Thánh Bào','+5% giảm sát thương nhận vào'],[10,'Quang Thuẫn','Mỗi lần hồi máu bằng kỹ năng còn tạo khiên 10% máu tối đa'],[20,'Tái Sinh','Gục ngã sẽ đứng dậy với 50% máu (hồi lại sau 120 giây)']]}};
 // Chân Danh theo con đường đã đi: chức Bậc III riêng > nghề ẩn > nghề gốc
+// ---- nhiều hướng Bậc V cho mỗi nhánh ----
+// Hướng thứ nhất là Chân Danh gốc ở trên. Mỗi nhánh có thêm các hướng khác, mỗi hướng một kiểu sức mạnh riêng.
+// Thêm hướng mới: chỉ cần thêm một dòng [kiểu, tên, biểu tượng] vào CD_ALT của nhánh đó.
+const CD_MT={
+ shield:{role:'Thủ · Thuẫn tự hồi',col:'#8fc8ff',s5:{def:.08},d:'Hướng thủ: Chân Danh hoá thành lớp thuẫn tự dựng lại theo nhịp, đứng vững trước trùm lâu hơn bất kỳ ai.',
+  core:'Kết Thuẫn: cứ 10 giây nhận một lớp khiên bằng 20% máu tối đa',ms:[[5,'Giáp Ấn','+8% giảm sát thương nhận vào'],[10,'Thuẫn Dày','Khiên tăng lên 32% máu tối đa'],[20,'Bất Hoại','Dùng tối thượng: bất tử 3 giây và dựng khiên ngay']]},
+ star:{role:'Tầm xa · Tia xuyên thấu',col:'#c8ff9a',s5:{crit:.1},d:'Hướng xuyên phá: cứ vài đòn thường lại bắn ra một tia sáng xuyên thẳng qua cả hàng kẻ địch.',
+  core:'Tinh Quang: cứ đòn thường thứ 4 bắn thêm một tia xuyên thấu (300% sát thương)',ms:[[5,'Mắt Sáng','+10% tỉ lệ chí mạng'],[10,'Nhịp Nhanh','Tia sáng kích hoạt mỗi đòn thứ 3'],[20,'Bùng Nổ','Tia sáng nổ tung khi trúng đích']]},
+ rage:{role:'Cận chiến · Càng đau càng mạnh',col:'#ff7a4a',s5:{hp:.15},d:'Hướng cuồng nộ: máu càng cạn, đòn càng nặng, mỗi nhát còn hút lại sinh lực.',
+  core:'Huyết Nộ: dưới 50% máu, +30% sát thương và hút 6% sát thương gây ra thành máu',ms:[[5,'Thân Lì','+15% máu tối đa'],[10,'Không Lùi','Huyết Nộ kích hoạt từ dưới 70% máu'],[20,'Uống Máu','Mỗi kẻ địch bị hạ hồi 5% máu tối đa']]},
+ shadow:{role:'Cơ động · Đòn chí mạng',col:'#b48cff',s5:{crit:.08},d:'Hướng ám kích: mỗi bước lướt là một lần biến mất, lần xuất hiện sau là đòn chí mạng.',
+  core:'Ảnh Kích: sau mỗi lần lướt né, đòn kế tiếp chắc chắn chí mạng và gây thêm 80% sát thương',ms:[[5,'Lưỡi Sắc','+8% tỉ lệ chí mạng'],[10,'Bước Hư','Hồi lướt né nhanh hơn 30%'],[20,'Nổ Bóng','Ảnh Kích nổ quanh mục tiêu (150% sát thương diện rộng)']]},
+ meteor:{role:'Diện rộng · Giáng từ trời',col:'#ffb35a',s5:{mp:.12},d:'Hướng thiên giáng: mỗi kỹ năng tung ra đều kéo theo một đòn từ trời rơi xuống kẻ địch gần nhất.',
+  core:'Thiên Giáng: mỗi lần dùng kỹ năng gọi một đòn từ trời rơi vào kẻ địch gần nhất (150% sát thương diện rộng)',ms:[[5,'Linh Lực','+12% năng lượng tối đa'],[10,'Giáng Nặng','Thiên Giáng gây 220% sát thương'],[20,'Song Giáng','Mỗi lần dùng kỹ năng gọi hai đòn']]},
+ holy:{role:'Hồi phục · Bền bỉ',col:'#ffe48a',s5:{def:.05},d:'Hướng sinh tồn: sinh lực tự hồi không ngừng, mỗi kỹ năng lại rót thêm máu cho bản thân.',
+  core:'Sinh Tuyền: hồi 1,5% máu tối đa mỗi giây, mỗi lần dùng kỹ năng hồi thêm 8% máu',ms:[[5,'Áo Sáng','+5% giảm sát thương nhận vào'],[10,'Giáp Sáng','Mỗi lần hồi bằng kỹ năng còn tạo khiên 10% máu tối đa'],[20,'Phục Sinh','Gục ngã sẽ đứng dậy với 50% máu (hồi lại sau 120 giây)']]},
+ wave:{role:'Cận chiến · Sóng chém',col:'#dff4ff',s5:{crit:.08},d:'Hướng liên trảm: sức mạnh dồn vào chuỗi đòn thường, cứ vài nhát lại bung ra một vầng chém quét phía trước.',
+  core:'Liên Trảm: cứ đòn thường thứ 3 phóng một vầng chém phía trước (250% sát thương diện rộng)',ms:[[5,'Tâm Tĩnh','+8% tỉ lệ chí mạng'],[10,'Chém Liền','Liên Trảm kích hoạt mỗi đòn thứ 2'],[20,'Nhất Trảm','Liên Trảm gây 400% sát thương']]},
+ leech:{role:'Hút sinh lực · Dai dẳng',col:'#9cff7a',s5:{crit:.06},d:'Hướng hút hồn: mọi đòn đánh rút sinh khí kẻ địch về nuôi thân, đánh càng lâu càng khó chết.',
+  core:'Hút Hồn: mọi sát thương gây ra hút 5% thành máu',ms:[[5,'Nanh Sắc','+6% tỉ lệ chí mạng'],[10,'Đói Hồn','Hút Hồn hút 8%'],[20,'Bất Tử','Gục ngã sẽ đứng dậy với 50% máu (hồi lại sau 120 giây)']]}};
+const CD_ALT={
+ kguard:[['holy','Thánh Bích Hộ Quốc','✚'],['rage','Thiết Bích Nộ Hống','⛊']],
+ kcrus:[['holy','Thánh Kỵ Quang Minh','☀'],['meteor','Thiên Thập Tự Giáng','✝']],
+ ranger:[['star','Xạ Thủ Rừng Thiêng','➶'],['leech','Thợ Săn Huyết Nguyệt','☽']],
+ sniper:[['shadow','Ảnh Xạ Vô Thanh','◎'],['meteor','Lạc Tinh Xạ Thủ','☄']],
+ berserk:[['leech','Huyết Ma Chiến Quỷ','♨'],['wave','Phong Bạo Cuồng Phủ','⚔']],
+ warlord:[['rage','Hãn Vương Nộ Chiến','♛'],['holy','Tổ Linh Hộ Bộ','✺']],
+ shadow:[['leech','Huyết Ảnh Thích Khách','♦'],['star','Phi Đao Vô Tung','✧']],
+ poisoner:[['meteor','Độc Vụ Thiên Giáng','☁'],['shadow','Độc Ảnh Ám Sát','✤']],
+ tempest:[['star','Lôi Tiễn Xuyên Không','↯'],['wave','Phong Lôi Trảm','≋']],
+ arcanist:[['shadow','Huyễn Ảnh Pháp Sư','❖'],['shield','Bí Thuật Kết Giới','⬡']],
+ inquis:[['meteor','Thánh Hỏa Thẩm Phán','♆'],['rage','Phán Quan Nộ Diện','⚡']],
+ warden:[['shield','Thánh Vực Kết Giới','⛨'],['leech','Sinh Mệnh Chi Thụ','❀']],
+ saint:[['shadow','Kiếm Ảnh Vô Tung','⟁'],['star','Kiếm Khí Phá Không','✦']],
+ windsage:[['meteor','Cuồng Phong Thiên Kích','๑'],['shadow','Phong Ảnh Lướt Gió','≈']],
+ necro:[['meteor','Minh Hỏa Tử Tinh','✹'],['shield','Cốt Giáp Vong Linh','☗']],
+ dragoon:[['rage','Long Huyết Cuồng Nộ','♨'],['wave','Long Thương Liệt Không','➹']],
+ titan:[['shield','Sơn Nhạc Bất Động','⛰'],['meteor','Địa Chấn Thiên Thạch','☄']],
+ nightblade:[['leech','Huyết Dạ Ma Ảnh','☾'],['wave','Nguyệt Nhận Song Đao','☽']],
+ hierarch:[['meteor','Thiên Quang Lưu Tinh','✷'],['shield','Thánh Thuẫn Giáo Đình','⛨']]};
+for(const br in CDJ)CDJ[br].br=br;
+for(const br in CD_ALT)CD_ALT[br].forEach(([m,n,ico],i)=>{const T=CD_MT[m];if(!T||!CDJ[br])return;
+ CDJ[br+'#'+(i+2)]={br,m,n,ico,role:T.role,col:T.col,col2:m==='meteor'?T.col:undefined,s5:T.s5,d:T.d,core:T.core,ms:T.ms}});
+// các hướng Bậc V của một nhánh, hướng gốc đứng đầu
+const cdOpts=br=>Object.keys(CDJ).filter(k=>CDJ[k].br===br).sort((a,b)=>(a.split('#')[1]||1)-(b.split('#')[1]||1));
 // mỗi nhánh của cây chuyển chức (chức Bậc II theo Thăng Hoa, hoặc nghề huyền thoại Bậc III) có Chân Danh riêng
 const cdB=()=>{if(!S)return null;if(S.job&&JOBS[S.job]&&JOBS[S.job].t3&&CDJ[S.job])return S.job;if(CLASSES[S.cls]&&CLASSES[S.cls].hidden&&CDJ[S.cls])return S.cls;const j=jT2();return j&&CDJ[j]?j:null};
 // bản cũ lưu Chân Danh theo nghề gốc: chuyển sang nhánh đang theo
@@ -183,24 +228,27 @@ bossKilled=function(f){const had=cdN();const r=_bkCD(f);
  return r};
 
 // ---- giao diện trong bảng Chuyển Chức ----
-function cdCard(b=cdB()){const J=CDJ[b];if(!J)return'';const mine=cdB()===b,cur=S.cd5===b,ok=mine&&!S.cd5&&cdOk(),n=cdN(),ask=G.jobAsk==='cd5';
- const st=cur?'cur':ok?'ok':!mine&&(S.cd5||jTier()>=2&&cdB())?'other':'lock';
- const btn=ok?`<button class="sbtn jbtn" data-cd5="1">${ask?'Bấm lần nữa để khắc Chân Danh':'Khắc Chân Danh'}</button>`:cur?'<span class="jtag on">Đang theo</span>':st==='other'?'<span class="jtag off">Thuộc nhánh khác</span>':'';
- const rq=!S.cd5&&mine?`<ul class="jrq">${cdReq().map(r=>`<li class="${r[1]?'y':''}">${r[1]?'✓':'✗'} ${esc(r[0])}</li>`).join('')}</ul>`:'';
+function cdCard(key=cdB()){const J=CDJ[key];if(!J)return'';const br=J.br,mine=cdB()===br,cur=S.cd5===key,taken=S.cd5&&!cur,ok=mine&&!S.cd5&&cdOk(),n=cdN(),ask=G.jobAsk==='cd5:'+key;
+ const st=cur?'cur':ok?'ok':taken||!mine&&jTier()>=2&&cdB()?'other':'lock';
+ const btn=ok?`<button class="sbtn jbtn" data-cd5="${key}">${ask?'Bấm lần nữa để khắc Chân Danh':'Khắc Chân Danh này'}</button>`:cur?'<span class="jtag on">Đang theo</span>':taken&&mine?'<span class="jtag off">Đã chọn hướng khác</span>':st==='other'?'<span class="jtag off">Thuộc nhánh khác</span>':'';
  const ms=J.ms.map(m=>{const on=cur&&n>=m[0];return`<li class="${on?'y':''}">${on?'✓':'◇'} <b>Ấn ${m[0]} · ${esc(m[1])}</b>: ${esc(m[2])}</li>`}).join('');
  return`<div class="jc t3 ${st} tmc cdc" style="--jc:${J.col}"><div class="jpic tmi cdi"><span>${J.ico}</span><span class="jst">✦✦✦✦✦</span></div>
  <div class="jtx"><small class="jtr">Bậc V · Chân Danh</small><b>${esc(J.n)}</b><small class="jrole">${esc(J.role)}</small><p>${esc(J.d)}</p><p class="jp">✦ ${esc(J.core)}</p>
- <ul class="tmms">${ms}</ul>${rq}${btn}</div></div>`}
+ <ul class="tmms">${ms}</ul>${btn}</div></div>`}
+// tất cả hướng Bậc V của một nhánh, kèm điều kiện mở chung
+function cdOptsBlock(br){const L=cdOpts(br),mine=cdB()===br;
+ const rq=!S.cd5&&mine?`<ul class="jrq">${cdReq().map(r=>`<li class="${r[1]?'y':''}">${r[1]?'✓':'✗'} ${esc(r[0])}</li>`).join('')}</ul>`:'';
+ return`<div class="jtdh"><b>Bậc V · Chân Danh</b><small>${L.length} hướng phát triển · chỉ chọn một, không hoàn tác</small></div>${rq}<div class="jttm">${L.map(k=>cdCard(k)).join('')}</div>`}
 function cdBlock(){const n=cdN();
- return`<div class="jarr">▼ Vô Cực Giới · khắc Chân Danh</div><div class="jrow"><div class="jlab l3">Bậc V</div><div class="jcs">${cdCard()}</div></div>
+ return`<div class="jarr">▼ Vô Cực Giới · khắc Chân Danh</div><div class="jrow"><div class="jlab l3">Bậc V</div><div class="jcs">${cdB()?cdOptsBlock(cdB()):''}</div></div>
  <p class="jnote tmnote">Danh Ấn: <b>${n}/${CD_MAX}</b>. Mỗi trùm Vô Cực Giới bị hạ khắc thêm 1 Ấn: +3% sát thương và máu tối đa, và mở dần các mốc Ấn 5, 10, 20.${S.cd5?'':' Ấn đã nhận vẫn được tính khi bạn khắc Chân Danh sau này.'} Mỗi nghề gốc, nghề ẩn và chức huyền thoại Bậc III có một Chân Danh riêng, giữ nguyên bộ kỹ năng đang dùng.</p>`}
 if(typeof EXTRA_P!=='undefined'&&EXTRA_P.job){const _tp=EXTRA_P.job;EXTRA_P.job=function(){const h=_tp();
  return h.replace('Thượng Giới · Bậc IV</span>','Thượng Giới · Bậc IV</span><i>›</i><span class="'+(S.cd5?'on':'')+'">Vô Cực · Bậc V</span>').replace(/<\/div>\s*$/,cdBlock()+'</div>')}}
-function cdDo(){const b=cdB();if(!S||!P||P.dead||S.cd5||!CDJ[b]||!cdOk())return;S.cd5=b;const J=CDJ[b];refresh();P.hp=D.hp;P.mp=D.mp;ui.cache={};G.jobAsk=null;closeSys();save();
+function cdDo(key){const J=CDJ[key];if(!S||!P||P.dead||S.cd5||!J||J.br!==cdB()||!cdOk())return;S.cd5=key;refresh();P.hp=D.hp;P.mp=D.mp;ui.cache={};G.jobAsk=null;closeSys();save();
  G.shake=18;fx('pillar',P.x,P.y,{col:J.col,d:1.8,r:60});ring(P.x,P.y,180,J.col);ring(P.x,P.y,120,'#fff');sparkRise(P.x,P.y,J.col,40);sfx('ult');
  later(.5,()=>ui.sys('<span class="enc">▓▓ Bậc V · Chân Danh ▓▓</span><br><b>'+J.n+'</b>','Danh Ấn hiện có: '+cdN()+'/'+CD_MAX+'. '+J.core+'.','secret'));
  later(4.2,()=>ui.sys('<b>Người Chép Sử</b>','"Tên ngươi đã nằm trong Sách Vô Cực. Từ giờ, Kẻ Xoá Tên phải đối mặt với một người không thể bị quên."','secret'))}
-$('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-cd5]');if(!b)return;e.stopPropagation();if(G.jobAsk==='cd5')cdDo();else{G.jobAsk='cd5';sfx('ui');renderSys()}});
+$('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-cd5]');if(!b)return;e.stopPropagation();const k=b.dataset.cd5;if(G.jobAsk==='cd5:'+k)cdDo(k);else{G.jobAsk='cd5:'+k;sfx('ui');renderSys()}});
 {const st=document.createElement('style');st.textContent=`.cdc{box-shadow:0 0 0 1px var(--jc),0 0 22px color-mix(in srgb,var(--jc) 35%,transparent)}
 .cdi{background:radial-gradient(circle,color-mix(in srgb,var(--jc) 55%,transparent),#0000 72%),conic-gradient(from 0deg,#0000,color-mix(in srgb,var(--jc) 25%,transparent),#0000 40%)}
 .cdi>span:first-child{animation:cdspin 9s linear infinite}@keyframes cdspin{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}`;document.head.appendChild(st)}

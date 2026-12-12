@@ -22,13 +22,13 @@ function jtNodes(){const cols=jtCols(),t2c=jT2(),N=[];const base=jBase(),cur=S.f
   const pr=c.t==='t2'?'up:'+c.k:'t3:'+c.k;
   N.push({id:'m:'+c.k,row:3,col:i,pic:on?cur:c.k,n:'Tinh Thông',st:on&&S.jobM?'done':off?'off':on&&jCan('m')?'ok':'lock',par:[pr],off});
   N.push({id:'tm:'+c.k,row:4,col:i,ico:on&&S.tm?TMD[S.tm].ico:'☯',col:on&&S.tm?TMD[S.tm].col:'#9fb0c4',n:on&&S.tm?TMD[S.tm].n:'Thiên Mệnh',st:on&&S.tm?'done':off?'off':on&&tmOk()?'ok':'lock',par:['m:'+c.k],off});
-  const J=CDJ[c.k];N.push({id:'cd:'+c.k,row:5,col:i,ico:J?J.ico:'?',col:J?J.col:'#9fb0c4',n:J?J.n:'Chân Danh',st:S.cd5===c.k?'done':off?'off':on&&!S.cd5&&cdOk()?'ok':'lock',par:['tm:'+c.k],off})});
+  const ch=S.cd5&&CDJ[S.cd5]&&CDJ[S.cd5].br===c.k?CDJ[S.cd5]:null,no=cdOpts(c.k).length;N.push({id:'cd:'+c.k,row:5,col:i,ico:ch?ch.ico:'✧',col:ch?ch.col:'#c8b6ff',n:ch?ch.n:'Chân Danh · '+no+' hướng',nOpt:ch?0:no,st:ch?'done':off?'off':on&&!S.cd5&&cdOk()?'ok':'lock',par:['tm:'+c.k],off})});
  return{cols,N}}
 // ô nên chọn sẵn: bước kế tiếp làm được trên nhánh đang theo, không thì ô cao nhất đã đạt
 function jtAuto(N){return(N.find(n=>n.st==='ok')||[...N].reverse().find(n=>n.st==='done')||N[0]).id}
 function jtNode(n){const sel=G.jtSel===n.id;const pic=n.pic?`<canvas width="200" height="200" data-jp="${n.pic}" data-lk="0"></canvas>`:`<span class="jti" style="color:${n.col}">${n.ico}</span>`;
  return`<button class="jtn ${n.st}${sel?' sel':''}${n.leg?' leg':''}" data-jt="${n.id}" data-par="${n.par.join(',')}" style="grid-row:${n.row+2};grid-column:${n.col+2}${n.span?' / span '+n.span:''};--jc:${n.pic?jCol(n.pic):n.col}">
- <span class="jtp">${pic}${n.st==='done'?'<i class="jtok">✓</i>':n.st==='ok'?'<i class="jtgo">!</i>':''}</span><b>${esc(n.n)}</b></button>`}
+ <span class="jtp">${pic}${n.st==='done'?'<i class="jtok">✓</i>':n.st==='ok'?'<i class="jtgo">!</i>':''}${n.nOpt?`<i class="jtfk">×${n.nOpt}</i>`:''}</span><b>${esc(n.n)}</b></button>`}
 // chi tiết ô đang chọn: dùng lại thẻ chức của từng bậc
 function jtDetail(id){const [kind,k]=id.split(':'),t=jTier(),t2c=jT2(),base=jBase();
  if(kind==='root')return jCard2(base,'base');
@@ -42,7 +42,7 @@ function jtDetail(id){const [kind,k]=id.split(':'),t=jTier(),t2c=jT2(),base=jBas
    d:'Đỉnh cao của con đường đã chọn. Các kỹ năng của chức hồi chiêu nhanh hơn 30%, tốn ít hơn 30% năng lượng, mạnh hơn 30%, và nội tại của chức tăng thêm.',sd:'',sk:on&&t>=2?jSkSet():[],req:jReq('m')})}
  if(kind==='tm'){const n=tmN();return`<div class="jtdh"><b>Bậc IV · Thiên Mệnh</b><small>Chọn một Đạo · Thiên Ấn ${n}/${TM_MAX}</small></div><div class="jttm">${Object.keys(TMD).map(tmCard).join('')}</div>
   <p class="jnote">Mỗi trùm Thượng Giới, Hỗn Nguyên Giới và Vô Cực Giới bị hạ cho 1 Thiên Ấn. Ở ba giới này, mỗi Ấn tăng thêm ×${String(TM_STEP).replace('.',',')} máu và sát thương.</p>`}
- if(kind==='cd')return cdCard(k)+`<p class="jnote">Danh Ấn: <b>${cdN()}/${CD_MAX}</b>. Mỗi trùm Vô Cực Giới bị hạ khắc thêm 1 Ấn: +3% sát thương và máu tối đa, mở dần các mốc Ấn 5, 10, 20. Chân Danh của mỗi nhánh là riêng, chỉ khắc được Chân Danh của nhánh bạn đang theo.</p>`;
+ if(kind==='cd')return cdOptsBlock(k)+`<p class="jnote">Danh Ấn: <b>${cdN()}/${CD_MAX}</b>. Mỗi trùm Vô Cực Giới bị hạ khắc thêm 1 Ấn: +3% sát thương và máu tối đa, mở dần các mốc Ấn 5, 10, 20. Mỗi nhánh có nhiều hướng Chân Danh riêng; chỉ khắc được một hướng thuộc nhánh bạn đang theo.</p>`;
  return''}
 function jobTreePanel3(){const {cols,N}=jtNodes();const sig=[S.job,S.job2,S.cls,S.jobUp,S.jobM,S.tm,S.cd5].join('|');
  if(G.jtSig!==sig){G.jtSig=sig;G.jtSel=null}if(!G.jtSel||!N.some(n=>n.id===G.jtSel))G.jtSel=jtAuto(N);
@@ -85,6 +85,7 @@ $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-jt]');if
 .jtn.off{opacity:.32}.jtn.off .jtp{filter:grayscale(1)}
 .jtn.sel .jtp{transform:scale(1.14);outline:2px solid #fff;outline-offset:3px}.jtn:hover .jtp{transform:scale(1.08)}
 .jtn.leg .jtp{border-radius:14px}.jtn.leg .jtp canvas{border-radius:14px}
+.jtfk{position:absolute;left:-6px;top:-4px;font:800 10px/1 'Baloo 2';font-style:normal;background:#c8b6ff;color:#1a1030;border-radius:8px;padding:2px 4px}
 .jtok,.jtgo{position:absolute;right:-4px;bottom:-2px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 'Baloo 2';font-style:normal}.jtok{background:#ffd166;color:#2a1600}.jtgo{background:#5fe3ff;color:#02121f}
 .jtd{position:sticky;top:0;max-height:100%;display:flex;flex-direction:column;gap:8px}.jtd .jc{margin:0;width:auto}
 .jtdh{display:flex;flex-direction:column}.jtdh b{font:800 15px 'Baloo 2';color:#ffe08a}.jtdh small{color:#9fb0c4}
