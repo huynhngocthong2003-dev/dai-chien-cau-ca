@@ -118,7 +118,7 @@ for(const k of ['kim+quang','quang+tho','loi+quang','kim+tho'])mbPairMake(k);
 // cặp Kim + Lôi đã có ở Pháp sư: Hiệp Sĩ mang tên riêng
 {const Q=MB_PAIR['kim+loi'],n0=Q.n;Object.defineProperty(Q,'n',{get:()=>jBase()==='knight'?'Lôi Kim Kỵ Sĩ':n0,configurable:true})}
 // cặp chỉ dành cho một nghề thì nghề khác không ghép được
-{const _nx=mbNext;mbNext=function(L){return _nx(L).filter(y=>L.some(x=>{const Q=MB_PAIR[mbPK(x,y)];return Q&&(!Q.cls||Q.cls===jBase())}))}}
+{const _nx=mbNext;mbNext=function(L){return _nx(L).filter(y=>L.some(x=>{const Q=MB_PAIR[mbPK(x,y)];return Q&&(!Q.cls||[].concat(Q.cls).includes(jBase()))}))}}
 for(const [k,n] of [['kim+quang+tho','Thánh Thiết Thành Vương'],['kim+loi+quang','Thiên Lôi Thánh Kiếm Vương'],['kim+loi+tho','Lôi Sơn Thiết Kỵ Vương'],['loi+quang+tho','Thiên Địa Thánh Kỵ Tôn']]){
  const n0=MB_TRI[k];Object.defineProperty(MB_TRI,k,{get:()=>jBase()==='knight'?n:n0,enumerable:true,configurable:true})}
 
