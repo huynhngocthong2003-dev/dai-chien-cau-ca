@@ -14,9 +14,12 @@ const fitVis=el=>el.offsetParent!==null&&el.clientHeight>40;
 const isHead=el=>/^H[1-6]$/.test(el.tagName)||el.classList.contains('cxt');
 function fitReset(b){b.classList.remove('fzc');for(const el of b.querySelectorAll('.fzb')){el.classList.remove('fzb');el.style.removeProperty('zoom')}b.classList.remove('fz','fzp');b.style.removeProperty('--fz');for(const el of b.querySelectorAll('.fzh'))el.classList.remove('fzh');const pg=b.querySelector(':scope>.fzpg');if(pg)pg.remove()}
 // tab dạng bảng điều khiển (Trạng thái, Cấp Độ, Cửa Hàng): luôn gọn trong MỘT khung, không chia trang
-const FIT_ONE=['status','lv','shop'];
+const FIT_ONE=['status','lv','shop','cg'];
+// tab dài theo chiều dọc (cây Chuyển Chức): cho kéo xuống thay vì chia trang
+const FIT_SCROLL=['job'];
+const fitScroll=b=>b.id==='sysc'&&typeof sysTab!=='undefined'&&FIT_SCROLL.includes(sysTab);
 const fitOne=b=>b.id==='sysc'&&typeof sysTab!=='undefined'&&FIT_ONE.includes(sysTab);
-function fitBox(b){fitReset(b);b.classList.remove('fzc');const H=b.clientHeight;if(!H||b.scrollHeight<=H+2)return;
+function fitBox(b){fitReset(b);b.classList.remove('fzc','fzs');if(fitScroll(b)){b.classList.add('fzs');return}const H=b.clientHeight;if(!H||b.scrollHeight<=H+2)return;
  if(fitOne(b)){b.classList.add('fzc');if(b.scrollHeight<=H+2)return;b.classList.add('fz');let z=1;for(let i=0;i<6;i++){z=Math.max(.45,z*(H-4)/b.scrollHeight);b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2||z<=.451)break}return}
  // 1) thu nhỏ
  b.classList.add('fz');let z=Math.max(FIT_MIN,H/b.scrollHeight);for(let i=0;i<3;i++){b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2)return;z=Math.max(FIT_MIN,z*H/b.scrollHeight);if(z<=FIT_MIN+.001){b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2)return;break}}
@@ -74,6 +77,7 @@ ${FIT_SEL.join(',')}{overflow:hidden!important;scrollbar-width:none}
 .fz>:not(.fzpg){zoom:var(--fz,1)}
 .fzo>*{zoom:var(--pz,1)}
 .fzh{display:none!important}
+#sysc.fzs{overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .fzc .dmgb,.fzc .srow .nm small,.fzc .der>p,.fzc .respec>span{display:none!important}
 .fzc .st{gap:calc(1*var(--u))}.fzc .srow{padding:1px 0}.fzc .alloc h4,.fzc .der h4{margin:0 0 2px}
 .fzc .me canvas{width:min(calc(12*var(--u)),22vh)!important;height:auto!important}.fzc .me .kv{margin-top:2px}
