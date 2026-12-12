@@ -4,14 +4,15 @@
 // rương bật nắp và hiện hình món đồ nhận được. Rương chưa mở được giữ lại (kể cả khi rời vùng hay tải lại game).
 const bcList=()=>{if(!S.bch)S.bch=[];return S.bch};
 function bcSync(){const L=bcList().filter(b=>b.r===REG.id).map(b=>({id:b.k,x:b.x,y:b.y,boss:1,hi:b.hi,r:+b.id[1]}));CHESTS=CHESTS.filter(c=>!c.boss).concat(L)}
-function bcSpawn(x,y,id,hi,src){const b={k:'bc'+Date.now()+Math.floor(Math.random()*1e4),r:REG.id,x:Math.round(clamp(x,200,(GATE_X||9000)-160)),y:Math.round(clamp(y,250,760)),id,hi:hi?1:0,src};
+function bcSpawn(x,y,id,hi,src,bt){const b={k:'bc'+Date.now()+Math.floor(Math.random()*1e4),r:REG.id,x:Math.round(clamp(x,200,(GATE_X||9000)-160)),y:Math.round(clamp(y,250,760)),id,hi:hi?1:0,src};
+ b.ts=Date.now();b.bt=bt||REG.boss;try{tlSpawn(b)}catch(e){}
  bcList().push(b);bcSync();save();fx('pillar',b.x,b.y,{col:hi?'rgba(255,220,120,1)':'rgba(180,220,255,1)',d:1.2,r:50});burst(b.x,b.y-20,30);sfx('ting');G.shake=Math.max(G.shake,6);
  callout(hi?'★ Rương báu rực sáng xuất hiện!':'Rương báu xuất hiện!',hi?'#ffd166':'#bfe8ff',b.x,b.y-140,1)}
 const _setRegionBC=setRegion;setRegion=function(i){const r=_setRegionBC(i);try{if(S)bcSync()}catch(e){}return r};
 const _chestReadyBC=chestReady;chestReady=function(ch){return ch.boss?true:_chestReadyBC(ch)};
 const _openChestBC=openChest;openChest=function(ch){if(!ch.boss)return _openChestBC(ch);
- const L=bcList(),i=L.findIndex(b=>b.k===ch.id);CHESTS=CHESTS.filter(c=>c!==ch);if(i<0)return;const b=L.splice(i,1)[0];save();
- sfx('coin');burst(ch.x,ch.y-20,40);G.shake=Math.max(G.shake,8);bcShow(b)};
+ const L=bcList(),i=L.findIndex(b=>b.k===ch.id);if(i<0){CHESTS=CHESTS.filter(c=>c!==ch);return}const b=L[i];if(!b.team){CHESTS=CHESTS.filter(c=>c!==ch);L.splice(i,1);save()}
+ sfx('coin');burst(ch.x,ch.y-20,40);G.shake=Math.max(G.shake,8);if(b.team)return tlShow(b,L,i);bcShow(b)};
 // lấp lánh quanh rương trùm
 const _updBC=update;update=function(dt){_updBC(dt);if(mode!=='play')return;if(S&&S.bch&&S.bch.length){let n=0;for(const b of S.bch)if(b.r===REG.id)n++;let m=0;for(const c of CHESTS)if(c.boss)m++;if(n!==m)bcSync()}for(const ch of CHESTS)if(ch.boss&&Math.abs(ch.x-P.x)<1100&&Math.random()<(ch.hi?.5:.25))
  part({x:ch.x+rand(-26,26),y:ch.y,z:-rand(0,40),vz:-rand(40,90),d:1,s:rand(2,3.5),col:ch.hi?'#ffd166':'#bfe8ff',add:1})};
@@ -98,3 +99,54 @@ function bcDraw(c,x,y,t,ch){const col=(RAR[ch.r]||RAR[3]).c,hi=ch.hi,bob=Math.si
  // nhãn
  if(hi){c.font='bold 14px sans-serif';c.textAlign='center';c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=4;const ty=-H*3.4+Math.sin(t*2)*3;c.strokeText('★ ĐỒ XỊN ★',0,ty);c.fillText('★ ĐỒ XỊN ★',0,ty)}
  c.restore()}
+
+// ================= CHIA ĐỒ TỔ ĐỘI =================
+// Hạ trùm cùng đồng đội: mỗi người góp món trong rương của mình vào một bảng chung.
+// Mở rương sẽ thấy đồ của cả tổ; mỗi người chọn đúng 1 món, nên ai cũng nhận 1 món (chia đều).
+// Món đã có người chọn bị khoá. Hai người bấm cùng lúc thì ai bấm trước được. Còn đúng 1 món thì tự về người chưa chọn.
+MP.ltBuf=MP.ltBuf||[];
+const tlMine=b=>b.pool.find(q=>q.by===MP.pid);
+function tlMatch(b,q){return b.team&&b.r===q.r&&b.bt===q.t&&Math.abs(b.ts-q.ts)<120000}
+function tlSpawn(b){if(typeof MP==='undefined'||!MP.party||!MP.pch||G.inst)return;const here=mpMatesHere();if(!here.length)return;
+ b.team=1;b.need=here.length+1;b.pool=[{pid:MP.pid,n:S.name,id:b.id,hi:b.hi}];
+ mpBvSend('lt',{r:b.r,t:b.bt,ts:b.ts,it:b.id,hi:b.hi,n:S.name});
+ // gộp những món đồng đội gửi tới trước khi rương của mình kịp rơi
+ MP.ltBuf=MP.ltBuf.filter(q=>Date.now()-q.at<120000);for(const q of MP.ltBuf)if(tlMatch(b,q))tlAdd(b,q);save()}
+function tlAdd(b,q){if(b.pool.some(x=>x.pid===q.id))return;b.pool.push({pid:q.id,n:String(q.n||'Đồng đội').slice(0,16),id:String(q.it||'').slice(0,4),hi:q.hi?1:0});
+ if(b.pool.length>b.need)b.need=b.pool.length}
+function tlGot(q){if(!q||typeof q.it!=='string'||!CATM[q.it]||!MP.party||!MP.party.mem[q.id])return;q.at=Date.now();
+ const b=bcList().find(b=>tlMatch(b,q));if(b){tlAdd(b,q);save();tlRefresh(b)}else MP.ltBuf.push(q)}
+function tlPick(q){if(!q||!MP.party||!MP.party.mem[q.id])return;const b=bcList().find(b=>tlMatch(b,q));if(!b)return;const it=b.pool.find(x=>x.pid===q.owner);if(!it)return;
+ // đã có người chọn sớm hơn thì giữ nguyên
+ if(it.by&&it.byAt<=q.at)return;if(b.pool.some(x=>x!==it&&x.by===q.id))return;
+ const lost=it.by===MP.pid;it.by=q.id;it.byN=String(q.n||'').slice(0,16);it.byAt=q.at;if(lost){it.pend=0;callout(it.byN+' đã chọn món đó trước','#ff9a9a')}save();tlRefresh(b)}
+// bảng chọn đồ
+let TL=null;
+function tlShow(b,L,i){TL={b};let el=$('#bcov');if(!el){el=document.createElement('div');el.id='bcov';document.body.appendChild(el)}el.className='tl';el.hidden=false;
+ el.dataset.k=b.k;sfx('ult');tlRefresh(b);clearTimeout(TL.w);TL.w=setTimeout(()=>tlRefresh(b),8000)}
+function tlRefresh(b){const el=$('#bcov');if(!el||el.hidden||el.dataset.k!==b.k)return;const mine=tlMine(b),wait=b.pool.length<b.need&&Date.now()-b.ts<8000+ (TL&&TL.b===b?0:0);
+ const free=b.pool.filter(x=>!x.by);
+ // còn đúng 1 món và mình chưa có món nào: tự nhận
+ if(!mine&&!wait&&free.length===1&&b.pool.length>=b.need)return tlTake(b,free[0]);
+ const cards=b.pool.map(x=>{const it=itemInfo(S.cls,x.id),R=RAR[it.r],me=x.by===MP.pid;
+  return`<div class="tlc ${x.by?'tk':''} ${me?'me':''}" style="--rc:${R.c}"><img src="${itemIcon(x.id)}" alt=""><b class="r">${it.r>=4?'★ ':''}${esc(R.n)}</b><b class="n">${esc(it.n)}</b><span class="s">${esc(statText(it.st))}</span><span class="o">Từ rương của ${esc(x.pid===MP.pid?'bạn':x.n)}</span>
+  ${x.by?`<span class="by">${me?'✔ Phần của bạn':'Đã thuộc về '+esc(x.byN||'đồng đội')}</span>`:mine?'':`<button class="sbtn" data-tl="${esc(x.pid)}">Chọn món này</button>`}</div>`}).join('');
+ el.innerHTML=`<div class="tlbox"><h3>Chia đồ tổ đội</h3><p>${wait?'Đang chờ đồng đội góp đồ vào rương… ('+b.pool.length+'/'+b.need+')':mine?'Bạn đã chọn xong. Chờ đồng đội chọn phần của họ.':'Mỗi người chọn đúng 1 món. Ai cũng nhận được 1 món.'}</p><div class="tlg">${cards}</div><button class="sbtn alt" data-tl="x">${mine?'Đóng':'Để sau'}</button></div>`;
+ if(mine&&b.pool.every(x=>x.by))tlDone(b)}
+function tlTake(b,x){if(tlMine(b)||x.by)return;x.by=MP.pid;x.byN=S.name;x.byAt=Date.now();x.pend=1;save();
+ mpBvSend('lp',{r:b.r,t:b.bt,ts:b.ts,owner:x.pid,at:x.byAt,n:S.name});tlRefresh(b);
+ // chờ 1,5 giây xem có ai chọn sớm hơn không, rồi mới nhận đồ
+ setTimeout(()=>{if(x.by!==MP.pid||x.got)return;x.got=1;x.pend=0;save();grantItem(x.id,'Chia đồ tổ đội · từ rương của '+(x.pid===MP.pid?'bạn':x.n));tlRefresh(b);tlDone(b)},1500)}
+function tlDone(b){const m=tlMine(b);if(!m||!m.got)return;const L=bcList(),i=L.indexOf(b);if(i>=0)L.splice(i,1);CHESTS=CHESTS.filter(c=>c.id!==b.k);save()}
+document.addEventListener('click',e=>{const t=e.target.closest('#bcov [data-tl]');if(!t)return;sfx('ui');const el=$('#bcov'),b=bcList().find(b=>b.k===el.dataset.k);
+ if(t.dataset.tl==='x'){el.hidden=true;return}if(!b)return;const x=b.pool.find(q=>q.pid===t.dataset.tl);if(x)tlTake(b,x)});
+{const st=document.createElement('style');st.textContent=`
+#bcov.tl .tlbox{width:min(860px,94vw);padding:20px;border-radius:18px;background:linear-gradient(#1c2240,#10142a);border:2px solid #ffd166;color:#eef;text-align:center}
+#bcov.tl h3{margin:0 0 4px;color:#ffd166;font-size:22px}#bcov.tl p{margin:0 0 14px;color:#c8d0f0;font-size:14px}
+#bcov.tl .tlg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+#bcov.tl .tlc{width:180px;padding:12px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 0 18px color-mix(in srgb,var(--rc) 35%,transparent);animation:bcIn .4s forwards;opacity:0}
+#bcov.tl .tlc img{width:84px;height:84px;filter:drop-shadow(0 0 10px var(--rc))}
+#bcov.tl .tlc .r{color:var(--rc);font-size:13px}#bcov.tl .tlc .n{font-size:15px}#bcov.tl .tlc .s,#bcov.tl .tlc .o{font-size:12px;color:#b8c0e0}
+#bcov.tl .tlc .by{margin-top:6px;font-weight:800;color:#9adcff}#bcov.tl .tlc.me .by{color:#7dff9a}
+#bcov.tl .tlc.tk:not(.me){opacity:.45!important;filter:grayscale(.6)}
+#bcov.tl .tlc .sbtn{margin-top:6px}`;document.head.appendChild(st)}

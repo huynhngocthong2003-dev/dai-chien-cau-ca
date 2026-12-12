@@ -94,6 +94,8 @@ function mpPartyJoin(id,lead){mpPartyLeave(1);const P0={id,lead,mem:{},jt:Date.n
   ch.on('broadcast',{event:'bye'},({payload})=>{if(payload&&MP.party&&MP.party.mem[payload.id]){const n=MP.party.mem[payload.id].n;delete MP.party.mem[payload.id];ui.sys('<b>Tổ đội</b>',esc(n)+' đã rời tổ.');mpPanelR();mpHud()}});
   ch.on('broadcast',{event:'bd'},({payload})=>mpBossDmg(payload));
   ch.on('broadcast',{event:'bk'},({payload})=>mpTeamWin(payload));
+  ch.on('broadcast',{event:'lt'},({payload})=>{if(typeof tlGot==='function')tlGot(payload)});
+  ch.on('broadcast',{event:'lp'},({payload})=>{if(typeof tlPick==='function')tlPick(payload)});
   ch.on('broadcast',{event:'bf'},({payload})=>mpBuffGot(payload));
   ch.on('broadcast',{event:'bv'},({payload})=>mpBvGot(payload));
   ch.on('broadcast',{event:'bva'},({payload})=>payload&&mpBvAns(payload));
