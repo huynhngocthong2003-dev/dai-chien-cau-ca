@@ -16,7 +16,7 @@ const cgS=()=>{const d={skin:0,hair:0,eye:0,body:1,aura:1};if(!S)return d;S.cg=O
  if(!(q.skin in CG_SKIN))q.skin=0;if(!(q.hair in CG_HAIR))q.hair=0;if(!(q.eye in CG_EYE))q.eye=0;if(!CG_BODY[q.body])q.body=1;return q};
 
 // ---- lớp 3: nguyên tố ----
-const CG_ELC={hoa:'#ff7a2a',thuy:'#8fe0ff',moc:'#6ad060',tho:'#d0a060',kim:'#fff6c0',loi:'#6fd0ff',mk:'#c8a0ff',quang:'#fff0b0',sinh:'#9dff9a',am:'#9a60f0',thanhhoa:'#ffb040'};
+const CG_ELC={hoa:'#ff7a2a',thuy:'#8fe0ff',moc:'#6ad060',tho:'#d0a060',kim:'#fff6c0',loi:'#6fd0ff',mk:'#c8a0ff',quang:'#fff0b0',sinh:'#9dff9a',am:'#9a60f0',thanhhoa:'#ffb040',phong:'#7af0c8',bang:'#bff0ff'};
 function cgEls(){try{const J=typeof curJob==='function'?curJob():null;if(J&&J.core&&!S.fromCls&&typeof mbElsOf==='function')return mbElsOf(J).filter(e=>CG_ELC[e])}catch(e){}return[]}
 const cgH=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 // vẽ hào quang theo thời gian, không sinh hạt: dùng chung cho thế giới và khung xem trước
@@ -39,6 +39,12 @@ function cgAura(c,x,y,els,t,s,side){if(!els.length)return;const W=[1,.6,.45];c.s
   case 'loi':if(side>0){const fr=Math.floor(t*14);for(let j=0;j<2;j++){if(cgH(fr*3+j+ei)<.45)continue;const a0=(j?.1:3.0)+cgH(fr+j*5)*1.2;c.globalAlpha=.9;c.strokeStyle=col;c.lineWidth=1.8*s;c.beginPath();
     for(let q=0;q<6;q++){const a=a0+q*.35,r=(34+cgH(fr*11+q+j)*12)*s;c.lineTo(x+Math.cos(a)*r,y-40*s+Math.sin(a)*r*1.2)}c.stroke();c.strokeStyle='#ffffff';c.lineWidth=.8*s;c.stroke()}}
    rise(Math.round(5*k),1.1,90,(px,py,ph)=>{c.globalAlpha=(1-ph);glow(c,px,py,3*s,col,1)});break;
+  case 'phong':for(let i=0;i<Math.min(3,Math.round(2*k)+1);i++){const yy=y-(12+i*24)*s,a0=t*(3+i*.6)+i*2.1,rx=(32-i*4)*s,ry=7*s;c.globalAlpha=.55;c.strokeStyle=i%2?'#d8fff0':col;c.lineWidth=1.8*s;c.beginPath();
+    if(side>0)c.ellipse(x,yy,rx,ry,0,a0%6.283,a0%6.283+1.6);else c.ellipse(x,yy,rx,ry,0,a0%6.283+3.1,a0%6.283+4.4);c.stroke()}
+   rise(Math.round(4*k),.6,95,(px,py,ph,sd)=>{c.globalAlpha=Math.sin(ph*3.14)*.8;c.save();c.translate(px,py);c.rotate(t*4+sd*6);c.fillStyle=col;c.beginPath();c.ellipse(0,0,3.6*s,1.4*s,0,0,7);c.fill();c.restore()});break;
+  case 'bang':for(let i=0;i<Math.round(8*k);i++){const ph=(t*.25+i/8+ei*.1)%1,sd=cgH(i*13+ei*7),z=i%2?1:-1;if(z!==side)continue;const px=x+(sd-.5)*70*s+Math.sin(t+i)*4*s,py=y-(1-ph)*110*s;
+    c.globalAlpha=Math.sin(ph*3.14)*.9;c.strokeStyle=col;c.lineWidth=1.1*s;c.beginPath();for(let j=0;j<3;j++){const a=j/3*3.14+t;c.moveTo(px-Math.cos(a)*3*s,py-Math.sin(a)*3*s);c.lineTo(px+Math.cos(a)*3*s,py+Math.sin(a)*3*s)}c.stroke()}
+   orbit(Math.round(3*k)+1,.9,30,9,-30,(px,py,a)=>{c.globalAlpha=.8;c.save();c.translate(px,py);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,-6*s);c.lineTo(2*s,0);c.lineTo(0,6*s);c.lineTo(-2*s,0);c.closePath();c.fill();c.restore();glow(c,px,py,6*s,'#ffffff',.3)});break;
   case 'quang':if(side>0){const hy=y-100*s+Math.sin(t*2)*2*s;c.globalAlpha=.7*k;c.strokeStyle=col;c.lineWidth=2*s;c.beginPath();c.ellipse(x+2*s,hy,13*s,4*s,0,0,7);c.stroke();glow(c,x+2*s,hy,16*s,col,.35)}
    rise(Math.round(7*k),.45,105,(px,py,ph)=>{c.globalAlpha=Math.sin(ph*3.14);glow(c,px,py,3.5*s,col,1)});break;
   case 'am':c.globalCompositeOperation='source-over';rise(Math.round(7*k),.3,85,(px,py,ph,sd)=>{c.globalAlpha=Math.sin(ph*3.14)*.45;c.fillStyle=ei?'#3a1a5a':'#24123a';c.beginPath();c.ellipse(px,py,(5+sd*4)*s*(1+ph),(3+sd*2)*s,0,0,7);c.fill()});

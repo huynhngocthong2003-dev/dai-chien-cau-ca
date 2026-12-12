@@ -125,9 +125,18 @@ qOn('loitran',()=>{qF('qseal',P.x,P.y,{r:240,col:'#6fd0ff',d:4.2});for(let i=0;i
 qOn('loiky',()=>later(1.25,()=>{if(!P)return;qF('qwave',P.x,P.y,{r:240,col:'#a8f0ff',d:.7});for(const f of jNear(6,260))qF('qbolt',f.x,f.y,{r:60,col:'#dff6ff',d:.4})}));
 qOn('sonha',()=>{qF('qshield',P.x,P.y,{r:110,col:'#d0a060',d:1.6});for(let w=0;w<3;w++)later(w*.3,()=>{if(P){qF('qrock',P.x,P.y,{r:170+w*80,n:14,d:1});qF('qwave',P.x,P.y,{r:170+w*80,col:'#e0b070',d:.6})}})});
 qOn('thienquang',()=>later(.42,()=>{if(!P)return;qF('qwings',P.x,P.y,{r:130,col:'#fff0b0',d:1.2});for(let i=0;i<5;i++)later(i*.08,()=>{if(P)qF('qcross',P.x-P.face*(40+i*90),P.y,{r:34,col:'#fff0b0',d:.6})})}));
+qOn('phongtien',()=>qF('qarc',P.x+P.face*50,P.y,{r:70,col:'#a8ffe0',face:P.face,d:.25}));
+qOn('phongbao',()=>{const x=P.x+P.face*220;qF('qwave',x,P.y,{r:170,col:'#a8ffe0',d:2})});
+qOn('cuongphong',()=>{if(!P)return;qF('qwave',P.x+P.face*120,P.y,{r:260,col:'#d8fff0',d:.8});qF('qwings',P.x,P.y,{col:'#a8ffe0',d:1.2})});
+qOn('loitien',()=>qF('qbolt',P.x+P.face*40,P.y,{r:50,col:'#a8f0ff',d:.3}));
+qOn('loivong',()=>qF('qarc',P.x+P.face*50,P.y,{r:60,col:'#a8f0ff',face:P.face,d:.25}));
+qOn('loithan',()=>later(1.45,()=>{if(!P)return;const f=jNear(1,640)[0];if(f){qF('qwave',f.x,f.y,{r:220,col:'#a8f0ff',d:.7});qF('qbolt',f.x,f.y,{r:80,col:'#ffffff',d:.5})}}));
+qOn('vanmoc',()=>{if(!P)return;qF('qroots',P.x,P.y,{r:340,col:'#6ad060',d:1.4});qF('qbloom',P.x,P.y,{r:120,col:'#c8ffb0',d:1})});
+qOn('hanbang',()=>{if(!P)return;qF('qicicle',P.x+P.face*120,P.y,{r:120,col:'#dff8ff',d:.6})});
 // nguyên tố trong chiêu dung hợp và tam nguyên
 const EL_QFX={hoa:(x,y,r)=>qF('qflames',x,y,{r:r*.35,col:'#ff7a2a',d:.8}),thuy:(x,y,r)=>qF('qicicle',x,y,{r,col:'#bff0ff',d:1,n:12}),moc:(x,y,r)=>qF('qroots',x,y,{r,col:'#6ad060',d:1.3}),
  tho:(x,y,r)=>qF('qrock',x,y,{r,n:14,d:.9}),kim:(x,y,r)=>{for(let i=0;i<4;i++)fx('sword',x+rand(-r*.6,r*.6),y+rand(-15,15),{d:.6})},loi:(x,y,r)=>qF('qbolt',x,y,{r:r*.5,col:'#8fd8ff',d:.35}),
  mk:(x,y,r)=>qF('qarc',x,y,{r:r*.7,col:'#c8a0ff',face:1,d:.35}),quang:(x,y,r)=>qF('qcross',x,y,{r:r*.45,col:'#fff0b0',d:.7}),sinh:(x,y,r)=>qF('qbloom',x,y,{r,col:'#9dff9a',d:1}),
- am:(x,y,r)=>qF('qabyss',x,y,{r,col:'#9a60f0',d:.9}),thanhhoa:(x,y,r)=>qF('qflames',x,y,{r:r*.35,col:'#ffb040',d:.8})};
+ am:(x,y,r)=>qF('qabyss',x,y,{r,col:'#9a60f0',d:.9}),thanhhoa:(x,y,r)=>qF('qflames',x,y,{r:r*.35,col:'#ffb040',d:.8}),
+ phong:(x,y,r)=>qF('qwave',x,y,{r,col:'#a8ffe0',d:.7}),bang:(x,y,r)=>qF('qicicle',x,y,{r,col:'#dff8ff',d:1,n:12})};
 if(typeof EL_FX!=='undefined')for(const k in EL_FX){const E=EL_FX[k],a=E.a,b=E.b;E.a=function(x,y,r){qF('qseal',x,y,{r,col:(EL_N[k]||{}).col||'#fff',d:.8});return a.apply(this,arguments)};E.b=function(x,y,r){if(EL_QFX[k])EL_QFX[k](x,y,r);return b.apply(this,arguments)}}
