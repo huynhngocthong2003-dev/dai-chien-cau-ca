@@ -13,9 +13,12 @@ applyQ();
 const _partP=part;
 part=function(o){const n=G&&G.parts?G.parts.length:0;if(n>(PQ>=2?160:PQ>=1?300:450))return;if(PQ>=2&&Math.random()<.45)return;_partP(o)};
 // vòng lặp: trần 60 khung/giây (máy 90–120Hz cũng không chạy quá), 30 khi tiết kiệm pin, chậm hơn ở menu
+// đứng yên, không có quái nào trên màn hình: hạ xuống 30 khung/giây (cảnh gần như không đổi, đỡ nóng máy)
+let pIdT=0,pIdV=0;function pIdle(){try{if(mode!=='play'||!P||!G)return 0;const t=performance.now();if(t-pIdT<250)return pIdV;pIdT=t;
+ const busy=P.mv||P.atk||P.cast||P.dodge||(G.fx&&G.fx.length)||(G.proj&&G.proj.length)||(G.uf&&G.uf.length)||G.foes.some(f=>!f.dead&&f.type!=='dummy'&&f.x>G.cam-80&&f.x<G.cam+W+80);return pIdV=busy?0:1}catch(e){return 0}}
 const _loopP=loop;let pLast=0,pAcc=0,pN=0,pBad=0,pWin=0;
 loop=function(now){const m=typeof mode!=='undefined'?mode:'';
- const fps=(m==='sys'||m==='pause')?20:m==='title'?30:SET.eco?30:60;
+ const fps=(m==='sys'||m==='pause')?20:m==='title'?30:SET.eco||pIdle()?30:60;
  if(now-pLast<1000/fps-3){requestAnimationFrame(loop);return}
  const dt=now-pLast;pLast=now;
  // đo độ mượt khi đang chơi để tự hạ chất lượng

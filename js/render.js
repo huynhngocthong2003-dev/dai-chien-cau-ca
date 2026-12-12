@@ -62,6 +62,8 @@ function drawTele(c){
 const OLA=document.createElement('canvas'),OLB=document.createElement('canvas');const ola=OLA.getContext('2d'),olb=OLB.getContext('2d');
 const CSC=1.22;
 const OLD=document.createElement('canvas');const OLC_DT=1/12;
+// quái thường: hình có viền được dùng lại dù quái đang di chuyển, chỉ vẽ lại vài lần mỗi giây (đỡ nóng máy rất nhiều)
+const OLC_F=()=>typeof PQ!=='undefined'&&PQ>=1?1/10:1/15;
 // vẽ nhân vật kèm viền tối; key: lưu ảnh ghép lại ~12 lần/giây cho vật đứng yên (NPC)
 const OLFAST=typeof MOB!=='undefined'&&MOB;
 let OLQ=0;const OLPIX=()=>OLQ?Math.min(PIX,OLQ):PIX;
@@ -76,7 +78,7 @@ function seamPass(c,fn,edge){const P0=CanvasRenderingContext2D.prototype,st=P0.s
 const SEAMT=new Set(['slime','wolf','swolf','spider','golem','boar','salam','yeti','wisp','warden','starling','meteor','nightking','shade','eclipse','abyss','crab','jelly','rootlord','shroom','beetle','moth','treant','seraph','cloudling','harpy','storm','chronos','scarab','gearling','sandwraith','sphinx','devourer','voidling','voideye','riftbeast']);
 function seamless(c,fn){if(OLFAST){c.save();seamPass(c,fn,1);c.restore()}seamPass(c,fn,0)}
 function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!keep&&(!key||(PQ>=1&&key.type&&FOES[key.type]&&!FOES[key.type].boss))){fn(c);return}const PIX=OLPIX();const bw=Math.ceil(R*2*PIX),bh=Math.ceil((up+dn)*PIX),sx=x-R,sy=y-up,k=1/PIX;
- if(key&&key._olc&&G.t>=key._olt&&G.t-key._olt<OLC_DT&&Math.abs(key._olx-x)<.5&&Math.abs(key._oly-y)<.5&&key._olw===bw){olOut(c,key._olc,bw,bh,sx,sy,k,key._olq);return}
+ if(key&&key._olc&&G.t>=key._olt&&G.t-key._olt<(key.type?OLC_F():OLC_DT)&&(key.type||Math.abs(key._olx-x)<.5&&Math.abs(key._oly-y)<.5)&&key._olw===bw){olOut(c,key._olc,bw,bh,sx,sy,k,key._olq);return}
  if(OLA.width<bw||OLA.height<bh){OLA.width=OLB.width=Math.max(OLA.width,bw);OLA.height=OLB.height=Math.max(OLA.height,bh)}
  ola.setTransform(1,0,0,1,0,0);ola.globalAlpha=1;ola.globalCompositeOperation='source-over';ola.clearRect(0,0,bw+2,bh+2);
  ola.setTransform(PIX,0,0,PIX,(R-x)*PIX,(up-y)*PIX);ola.imageSmoothingQuality='high';
@@ -85,7 +87,7 @@ function olDraw(c,x,y,R,up,dn,fn,key,keep){if(OLFAST&&!keep&&(!key||(PQ>=1&&key.
  const D=key?(key._olc||(key._olc=document.createElement('canvas'))):OLD;if(D.width<bw||D.height<bh){D.width=Math.max(D.width,bw);D.height=Math.max(D.height,bh)}
  const d=D.getContext('2d');d.setTransform(1,0,0,1,0,0);d.globalCompositeOperation='source-over';d.clearRect(0,0,bw+2,bh+2);
  const o=1.3*PIX,q=o*.72;for(const [dx,dy] of (OLFAST||OLQ?[[-o,0],[o,0],[0,-o],[0,o]]:[[-o,0],[o,0],[0,-o],[0,o],[-q,-q],[q,-q],[-q,q],[q,q]]))d.drawImage(OLB,0,0,bw,bh,dx,dy,bw,bh);d.drawImage(OLA,0,0,bw,bh,0,0,bw,bh);
- if(key){key._olt=G.t;key._olx=x;key._oly=y;key._olw=bw;key._olq=Q}
+ if(key){key._olt=G.t-(key._olt==null&&key.type?Math.random()*OLC_F():0);key._olx=x;key._oly=y;key._olw=bw;key._olq=Q}
  olOut(c,D,bw,bh,sx,sy,k,Q)}
 function olOut(c,D,bw,bh,sx,sy,k,Q){c.drawImage(D,0,0,bw,bh,sx,sy,bw*k,bh*k);
  if(Q.length){const M0=c.getTransform().multiply(new DOMMatrix().translate(sx,sy).scale(k));c.save();for(const [T,a,g,gx,gy,r,col,ga] of Q){c.setTransform(M0.multiply(T));c.globalAlpha=a;c.globalCompositeOperation=g;glow(c,gx,gy,r,col,ga)}c.restore()}}
@@ -159,7 +161,7 @@ function drawFoe(c,f){const F=FOES[f.type];const fl=f.flash>0;
  else if(f.type==='swolf')drawSnowWolf(c,{...f,face:f.face},G.t,fl);
  else if(f.type==='ghost')drawGhost(c,{...f,flash:fl},G.t);
  else if(f.type==='dummy')drawDummy(c,f,G.t);
- else{const o={x:f.x,y:f.y,face:f.face,t:G.t+f.home,walk:f.walk,mv:f.mv,flash:fl,hurt:f.hurt>0&&!f.wind?f.hurt/.28:0};if(f.wind>0)o.wind=1;if(f.atkT>0)o.atk={p:1-f.atkT/.25*.5,step:0};if(f.dead)o.dead=f.deadT;if(f.type==='mirror')drawMirror(c,f,o);else drawChar(c,f.type,o)}}));
+ else{const o={x:f.x,y:f.y,face:f.face,t:G.t+f.home,walk:f.walk,mv:f.mv,flash:fl,hurt:f.hurt>0&&!f.wind?f.hurt/.28:0};if(f.wind>0)o.wind=1;if(f.atkT>0)o.atk={p:1-f.atkT/.25*.5,step:0};if(f.dead)o.dead=f.deadT;if(f.type==='mirror')drawMirror(c,f,o);else drawChar(c,f.type,o)}}),OLFAST?null:f);
  c.restore();if(f.dead)return;
  const top=(f.elite?1.18:1)*(F.boss?150:f.type==='slime'?40:f.type==='wolf'||f.type==='spider'||f.type==='swolf'?52:f.type==='starling'?80:f.type==='shade'?84:f.type==='crab'?60:f.type==='shroom'?74:f.type==='cloudling'?70:f.type==='scarab'?56:f.type==='gearling'?96:f.type==='sandwraith'?120:f.type==='sphinx'?120:f.type==='voidling'?64:f.type==='voideye'?120:f.type==='riftbeast'?110:f.type==='harpy'?120:f.type==='storm'?120:f.type==='beetle'?64:f.type==='moth'?118:f.type==='treant'?140:f.type==='jelly'?110:f.type==='eclipse'?110:f.type==='meteor'?96:f.type==='wisp'?96:f.type==='golem'?124:f.type==='dummy'?80:80)*(F.boss?1.08:CSC);
  if(f.frz>0){c.save();c.globalAlpha=.55;c.fillStyle='#bfe8ff';c.strokeStyle='#e8f8ff';c.lineWidth=2;rr(c,f.x-f.r-6,f.y-top+6,f.r*2+12,top-4,8);c.fill();c.stroke();c.restore()}

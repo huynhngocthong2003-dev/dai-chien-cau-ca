@@ -99,7 +99,7 @@ const MAINQ=[
  {id:'dummy',n:'Bài học đầu tiên',o:'Đánh hình nộm luyện tập (J)',need:15,xp:30},
  {id:'skill',n:'Sức mạnh thức tỉnh',o:'Dùng kỹ năng (U hoặc I)',need:3,xp:30},
  {id:'slime',n:'Bìa làng bị quấy nhiễu',o:'Hạ Slime Sương ở phía đông cổng làng',need:6,xp:60,gold:30,item:'w1a'},
- {id:'stat',n:'Lắng nghe Hệ Thống',o:'Mở bảng Hệ Thống (C) và cộng điểm chỉ số',need:1,xp:40},
+ {id:'stat',n:'Lắng nghe Hệ Thống',o:'Mở bảng Hệ Thống (C) và tu luyện một tầng',need:1,xp:40},
  {id:'goblin',n:'Bóng xanh trên đồng',o:'Hạ Quỷ Lùn trên Đồng cỏ Lá Xanh',need:12,xp:160,gold:60,pot:2,item:'b1a'},
  {id:'wolf',n:'Tiếng hú trên đồi',o:'Hạ Sói Xám',need:4,xp:180,gold:60},
  {id:'boss',n:'Kẻ canh Cổng',o:'Hạ Lợn Rừng Gai Sắt ở cuối đồng cỏ',need:1,xp:300,gold:200},
