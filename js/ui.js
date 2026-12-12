@@ -13,7 +13,7 @@ const ZONES={village:['Làng Sương Mai','Làng tân thủ · Khu an toàn'],fi
 
 // ================= THANH KỸ NĂNG =================
 function slotDefs(){return[{id:'atk',key:'J',icon:'b_'+S.cls,name:BASIC[S.cls],big:1},{id:'s0',key:'U',si:0},{id:'s1',key:'I',si:1},{sep:1},{id:'s2',key:'O',si:2,ult:1},{sep:1},{id:'dodge',key:'L',icon:'dodge',name:'Lướt né',sm:1},{id:'pot',key:'H',icon:'potion',name:'Bình Máu',sm:1}]}
-function buildSkills(){const box=$('#skills');box.innerHTML='';ui.slots=[];for(const s of slotDefs()){if(s.sep){box.insertAdjacentHTML('beforeend','<div class="sep"></div>');continue}
+function buildSkills(){if(ui.aim&&typeof aimEnd==='function')aimEnd(true);const box=$('#skills');box.innerHTML='';ui.slots=[];for(const s of slotDefs()){if(s.sep){box.insertAdjacentHTML('beforeend','<div class="sep"></div>');continue}
  const sid=s.si!=null?skl()[s.si]:null,sk=sid?SKILLS[sid]:null;const el=document.createElement('div');
  el.className='sk'+(s.big?' big':'')+(s.sm?' sm':'')+(s.ult?' ult':'');el.dataset.k=s.id;
  el.innerHTML=`${s.ult?'<div class="ring"></div><div class="ready-t" hidden>SẴN SÀNG</div>':''}<div class="ic"><canvas width="160" height="160"></canvas></div><div class="cd"></div><div class="cdt"></div><div class="k">${s.key}</div>${sk&&!sk.ult?`<div class="cost">${sk.mp}</div>`:s.id==='pot'?'<div class="cost"></div>':''}<div class="nm">${esc(sk?sk.n:s.name)}</div>`;
@@ -411,11 +411,16 @@ function loop(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
  pressed.clear();tPressed.clear();requestAnimationFrame(loop)}
 
 // ===== Ngắm chiêu trên cảm ứng: giữ nút kỹ năng, kéo để chọn hướng, thả để tung; kéo vào ô Hủy để hủy =====
-function aimStart(s,e,el){if(ui.aim)return;ui.aim={i:s.si,id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,drag:0,cancel:0,el};try{el.setPointerCapture(e.pointerId)}catch(_){}
+function aimStart(s,e,el){if(ui.aim){const O=ui.aim;if(!O.el.isConnected||O.id===e.pointerId||performance.now()-(O.t0||0)>6000)aimEnd(true);else return}ui.aim={t0:performance.now(),i:s.si,id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,drag:0,cancel:0,el};try{el.setPointerCapture(e.pointerId)}catch(_){}
  el.classList.add('aiming');const cb=$('#skcancel');cb.hidden=false;cb.classList.remove('on');
  const mv=ev=>{const A=ui.aim;if(!A||ev.pointerId!==A.id)return;A.dx=ev.clientX-A.x0;A.dy=ev.clientY-A.y0;if(Math.hypot(A.dx,A.dy)>14)A.drag=1;const r=cb.getBoundingClientRect(),pad=r.width*.25;A.cancel=ev.clientX>r.left-pad&&ev.clientX<r.right+pad&&ev.clientY>r.top-pad&&ev.clientY<r.bottom+pad;cb.classList.toggle('on',A.cancel)};
  const up=ev=>{const A=ui.aim;if(!A||ev.pointerId!==A.id)return;el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);aimEnd(ev.type==='pointercancel')};
- el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',ev=>{if(ui.aim&&ui.aim.el===el&&ev.pointerId===ui.aim.id)up({pointerId:ev.pointerId,type:'pointerup'})},{once:true})}
+// chống kẹt ngắm: thả tay ở đâu cũng kết thúc; iOS cắt cử chạm thì huỷ; dựng lại thanh kỹ năng thì huỷ ngắm
+document.addEventListener('pointerup',ev=>{const A=ui.aim;if(A&&ev.pointerId===A.id)setTimeout(()=>{if(ui.aim===A)aimEnd(0)},0)},true);
+document.addEventListener('pointercancel',ev=>{const A=ui.aim;if(A&&ev.pointerId===A.id)aimEnd(true)},true);
+document.addEventListener('touchcancel',()=>{if(ui.aim)aimEnd(true)},true);
+window.addEventListener('blur',()=>{if(ui.aim)aimEnd(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui.aim)aimEnd(true)});
 function aimDir(A=ui.aim){if(!A||!A.drag)return null;const l=Math.hypot(A.dx,A.dy)||1;return{x:A.dx/l,y:A.dy/l}}
 function aimEnd(abort){const A=ui.aim;ui.aim=null;if(!A)return;A.el.classList.remove('aiming');$('#skcancel').hidden=true;
  if(abort||mode!=='play')return;if(A.cancel){callout('Đã hủy chiêu','#ff9a9a');sfx('nope');return}

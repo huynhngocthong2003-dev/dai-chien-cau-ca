@@ -45,7 +45,9 @@ function tlFxBreak(){const p=tlPos(),R=TL_R[p.r];try{if(P&&G){fx('pillar',P.x,P.
 setInterval(()=>{try{if(!S||!G||!P||typeof mode==='undefined'||mode!=='play')return;const T=tlS();if(T.auto&&!tlNeedBreak()&&S.pts>=tlCost(T.n))tlCultivate(1)}catch(e){}},1500);
 // ---- HUD: Lực Chiến + cảnh giới ----
 let tlHudV='';
-function tlHud(){const el=$('#tlhud');if(!el||!S||!D)return;const p=tlPos(),R=TL_R[p.r],v=`<i style="color:${R.c}">${R.n}${p.r<TL_MAX?' '+p.t+'/9':' '+p.t}</i><b>⚔ ${fmt(tlLC())}</b>`;if(v!==tlHudV){tlHudV=v;el.innerHTML=v}}
+function tlHud(){const el=$('#tlhud');if(!el||!S||!D)return;const p=tlPos(),R=TL_R[p.r],v=`<i style="color:${R.c}">${R.n}${p.r<TL_MAX?' '+p.t+'/9':' '+p.t}</i><b>⚔ ${fmt(tlLC())}</b>${tlNeedBreak()?'<em class="tlbkh">⚡ Đột Phá</em>':''}`;if(v!==tlHudV){tlHudV=v;el.innerHTML=v}}
+// chạm vào dòng cảnh giới trên HUD để mở bảng Tu Luyện
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#tlhud')&&typeof mode!=='undefined'&&mode==='play'){e.preventDefault();e.stopPropagation();openSys('status')}},true);
 {const g=$('#gold');const res=g&&g.parentElement;if(res&&!$('#tlhud')){const s=document.createElement('span');s.id='tlhud';res.parentElement.insertBefore(s,res.nextSibling)}}
 // nhắc trên HUD chỉ khi tu luyện hoặc Đột Phá được
 function tlReady(){if(!S)return 0;return tlNeedBreak()||S.pts>=tlCost(tlS().n)?1:0}
@@ -72,7 +74,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(k==='auto'){tlS().auto=b.checked?1:0;save();return}
  e.stopPropagation();if(k==='one')tlCultivate(0);else if(k==='max')tlCultivate(1);else if(k==='break')tlBreak();renderSys()},true);
 {const st=document.createElement('style');st.textContent=`
-.res>span{white-space:nowrap;flex:none}#tlhud{display:inline-flex;gap:calc(.5*var(--u));align-items:baseline;white-space:nowrap;flex:none}#tlhud i{font:700 calc(1.1*var(--u)) 'Be Vietnam Pro';font-style:normal}#tlhud b{font:800 calc(1.2*var(--u)) 'Baloo 2';color:#ffe08a}
+.res>span{white-space:nowrap;flex:none}#tlhud{pointer-events:auto;cursor:pointer}#tlhud .tlbkh{font:800 calc(1.15*var(--u)) 'Baloo 2';font-style:normal;color:#140a20;background:linear-gradient(90deg,#7ff5ff,#fff);border-radius:9px;padding:0 calc(.5*var(--u));animation:pulse 1s infinite}#tlhud{display:inline-flex;gap:calc(.5*var(--u));align-items:baseline;white-space:nowrap;flex:none}#tlhud i{font:700 calc(1.1*var(--u)) 'Be Vietnam Pro';font-style:normal}#tlhud b{font:800 calc(1.2*var(--u)) 'Baloo 2';color:#ffe08a}
 .alloc.tlp .tlc{display:flex;justify-content:space-between;align-items:flex-end;padding:calc(1*var(--u)) calc(1.2*var(--u));border-radius:calc(1*var(--u));background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#0000),#0000 70%);box-shadow:inset 0 0 0 calc(.12*var(--u)) color-mix(in srgb,var(--c) 55%,#0000)}
 .tlc small{display:block;font:600 calc(1.1*var(--u)) 'Be Vietnam Pro';color:#8fb3c9}.tlr b{display:block;font:800 calc(3*var(--u))/1.05 'Baloo 2';color:var(--c);text-shadow:0 0 calc(1.4*var(--u)) var(--c)}.tlr em{font:700 calc(1.4*var(--u)) 'Be Vietnam Pro';font-style:normal;color:#e8f4ff}
 .tll{text-align:right}.tll b{font:800 calc(2.4*var(--u))/1 'Baloo 2';color:#ffe08a}
