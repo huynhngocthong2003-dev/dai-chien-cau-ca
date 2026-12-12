@@ -41,7 +41,10 @@ if(typeof EXTRA_P!=='undefined'&&EXTRA_P.tr){
   if(k>=0)L.splice(k+1,0,['tk','Kho Trao Đổi']);return L};
 }
 
-function openGroup(k){const g=SG.find(g=>g.k===k)||SG[0];if(mode==='sys'&&sgCur===g.k){closeSys();return}
+let sgT=0;
+// chạm mở bảng trên điện thoại: cú click sinh ra sau đó rơi xuống nền mờ, đừng để nó đóng bảng ngay
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='sysw'&&Date.now()-sgT<600){e.stopImmediatePropagation();e.preventDefault()}},true);
+function openGroup(k){sgT=Date.now();const g=SG.find(g=>g.k===k)||SG[0];if(mode==='sys'&&sgCur===g.k){closeSys();return}
  const keep=sgOf(sysTab).k===g.k?sysTab:null;sgCur=g.k;
  if(mode==='sys'){sysTab=keep||g.tabs[0];sfx('ui');renderSys()}else openSys(keep||(g.k==='sys'?undefined:g.tabs[0]))}
 
@@ -51,7 +54,7 @@ const _renderSysSG=renderSys;renderSys=function(){
  let n=0;$$('#tabs button').forEach(b=>{const on=sgOf(b.dataset.t).k===g.k;b.hidden=!on;if(on)n++});
  $('#tabs').classList.toggle('one',n<=1);
  const hd=$('#sysw .hd span');if(hd)hd.innerHTML=sgIc(g.k)+'[ '+g.n.toUpperCase()+' ]';
- const x=$('#sysx');if(x)x.textContent='Đóng · '+g.key;
+ const x=$('#sysx');if(x)x.textContent=$('#wrap').classList.contains('tm')?'Đóng':'Đóng · '+g.key;
  $$('#sgdock button').forEach(b=>b.classList.toggle('on',b.dataset.sg===g.k));return r};
 
 // phím tắt B / N / M; phím C khi đang ở mục khác thì chuyển về Hệ Thống thay vì đóng
@@ -78,3 +81,23 @@ document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.alt
 @media (max-width:760px){#sgdock span{display:none}}`;document.head.appendChild(st)}
 // mở Hệ Thống không kèm tab (phím C, bấm chân dung) luôn về mục Hệ Thống
 {const _os=openSys;openSys=function(tab){if(!tab&&sgOf(sysTab).k!=='sys')tab='status';return _os(tab)}}
+// ===== Điện thoại: các mục nằm cùng hàng với nút Túi Đồ, chỉ hiện biểu tượng =====
+{const tc=$('#touch'),tb=$('#t-sys');if(tc&&tb){
+ tb.innerHTML=sgIc('bag');tb.title='Túi Đồ';
+ // nút túi đồ mở thẳng mục Túi Đồ
+ tb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopImmediatePropagation();audioOn();openGroup('bag')},true);
+ const L=SG.filter(g=>g.k!=='bag');
+ L.forEach((g,i)=>{const d=document.createElement('div');d.className='tbtn sgt';d.dataset.sg=g.k;d.title=g.n;d.innerHTML=sgIc(g.k);
+  d.style.right=`calc(${(30.6+5.2*(L.length-i)).toFixed(1)}*var(--u))`;if(i===0)d.id='t-sgl';
+  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioOn();openGroup(g.k)});tc.appendChild(d)});
+ const st=document.createElement('style');st.textContent=`
+.sgt{display:none}
+.tm .sgt{display:grid;top:calc(1.2*var(--u));width:calc(4.4*var(--u));height:calc(4.4*var(--u));border-radius:calc(1*var(--u));background:#0b0710aa}
+.tm .sgt .sgi,.tm #t-sys .sgi{width:72%;height:72%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.tm .sgt.on,.tm #t-sys.on{box-shadow:0 0 0 calc(.2*var(--u)) #ffd166}
+.tm #sgdock{display:none}.tm #hud #notes{top:calc(15*var(--u))}`;document.head.appendChild(st);
+ const mark=()=>{const open=mode==='sys';$$('.sgt').forEach(b=>b.classList.toggle('on',open&&b.dataset.sg===sgCur));tb.classList.toggle('on',open&&sgCur==='bag')};
+ const _rs=renderSys;renderSys=function(){const r=_rs();mark();return r};
+ const _cs=closeSys;closeSys=function(){const r=_cs.apply(this,arguments);mark();return r};setInterval(()=>{if(mode!=='sys')mark()},400);
+ // gradient của biểu tượng cần có trong trang kể cả khi không có HUD
+ if(!$('#sgG'))document.body.insertAdjacentHTML('beforeend',SG_DEF)}}
