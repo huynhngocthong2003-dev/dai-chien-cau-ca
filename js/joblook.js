@@ -25,10 +25,10 @@ const JLOOK={
 function jlKey(k){if(!k)return null;const i=k.indexOf('|');return i<0?[k,0]:[k.slice(0,i),+k.slice(i+1)||0]}
 function jobLookHook(L,K){const q=jlKey(K);const J=q&&JLOOK[q[0]];if(!J)return;Object.assign(L,J.p);if(J.cape)L.cape=J.cape;if(J.scarf)L.scarf=J.scarf}
 function jobBackHook(c,F,K,t,bob,mv){const q=jlKey(K);const J=q&&JLOOK[q[0]];if(!J||!J.bk)return;const lv=q[1];c.save();
- if(J.bk==='wings'){const fl=Math.sin(t*3)*.12;for(const s of [-1,1]){c.save();c.translate(-4,-34+bob);c.scale(s,1);c.rotate(-.2+fl*s);c.fillStyle=F('#fffbe8');c.strokeStyle=OL;c.lineWidth=1.4;
+ if(J.bk==='wings'){const fl=Math.sin(t*3)*.12;for(const [sx,sy,ra,dy,col] of [[-.6,.88,-.55,-4,'#d8d0b8'],[-.88,1,-.2,0,'#fffbe8']]){c.save();c.translate(-4,-34+bob+dy);c.scale(sx,sy);c.rotate(ra+fl);c.fillStyle=F(col);c.strokeStyle=OL;c.lineWidth=1.4;
    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(20,-30,40,-26);c.quadraticCurveTo(32,-18,36,-10);c.quadraticCurveTo(24,-10,26,-2);c.quadraticCurveTo(12,-2,0,6);c.closePath();c.fill();c.stroke();c.restore()}}
- else if(J.bk==='dwings'){const fl=Math.sin(t*(mv?9:3))*.14;for(const s2 of [-1,1]){c.save();c.translate(-6,-36+bob);c.scale(s2,1);c.rotate(-.35+fl*s2);c.strokeStyle=OL;c.lineWidth=1.4;
-   c.fillStyle=F('#7a1414');c.beginPath();c.moveTo(0,0);c.lineTo(10,-22);c.lineTo(34,-30);c.quadraticCurveTo(30,-20,34,-12);c.quadraticCurveTo(24,-14,24,-6);c.quadraticCurveTo(14,-8,12,2);c.closePath();c.fill();c.stroke();
+ else if(J.bk==='dwings'){const fl=Math.sin(t*(mv?9:3))*.14;for(const [sx,sy,ra,dy,col] of [[-.6,.88,-.65,-4,'#5a0e0e'],[-.88,1,-.3,0,'#7a1414']]){c.save();c.translate(-6,-36+bob+dy);c.scale(sx,sy);c.rotate(ra+fl);c.strokeStyle=OL;c.lineWidth=1.4;
+   c.fillStyle=F(col);c.beginPath();c.moveTo(0,0);c.lineTo(10,-22);c.lineTo(34,-30);c.quadraticCurveTo(30,-20,34,-12);c.quadraticCurveTo(24,-14,24,-6);c.quadraticCurveTo(14,-8,12,2);c.closePath();c.fill();c.stroke();
    c.strokeStyle=F('#3a0808');c.lineWidth=2.2;c.beginPath();c.moveTo(0,0);c.lineTo(10,-22);c.lineTo(34,-30);c.moveTo(10,-22);c.lineTo(24,-6);c.moveTo(10,-22);c.lineTo(34,-12);c.stroke();c.fillStyle=F('#ffc94a');c.beginPath();c.arc(34,-30,1.8,0,7);c.fill();c.restore()}}
  else if(J.bk==='cross'){c.translate(-11,-30+bob);c.rotate(-.15);c.fillStyle=F(J.hc);c.strokeStyle=OL;c.lineWidth=1.3;rr(c,-2.5,-14,5,22,1.5);c.fill();c.stroke();rr(c,-7,-8,14,4.5,1.5);c.fill();c.stroke()}
  else if(J.bk==='blades'){for(const a of [-.5,.5]){c.save();c.translate(-8,-30+bob);c.rotate(a+Math.PI);c.fillStyle=F('#d8d0ff');c.strokeStyle=OL;c.lineWidth=1.2;c.beginPath();c.moveTo(-2,0);c.lineTo(2,0);c.lineTo(0,22);c.closePath();c.fill();c.stroke();c.fillStyle=F('#3a2456');rr(c,-2.5,-6,5,7,1.5);c.fill();c.stroke();c.restore()}}
