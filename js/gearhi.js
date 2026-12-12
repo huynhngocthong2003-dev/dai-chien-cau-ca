@@ -27,7 +27,7 @@ function ghBossRoll(rid,first){const hi=Math.random()<(first?GH_HI:GH_HI/2);
  return hi?{id:pickOf(4),hi}:{id:Math.random()<.5?pickOf(3):pickOf(2),hi}}
 const _rollDropGH=rollDrop;rollDrop=function(f,F){if(!F||!F.boss||f.type!==REG.boss)return _rollDropGH(f,F);
  const nm=f.enraged?F.n+' Cuồng Bạo':F.n,first=!S[REG.bk];gainMat('cry',Math.round(rand(4,7)),f.x,f.y);if(f.enraged)later(1.2,()=>gainMat('core',1,f.x,f.y));
- const d=ghBossRoll(REG.id,first);if(!d.id)return;const src=(d.hi?'★ Đồ xịn! ':'')+'Rơi ra từ '+nm+(first?' (lần hạ đầu)':'');if(typeof bcSpawn==='function')later(1.6,()=>bcSpawn(f.x,f.y,d.id,d.hi,src,f.type));else later(2,()=>grantItem(d.id,src))};
+ const d=ghBossRoll(REG.id,first);if(!d.id)return;const src=(d.hi?'★ Đồ xịn! ':'')+'Rơi ra từ '+nm+(first?' (lần hạ đầu)':'');if(typeof bcSpawn==='function')later(1.6,()=>bcSpawn(f.x,f.y,d.id,d.hi,src,f.type,typeof tdRollCls==='function'?tdRollCls():S.cls));else later(2,()=>grantItem(d.id,src))};
 // rèn ở thợ rèn
 const GH_COST={7:{g:2500,cry:30,seal:6,core:2},8:{g:5000,cry:60,seal:12,core:4},9:{g:9000,cry:120,seal:20,core:8}};
 function ghCost(t){const c=GH_COST[t];return{gold:Math.round(fgU()*c.g),cry:c.cry,seal:c.seal,core:c.core}}

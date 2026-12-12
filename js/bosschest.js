@@ -4,8 +4,8 @@
 // rương bật nắp và hiện hình món đồ nhận được. Rương chưa mở được giữ lại (kể cả khi rời vùng hay tải lại game).
 const bcList=()=>{if(!S.bch)S.bch=[];return S.bch};
 function bcSync(){const L=bcList().filter(b=>b.r===REG.id).map(b=>({id:b.k,x:b.x,y:b.y,boss:1,hi:b.hi,r:+b.id[1]}));CHESTS=CHESTS.filter(c=>!c.boss).concat(L)}
-function bcSpawn(x,y,id,hi,src,bt){const b={k:'bc'+Date.now()+Math.floor(Math.random()*1e4),r:REG.id,x:Math.round(clamp(x,200,(GATE_X||9000)-160)),y:Math.round(clamp(y,250,760)),id,hi:hi?1:0,src};
- b.ts=Date.now();b.bt=bt||REG.boss;try{tlSpawn(b)}catch(e){}
+function bcSpawn(x,y,id,hi,src,bt,cl){const b={k:'bc'+Date.now()+Math.floor(Math.random()*1e4),r:REG.id,x:Math.round(clamp(x,200,(GATE_X||9000)-160)),y:Math.round(clamp(y,250,760)),id,hi:hi?1:0,src};
+ b.ts=Date.now();b.bt=bt||REG.boss;b.c=CLASSES[cl]?cl:S.cls;try{tlSpawn(b)}catch(e){}
  bcList().push(b);bcSync();save();fx('pillar',b.x,b.y,{col:hi?'rgba(255,220,120,1)':'rgba(180,220,255,1)',d:1.2,r:50});burst(b.x,b.y-20,30);sfx('ting');G.shake=Math.max(G.shake,6);
  callout(hi?'★ Rương báu rực sáng xuất hiện!':'Rương báu xuất hiện!',hi?'#ffd166':'#bfe8ff',b.x,b.y-140,1)}
 const _setRegionBC=setRegion;setRegion=function(i){const r=_setRegionBC(i);try{if(S)bcSync()}catch(e){}return r};
@@ -17,12 +17,12 @@ const _openChestBC=openChest;openChest=function(ch){if(!ch.boss)return _openChes
 const _updBC=update;update=function(dt){_updBC(dt);if(mode!=='play')return;if(S&&S.bch&&S.bch.length){let n=0;for(const b of S.bch)if(b.r===REG.id)n++;let m=0;for(const c of CHESTS)if(c.boss)m++;if(n!==m)bcSync()}for(const ch of CHESTS)if(ch.boss&&Math.abs(ch.x-P.x)<1100&&Math.random()<(ch.hi?.5:.25))
  part({x:ch.x+rand(-26,26),y:ch.y,z:-rand(0,40),vz:-rand(40,90),d:1,s:rand(2,3.5),col:ch.hi?'#ffd166':'#bfe8ff',add:1})};
 // màn mở rương
-function bcShow(b){const it=itemInfo(S.cls,b.id),R=RAR[it.r],own=S.bag.includes(b.id);let el=$('#bcov');if(!el){el=document.createElement('div');el.id='bcov';document.body.appendChild(el)}
+function bcShow(b){const bc=b.c||S.cls,it=itemInfo(bc,b.id),R=RAR[it.r],own=bc===S.cls&&S.bag.includes(b.id);let el=$('#bcov');if(!el){el=document.createElement('div');el.id='bcov';document.body.appendChild(el)}
  el.innerHTML=`<div class="bcbox" style="--rc:${R.c}"><div class="bcrays"></div><div class="bcchest"><i class="lid"></i><i class="body"></i></div>
- <div class="bcitem"><img src="${itemIcon(b.id)}" alt=""></div><div class="bcr">${it.r>=4?'★ ':''}${esc(R.n)}</div><div class="bcn">${esc(it.n)}</div>
- <div class="bcs">${esc(statText(it.st))}</div>${own?'<div class="bcd">Bạn đã có món này: đổi thành vàng.</div>':''}<div class="bcsrc">${esc(b.src||'')}</div><button class="bcok">Nhận</button></div>`;
+ <div class="bcitem"><img src="${tdIcon(bc,b.id)}" alt=""></div><div class="bcr">${it.r>=4?'★ ':''}${esc(R.n)}</div><div class="bcn">${esc(it.n)}</div>
+ <div class="bcs">${esc(statText(it.st))}</div>${bc!==S.cls?`<div class="bcd">Trang bị của nghề ${esc(CLASSES[bc].n)}: sẽ vào Kho Trao Đổi để bán hoặc đổi với đồng đội.</div>`:''}${own?'<div class="bcd">Bạn đã có món này: đổi thành vàng.</div>':''}<div class="bcsrc">${esc(b.src||'')}</div><button class="bcok">Nhận</button></div>`;
  el.hidden=false;el.className='';void el.offsetWidth;el.className='go';sfx('ult');
- const done=()=>{if(el.dataset.g)return;el.dataset.g=1;el.hidden=true;grantItem(b.id,b.src)};el.dataset.g='';
+ const done=()=>{if(el.dataset.g)return;el.dataset.g=1;el.hidden=true;tdGrant(b.id,bc,b.src)};el.dataset.g='';
  el.querySelector('.bcok').onclick=done;setTimeout(()=>{if(!el.hidden&&el.querySelector('.bcok'))el.querySelector('.bcok').focus()},900)}
 {const st=document.createElement('style');st.textContent=`
 #bcov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(6,8,20,.72)}
@@ -108,11 +108,11 @@ MP.ltBuf=MP.ltBuf||[];
 const tlMine=b=>b.pool.find(q=>q.by===MP.pid);
 function tlMatch(b,q){return b.team&&b.r===q.r&&b.bt===q.t&&Math.abs(b.ts-q.ts)<120000}
 function tlSpawn(b){if(typeof MP==='undefined'||!MP.party||!MP.pch||G.inst)return;const here=mpMatesHere();if(!here.length)return;
- b.team=1;b.need=here.length+1;b.pool=[{pid:MP.pid,n:S.name,id:b.id,hi:b.hi}];
- mpBvSend('lt',{r:b.r,t:b.bt,ts:b.ts,it:b.id,hi:b.hi,n:S.name});
+ b.team=1;b.need=here.length+1;b.pool=[{pid:MP.pid,n:S.name,id:b.id,hi:b.hi,c:b.c||S.cls}];
+ mpBvSend('lt',{r:b.r,t:b.bt,ts:b.ts,it:b.id,hi:b.hi,n:S.name,c:b.c||S.cls});
  // gộp những món đồng đội gửi tới trước khi rương của mình kịp rơi
  MP.ltBuf=MP.ltBuf.filter(q=>Date.now()-q.at<120000);for(const q of MP.ltBuf)if(tlMatch(b,q))tlAdd(b,q);save()}
-function tlAdd(b,q){if(b.pool.some(x=>x.pid===q.id))return;b.pool.push({pid:q.id,n:String(q.n||'Đồng đội').slice(0,16),id:String(q.it||'').slice(0,4),hi:q.hi?1:0});
+function tlAdd(b,q){if(b.pool.some(x=>x.pid===q.id))return;b.pool.push({pid:q.id,n:String(q.n||'Đồng đội').slice(0,16),id:String(q.it||'').slice(0,4),hi:q.hi?1:0,c:CLASSES[q.c]?q.c:S.cls});
  if(b.pool.length>b.need)b.need=b.pool.length}
 function tlGot(q){if(!q||typeof q.it!=='string'||!CATM[q.it]||!MP.party||!MP.party.mem[q.id])return;q.at=Date.now();
  const b=bcList().find(b=>tlMatch(b,q));if(b){tlAdd(b,q);save();tlRefresh(b)}else MP.ltBuf.push(q)}
@@ -128,15 +128,15 @@ function tlRefresh(b){const el=$('#bcov');if(!el||el.hidden||el.dataset.k!==b.k)
  const free=b.pool.filter(x=>!x.by);
  // còn đúng 1 món và mình chưa có món nào: tự nhận
  if(!mine&&!wait&&free.length===1&&b.pool.length>=b.need)return tlTake(b,free[0]);
- const cards=b.pool.map(x=>{const it=itemInfo(S.cls,x.id),R=RAR[it.r],me=x.by===MP.pid;
-  return`<div class="tlc ${x.by?'tk':''} ${me?'me':''}" style="--rc:${R.c}"><img src="${itemIcon(x.id)}" alt=""><b class="r">${it.r>=4?'★ ':''}${esc(R.n)}</b><b class="n">${esc(it.n)}</b><span class="s">${esc(statText(it.st))}</span><span class="o">Từ rương của ${esc(x.pid===MP.pid?'bạn':x.n)}</span>
+ const cards=b.pool.map(x=>{const xc=x.c||S.cls,it=itemInfo(xc,x.id),R=RAR[it.r],me=x.by===MP.pid;
+  return`<div class="tlc ${x.by?'tk':''} ${me?'me':''}" style="--rc:${R.c}"><img src="${tdIcon(xc,x.id)}" alt=""><b class="r">${it.r>=4?'★ ':''}${esc(R.n)}</b><span class="cl ${xc===S.cls?'ok':''}">${esc(CLASSES[xc].n)}${xc===S.cls?' · hợp nghề bạn':''}</span><b class="n">${esc(it.n)}</b><span class="s">${esc(statText(it.st))}</span><span class="o">Từ rương của ${esc(x.pid===MP.pid?'bạn':x.n)}</span>
   ${x.by?`<span class="by">${me?'✔ Phần của bạn':'Đã thuộc về '+esc(x.byN||'đồng đội')}</span>`:mine?'':`<button class="sbtn" data-tl="${esc(x.pid)}">Chọn món này</button>`}</div>`}).join('');
  el.innerHTML=`<div class="tlbox"><h3>Chia đồ tổ đội</h3><p>${wait?'Đang chờ đồng đội góp đồ vào rương… ('+b.pool.length+'/'+b.need+')':mine?'Bạn đã chọn xong. Chờ đồng đội chọn phần của họ.':'Mỗi người chọn đúng 1 món. Ai cũng nhận được 1 món.'}</p><div class="tlg">${cards}</div><button class="sbtn alt" data-tl="x">${mine?'Đóng':'Để sau'}</button></div>`;
  if(mine&&b.pool.every(x=>x.by))tlDone(b)}
 function tlTake(b,x){if(tlMine(b)||x.by)return;x.by=MP.pid;x.byN=S.name;x.byAt=Date.now();x.pend=1;save();
  mpBvSend('lp',{r:b.r,t:b.bt,ts:b.ts,owner:x.pid,at:x.byAt,n:S.name});tlRefresh(b);
  // chờ 1,5 giây xem có ai chọn sớm hơn không, rồi mới nhận đồ
- setTimeout(()=>{if(x.by!==MP.pid||x.got)return;x.got=1;x.pend=0;save();grantItem(x.id,'Chia đồ tổ đội · từ rương của '+(x.pid===MP.pid?'bạn':x.n));tlRefresh(b);tlDone(b)},1500)}
+ setTimeout(()=>{if(x.by!==MP.pid||x.got)return;x.got=1;x.pend=0;save();tdGrant(x.id,x.c||S.cls,'Chia đồ tổ đội · từ rương của '+(x.pid===MP.pid?'bạn':x.n));tlRefresh(b);tlDone(b)},1500)}
 function tlDone(b){const m=tlMine(b);if(!m||!m.got)return;const L=bcList(),i=L.indexOf(b);if(i>=0)L.splice(i,1);CHESTS=CHESTS.filter(c=>c.id!==b.k);save()}
 document.addEventListener('click',e=>{const t=e.target.closest('#bcov [data-tl]');if(!t)return;sfx('ui');const el=$('#bcov'),b=bcList().find(b=>b.k===el.dataset.k);
  if(t.dataset.tl==='x'){el.hidden=true;return}if(!b)return;const x=b.pool.find(q=>q.pid===t.dataset.tl);if(x)tlTake(b,x)});
@@ -149,4 +149,4 @@ document.addEventListener('click',e=>{const t=e.target.closest('#bcov [data-tl]'
 #bcov.tl .tlc .r{color:var(--rc);font-size:13px}#bcov.tl .tlc .n{font-size:15px}#bcov.tl .tlc .s,#bcov.tl .tlc .o{font-size:12px;color:#b8c0e0}
 #bcov.tl .tlc .by{margin-top:6px;font-weight:800;color:#9adcff}#bcov.tl .tlc.me .by{color:#7dff9a}
 #bcov.tl .tlc.tk:not(.me){opacity:.45!important;filter:grayscale(.6)}
-#bcov.tl .tlc .sbtn{margin-top:6px}`;document.head.appendChild(st)}
+#bcov.tl .tlc .sbtn{margin-top:6px}#bcov.tl .tlc .cl{font-size:12px;color:#ffb8a0}#bcov.tl .tlc .cl.ok{color:#7dff9a}`;document.head.appendChild(st)}
