@@ -35,8 +35,8 @@ function derive(){const C=CLASSES[S.cls],T=(TITLES[S.title]||{}).b||{};const s={
  d.cdr=Math.min(.45,s.per*.004+(Q.cdr||0));d.gold=s.per*.006+(Q.gold||0);d.mpr=1.6+s.int*.09;d.boss=T.bossP||0;d.sk={};if(S.eq)for(const sl of SLOTS){const k=itemSkill(S.eq[sl],(S.enh||{})[sl]||0);if(k)d.sk[k.k]=(d.sk[k.k]||0)+k.v}d.gold+=d.sk.fortune||0;return d}
 function refresh(){const oh=D?D.hp:0;D=derive();if(P){if(oh&&D.hp>oh)P.hp+=D.hp-oh;P.hp=Math.min(P.hp,D.hp);P.mp=Math.min(P.mp,D.mp)}}
 const needB=l=>Math.round(50+l*40+l*l*6);
-// từ cấp 200: mỗi cấp cần gấp 3 lần kinh nghiệm của cấp trước
-const need=()=>S.lv<200?needB(S.lv):Math.round(needB(199)*Math.pow(3,S.lv-199));
+// từ cấp 200: mỗi cấp cần gấp 1,5 lần kinh nghiệm của cấp trước
+const need=()=>S.lv<200?needB(S.lv):Math.round(needB(199)*Math.pow(1.5,S.lv-199));
 
 // ================= NGƯỜI CHƠI & THẾ GIỚI =================
 function mkPlayer(x=560,y=410){return{x,y,face:1,hp:D.hp,mp:D.mp,rage:0,walk:0,mv:0,atk:null,cast:null,lock:0,combo:0,comboT:0,buf:0,cd:[0,0,0],inv:0,dodge:null,dodgeCd:0,perfect:0,critNext:0,hurt:0,dead:0,buffs:{},dustT:0,potCd:0,spin:0,spinA:0,spinT:0,multi:null,hidden:0}}
@@ -88,12 +88,12 @@ function gainXP(n){n*=1+((D&&D.sk.fortune)||0);S.xp+=Math.round(n);let up=0;whil
  if(up){refresh();P.hp=D.hp;P.mp=D.mp;fx('lvl',P.x,P.y,{d:1.4});sparkRise(P.x,P.y,'#ffd166',40);sfx('lvl');G.shake=6;
   ui.sys(`<b>Cấp độ tăng!</b> Cấp ${S.lv}`,`Nhận 5 điểm chỉ số. Nhấn <kbd>C</kbd> để cộng.`,'lvl');save()}}
 function questProg(id,n){const q=MAINQ[S.q];if(!q||q.id!==id)return;S.qn+=n;if(S.qn>=q.need)completeQuest()}
-function completeQuest(){const q=MAINQ[S.q];S.q++;S.qn=0;let r=[];if(q.xp){r.push(q.xp+' KN')}if(q.gold){S.gold+=q.gold;r.push(q.gold+' vàng')}if(q.pot){S.pot+=q.pot;r.push(q.pot+' Bình Máu')}if(q.item){const it=q.item;later(1.6,()=>grantItem(it,'Phần thưởng nhiệm vụ'))}
+function completeQuest(){const q=MAINQ[S.q];S.q++;S.qn=0;let r=[];if(q.xp){r.push(q.xp+' KN')}if(q.gold){S.gold+=q.gold;r.push(q.gold+' vàng')}if(q.item){const it=q.item;later(1.6,()=>grantItem(it,'Phần thưởng nhiệm vụ'))}
  ui.sys('<b>Hoàn thành nhiệm vụ</b> · '+q.n,r.length?'Phần thưởng: '+r.join(', '):'','quest');sfx('ting');if(q.xp)gainXP(q.xp);
  const nq=MAINQ[S.q];if(nq){if(nq.id==='stat'&&S.pts===0){S.pts+=5;ui.sys('Hệ Thống ban thưởng','+5 điểm chỉ số cho người mới thức tỉnh.','sys')}
   if(nq.id==='stat'&&S.pts>0&&S.q>0){}later(1.2,()=>ui.sys('<b>Nhiệm vụ mới</b> · '+nq.n,nq.o,'new'))}
  save()}
-function daily(id){checkDaily();if(S.daily.done)return;S.daily[id]++;if(DAILY.every(d=>S.daily[d.id]>=d.need)){S.daily.done=1;S.pts+=3;S.gold+=50;S.pot+=2;ui.sys('<b>Nhiệm vụ hằng ngày hoàn thành!</b>','+3 điểm chỉ số, +50 vàng, +2 Bình Máu','quest');grantTitle('keeper');sfx('ting');save()}}
+function daily(id){checkDaily();if(S.daily.done)return;S.daily[id]++;if(DAILY.every(d=>S.daily[d.id]>=d.need)){S.daily.done=1;S.pts+=3;S.gold+=50;ui.sys('<b>Nhiệm vụ hằng ngày hoàn thành!</b>','+3 điểm chỉ số, +50 vàng','quest');grantTitle('keeper');sfx('ting');save()}}
 function grantTitle(k){if(S.titles.includes(k))return;S.titles.push(k);ui.sys('<b>Danh hiệu mới:</b> '+TITLES[k].n,TITLES[k].d+'. Trang bị trong bảng Hệ Thống.','title');save()}
 function visEq(){if(!S.vis||!S.look)return S.eq;const o={...S.eq};for(const sl in S.look)if(S.look[sl]&&S.bag.includes(S.look[sl]))o[sl]=S.look[sl];return o}
 function itemScore(id){const st=itemInfo(S.cls,id).st;const W={dmg:100,hp:60,def:120,crit:150,aspd:80,spd:50,gold:15,cdr:90,main:4,per:2,mp:.4,night:30};let v=0;for(const k in st)v+=(W[k]||0)*st[k];return v}
@@ -124,7 +124,7 @@ function uqCheck(){if(!S.bag.includes('c6')&&['w','h','b','f'].every(q=>S.bag.in
 function chestReady(ch){const t=S.chest[ch.id];if(ch.seal)return !t;return !t||Date.now()-t>300000}
 function openChest(ch){S.chest[ch.id]=Date.now();sfx('coin');burst(ch.x,ch.y-20,30);G.shake=4;
  if(ch.seal){fx('pillar',ch.x,ch.y,{col:'rgba(255,200,120,1)',d:1,r:44});gainMat('seal',1,ch.x,ch.y);secret('Rương Ấn cổ','Đôi mắt tinh tường đã tìm ra thứ người khác bỏ qua.');return}
- const g=Math.round(rand(15,40));S.gold+=g;num(ch.x,ch.y-70,'+'+g+' vàng','gold');if(Math.random()<.6)later(.4,()=>gainMat('cry',Math.round(rand(1,3)),ch.x,ch.y));
+ const g=Math.round(rand(15,40));S.gold+=g;num(ch.x,ch.y-70,'+'+g+' vàng','gold');if(Math.random()<.3){S.pot++;later(.6,()=>callout('+1 Bình Máu','#7dff9a',ch.x,ch.y-130))}if(Math.random()<.6)later(.4,()=>gainMat('cry',Math.round(rand(1,3)),ch.x,ch.y));
  if(Math.random()<.25){const id=pickOf(2);later(.9,()=>grantItem(id,'Tìm thấy trong rương báu'))}else callout('Rương có vàng và vài món lặt vặt','#ffd166',ch.x,ch.y-100);save()}
 function awaken(id){const sl=id[0],to=AWK[id];if(!to||!S.bag.includes(id)||S.bag.includes(to))return;if(S.mat.core<1||S.mat.seal<3){callout('Thiếu Lõi Thần Thoại hoặc Mảnh Ấn','#ff8a8a');sfx('nope');return}
  S.mat.core--;S.mat.seal-=3;G.slow=1;G.shake=18;fx('pillar',WELL.x,WELL.y,{col:'rgba(255,120,160,1)',d:1.4,r:70});ring(WELL.x,WELL.y,200,'#ff5a7a');sparkRise(P.x,P.y,'#ff9ab0',60);
@@ -163,7 +163,7 @@ function hitTrees(test,sx){for(const t of PROPS){if(t.t!=='btree'||t.fell||t.dea
  for(let i=0;i<8;i++)part({x:t.x+rand(-30,30)*t.s,y:t.y,z:-rand(60,120)*t.s,vx:rand(-60,60),vz:rand(-40,40),d:rand(1.2,2),s:rand(3,5),col:t.void?(Math.random()<.5?'#c8a0ff':'#ffd27a'):t.desert?(Math.random()<.5?'#6aa04a':'#ffe08a'):t.sky?(Math.random()<.5?'#ffffff':'#ffe08a'):t.myco?(Math.random()<.5?'#9bf0ff':'#d8a8ff'):t.sea?(Math.random()<.5?'#ff9aa8':'#c8ffff'):Math.random()<.5?'#4a9a48':'#7cc35a',k:t.sea||t.myco||t.sky||t.desert||t.void?undefined:'leaf'});
  for(let i=0;i<5;i++)part({x:t.x,y:t.y,z:-rand(10,40),vx:rand(-160,160),vy:rand(-20,20),vz:rand(-260,-80),g:900,d:.7,s:rand(2,4),col:t.void?'#6a4a9a':t.desert?'#d8b878':t.sky?'#bfe8ff':t.myco?'#e8e0d0':t.sea?'#ff6a8a':'#c8955a'});
  if(t.hp<=0){t.fell=1;t.fallT=0;t.dir=Math.sign(t.x-sx)||1;t.regrow=rand(40,60);G.shake=Math.max(G.shake,6);sfx('boom');later(.75,()=>{dustRing(t.x+t.dir*70*t.s,t.y);G.shake=Math.max(G.shake,4)});
-  if(Math.random()<.45){const g=Math.round(rand(2,6));S.gold+=g;num(t.x,t.y-90,'+'+g+' vàng','gold');sfx('coin')}if(Math.random()<.015&&S.pot<5){S.pot++;callout('Nhặt được Bình Máu!','#7dff9a',t.x,t.y-110)}}}}
+  if(Math.random()<.45){const g=Math.round(rand(2,6));S.gold+=g;num(t.x,t.y-90,'+'+g+' vàng','gold');sfx('coin')}}}}
 function treesU(dt){for(const t of PROPS){if(t.t!=='btree')continue;if(t.shake>0)t.shake-=dt;if(t.fell){t.fallT+=dt;t.regrow-=dt;if(t.regrow<=0&&Math.abs(t.x-P.x)>W*.7){t.fell=0;t.hp=t.max}}}}
 function itemProc(f,a,crit){const K=D.sk;
  if(K.bleed&&f.hp>0){f.poison=Math.max(f.poison||0,3);f.poisonD=Math.max(f.poisonD||0,a*K.bleed/6)}
@@ -191,7 +191,7 @@ function dmgFoe(f,mul,o={}){if(f.dead)return 0;const F=FOES[f.type];
  if(f.hp<=0)killFoe(f);return a}
 function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f.elite?3:f.enraged?1.5:1;gainXP(F.xp*em*(F.boss?1:1.3));
  const gold=Math.round(rand(F.gold[0],F.gold[1])*(1+D.gold)*em);S.gold+=gold;num(f.x,f.y-100,'+'+gold+' vàng','gold');sfx('coin');burst(f.x,f.y,F.boss?70:14);
- if(Math.random()<.012){S.pot++;num(f.x,f.y-124,'+1 Bình Máu','heal')}rollDrop(f,F);
+ rollDrop(f,F);
  if(f.elite){S.ek=(S.ek||0)+1;if(S.ek>=30&&!S.bag.includes('f6'))grantUnique('f','Ba mươi Tinh anh đã ngã xuống dưới chân bạn.')}daily('kill');if(G.sky.d>.38&&f.type!=='dummy'){S.nk=(S.nk||0)+1;if(S.nk>=150&&!S.bag.includes('b6'))grantUnique('b','Đêm Dài đã công nhận bạn.')}
  if(f.type==='slime')questProg('slime',1);if(f.type==='goblin'||f.type==='spear')questProg('goblin',1);if(f.type==='wolf')questProg('wolf',1);if(['spider','skel','cult','golem','swolf','raider','frostm','wisp','starling','meteor','astral','seer','shade','dknight','hexer','eclipse','crab','jelly','merman','siren','shroom','beetle','moth','treant','cloudling','harpy','valkyr','storm','scarab','gearling','sandwraith','sphinx','voidling','echo','voideye','riftbeast'].includes(f.type))questProg(f.type,1);
  if(f.type==='ghost'){S.ev.ghosts++;checkUnlocks();S.pts+=2;if(S.ev.ghosts>=3){secret('Bóng ma lang thang','Ba mảnh linh hồn hợp nhất. +2 điểm chỉ số.');grantTitle('soul');later(3,()=>grantItem(pickOf(3),'Ba linh hồn để lại'))}else secret('Mảnh linh hồn '+S.ev.ghosts+'/3','+2 điểm chỉ số. Hình như còn những bóng ma khác...')}

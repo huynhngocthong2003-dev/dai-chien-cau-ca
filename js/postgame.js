@@ -72,9 +72,9 @@ function dgWave(I){const pool=regPool(I.ri),has=m=>I.mods.includes(m),h=1.35*(ha
 function dgWin(I){const s=pgS(),k=I.key,first=s.dg.last!==k;const B=FOES[REGIONS[I.ri].boss]||FOES.boar;
  if(!first){ui.sys('<b>Hầm ngục đã hoàn thành</b>','Bạn đã nhận thưởng hôm nay. Lần này chỉ để luyện tay. Quay lại vào ngày mai!','quest');return}
  const y=dayKey(new Date(Date.now()-864e5));s.dg.streak=s.dg.last===y?s.dg.streak+1:1;s.dg.last=k;s.dg.total++;
- const g=Math.round((B.gold?B.gold[1]:200)*6*(I.mods.includes('vang')?2.5:1)*(1+(S.cyc||0)*.5));S.gold+=g;gainXP((B.xp||300)*2);gainMat('cry',4,P.x,P.y);gainMat('core',1,P.x,P.y-30);S.pot+=3;
+ const g=Math.round((B.gold?B.gold[1]:200)*6*(I.mods.includes('vang')?2.5:1)*(1+(S.cyc||0)*.5));S.gold+=g;gainXP((B.xp||300)*2);gainMat('cry',4,P.x,P.y);gainMat('core',1,P.x,P.y-30);
  const myth=s.dg.streak%7===0;grantItem(myth?SLOTS[Math.floor(Math.random()*SLOTS.length)]+'5b':pickOf(Math.random()<.35?4:3)||pickOf(3));
- ui.sys('<span class="enc">▓▓ Chinh phục Hầm Ngục ▓▓</span><br><b>'+esc(I.name)+'</b>','+'+fmt(g)+' vàng, +3 Bình Máu, nguyên liệu và 1 trang bị '+(myth?'<b>Thần thoại</b> (chuỗi 7 ngày!)':'Huyền thoại')+'. Chuỗi ngày: '+s.dg.streak+'.','secret');save()}
+ ui.sys('<span class="enc">▓▓ Chinh phục Hầm Ngục ▓▓</span><br><b>'+esc(I.name)+'</b>','+'+fmt(g)+' vàng, nguyên liệu và 1 trang bị '+(myth?'<b>Thần thoại</b> (chuỗi 7 ngày!)':'Huyền thoại')+'. Chuỗi ngày: '+s.dg.streak+'.','secret');save()}
 
 // ----- Vòng lặp phòng đấu -----
 function instU(dt){const I=G.inst;if(!I)return;
