@@ -17,9 +17,17 @@ const _grantGH=grantItem;grantItem=function(id,src){if(id&&+id[1]>=6&&S.bag.incl
 const ghTier=rid=>rid>=40?9:rid>=30?8:rid>=20?7:0;
 const ghIds=r=>GH_CAT.filter(e=>+e[0][0]===r).flatMap(e=>SLOTS.map(sl=>sl+e[0]));
 function ghPick(r){const own=new Set(S.bag);const a=ghIds(r).filter(id=>!own.has(id));const L=a.length?a:ghIds(r);return L[Math.floor(Math.random()*L.length)]}
-// rơi từ trùm
-const _bossKilledGH=bossKilled;bossKilled=function(f){const rid=REG.id,first=!S[REG.bk];const r=_bossKilledGH.apply(this,arguments);
- try{const t=ghTier(rid);if(t&&(first||Math.random()<.2)){const id=ghPick(t);later(first?5.5:2.5,()=>grantItem(id,'Rơi từ '+(FOES[f.type]?FOES[f.type].n:'trùm')))}}catch(e){}return r};
+// rơi từ trùm vùng: lần nào cũng được 1 món trang bị.
+// Lần hạ đầu 50% ra "đồ xịn" của vùng, các lần sau 25%; không trúng thì ra món bậc ngay dưới.
+// đồ xịn theo vùng: 1–10 Huyền thoại · 11–20 Thần thoại · 21–30 Hỗn Nguyên · 31–40 Vô Cực · 41–50 Sáng Thế
+const GH_HI=.5;
+function ghBossRoll(rid,first){const hi=Math.random()<(first?GH_HI:GH_HI/2);
+ if(rid>=20){const t=ghTier(rid);if(hi)return{id:ghPick(t),hi};return{id:t===7?SLOTS[Math.floor(Math.random()*5)]+(Math.random()<.5?'5a':'5b'):ghPick(t-1),hi}}
+ if(rid>=10)return hi?{id:SLOTS[Math.floor(Math.random()*5)]+(Math.random()<.5?'5a':'5b'),hi}:{id:pickOf(4),hi};
+ return hi?{id:pickOf(4),hi}:{id:Math.random()<.5?pickOf(3):pickOf(2),hi}}
+const _rollDropGH=rollDrop;rollDrop=function(f,F){if(!F||!F.boss||f.type!==REG.boss)return _rollDropGH(f,F);
+ const nm=f.enraged?F.n+' Cuồng Bạo':F.n,first=!S[REG.bk];gainMat('cry',Math.round(rand(4,7)),f.x,f.y);if(f.enraged)later(1.2,()=>gainMat('core',1,f.x,f.y));
+ const d=ghBossRoll(REG.id,first);if(!d.id)return;later(2,()=>grantItem(d.id,(d.hi?'★ Đồ xịn! ':'')+'Rơi ra từ '+nm+(first?' (lần hạ đầu)':'')))};
 // rèn ở thợ rèn
 const GH_COST={7:{g:2500,cry:30,seal:6,core:2},8:{g:5000,cry:60,seal:12,core:4},9:{g:9000,cry:120,seal:20,core:8}};
 function ghCost(t){const c=GH_COST[t];return{gold:Math.round(fgU()*c.g),cry:c.cry,seal:c.seal,core:c.core}}
