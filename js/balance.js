@@ -44,7 +44,7 @@ const _sbLock=startBoss;startBoss=function(f){if(f&&f.mode==='idle'&&!f.mir){con
 
 // ---- trùm áp đảo: sàn sát thương theo máu tối đa + phẫn nộ theo thời gian ----
 const _hpBAL=hurtP;hurtP=function(dmg,src){if(src&&src.type&&FOES[src.type]&&FOES[src.type].boss&&D&&!src.mir){const F=FOES[src.type],bm=bossDmgMul(src.type);
-  let d=dmg;if(dmg>=F.dmg*.6){const need=D.hp*(G&&G.inst?BAL.instFloor:BAL.bossFloor)/Math.max(.05,1-(D.def||0))/bm;if(d<need)d=need}
+  let d=dmg;if(dmg>=F.dmg*.6){const need=D.hp*(G&&G.inst?BAL.instFloor:BAL.bossFloor)*(src.rd&&src.rd.tr==='ba'?1.4:1)*(1-((D.g3&&D.g3.crres)||0))/Math.max(.05,1-(D.def||0))/bm;if(d<need)d=need}
   if(src.balEnr)d*=BAL.enrageM;dmg=d}
  return _hpBAL.call(this,dmg,src)};
 const _upBAL=update;update=function(rdt){_upBAL(rdt);const f=G&&G.boss;if(f&&!f.dead&&!f.balEnr&&G.bossStart!=null&&f.mode!=='idle'&&G.t-G.bossStart>BAL.enrageT){f.balEnr=1;
@@ -55,7 +55,7 @@ const _upBAL=update;update=function(rdt){_upBAL(rdt);const f=G&&G.boss;if(f&&!f.
 // Trước đây đồ tốt nhất + cường hoá + sao + rèn nhân sát thương ~×32 và máu ~×12: chỉ số áp đảo kỹ năng.
 // Nay mỗi chỉ số của trang bị đi qua đường cong bão hoà soft(x,c)=c·x/(x+c): món đầu tiên tăng gần đủ,
 // càng chồng nhiều càng ít thêm. Đồ tốt nhất max mọi thứ ≈ ×5 sát thương, ×3,4 máu (≈30% sức mạnh tổng).
-const GEAR_SOFT={dmg:4,hp:3,main:180,spd:.6,aspd:.6,mp:300,gold:1.2};
+const GEAR_SOFT={dmg:4,hp:3,main:180,crit:.4,spd:.6,aspd:.6,mp:300,gold:1.2};
 const gearSoft=(x,c)=>x>0?c*x/(x+c):x;
 const _eqStatsBAL=eqStats;eqStats=function(){const Q=_eqStatsBAL.apply(this,arguments);for(const k in GEAR_SOFT)if(Q[k])Q[k]=k==='main'||k==='mp'?Math.round(gearSoft(Q[k],GEAR_SOFT[k])):gearSoft(Q[k],GEAR_SOFT[k]);return Q};
 
@@ -71,9 +71,9 @@ const _travelBAL=travel;travel=function(to,x,y){if(REG&&to===REG.id+1&&P&&P.x>GA
 const _uiSysBAL=ui.sys;ui.sys=function(t,m){if(typeof m==='string'&&m.indexOf('Phong ấn trên')===0)m='Mở rương báu trùm vừa đánh rơi để phá phong ấn trên '+REG.gateN+', rồi đi về phía đông.';return _uiSysBAL.apply(this,[t,m].concat([].slice.call(arguments,2)))};
 
 // ===== HIỂN THỊ: tổng chỉ số trang bị và mức thực nhận =====
-const _rInvBAL=renderInv;renderInv=function(){const r=_rInvBAL.apply(this,arguments);try{const box=$('#sysc');if(!box||!S||!S.eq)return r;
+const _rInvBAL=renderInv;renderInv=function(){const r=_rInvBAL.apply(this,arguments);try{const box=$('#sysc');if(!box||!S||!S.eq||(ui.inv&&ui.inv.g3v&&ui.inv.g3v!=='core'))return r;
  const raw=_eqStatsBAL(),eff=eqStats(),pc=v=>'+'+Math.round(v*100)+'%',row=(n,a,b)=>a?`<span>${n} <s>${a}</s> → <b>${b}</b></span>`:'';
- let el=box.querySelector('.balgear');if(!el){el=document.createElement('div');el.className='balgear';box.appendChild(el)}
+ let el=box.querySelector('.balgear');if(!el){el=document.createElement('div');el.className='balgear';const cap=box.querySelector('.bag .cap');if(cap)cap.before(el);else box.appendChild(el)}
  el.innerHTML='<i>Hiệu lực trang bị</i>'+row('Sát thương',raw.dmg&&pc(raw.dmg),pc(eff.dmg||0))+row('Máu',raw.hp&&pc(raw.hp),pc(eff.hp||0))+row('Chỉ số chính',raw.main&&('+'+raw.main),'+'+(eff.main||0))+
   '<em>Chỉ số trang bị càng chồng cao càng giảm dần hiệu lực: đồ tốt giúp sức, nhưng thắng trùm là nhờ kỹ năng và đồng đội.</em>'}catch(e){}return r};
 {const st=document.createElement('style');st.textContent=`.balgear{grid-column:1/-1;margin:8px 4px 2px;padding:7px 10px;border-radius:10px;background:rgba(10,14,30,.55);border:1px solid rgba(255,255,255,.12);font:600 12px/1.45 'Baloo 2',sans-serif;color:#cfe3ff;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}

@@ -14,8 +14,18 @@
 //                    Truy Sát kèm Lời Nguyền, đòn mạnh hơn 25%.
 const RD={wipe:24,mark:19,curse:27,wipeR:560,wipeD:2.6,wipeF:.85,markT:5,markF:.7,markR:150,curseT:10,curseF:.03,
  armorF:.06,armorT:12,armorHeal:.08,sumT:4,sumNeed:.04,sumN:3,sunderM:.12,sunderMax:5,rampT:30,rampM:.06,p3Speed:1.6,p3Dmg:1.25};
+// ---- đặc tính riêng của từng trùm: buộc tổ đội đổi trang bị cho hợp ----
+const RD_TR={nguyen:{n:'Nguyền Rủa',d:'Lời Nguyền đến dày gấp đôi, rút máu gấp rưỡi.',need:'Kháng nguyền, Giải hiệu ứng (Bộ Thánh Quang)'},
+ giap:{n:'Giáp Thần Kiên Cố',d:'Giáp Thần dày gấp đôi và dựng lại lần hai ở 40% máu.',need:'Phá khiên, Xuyên giáp (Bộ Phong Ấn, Huyết Ma)'},
+ ba:{n:'Bá Lực',d:'Mỗi đòn thường gây tối thiểu nhiều hơn 40%.',need:'Kháng đòn hiểm (Bộ Long Vương)'},
+ pha:{n:'Xé Giáp',d:'Phá Giáp mạnh hơn 60%, chồng tới 8 tầng.',need:'Kháng phá giáp (Bộ Long Vương)'},
+ trieu:{n:'Vạn Quân',d:'Triệu Hồi ba lần (75%, 50%, 25% máu), mỗi lần 4 quái tinh anh.',need:'Khống chế (Bộ Phong Ấn)'}};
+const RD_TRK=Object.keys(RD_TR);
+function rdTrait(type){let h=0;for(const ch of String(type))h=(h*31+ch.charCodeAt(0))>>>0;return RD_TRK[h%RD_TRK.length]}
+const rdG=k=>typeof g3v==='function'?g3v(k):0;
 function rdOn(f){return f&&!f.dead&&FOES[f.type]&&FOES[f.type].boss&&f.mode!=='idle'&&f.mode!=='intro'&&!f.mir}
-function rdS(f){return f.rd||(f.rd={t:0,wipe:RD.wipe*.6,mark:RD.mark*.5,curse:RD.curse*.7,armor:0,aT:0,a70:0,s50:0,sum:null,p3:0})}
+function rdS(f){if(f.rd)return f.rd;const tr=rdTrait(f.type);f.rd={t:0,wipe:RD.wipe*.6,mark:RD.mark*.5,curse:RD.curse*.7*(tr==='nguyen'?.5:1),armor:0,aT:0,a70:0,a40:0,s50:0,s75:0,s25:0,sum:null,p3:0,tr};
+ const T=RD_TR[tr];later(.6,()=>{if(!rdOn(f))return;callout('Đặc tính: '+T.n,'#ffd166',f.x,f.y-260,1);if(!S.rdTr||!S.rdTr[f.type]){S.rdTr=S.rdTr||{};S.rdTr[f.type]=1;ui.sys('<b style="color:#ffd166">ĐẶC TÍNH TRÙM · '+T.n.toUpperCase()+'</b>',T.d+' Nên mang: <b>'+T.need+'</b>.','new')}});return f.rd}
 // đòn cơ chế: tính theo máu tối đa, xuyên phòng thủ; né (bất tử khi lướt) thì tránh được
 function rdHit(frac,f,why){if(!P||P.dead||!D)return;let m=1;if(f){if(f.balEnr)m*=typeof BAL!=='undefined'?BAL.enrageM:2;if(f.rd&&f.rd.p3)m*=RD.p3Dmg}
  const dmg=D.hp*frac*m/Math.max(.05,1-(D.def||0));const h0=P.hp;hurtP(dmg,null);if(P.hp<h0&&why)callout(why,'#ff6a5a',P.x,P.y-150)}
@@ -23,17 +33,18 @@ function rdBanner(txt,col){callout(txt,col||'#ff4d3d',P.x,P.y-190,1);G.shake=Mat
 // ---- vòng lặp cơ chế ----
 const _upRD=update;update=function(rdt){_upRD(rdt);const f=G&&G.boss;if(!P)return;
  // hiệu ứng trên người chơi (cũng chạy cả khi trùm đã chết để kết thúc gọn)
- if(P.rdCurse>0){P.rdCurse-=rdt;if(!P.dead&&mode==='play'){P.rdCT=(P.rdCT||0)+rdt;if(P.rdCT>=1){P.rdCT=0;const a=Math.max(1,Math.round(D.hp*RD.curseF));P.hp=Math.max(1,P.hp-a);num(P.x,P.y-86,a,'hurt');sparks(P.x,P.y-50,'#b06cff',5)}}}
+ if(P.rdCurse>0){P.rdCurse-=rdt;if(!P.dead&&mode==='play'){P.rdCT=(P.rdCT||0)+rdt;if(P.rdCT>=1){P.rdCT=0;const R0=f&&f.rd;const a=Math.max(1,Math.round(D.hp*RD.curseF*(R0&&R0.tr==='nguyen'?1.5:1)*(1-rdG('cres'))));P.hp=Math.max(1,P.hp-a);num(P.x,P.y-86,a,'hurt');sparks(P.x,P.y-50,'#b06cff',5)}}}
  if(P.rdMark>0&&!(f&&rdOn(f)))P.rdMark=0;
  if(!rdOn(f)||mode!=='play')return;const R=rdS(f),dt=rdt*(R.p3?RD.p3Speed:1);R.t+=rdt;
  // giai đoạn cuối
  if(!R.p3&&f.hp<f.max*.3){R.p3=1;rdBanner('GIAI ĐOẠN CUỐI','#ff3030');ring(f.x,f.y,320,'#ff3030');sfx('roar');
   ui.sys('<b style="color:#ff5050">GIAI ĐOẠN CUỐI</b>','Trùm đổi nhịp: cơ chế dồn dập hơn, Diệt Đội đánh hai lần, đòn mạnh hơn 25%.','new')}
  // Giáp Thần
- if(!R.a70&&f.hp<f.max*.7){R.a70=1;R.armor=Math.round(f.max*RD.armorF);R.armor0=R.armor;R.aT=RD.armorT;rdBanner('GIÁP THẦN · PHÁ GIÁP NGAY!','#7fd3ff');sfx('ult')}
+ if((!R.a70&&f.hp<f.max*.7)||(R.tr==='giap'&&R.a70&&!R.a40&&!R.armor&&f.hp<f.max*.4)){if(R.a70)R.a40=1;R.a70=1;R.armor=Math.round(f.max*RD.armorF*(R.tr==='giap'?2:1));R.armor0=R.armor;R.aT=RD.armorT;rdBanner('GIÁP THẦN · PHÁ GIÁP NGAY!','#7fd3ff');sfx('ult')}
  if(R.armor>0){R.aT-=rdt;if(R.aT<=0){R.armor=0;const h=Math.round(f.max*RD.armorHeal);f.hp=Math.min(f.max,f.hp+h);num(f.x,f.y-180,'+'+fmt(h),'heal');rdBanner('KHÔNG PHÁ KỊP GIÁP · TRÙM HỒI MÁU','#7dff9a')}}
  // Triệu Hồi
- if(!R.s50&&f.hp<f.max*.5){R.s50=1;R.sum={t:RD.sumT,acc:0,need:f.max*RD.sumNeed,st0:f.stun||0};rdBanner('TRIỆU HỒI · NGẮT CHIÊU!','#ffb13d');sfx('roar')}
+ const sumAt=R.tr==='trieu'?(!R.s75&&f.hp<f.max*.75?'s75':!R.s50&&f.hp<f.max*.5?'s50':!R.s25&&f.hp<f.max*.25?'s25':''):(!R.s50&&f.hp<f.max*.5?'s50':'');
+ if(sumAt&&!R.sum){R[sumAt]=1;R.sum={t:RD.sumT,acc:0,need:f.max*RD.sumNeed*(1-Math.min(.6,rdG('cc')*.5)),st0:f.stun||0};rdBanner('TRIỆU HỒI · NGẮT CHIÊU!','#ffb13d');sfx('roar')}
  if(R.sum){const s=R.sum;s.t-=rdt;if((f.stun||0)>s.st0+.05||s.acc>=s.need){R.sum=null;f.stun=Math.max(f.stun||0,1.2);rdBanner('ĐÃ NGẮT CHIÊU','#8fe3a8');ring(f.x,f.y,200,'#8fe3a8')}
   else{s.st0=Math.min(s.st0,f.stun||0);if(s.t<=0){R.sum=null;rdSummon(f)}}}
  // Diệt Đội
@@ -42,7 +53,7 @@ const _upRD=update;update=function(rdt){_upRD(rdt);const f=G&&G.boss;if(!P)retur
  R.mark-=dt;if(R.mark<=0){R.mark=RD.mark;rdMark(f);if(R.p3){P.rdCurse=Math.max(P.rdCurse||0,RD.curseT*.6)}}
  if(P.rdMark>0){P.rdMark-=rdt;if(P.rdMark<=0)rdMarkBoom(f)}
  // Lời Nguyền
- R.curse-=dt;if(R.curse<=0){R.curse=RD.curse;if(rdMine()){P.rdCurse=RD.curseT;rdBanner('LỜI NGUYỀN · CẦN GIẢI!','#b06cff');sfx('hurt')}}};
+ R.curse-=dt;if(R.curse<=0){R.curse=RD.curse;if(rdMine()){P.rdCurse=RD.curseT*(1-rdG('clean')*.5);rdBanner('LỜI NGUYỀN · CẦN GIẢI!','#b06cff');sfx('hurt')}}};
 // trong tổ đội, mỗi cơ chế nhắm một người: xác suất trúng mình = 1/(số người)
 function rdMates(){try{return typeof mpMatesHere==='function'?mpMatesHere():[]}catch(e){return[]}}
 const rdMine=()=>Math.random()<1/(1+rdMates().length);
@@ -54,20 +65,20 @@ function rdMarkBoom(f){P.rdMark=0;const x=P.x,y=P.y;const near=rdMates().filter(
  fx('boom',x,y,{r:RD.markR,col:'#ff5a8a',d:.5});ring(x,y,RD.markR,'#ff5a8a');sfx('boom');
  if(near)callout('Chia sát thương với '+near+' đồng đội','#8fe3a8',x,y-170);rdHit(RD.markF/(1+near),f,'Trúng Truy Sát')}
 function rdSummon(f){rdBanner('TRÙM ĐÃ TRIỆU HỒI!','#ffb13d');const R=REGIONS[REG.id],pool=[];(R&&R.spawns||[]).forEach(s=>s.t.forEach(t=>{if(FOES[t]&&!FOES[t].boss&&!pool.includes(t))pool.push(t)}));
- for(let i=0;i<RD.sumN;i++){const t=pool[(pool.length-1-i%Math.max(1,pool.length))]||pool[0];if(!t)break;const g=mkFoe(t,clamp(f.x+rand(-220,220),ARENA[0]+60,ARENA[1]-60),clamp(f.y+rand(-80,80),TOP,BOT));
+ const nS=RD.sumN+(f.rd&&f.rd.tr==='trieu'?1:0);for(let i=0;i<nS;i++){const t=pool[(pool.length-1-i%Math.max(1,pool.length))]||pool[0];if(!t)break;const g=mkFoe(t,clamp(f.x+rand(-220,220),ARENA[0]+60,ARENA[1]-60),clamp(f.y+rand(-80,80),TOP,BOT));
   g.elite=1;g.max=g.hp=Math.round(g.max*3.2);g.aggro=9;g.life=1e9;G.foes.push(g);sparkRise(g.x,g.y,'#ffb13d',12)}}
 // ---- Giáp Thần & ngắt chiêu: đo sát thương vào trùm ----
 const _dmgRD=dmgFoe;dmgFoe=function(f,mul,o){const R=f&&f.rd;if(!R||!(R.armor>0||R.sum))return _dmgRD.apply(this,arguments);
  const h0=f.hp;const r=_dmgRD.apply(this,arguments);const d=Math.max(0,h0-f.hp);
  if(R.sum)R.sum.acc+=d;
- if(R.armor>0&&d>0){f.hp=h0;f.dead=0;R.armor-=d;if(R.armor<=0){R.armor=0;rdBanner('GIÁP THẦN ĐÃ VỠ!','#7fd3ff');ring(f.x,f.y,220,'#7fd3ff');f.stun=Math.max(f.stun||0,2);sfx('boom')}}
+ if(R.armor>0&&d>0){f.hp=h0;f.dead=0;R.armor-=d*(1+rdG('sbrk')+rdG('pen')*.5);if(R.armor<=0){R.armor=0;if(typeof g3Has8==='function'&&g3Has8('pa'))g3PaMark(f);rdBanner('GIÁP THẦN ĐÃ VỠ!','#7fd3ff');ring(f.x,f.y,220,'#7fd3ff');f.stun=Math.max(f.stun||0,2);sfx('boom')}}
  return r};
 // ---- Phá Giáp & Cuồng Nộ trên đòn của trùm ----
 const _hpRD=hurtP;hurtP=function(dmg,src){const p=P;if(p&&src&&src.type&&FOES[src.type]&&FOES[src.type].boss&&!p.dead){const F=FOES[src.type];
   const R=src.rd;if(R){dmg*=1+RD.rampM*Math.floor(R.t/RD.rampT);if(R.p3)dmg*=RD.p3Dmg}
   if(p.inv>0){if(p.perfect>0&&p.rdSund){p.rdSund=0;callout('Xoá Phá Giáp','#9be7ff',p.x,p.y-150)}}
   else if(dmg>=F.dmg*.6){if((p.shield>0||p.buffs.aegis)&&p.rdSund){p.rdSund=0;callout('Đỡ đúng lúc · xoá Phá Giáp','#9be7ff',p.x,p.y-150)}
-   else{dmg*=1+RD.sunderM*(p.rdSund||0);if(rdOn(src)&&(p.rdSund||0)<RD.sunderMax){p.rdSund=(p.rdSund||0)+1;if(p.rdSund>=3)callout('Phá Giáp ×'+p.rdSund,'#ffb36b',p.x,p.y-150)}}}}
+   else{const xg=R&&R.tr==='pha';dmg*=1+RD.sunderM*(xg?1.6:1)*(1-rdG('sres'))*(p.rdSund||0);if(rdOn(src)&&(p.rdSund||0)<(xg?8:RD.sunderMax)){p.rdSund=(p.rdSund||0)+1;if(p.rdSund>=3)callout('Phá Giáp ×'+p.rdSund,'#ffb36b',p.x,p.y-150)}}}}
  return _hpRD.call(this,dmg,src)};
 // hết trận thì xoá hiệu ứng
 const _bkRD=bossKilled;bossKilled=function(f){const r=_bkRD.apply(this,arguments);if(P){P.rdSund=0;P.rdMark=0;P.rdCurse=0}return r};

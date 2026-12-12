@@ -79,7 +79,7 @@ document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.alt
 #sgdock button:hover .sgi,#sgdock button.on .sgi{transform:scale(1.12)}
 .sys .x{white-space:nowrap;width:auto;min-width:max-content;flex:none;padding:0 calc(1*var(--u))!important}
 #sysw .hd span{display:flex;align-items:center;gap:calc(.8*var(--u))}#sysw .hd .sgi{width:calc(3*var(--u));height:calc(3*var(--u));flex:none;filter:drop-shadow(0 0 6px rgba(95,227,255,.5))}
-#tabs.one{display:none}
+#tabs.one{display:none}#sysc{grid-row:3}
 @media (max-width:760px){#sgdock span{display:none}}`;document.head.appendChild(st)}
 // mở Hệ Thống không kèm tab (phím C, bấm chân dung) luôn về mục Hệ Thống
 {const _os=openSys;openSys=function(tab){if(!tab&&sgOf(sysTab).k!=='sys')tab='status';return _os(tab)}}
