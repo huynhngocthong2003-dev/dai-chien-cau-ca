@@ -226,3 +226,12 @@ drawFx=function(c){_dfMB(c);const J=mbJ();if(!J||!P||P.hidden||P.dead)return;con
 {const st=document.createElement('style');st.textContent=`.mbbox{margin-top:8px;padding:8px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff14;display:flex;flex-direction:column;gap:6px}.mbbox>b{font:800 12px 'Baloo 2';color:#ffe08a;letter-spacing:.06em}.mbbox p{margin:0;color:#cfd8ee}.mbbox small{color:#8fa3b9}
 .jtwrap{overflow-x:auto;overflow-y:hidden}.jtg{grid-template-columns:62px repeat(var(--nc),minmax(58px,1fr))!important;gap:6px 5px!important}.jtp,.jtp canvas{width:40px;height:40px}
 .mbrum{margin-top:8px;padding:8px 10px;border-radius:10px;background:#c8a0ff12;border:1px dashed #c8a0ff55}.mbrum b{color:#e0d0ff}.mbrum>b{font:800 12px 'Baloo 2';letter-spacing:.08em}.mbrum p{margin:3px 0;color:#b8b0d8;font-size:12px}`;document.head.appendChild(st)}
+
+// ---- đã chọn hướng nào thì chỉ hiện hướng đó, ẩn các hướng còn lại ----
+// Chọn chức Bậc II: ẩn các chức Bậc II khác (nghề huyền thoại vẫn hiện tới khi Thăng Hoa).
+// Thăng Hoa hoặc lên nghề huyền thoại: chỉ còn đúng một con đường.
+const _jtColsMB=jtCols;
+jtCols=function(){const L=_jtColsMB();if(!S||S.mbRe)return L;const t=jTier(),t2c=jT2(),myT3=t===3?(S.fromCls?S.cls:S.job):null;
+ if(myT3)return L.filter(c=>c.t==='t3'?c.k===myT3:c.k===t2c);
+ if(t2c)return L.filter(c=>c.t==='t2'?c.k===t2c:!S.jobUp);
+ return L};
