@@ -43,7 +43,9 @@ if(typeof EXTRA_P!=='undefined'&&EXTRA_P.tr){
 
 let sgT=0;
 // chạm mở bảng trên điện thoại: cú click sinh ra sau đó rơi xuống nền mờ, đừng để nó đóng bảng ngay
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='sysw'&&Date.now()-sgT<600){e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='sysw'&&Date.now()-sgT<900){e.stopImmediatePropagation();e.preventDefault()}},true);
+// nút chạm: chặn luôn cú click giả của trình duyệt điện thoại (iPhone gửi nó trễ, sau khi bảng đã mở)
+function sgTouchGuard(el){const k=e=>{sgT=Date.now();if(e.cancelable)e.preventDefault()};el.addEventListener('touchstart',k,{passive:false});el.addEventListener('touchend',k,{passive:false});el.addEventListener('pointerup',()=>{sgT=Date.now()})}
 function openGroup(k){sgT=Date.now();const g=SG.find(g=>g.k===k)||SG[0];if(mode==='sys'&&sgCur===g.k){closeSys();return}
  const keep=sgOf(sysTab).k===g.k?sysTab:null;sgCur=g.k;
  if(mode==='sys'){sysTab=keep||g.tabs[0];sfx('ui');renderSys()}else openSys(keep||(g.k==='sys'?undefined:g.tabs[0]))}
@@ -83,12 +85,12 @@ document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.alt
 {const _os=openSys;openSys=function(tab){if(!tab&&sgOf(sysTab).k!=='sys')tab='status';return _os(tab)}}
 // ===== Điện thoại: các mục nằm cùng hàng với nút Túi Đồ, chỉ hiện biểu tượng =====
 {const tc=$('#touch'),tb=$('#t-sys');if(tc&&tb){
- tb.innerHTML=sgIc('bag');tb.title='Túi Đồ';
+ tb.innerHTML=sgIc('bag');tb.title='Túi Đồ';sgTouchGuard(tb);
  // nút túi đồ mở thẳng mục Túi Đồ
  tb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopImmediatePropagation();audioOn();openGroup('bag')},true);
  const L=SG.filter(g=>g.k!=='bag');
  L.forEach((g,i)=>{const d=document.createElement('div');d.className='tbtn sgt';d.dataset.sg=g.k;d.title=g.n;d.innerHTML=sgIc(g.k);
-  d.style.right=`calc(${(30.6+5.2*(L.length-i)).toFixed(1)}*var(--u))`;if(i===0)d.id='t-sgl';
+  d.style.right=`calc(${(30.6+5.2*(L.length-i)).toFixed(1)}*var(--u))`;if(i===0)d.id='t-sgl';sgTouchGuard(d);
   d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioOn();openGroup(g.k)});tc.appendChild(d)});
  const st=document.createElement('style');st.textContent=`
 .sgt{display:none}
