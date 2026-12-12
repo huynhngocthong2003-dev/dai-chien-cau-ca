@@ -9,6 +9,8 @@
 //   Bậc IV, V (Cực hạn): Thiên Mệnh và Chân Danh của nhánh.
 // Đã chọn thì theo đến cùng. Trước khi chọn, người chơi phải vượt Thí Luyện của nhánh tại Làng (vùng 1),
 // đồng thời là nơi thử bộ kỹ năng trên hình nộm.
+// điểm móc cho nhánh của các nghề khác (branchcl.js…)
+const MB_HOOK={hit:[],melee:[],cast:[],hurt:[],dmg:[],upd:[]},MB_BAR={},MB_RUM={},EL_POOL={mage:['hoa','thuy','moc','tho','kim','loi']};
 const MB_KEYS=['hoama','bangsuong','daidia','kimkiem','tempest','arcanist'];
 
 Object.assign(JOBS,{
@@ -91,7 +93,7 @@ Object.assign(SK,{
   callout('THIÊN MA · '+Math.round(mul*100)+'%','#c8a0ff',P.x,P.y-150,1);G.shake=16;sfx('boom')})}});
 
 // ---- nhánh đang theo (hoặc đang thí luyện) ----
-function mbJ(){if(!S||!P)return null;const T=G&&G.mbTry;if(T)return JOBS[T.k];const J=curJob();return J&&J.core&&J.base==='mage'&&!S.fromCls?J:null}
+function mbJ(){if(!S||!P)return null;const T=G&&G.mbTry;if(T)return JOBS[T.k];const J=curJob();return J&&J.core&&!S.fromCls?J:null}
 // ---- nguyên tố: mỗi nhánh một nguyên tố gốc; Thăng Hoa và Tinh Thông có thể dung hợp thêm (tối đa 3) ----
 const MB_EL={hoama:'hoa',bangsuong:'thuy',daidia:'tho',kimkiem:'kim',tempest:'loi',arcanist:'mk'};
 const EL_CORE={hoa:'hoa',thuy:'bang',tho:'tho',kim:'kim',loi:'loi',moc:'moc',mk:'mk'};
@@ -99,7 +101,7 @@ function mbElsOf(J){if(!J)return[];const T=G&&G.mbTry;if(T)return[MB_EL[T.k]];co
 const mbPure=()=>{const J=curJob();return !!J&&J.core&&mbElsOf(J).length===1};
 // sức mạnh từng cơ chế: nguyên tố gốc 1 (chuyên tinh: 1,4 khi Thăng Hoa, 1,8 khi Tinh Thông), nguyên tố thứ hai 0,5, thứ ba 0,35
 function mbW(){const J=mbJ();if(!J)return{};const L=mbElsOf(J),W={};const pure=L.length===1&&!(G&&G.mbTry);
- L.forEach((e,i)=>{const c=EL_CORE[e];W[c]=Math.max(W[c]||0,i===0?1+(pure?(S.jobUp?.4:0)+(S.jobM?.4:0):0):i===1?.5:.35)});return W}
+ L.forEach((e,i)=>{const c=i===0?J.core:EL_CORE[e];W[c]=Math.max(W[c]||0,i===0?1+(pure?(S.jobUp?.4:0)+(S.jobM?.4:0):0):i===1?.5:.35)});return W}
 function mbSet(J,full){const a=J.skills.slice(),L=full?[]:mbElsOf(J);if(full||S.jobUp)a[J.up[0]]=L.length>=2?mbPairId(L[0],L[1]):J.up[1];
  if(full||S.jobM){let u=L.length>=3?'tamnguyen':J.ult;if(!full&&S.tm&&typeof UF_TM!=='undefined'&&UF_TM.includes(S.tm)&&UF[u])u=ufId(u,S.tm);a[2]=u}return a}
 const _sklMB=skl;skl=function(){const T=G&&G.mbTry;if(T&&JOBS[T.k])return mbSet(JOBS[T.k],1);const J=mbJ();if(J&&(S.jobM||(S.jobUp&&mbElsOf(J).length>=2)))return mbSet(J);return _sklMB()};
@@ -135,10 +137,11 @@ function mbOnHit(W,f,a){const m=mbS();
  if(W.loi){m.l=Math.min(100,m.l+8*W.loi);if(m.l>=100){m.l=0;mbChain(f)}}
  if(W.kim&&!mbJ().melee)m.k=Math.min(8,m.k+.5*W.kim);
  if(W.moc){if(!FOES[f.type].boss&&f.type!=='dummy'&&Math.random()<.15*W.moc){f.stun=Math.max(f.stun||0,.8);f.wind=0;fx('spike',f.x,f.y,{d:.5,r:30,col:'#6ad060'})}
-  if(G.t>(m.mT||0)&&P.hp<D.hp){m.mT=G.t+.25;P.hp=Math.min(D.hp,P.hp+D.hp*.004*W.moc)}}}
+  if(G.t>(m.mT||0)&&P.hp<D.hp){m.mT=G.t+.25;P.hp=Math.min(D.hp,P.hp+D.hp*.004*W.moc)}}
+ for(const h of MB_HOOK.hit)h(W,f,a,m)}
 const _dmgMB=dmgFoe;
 dmgFoe=function(f,mul,o={}){const J=mbJ();if(!J||!f||f.dead)return _dmgMB(f,mul,o);const W=mbW();
- if(!o.raw){if(G.mbBoostT>G.t)mul*=G.mbBoostM||1.5;if(W.bang&&f.frz>0)mul*=1+.2*Math.min(1,W.bang)}
+ if(!o.raw){if(G.mbBoostT>G.t)mul*=G.mbBoostM||1.5;if(W.bang&&f.frz>0)mul*=1+.2*Math.min(1,W.bang);for(const h of MB_HOOK.dmg)mul*=h(W,f)}
  const a=_dmgMB(f,mul,o);
  if(G.mbTry&&f.type==='dummy'&&a)mbTryHit(a);
  if(a&&!o.dot&&!o.mbx)mbOnHit(W,f,a);return a};
@@ -150,7 +153,8 @@ resolveAtk=function(step){const J=mbJ();if(!J||!J.melee)return _resMB(step);cons
  hitTrees(t=>{const dx=(t.x-p.x)*p.face;return dx>-16&&dx<rng+12&&Math.abs(t.y-p.y)<30},p.x);
  if(!hit)return;const m=mbS(),W=mbW();
  if(W.kim){m.k=Math.min(8,m.k+1);if(step===2)sparks(p.x+p.face*60,p.y-40,'#fff6c0',6)}
- if(W.mk&&P.mp>=2){P.mp-=2;const x=p.x+p.face*70;later(.05,()=>{aoe(x,p.y,70,0,{raw:D.atk*.4*W.mk,dot:1,mbx:1});fx('boom',x,p.y,{r:60,col:'#a070ff',d:.3})})}};
+ if(W.mk&&P.mp>=2){P.mp-=2;const x=p.x+p.face*70;later(.05,()=>{aoe(x,p.y,70,0,{raw:D.atk*.4*W.mk,dot:1,mbx:1});fx('boom',x,p.y,{r:60,col:'#a070ff',d:.3})})}
+ for(const h of MB_HOOK.melee)h(step,hit,W,m)};
 const _saMB=startAtk;startAtk=function(){_saMB();const J=mbJ();if(J&&J.melee&&P)P.x=clamp(P.x+P.face*10,30,WORLD-30)};
 // dùng kỹ năng: Hỏa Chủng bùng nổ, Kiếm Khí phóng ra
 const _castMB=cast;
@@ -159,14 +163,16 @@ cast=function(i){const c0=P&&P.cd?P.cd[i]:0,r0=P?P.rage:0;const r=_castMB.apply(
  if(W.hoa&&m.h>=8){m.h=0;G.mbBoostT=G.t+1.5;G.mbBoostM=1+.5*Math.min(1.8,W.hoa);callout('HỎA CHỦNG BÙNG NỔ','#ff7a2a',P.x,P.y-150);fx('boom',P.x,P.y,{r:90,col:'#ff7a2a',d:.4});sfx('ult')}
  if(W.kim&&m.k>=1){const n=Math.floor(m.k);m.k=0;const L=jNear(3,600);if(L.length)for(let j=0;j<n;j++)later(.1+j*.07,()=>{const f=L[j%L.length];if(!f||f.dead)return;
   const bm=FOES[f.type]&&FOES[f.type].boss?1.3:1;fx('sword',f.x+rand(-12,12),f.y,{d:.35});dmgFoe(f,0,{raw:D.atk*.45*bm*Math.max(1,W.kim),dot:1,stagM:2,mbx:1})});if(n>=4)callout('KIẾM KHÍ ×'+n,'#fff6c0',P.x,P.y-150)}
+ for(const h of MB_HOOK.cast)h(W,m,sk);
  return r};
 // chịu đòn: Bàn Thạch và Ma Giáp
 const _hurtMB=hurtP;
-hurtP=function(dmg,src){const J=mbJ();if(J&&P&&!P.dead){const W=mbW();if(W.tho)dmg*=1-Math.min(.4,.06*W.tho*Math.floor(mbS().t));if(W.mk&&P.mp>D.mp*.5)dmg*=1-.12*W.mk}return _hurtMB(dmg,src)};
+hurtP=function(dmg,src){const J=mbJ();if(J&&P&&!P.dead){const W=mbW();if(W.tho)dmg*=1-Math.min(.4,.06*W.tho*Math.floor(mbS().t));if(W.mk&&P.mp>D.mp*.5)dmg*=1-.12*W.mk;for(const h of MB_HOOK.hurt)dmg=h(W,dmg)}return _hurtMB(dmg,src)};
 const _updMB=update;
 update=function(rdt){_updMB(rdt);if(!S||!P||typeof mode==='undefined'||mode!=='play')return;const dt=Math.min(.1,rdt||0),J=mbJ(),m=mbS(),W=J?mbW():{};
  if(m.h>0&&G.t>(m.hT||0))m.h=Math.max(0,m.h-dt*3);
  if(W.tho){if(P.mv||P.dodge){m.still=0;m.t=Math.max(0,m.t-dt*2)}else{m.still+=dt;if(m.still>.5)m.t=Math.min(5,m.t+dt*1.25)}}else m.t=0;
+ for(const h of MB_HOOK.upd)h(dt,J,W,m);
  if(G.mbTry)mbTryU(dt)};
 // chuyên tinh: dồn hết vào một nguyên tố thì sát thương cao hơn
 const _derMB=derive;derive=function(){const d=_derMB();try{if(S&&!S.fromCls&&mbPure()&&S.jobUp){const k=1+(S.jobUp?.08:0)+(S.jobM?.08:0);d.atk=Math.round(d.atk*k)}}catch(e){}return d};
@@ -195,10 +201,10 @@ jtDetail=function(id){let h=_jtdMB(id);const [kind,k]=id.split(':');const J=JOBS
  h+=`<div class="mbbox"><b>Bộ kỹ năng đầy đủ của nhánh</b><div class="jsk">${set.map((s,i)=>`<span title="${esc(SKILLS[s].d)}"><canvas width="64" height="64" data-ji="${s}"></canvas><small>${['Cấp 20','Thăng Hoa','Tinh Thông'][i===J.rep[0]?0:i===2?2:1]} · ${esc(SKILLS[s].n)}</small></span>`).join('')}</div>
  <p>Đại thức tỉnh: <b>${esc(J.aw)}</b></p>`;
  if(t===1)h+=`<button class="sbtn" data-mbtry="${k}">${mbTried(k)?'✓ Đã vượt Thí Luyện · thử lại':'Thí Luyện · thử nhánh '+MB_TRY_T+' giây'}</button><small>Chỉ mở ở Làng (vùng 1), cạnh hình nộm luyện tập. Không tốn gì, không ảnh hưởng lựa chọn.</small>`;
- if(S.mbRe&&jT2()==='arcanist'&&k!=='arcanist'&&t>=2)h+=`<button class="sbtn" data-mbre="${k}">${G.jobAsk==='re:'+k?'Bấm lần nữa để xác nhận':'Đổi sang nhánh này (miễn phí 1 lần)'}</button><small>Chức Huyễn Thuật Sư cũ đã thành Ma Kiếm Sư. Bạn được đổi nhánh một lần, giữ nguyên Thăng Hoa và Tinh Thông.</small>`;
+ const rk=S.mbReK||'arcanist';if(S.mbRe&&jT2()===rk&&k!==rk&&JOBS[rk]&&JOBS[rk].base===J.base&&t>=2)h+=`<button class="sbtn" data-mbre="${k}">${G.jobAsk==='re:'+k?'Bấm lần nữa để xác nhận':'Đổi sang nhánh này (miễn phí 1 lần)'}</button><small>${rk==='arcanist'?'Chức Huyễn Thuật Sư cũ đã thành Ma Kiếm Sư. ':'Nghề đã có thêm nhánh mới. '}Bạn được đổi nhánh một lần, giữ nguyên Thăng Hoa và Tinh Thông.</small>`;
  return h+'</div>'};
 const _jtpMB=jobTreePanel3;
-const mbRumor=()=>jBase()!=='mage'?'':`<div class="mbrum"><b>LỜI ĐỒN · NGHỀ ẨN CỦA PHÁP SƯ</b>
+const mbRumor=()=>MB_RUM[jBase()]||'';MB_RUM.mage=`<div class="mbrum"><b>LỜI ĐỒN · NGHỀ ẨN CỦA PHÁP SƯ</b>
  <p>✦ <b>Tử Linh Sư</b> (Hắc Ám Pháp Sư): đã có, rẽ ra ở cấp 50.</p>
  <p>? <b>Băng Hỏa Ma Đạo</b>: "Kẻ giữ được cả lửa và băng trong một bàn tay…"</p>
  <p>? <b>Thánh Quang Pháp Sư</b>: "Ánh sáng ở Thánh Điện chỉ đáp lại người không cầu xin."</p>
@@ -207,8 +213,8 @@ if(typeof EXTRA_P!=='undefined')EXTRA_P.job=function(){const h=_jtpMB(),i=h.inde
 $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-mbtry],[data-mbre]');if(!b)return;e.stopPropagation();
  if(b.dataset.mbtry){mbTryStart(b.dataset.mbtry);return}
  const k=b.dataset.mbre,a='re:'+k;if(G.jobAsk!==a){G.jobAsk=a;sfx('ui');renderSys();return}
- if(!S.mbRe||jT2()!=='arcanist'||!JOBS[k]||!JOBS[k].core)return;if(S.job==='arcanist')S.job=k;else if(S.job2==='arcanist')S.job2=k;S.jobs=S.jobs||{};S.jobs[k]=1;
- if(S.cd5&&CDJ[S.cd5]&&CDJ[S.cd5].br==='arcanist')delete S.cd5;S.mbRe=0;jAfter();jobCine('mage',k)});
+ const rk=S.mbReK||'arcanist';if(!S.mbRe||jT2()!==rk||!JOBS[k]||!JOBS[k].core||JOBS[k].base!==JOBS[rk].base)return;if(S.job===rk)S.job=k;else if(S.job2===rk)S.job2=k;S.jobs=S.jobs||{};S.jobs[k]=1;
+ if(S.cd5&&CDJ[S.cd5]&&CDJ[S.cd5].br===rk)delete S.cd5;if(S.mbEl)delete S.mbEl;S.mbRe=0;delete S.mbReK;jAfter();jobCine(JOBS[k].base,k)});
 
 // ---- Chân Danh và ngoại hình cho 4 nhánh mới ----
 if(typeof CDJ!=='undefined'&&typeof CD_MT!=='undefined'){
@@ -237,6 +243,7 @@ drawFx=function(c){_dfMB(c);const J=mbJ();if(!J||!P||P.hidden||P.dead)return;con
  else if(J.core==='kim'){pct=m.k/8;txt='Kiếm Khí '+Math.floor(m.k)}
  else if(J.core==='tho'){pct=Math.floor(m.t)/5;txt='Bàn Thạch '+Math.floor(m.t)+'/5'}
  else if(J.core==='mk'){pct=D.mp?P.mp/D.mp:0;txt=P.mp>D.mp*.5?'Ma Giáp':'Ma lực thấp'}
+ else if(MB_BAR[J.core]){const b=MB_BAR[J.core](m);pct=b[0];txt=b[1]}
  if(E.length>1)txt+=' · '+E.map(e=>EL_N[e].n).join('+');
  if(txt){c.save();c.globalAlpha=.9;c.fillStyle='#0008';c.fillRect(x-34,y,68,5);c.fillStyle=col;c.fillRect(x-34,y,68*Math.max(0,Math.min(1,pct)),5);c.font="700 11px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle=col;c.fillText(txt,x,y-3);c.restore()}
  if(J.core==='tho'&&m.t>=1){c.save();c.translate(x,P.y);c.scale(1,.3);c.strokeStyle='#d0a060';c.globalAlpha=.25+.1*Math.floor(m.t);c.lineWidth=3;c.beginPath();c.arc(0,0,40+Math.floor(m.t)*4,0,7);c.stroke();c.restore()}
@@ -280,10 +287,10 @@ const MB_PAIR={
  'loi+mk':{n:'Lôi Ma Kiếm Sư',sk:'Lôi Ma Thiểm Kiếm',d:'Sét đánh xuống làm tê liệt, rồi một nhát ma kiếm chém xuyên',a:'loi',b:'mk'}};
 // tam nguyên tố có tên riêng; tổ hợp khác dùng tên ghép
 const MB_TRI={'hoa+moc+tho':'Thiên Địa Dung Lâm Sư','moc+thuy+tho':'Vạn Vật Sinh Thạch Sư','hoa+kim+loi':'Lôi Hỏa Kim Thần','kim+loi+thuy':'Bão Kiếm Lôi Thần','hoa+kim+tho':'Luyện Kim Dung Sơn Sư','loi+moc+thuy':'Lôi Vũ Sinh Mệnh Sư'};
-const mbTriName=L=>MB_TRI[L.slice().sort().join('+')]||('Tam Nguyên Pháp Tôn · '+L.map(e=>EL_N[e].n).join('·'));
+const mbTriName=L=>MB_TRI[L.slice().sort().join('+')]||((jBase()==='cleric'?'Tam Nguyên Tế Tôn · ':'Tam Nguyên Pháp Tôn · ')+L.map(e=>EL_N[e].n).join('·'));
 const mbPairId=(a,b)=>'mbp_'+mbPK(a,b).replace('+','_');
 // nguyên tố có thể dung hợp tiếp: tương thích với ít nhất một nguyên tố đang có, không trùng, Ma Kiếm không phải nguyên tố để thêm
-function mbNext(L){if(L.length>=3)return[];const out=[];for(const k in MB_PAIR){const [a,b]=k.split('+');for(const [x,y] of [[a,b],[b,a]])if(L.includes(x)&&!L.includes(y)&&y!=='mk'&&!out.includes(y)&&(L.length===1?x===L[0]:true))out.push(y)}return out}
+function mbNext(L){if(L.length>=3)return[];const out=[];for(const k in MB_PAIR){const [a,b]=k.split('+');for(const [x,y] of [[a,b],[b,a]])if(L.includes(x)&&!L.includes(y)&&y!=='mk'&&(EL_POOL[jBase()]||[]).includes(y)&&!out.includes(y)&&(L.length===1?x===L[0]:true))out.push(y)}return out}
 // hiệu ứng từng nguyên tố: mở đầu (khống chế) và bùng nổ (sát thương)
 const EL_FX={
  hoa:{a(x,y,r){aoe(x,y,r,.5,{poison:.8});fx('boom',x,y,{r,col:'#ff6a1a',d:.4})},b(x,y,r,m){aoe(x,y,r,m,{poison:1.2,kb:16});fx('boom',x,y,{r,col:'#ff5a1a',d:.5});fx('pillar',x,y,{col:'rgba(255,120,40,1)',d:.4,r:34});mbH(2)}},
@@ -293,11 +300,13 @@ const EL_FX={
  kim:{a(x,y,r){for(let i=0;i<5;i++)fx('sword',x+rand(-r*.6,r*.6),y+rand(-r*.2,r*.2),{d:.6});aoe(x,y,r,.5,{stagM:2})},b(x,y,r,m){aoe(x,y,r,m,{stagM:3,kb:12});fx('slashx',x,y,{d:.3,col:'#fff6c0',r})}},
  loi:{a(x,y,r){aoe(x,y,r,.5,{stun:.6});for(let i=0;i<3;i++)fx('pillar',x+rand(-r*.5,r*.5),y,{col:'rgba(140,210,255,1)',d:.3,r:16})},b(x,y,r,m){aoe(x,y,r,m,{stun:.4});fx('pillar',x,y,{col:'rgba(140,210,255,1)',d:.4,r:40});const f=G.foes.find(g=>!g.dead&&g.type!=='dummy'&&Dd(g,{x,y})<r);if(f)mbChain(f)}},
  mk:{a(x,y,r){aoe(x,y,r,.6,{kb:10});fx('slashx',x,y,{d:.25,col:'#c8a0ff',r})},b(x,y,r,m){aoe(x,y,r,m,{kb:34});fx('slashx',x,y,{d:.35,col:'#a070ff',r});ring(x,y,r,'#c8a0ff')}}};
-for(const k in MB_PAIR){const Q=MB_PAIR[k],id=mbPairId(...k.split('+'));
- SKILLS[id]={n:Q.sk,mp:20,cd:8,ico:[Q.b==='hoa'?'fireball':Q.b==='thuy'?'frost':Q.b==='loi'?'storm':Q.b==='tho'?'slam':Q.b==='kim'?'heaven':Q.b==='mk'?'iai':'holy',EL_N[Q.a].col],d:'Kỹ năng cộng hưởng '+EL_N[Q.a].n+' + '+EL_N[Q.b].n+'. '+Q.d+': 260% sát thương diện rộng.'};
+const EL_ICO={hoa:'fireball',thuy:'frost',loi:'storm',tho:'slam',kim:'heaven',mk:'iai',moc:'holy'};
+function mbPairMake(k){const Q=MB_PAIR[k],id=mbPairId(...k.split('+'));
+ SKILLS[id]={n:Q.sk,mp:20,cd:8,ico:[EL_ICO[Q.b]||'holy',EL_N[Q.a].col],d:'Kỹ năng cộng hưởng '+EL_N[Q.a].n+' + '+EL_N[Q.b].n+'. '+Q.d+': 260% sát thương diện rộng.'};
  SKMUL[id]=2.6;
  SK[id]=()=>pose('raise',.55,.22,()=>{const near=jNear(1,520)[0],x=near?near.x:P.x+P.face*180,y=near?near.y:P.y,r=150;EL_FX[Q.a].a(x,y,r);ring(x,y,r,EL_N[Q.a].col);
   tele(x,y,r,.6,()=>{EL_FX[Q.b].b(x,y,r,2.6);G.shake=Math.max(G.shake,10);sfx('boom')},EL_N[Q.b].col,1)})}
+for(const k in MB_PAIR)mbPairMake(k);
 SK.tamnguyen=()=>pose('raise',.85,.25,()=>{const J=curJob(),L=J?mbElsOf(J):['hoa','tho','moc'],near=jNear(1,600)[0],x=near?near.x:P.x+P.face*200,y=near?near.y:P.y,r=210;P.inv=1.2;
  EL_FX[L[0]].a(x,y,r);ring(x,y,r,EL_N[L[0]].col);[1,2].forEach(i=>later(.45*i,()=>{EL_FX[L[i]||L[0]].b(x,y,r,3.2);ring(x,y,r+20*i,EL_N[L[i]||L[0]].col);G.shake=Math.max(G.shake,14);sfx('boom')}))});
 
