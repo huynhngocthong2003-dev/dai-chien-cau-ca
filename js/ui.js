@@ -48,7 +48,7 @@ let miniT=0,portT=0;
 function hudTick(dt){
  setTxt('#pnm',S.name);setTxt('#pcls',clsN()+' · Hạng '+rankOf());setTxt('#plv',String(S.lv));
  setBar('#bhp',P.hp/D.hp,`${fmt(Math.max(0,P.hp))} / ${fmt(D.hp)}`);setBar('#bmp',P.mp/D.mp,`${fmt(P.mp)} / ${fmt(D.mp)}`);setBar('#bxp',S.xp/need());
- setTxt('#gold',fmt(S.gold));const hp=typeof tlReady==='function'?tlReady():S.pts>0;if(ui.cache.pts!==S.pts+'|'+hp){ui.cache.pts=S.pts+'|'+hp;$('#ptsb').hidden=!hp;$('#pts').textContent=S.pts}
+ setTxt('#gold',fmt(S.gold));const hp=S.pts>0;if(ui.cache.pts!==S.pts+'|'+hp){ui.cache.pts=S.pts+'|'+hp;$('#ptsb').hidden=!hp;$('#pts').textContent=S.pts}
  $('#rage .v').style.transform=`scaleX(${P.rage/100})`;
  tickSkills();
  // trạng thái buff
@@ -162,7 +162,7 @@ function respecBox(){const n=respecN(),c=respecCost(),ok=n>0&&S.gold>=c;
 function doRespec(){const n=respecN(),c=respecCost();if(!n||S.gold<c)return;if(!respecAsk){respecAsk=1;sfx('ui');renderSys();clearTimeout(doRespec.t);doRespec.t=setTimeout(()=>{respecAsk=0;if(mode==='sys'&&sysTab==='status')renderSys()},4000);return}
  respecAsk=0;S.gold-=c;for(const k of STATS)S.alloc[k]=0;S.pts+=n;pend={str:0,agi:0,int:0,vit:0,per:0};refresh();sfx('ting');ui.sys('<b>Đã hoàn tác điểm chỉ số</b>',`Nhận lại ${n} điểm · Tốn ${fmt(c)} vàng. Hãy cộng lại theo ý bạn.`,'quest');save();renderSys()}
 function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],['skills','Kỹ năng'],['quests','Nhiệm vụ'],['titles','Danh hiệu'],...(typeof hxTabOn==='function'&&hxTabOn()?[['hx','Bí Ẩn']]:[]),...(S.mounts&&S.mounts.length?[['mt','Thú Cưỡi']]:[]),...(typeof extraTabs==='function'?extraTabs():[])];
- $('#tabs').innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${k===sysTab?'on':''}">${n}${(k==='status'&&(typeof tlReady==='function'?tlReady():S.pts>0))||(k==='gear'&&ui.gearDot)?'<span class="dot"></span>':''}</button>`).join('');
+ $('#tabs').innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${k===sysTab?'on':''}">${n}${(k==='status'&&S.pts>0)||(k==='gear'&&ui.gearDot)?'<span class="dot"></span>':''}</button>`).join('');
  const box=$('#sysc');const C=CLASSES[S.cls];
  if(sysTab==='status'){const used=STATS.reduce((a,k)=>a+pend[k],0),left=S.pts-used;const nd=previewDerive();const cur=D;
   const per1=k=>{S.alloc[k]+=10;const d=derive();S.alloc[k]-=10;return (d.atk-cur.atk)/10};
@@ -174,7 +174,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
    <div class="alloc"><h4>CHỈ SỐ</h4><div class="ptsb"><span>Điểm chưa cộng</span><b>${left}</b></div>${STATS.map(row).join('')}
     <div class="acts"><button class="sbtn alt" id="sundo" ${used?'':'disabled'}>Hoàn tác</button><button class="sbtn" id="sok" ${used?'':'disabled'}>Xác nhận</button></div>${respecBox()}</div>
    <div class="der"><h4>THUỘC TÍNH</h4><div class="kv">${dv('Máu tối đa',cur.hp,nd.hp)}${dv('Năng lượng',cur.mp,nd.mp)}${dv('Sát thương',cur.atk,nd.atk)}${dv('Chí mạng',cur.crit,nd.crit,pc)}${dv('Tốc đánh',cur.aspd,nd.aspd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Tốc chạy',cur.spd,nd.spd,v=>'×'+v.toFixed(2).replace('.',','))}${dv('Giảm sát thương',cur.def,nd.def,pc)}${dv('Giảm hồi chiêu',cur.cdr,nd.cdr,pc)}${dv('Hồi năng lượng',cur.mpr,nd.mpr,v=>v.toFixed(1).replace('.',',')+'/giây')}${dv('Vàng rơi thêm',cur.gold,nd.gold,pc)}</div>
-   <p style="color:#8fb3c9;margin-top:calc(1*var(--u))">Chỉ số chính của ${C.n}: <b style="color:#9fefff">${Object.keys(C.coef).map(k=>STAT_N[k]).join(', ')}</b>. Chỉ số tăng theo tầng tu luyện và cảnh giới.</p></div></div>`;
+   <p style="color:#8fb3c9;margin-top:calc(1*var(--u))">Chỉ số chính của ${C.n}: <b style="color:#9fefff">${Object.keys(C.coef).map(k=>STAT_N[k]).join(', ')}</b>. Sức mạnh tăng sát thương vật lý, Trí tuệ tăng sát thương phép. Nhanh nhẹn, Thể lực, Cảm quan cho tốc độ, máu và hồi chiêu. Mỗi cấp nhận 5 điểm. Giữ Shift khi bấm + để cộng 5 điểm.</p></div></div>`;
   drawPortrait($('#sysport').getContext('2d'),S.cls,240,G.t,S.sex,visEq())}
  else if(sysTab==='gear'){ui.gearDot=0;renderInv()}
  else if(sysTab==='skills'){const card=(icon,n,tags,d,dm)=>`<div class="skc"><canvas width="96" height="96" data-i="${icon}"></canvas><div><h5>${esc(n)}</h5><div class="tg">${tags.map(t=>`<span>${t}</span>`).join('')}</div><p>${esc(d)}</p>${dm?`<p class="dm">${dm}</p>`:''}</div></div>`;
@@ -182,7 +182,7 @@ function renderSys(){const T=[['status','Trạng thái'],['gear','Trang bị'],[
   skl().forEach((id,i)=>{const sk=SKILLS[id];h+=card(id,sk.n,[sk.ult?'Tối thượng':'Chủ động','Phím '+'UIO'[i],sk.ult?'100 Nộ':sk.mp+' năng lượng','Hồi '+(sk.cd*(1-D.cdr)).toFixed(1).replace('.',',')+' giây'],sk.d,SKMUL[id]?'Ước tính ~'+fmt(D.atk*SKMUL[id])+' sát thương mỗi đòn':'')});
   h+=card('dodge','Lướt né',['Phím L','Hồi 0,7 giây'],'Bất tử trong lúc lướt. Né đúng khoảnh khắc: Né hoàn hảo, đòn kế tiếp chắc chắn chí mạng.','');h+='</div>';box.innerHTML=h;$$('#sysc canvas').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.i,96))}
  else if(sysTab==='quests'){checkDaily();let h='<h4>NHIỆM VỤ CHÍNH</h4><div class="ql">';MAINQ.forEach((q,i)=>{const st=i<S.q?'done':i===S.q?'cur':'lock';h+=`<div class="qi ${st}"><span class="mk">${st==='done'?'✓':st==='cur'?'!':'?'}</span><div><b>${st==='lock'?'???':esc(q.n)}</b><small>${st==='lock'?'Chưa mở':esc(q.o)}</small></div><small>${st==='cur'&&q.need>1?S.qn+'/'+q.need:''}</small></div>`});h+='</div>';
-  h+='<h4>NHIỆM VỤ HẰNG NGÀY</h4><div class="ql">'+DAILY.map(d=>{const v=Math.min(d.need,S.daily[d.id]),ok=v>=d.need;return`<div class="qi ${ok?'done':'cur'}"><span class="mk">${ok?'✓':'!'}</span><div><b>${d.n}</b><small>Làm mới mỗi ngày</small></div><small>${v}/${d.need}</small></div>`}).join('')+`<div class="qi"><span class="mk">★</span><div><b>Phần thưởng</b><small>+3 Linh Khí, 50 vàng, 2 Bình Máu, danh hiệu Người Giữ Lời</small></div><small>${S.daily.done?'Đã nhận':''}</small></div></div>`;
+  h+='<h4>NHIỆM VỤ HẰNG NGÀY</h4><div class="ql">'+DAILY.map(d=>{const v=Math.min(d.need,S.daily[d.id]),ok=v>=d.need;return`<div class="qi ${ok?'done':'cur'}"><span class="mk">${ok?'✓':'!'}</span><div><b>${d.n}</b><small>Làm mới mỗi ngày</small></div><small>${v}/${d.need}</small></div>`}).join('')+`<div class="qi"><span class="mk">★</span><div><b>Phần thưởng</b><small>+3 điểm chỉ số, 50 vàng, 2 Bình Máu, danh hiệu Người Giữ Lời</small></div><small>${S.daily.done?'Đã nhận':''}</small></div></div>`;
   const found=SECRETS.filter(s=>s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k]);h+=`<h4>BÍ MẬT ĐÃ KHÁM PHÁ · ${found.length}/${SECRETS.length}</h4><div class="ql">`+SECRETS.map(s=>{const f=s.k==='ghosts'?S.ev.ghosts>0:S.ev[s.k];return`<div class="qi secret ${f?'done':'lock'}"><span class="mk">${f?'✓':'?'}</span><div><b>${f?s.n:'???'}</b><small>${f?(s.k==='ghosts'?'Mảnh linh hồn '+Math.min(3,S.ev.ghosts)+'/3':'Đã khám phá'):esc(s.h)}</small></div><small></small></div>`}).join('')+'</div>';box.innerHTML=h}
  else if(sysTab==='hx')box.innerHTML=hxPanel();
  else if(sysTab==='mt')box.innerHTML=mountPanel();
@@ -290,7 +290,7 @@ function titleTick(dt){G.t+=dt;G.day=.03+Math.sin(G.t*.02)*.02;G.sky=skyAt(G.day
 $('#bcont').onclick=()=>{audioOn();const s=loadSave();if(!s)return;S=s;checkDaily();$('#title').hidden=true;beginPlay(false)};
 $('#bnew').onclick=()=>{audioOn();if(loadSave()&&!ui.newArm){ui.newArm=1;$('#bnew').textContent='Bấm lần nữa: xóa tiến trình cũ';return}openCreate()};
 $('#bkeys').onclick=()=>{$('#keys').hidden=false};
-function beginPlay(fresh){refresh();setRegion(fresh?0:(S.reg||0));if(fresh)S.reg=0;P=mkPlayer(fresh?470:REG.id?560:620,fresh?440:420);if(!fresh){P.hp=D.hp}newWorld();PLIGHTS=propLights();buildSkills();
+function beginPlay(fresh){const sv2=statV2();refresh();if(sv2)setTimeout(()=>ui.sys('<b>Chỉ số đã đổi cách tính</b>',`Sức mạnh nay là sát thương vật lý, Trí tuệ là sát thương phép. Hệ Thống hoàn trả ${sv2} điểm, nhấn <kbd>C</kbd> để cộng lại.`,'quest'),2500);setRegion(fresh?0:(S.reg||0));if(fresh)S.reg=0;P=mkPlayer(fresh?470:REG.id?560:620,fresh?440:420);if(!fresh){P.hp=D.hp}newWorld();PLIGHTS=propLights();buildSkills();
  for(const id of ['#hud'])$(id).hidden=false;$('#touch').hidden=!coarse;$('#wrap').classList.toggle('tm',coarse);mode='play';ui.cache={};$('#notes').innerHTML='';
  G.zone='';if(fresh){later(3.4,()=>ui.sys('<b>Nhiệm vụ mới</b> · '+MAINQ[0].n,MAINQ[0].o,'new'));if(!S.tut)later(1.2,startTut)}else ui.sys('<b>Chào mừng trở lại</b>, '+esc(S.name),'Tiến trình đã được tải.','sys')}
 

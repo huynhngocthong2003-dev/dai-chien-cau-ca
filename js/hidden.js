@@ -87,7 +87,7 @@ function findGlyph(i){const h=hxS();if(h.g.includes(i))return;const g=GLY[i];h.g
  G.shake=8;G.slow=1;fx('pillar',g.x,g.y,{col:`rgba(${g.col},1)`,d:1.2,r:46});ring(g.x,g.y,120,`rgb(${g.col})`);sparkRise(g.x,g.y,`rgb(${g.col})`,26);sfx('lvl');
  const n=h.g.length;
  if(i===9){finale();return}
- secret(g.n+' · '+n+'/10',`<i>${g.l}</i><br>+2 Linh Khí.${n===2&&h.st===0?'<br><span class="enc">Đêm nay, hãy về làng. Có người đang chờ.</span>':''}`);
+ secret(g.n+' · '+n+'/10',`<i>${g.l}</i><br>+2 điểm chỉ số.${n===2&&h.st===0?'<br><span class="enc">Đêm nay, hãy về làng. Có người đang chờ.</span>':''}`);
  if(n>=5)later(2.5,()=>grantTitle('reader'));refresh()}
 
 // ---------- Lữ Khách Không Tên ----------

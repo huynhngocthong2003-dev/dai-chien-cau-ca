@@ -26,13 +26,26 @@ function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function checkDaily(){if(S.daily.date!==today())S.daily={date:today(),kill:0,skill:0,pdodge:0,done:0}}
 
 // ================= CHỈ SỐ DẪN XUẤT =================
-const OFF_COEF=.6; // mỗi điểm ở chỉ số không phải chỉ số chính vẫn cộng 0,6 sát thương
+const OFF_COEF=.6; // (cũ, giữ cho mô-đun khác nếu có dùng)
+// ===== Chỉ số tấn công: chức vật lý (cận chiến, cung) dùng Sức mạnh, chức phép (phép, thánh quang) dùng Trí tuệ =====
+// Mỗi điểm ở chỉ số tấn công cho sát thương bằng hệ số mạnh nhất cũ của chức (+0,2); các chỉ số khác cộng rất ít.
+// Chỉ số chính trên trang bị trước đây cộng vào nhiều chỉ số; nay dồn vào chỉ số tấn công, quy đổi để sức mạnh trang bị không đổi.
+const ATK_OFF={str:.2,int:.2,agi:.25,per:.2,vit:.15};
+for(const k in CLASSES){const C=CLASSES[k];if(C._atk)continue;const old=C.coef||{},mx=Math.max(...Object.values(old),1),sum=Object.values(old).reduce((a,b)=>a+b,0)||mx;
+ C._atk=C.kind==='magic'||C.kind==='holy'?'int':'str';const K=+(mx+.2).toFixed(2);
+ // giữ sát thương khởi đầu: điểm gốc của chỉ số tấn công được nâng cho bằng phần sát thương điểm gốc cũ đóng góp
+ const B=C.base,oldD=STATS.reduce((a,k)=>a+B[k]*Math.max(old[k]||0,.6),0),rest=STATS.reduce((a,k)=>a+(k===C._atk?0:B[k]*ATK_OFF[k]),0);
+ B[C._atk]=Math.max(B[C._atk],Math.round((oldD-rest)/K));C.coef={[C._atk]:K};C._gm=sum/K}
+const atkStat=()=>CLASSES[S.cls]._atk||'str';
 function derive(){const C=CLASSES[S.cls],T=(TITLES[S.title]||{}).b||{};const s={};
- const Q=eqStats();for(const k of STATS)s[k]=C.base[k]+S.alloc[k]+S.bonus[k]+(T[k]||0)+(T.all||0)+(C.coef[k]?Q.main||0:0)+(k==='per'?Q.per||0:0);
+ const Q=eqStats();for(const k of STATS)s[k]=C.base[k]+S.alloc[k]+S.bonus[k]+(T[k]||0)+(T.all||0)+(C.coef[k]?Math.round((Q.main||0)*(C._gm||1)):0)+(k==='per'?Q.per||0:0);
  const d={s};d.hp=Math.round((100+s.vit*13+S.lv*14)*C.hpM*(1+(T.hpP||0))*(1+(Q.hp||0)));d.mp=Math.round(40+s.int*5+S.lv*3+(Q.mp||0));
- let a=8+S.lv*2.5;for(const k of STATS)a+=s[k]*Math.max(C.coef[k]||0,OFF_COEF);d.atk=Math.round(a*(1+(T.dmgP||0))*(1+(Q.dmg||0)));
+ let a=8+S.lv*2.5;for(const k of STATS)a+=s[k]*Math.max(C.coef[k]||0,ATK_OFF[k]||0);d.atk=Math.round(a*(1+(T.dmgP||0))*(1+(Q.dmg||0)));
  d.crit=Math.min(.75,.05+s.agi*.004+(S.cls==='rogue'?.1:0)+(Q.crit||0));d.aspd=1+s.agi*.006+(Q.aspd||0);d.spd=1+s.agi*.003+(Q.spd||0);d.def=Math.min(.6,s.vit*.004+(Q.def||0));
  d.cdr=Math.min(.45,s.per*.004+(Q.cdr||0));d.gold=s.per*.006+(Q.gold||0);d.mpr=1.6+s.int*.09;d.boss=T.bossP||0;d.sk={};if(S.eq)for(const sl of SLOTS){const k=itemSkill(S.eq[sl],(S.enh||{})[sl]||0);if(k)d.sk[k.k]=(d.sk[k.k]||0)+k.v}d.gold+=d.sk.fortune||0;return d}
+// đổi cách tính chỉ số (bản 1211i): hoàn trả toàn bộ điểm đã cộng một lần, kể cả từ bản thử Tu Luyện
+function statV2(){if(!S||S.statV>=2)return 0;let n=STATS.reduce((a,k)=>a+((S.alloc&&S.alloc[k])||0),0);
+ if(S.tl){n=(S.tl.sp||0);delete S.tl}for(const k of STATS)S.alloc[k]=0;S.pts=(S.pts||0)+n;S.statV=2;return n}
 function refresh(){const oh=D?D.hp:0;D=derive();if(P){if(oh&&D.hp>oh)P.hp+=D.hp-oh;P.hp=Math.min(P.hp,D.hp);P.mp=Math.min(P.mp,D.mp)}}
 const needB=l=>Math.round(50+l*40+l*l*6);
 // từ cấp 200: mỗi cấp cần gấp 1,5 lần kinh nghiệm của cấp trước
@@ -40,7 +53,7 @@ const need=()=>S.lv<200?needB(S.lv):Math.round(needB(199)*Math.pow(1.5,S.lv-199)
 
 // ================= NGƯỜI CHƠI & THẾ GIỚI =================
 function mkPlayer(x=560,y=410){return{x,y,face:1,hp:D.hp,mp:D.mp,rage:0,walk:0,mv:0,atk:null,cast:null,lock:0,combo:0,comboT:0,buf:0,cd:[0,0,0],inv:0,dodge:null,dodgeCd:0,perfect:0,critNext:0,hurt:0,dead:0,buffs:{},dustT:0,potCd:0,spin:0,spinA:0,spinT:0,multi:null,hidden:0}}
-const FOE_HPM=1.6,FOE_DMM=1.7; // quái thường trâu và đau hơn
+const FOE_HPM=2.3,FOE_DMM=2.4; // quái thường trâu và đau hơn (tăng thêm để game khó hơn)
 function mkFoe(type,x,y,home){const F=FOES[type];const hm=F.boss||type==='dummy'||type==='ghost'?1:FOE_HPM;return{type,x,y,home:home??x,hp:Math.round(F.hp*hm),max:Math.round(F.hp*hm),face:-1,r:F.r,acd:rand(.6,1.6),wind:0,lunge:0,stun:0,frz:0,hurt:0,walk:0,mv:0,aggro:0,atkT:0,flash:0,poison:0,hop:Math.random(),air:0,kb:0,dead:0,deadT:0,life:14,stag:F.stag||0,stagT:0,phase:1,mode:F.boss?'idle':'',modeT:0}}
 const CAMYMAX=BOT+140-H;function camYT(){return clamp(P.y-H*.58,0,CAMYMAX)}
 function newWorld(){
@@ -86,14 +99,14 @@ function snapP(){const p=P;const o={x:p.x,y:p.y,face:p.face,t:G.t,walk:p.walk,mv
 // ================= HỆ THỐNG TIẾN TRÌNH =================
 function gainXP(n){n*=1+((D&&D.sk.fortune)||0);S.xp+=Math.round(n);let up=0;while(S.xp>=need()){S.xp-=need();S.lv++;S.pts+=5;up=1}if(up)checkUnlocks();
  if(up){refresh();P.hp=D.hp;P.mp=D.mp;fx('lvl',P.x,P.y,{d:1.4});sparkRise(P.x,P.y,'#ffd166',40);sfx('lvl');G.shake=6;
-  ui.sys(`<b>Cấp độ tăng!</b> Cấp ${S.lv}`,`Nhận 5 Linh Khí. Nhấn <kbd>C</kbd> để tu luyện.`,'lvl');save()}}
+  ui.sys(`<b>Cấp độ tăng!</b> Cấp ${S.lv}`,`Nhận 5 điểm chỉ số. Nhấn <kbd>C</kbd> để cộng.`,'lvl');save()}}
 function questProg(id,n){const q=MAINQ[S.q];if(!q||q.id!==id)return;S.qn+=n;if(S.qn>=q.need)completeQuest()}
 function completeQuest(){const q=MAINQ[S.q];S.q++;S.qn=0;let r=[];if(q.xp){r.push(q.xp+' KN')}if(q.gold){S.gold+=q.gold;r.push(q.gold+' vàng')}if(q.item){const it=q.item;later(1.6,()=>grantItem(it,'Phần thưởng nhiệm vụ'))}
  ui.sys('<b>Hoàn thành nhiệm vụ</b> · '+q.n,r.length?'Phần thưởng: '+r.join(', '):'','quest');sfx('ting');if(q.xp)gainXP(q.xp);
- const nq=MAINQ[S.q];if(nq){if(nq.id==='stat'&&S.pts===0){S.pts+=5;ui.sys('Hệ Thống ban thưởng','+5 Linh Khí cho người mới thức tỉnh.','sys')}
+ const nq=MAINQ[S.q];if(nq){if(nq.id==='stat'&&S.pts===0){S.pts+=5;ui.sys('Hệ Thống ban thưởng','+5 điểm chỉ số cho người mới thức tỉnh.','sys')}
   if(nq.id==='stat'&&S.pts>0&&S.q>0){}later(1.2,()=>ui.sys('<b>Nhiệm vụ mới</b> · '+nq.n,nq.o,'new'))}
  save()}
-function daily(id){checkDaily();if(S.daily.done)return;S.daily[id]++;if(DAILY.every(d=>S.daily[d.id]>=d.need)){S.daily.done=1;S.pts+=3;S.gold+=50;ui.sys('<b>Nhiệm vụ hằng ngày hoàn thành!</b>','+3 Linh Khí, +50 vàng','quest');grantTitle('keeper');sfx('ting');save()}}
+function daily(id){checkDaily();if(S.daily.done)return;S.daily[id]++;if(DAILY.every(d=>S.daily[d.id]>=d.need)){S.daily.done=1;S.pts+=3;S.gold+=50;ui.sys('<b>Nhiệm vụ hằng ngày hoàn thành!</b>','+3 điểm chỉ số, +50 vàng','quest');grantTitle('keeper');sfx('ting');save()}}
 function grantTitle(k){if(S.titles.includes(k))return;S.titles.push(k);ui.sys('<b>Danh hiệu mới:</b> '+TITLES[k].n,TITLES[k].d+'. Trang bị trong bảng Hệ Thống.','title');save()}
 function visEq(){if(!S.vis||!S.look)return S.eq;const o={...S.eq};for(const sl in S.look)if(S.look[sl]&&S.bag.includes(S.look[sl]))o[sl]=S.look[sl];return o}
 function itemScore(id){const st=itemInfo(S.cls,id).st;const W={dmg:100,hp:60,def:120,crit:150,aspd:80,spd:50,gold:15,cdr:90,main:4,per:2,mp:.4,night:30};let v=0;for(const k in st)v+=(W[k]||0)*st[k];return v}
@@ -189,12 +202,12 @@ function dmgFoe(f,mul,o={}){if(f.dead)return 0;const F=FOES[f.type];
  num(f.x+rand(-12,12),f.y-(F.boss?140:f.type==='slime'?44:78),a,crit?'crit':o.dot?'dot':'n');
  if(f.type==='dummy')questProg('dummy',1);
  if(f.hp<=0)killFoe(f);return a}
-function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f.elite?3:f.enraged?1.5:1;gainXP(F.xp*em*(F.boss?1:1.3));
+function killFoe(f){const F=FOES[f.type];f.dead=1;f.deadT=0;S.kills++;const em=f.elite?3:f.enraged?1.5:1;gainXP(F.xp*em*(F.boss?1:.7)); // quái thường cho ít kinh nghiệm hơn: phải đánh quái lâu hơn
  const gold=Math.round(rand(F.gold[0],F.gold[1])*(1+D.gold)*em);S.gold+=gold;num(f.x,f.y-100,'+'+gold+' vàng','gold');sfx('coin');burst(f.x,f.y,F.boss?70:14);
  rollDrop(f,F);
  if(f.elite){S.ek=(S.ek||0)+1;if(S.ek>=30&&!S.bag.includes('f6'))grantUnique('f','Ba mươi Tinh anh đã ngã xuống dưới chân bạn.')}daily('kill');if(G.sky.d>.38&&f.type!=='dummy'){S.nk=(S.nk||0)+1;if(S.nk>=150&&!S.bag.includes('b6'))grantUnique('b','Đêm Dài đã công nhận bạn.')}
  if(f.type==='slime')questProg('slime',1);if(f.type==='goblin'||f.type==='spear')questProg('goblin',1);if(f.type==='wolf')questProg('wolf',1);if(['spider','skel','cult','golem','swolf','raider','frostm','wisp','starling','meteor','astral','seer','shade','dknight','hexer','eclipse','crab','jelly','merman','siren','shroom','beetle','moth','treant','cloudling','harpy','valkyr','storm','scarab','gearling','sandwraith','sphinx','voidling','echo','voideye','riftbeast'].includes(f.type))questProg(f.type,1);
- if(f.type==='ghost'){S.ev.ghosts++;checkUnlocks();S.pts+=2;if(S.ev.ghosts>=3){secret('Bóng ma lang thang','Ba mảnh linh hồn hợp nhất. +2 Linh Khí.');grantTitle('soul');later(3,()=>grantItem(pickOf(3),'Ba linh hồn để lại'))}else secret('Mảnh linh hồn '+S.ev.ghosts+'/3','+2 Linh Khí. Hình như còn những bóng ma khác...')}
+ if(f.type==='ghost'){S.ev.ghosts++;checkUnlocks();S.pts+=2;if(S.ev.ghosts>=3){secret('Bóng ma lang thang','Ba mảnh linh hồn hợp nhất. +2 điểm chỉ số.');grantTitle('soul');later(3,()=>grantItem(pickOf(3),'Ba linh hồn để lại'))}else secret('Mảnh linh hồn '+S.ev.ghosts+'/3','+2 điểm chỉ số. Hình như còn những bóng ma khác...')}
  if(F.boss)bossKilled(f)}
 function cast(i){const p=P;if(p.dead)return;if(p.dodge||p.multi||G.cut||(p.cast&&p.cast.ev&&!p.cast.fired)){p.qSk=(p.qSk||[]).filter(q=>q.i!==i&&G.t-q.t<1.2);p.qSk.push({i,t:G.t});return}const id=skl()[i],sk=SKILLS[id];
  if(p.cd[i]>0){ui.slotFlash(i,'cd');sfx('nope');return}
@@ -385,7 +398,7 @@ function secretsU(dt){
  const night=G.sky.d>.38;
  if(!S.ev.well&&night&&Dd(P,WELL)<70&&!P.mv&&!P.atk&&!P.dead){G.wellT+=dt;if(Math.random()<.2)part({x:WELL.x+rand(-20,20),y:WELL.y-10,z:-10,vz:-50,d:1,s:3,col:'#9be7ff',add:1});
   if(G.wellT>6){S.ev.well=1;gainXP(need()-S.xp);secret('Giếng biết lắng nghe','Bạn đứng lặng dưới trăng... và giếng đáp lại. +1 cấp độ.');grantTitle('wished');later(3,()=>grantItem(pickOf(3),'Quà của Giếng'))}}else G.wellT=0;
- if(!S.ev.stone&&Dd(P,STONE)<44){S.ev.stone=1;S.pts+=5;fx('pillar',STONE.x,STONE.y,{col:'rgba(255,200,120,1)',d:1,r:40});secret('Phiến đá Hừng Đông','<span class="enc">"Ấn thứ ▓ đã thức ▓ỉnh."</span> +5 Linh Khí.');grantTitle('watcher');later(3,()=>grantItem(pickOf(3),'Phiến đá Hừng Đông ban tặng'))}
+ if(!S.ev.stone&&Dd(P,STONE)<44){S.ev.stone=1;S.pts+=5;fx('pillar',STONE.x,STONE.y,{col:'rgba(255,200,120,1)',d:1,r:40});secret('Phiến đá Hừng Đông','<span class="enc">"Ấn thứ ▓ đã thức ▓ỉnh."</span> +5 điểm chỉ số.');grantTitle('watcher');later(3,()=>grantItem(pickOf(3),'Phiến đá Hừng Đông ban tặng'))}
  if(P.x>VEND+300&&P.x<ARENA[0]-200&&!G.foes.some(f=>f.type==='ghost'&&!f.dead)){G.ghostT-=dt;if(G.ghostT<=0){G.ghostT=rand(70,110);const x=clamp(P.x+(Math.random()<.5?-1:1)*rand(260,380),VEND+80,ARENA[0]-80);const g=mkFoe('ghost',x,rand(TOP+20,BOT-20),Math.random()*9);g.face=Math.sign(x-P.x);G.foes.push(g);callout('Một bóng mờ lướt qua...','#9be7ff',x,g.y-80)}}
  uqCheck();G.chest=null;if(!G.near&&!P.dead){let bd=58;for(const ch of CHESTS){if(ch.per&&D.s.per<ch.per)continue;if(!chestReady(ch))continue;const d=Dd(P,ch);if(d<bd){bd=d;G.chest=ch}}if(G.chest&&tap('talk'))openChest(G.chest)}
  G.wellAw=!G.near&&!G.chest&&night&&Dd(P,WELL)<80&&Object.keys(AWK).some(id=>S.bag.includes(id)&&!S.bag.includes(AWK[id]));if(G.wellAw&&tap('talk')&&mode==='play')ui.openDialog({id:'well',n:'Giếng làng',look:'elder'});

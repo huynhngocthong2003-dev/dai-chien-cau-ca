@@ -50,7 +50,7 @@ invPop=function(){const h=_popST();const P2=ui.inv&&ui.inv.pop;if(!h||!P2)return
  const n=stLv(id),d=(S.dup&&S.dup[id])||0,need=stNeed(id),mx=n>=STAR_MAX,pr=stPrice(id);
  const st=itemInfo(S.cls,id).st,nx={};for(const k in st)nx[k]=st[k]*STAR_PER;
  const blk=`<div class="stbox"><div class="strow"><span class="sts">${stStars(n)}</span><span class="std">Bản trùng: <b>${d}</b></span></div>
-  <p class="st2">${mx?'Đã đạt 5 sao: +'+Math.round(STAR_PER*STAR_MAX*100)+'% chỉ số gốc':`Mỗi sao: ${statText(nx)} · lên ${n+1} sao cần ${need} bản trùng`}</p>
+  <p class="st2">${mx?'Đã đạt 5 sao: +'+Math.round(STAR_PER*STAR_MAX*100)+'% chỉ số gốc (tổng trang bị càng cao càng giảm dần hiệu lực)':`Mỗi sao: ${statText(nx)} · lên ${n+1} sao cần ${need} bản trùng`}</p>
   <div class="pb">${mx?'':`<button class="ibtn gold" data-star="${id}" ${d>=need?'':'disabled'}>Nâng ${n+1} sao (${Math.min(d,need)}/${need})</button>`}
   ${d?`<button class="ibtn" data-dsell="${id}">Bán 1 · ${fmt(pr)}</button>${d>1?`<button class="ibtn" data-dsall="${id}">Bán ${d} · ${fmt(pr*d)}</button>`:''}`:''}</div></div>`;
  return h.replace(/<\/div>$/,blk+'</div>')};
