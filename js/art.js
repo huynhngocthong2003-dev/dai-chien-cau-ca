@@ -131,7 +131,7 @@ function drawChar(c,k,o){
  c.save();c.translate(0,cr*.4);leg(-6.5-sp,o.dodge!=null?.8:legA+(idle?sp*.035:0));leg(6.5+sp,o.dodge!=null?-.8:-legA*(o.atk?-1:1)-(idle?sp*.035:0));c.restore();
  c.translate(0,bob+cr);if(idle)c.rotate(ST.cr>3?.06:0);c.scale(1,squash);c.translate(0,(1-squash)*-30);c.rotate(lean);
  // ---- tóc dài nữ: nằm sau thân và tay, cùng khung với đầu ----
- if(fem&&!o.bare){c.save();c.translate(2,-36);c.scale(1.16,1.16);c.translate(-2,36);hairBackN(c,k,L,F,t,2,-51,fem);c.restore()}
+ if(fem&&!o.bare&&fhLong(k)){c.save();c.translate(2,-36);c.scale(1.16,1.16);c.translate(-2,36);hairBackN(c,k,L,F,t,2,-51,fem);c.restore()}
  // ---- tay sau ----
  const backA=mv?-Math.sin(ph)*.6:(o.atk||o.cast)?.15:(ST.back??.15)+Math.sin(t*2.4)*.04;const armC=L.arm||L.body2;
  const KSH=k==='knight'&&!NOSHIELD;
@@ -232,19 +232,32 @@ function mouth(c,o,hx,hy,fem){if(o.atk||o.cast||o.hurt){c.fillStyle='#4a1a22';c.
  else if(fem){c.fillStyle='#e0607a';c.beginPath();c.ellipse(hx+13.4,hy+10.4,1.1,1,0,0,7);c.fill()}else{c.lineWidth=1.4;c.beginPath();c.moveTo(hx+11,hy+10.4);c.lineTo(hx+14.6,hy+10);c.stroke();c.lineWidth=1.5}}
 function blush(c,hx,hy){c.fillStyle='rgba(255,110,120,.38)';c.beginPath();c.ellipse(hx+8,hy+7.5,2.6,1.4,0,0,7);c.fill()}
 function faceShade(c,hx,hy,R,y0,a=.4){c.save();c.beginPath();c.arc(hx,hy,R,0,7);c.clip();c.fillStyle=`rgba(25,15,40,${a})`;c.fillRect(hx-R,hy-R,R*2,y0-(hy-R));c.restore()}
+// tóc đuôi ngựa và tóc tết: giữ nguyên kiểu gốc
+function hairOrigN(c,k,L,F,t,hx,hy,fem){if(!fem)return;const hc=FEMHAIR[k]||L.hair;c.fillStyle=F(hc);c.save();c.translate(hx,hy);c.scale(1.15,1.15);c.translate(-hx,-hy);
+ if(['knight','archer','rogue'].includes(k)){const sw=Math.sin(t*3.2)*3;
+  c.beginPath();c.moveTo(hx-10,hy-10);c.quadraticCurveTo(hx-30,hy-14,hx-30+sw,hy+6);c.quadraticCurveTo(hx-32+sw*1.4,hy+24,hx-24+sw*1.6,hy+34);c.quadraticCurveTo(hx-22+sw,hy+18,hx-18,hy+6);c.quadraticCurveTo(hx-16,hy-2,hx-8,hy-4);c.closePath();c.fill();c.stroke();
+  c.strokeStyle=F(shade(hc,.35));c.lineWidth=1.6;c.beginPath();c.moveTo(hx-22,hy-8);c.quadraticCurveTo(hx-28,hy+4,hx-25+sw,hy+20);c.stroke();c.strokeStyle=OL;c.lineWidth=1.5;
+  c.fillStyle=F(k==='knight'?'#d64040':k==='archer'?'#ffd166':'#d23c3c');rr(c,hx-17,hy-10,6,6,2);c.fill();c.stroke()}
+ else if(k==='barb'){const sw=Math.sin(t*3)*2;for(let i=0;i<5;i++){const y=hy+i*7,x=hx-14-i*1.5+sw*i/4;c.beginPath();c.ellipse(x,y,5-i*.4,4.4,.3,0,7);c.fill();c.stroke()}c.fillStyle=F('#e9e2d0');rr(c,hx-24+sw,hy+33,7,4,2);c.fill();c.stroke()}
+ else{const sw=Math.sin(t*3)*2;c.beginPath();c.moveTo(hx-6,hy-12);c.quadraticCurveTo(hx-26,hy-2,hx-22+sw,hy+26);c.quadraticCurveTo(hx-18+sw,hy+34,hx-10+sw,hy+30);c.quadraticCurveTo(hx-12,hy+14,hx-2,hy+6);c.closePath();c.fill();c.stroke();
+  c.strokeStyle=F(shade(hc,.3));c.lineWidth=1.4;c.beginPath();c.moveTo(hx-12,hy-2);c.quadraticCurveTo(hx-20,hy+10,hx-16+sw,hy+24);c.stroke();c.strokeStyle=OL;c.lineWidth=1.5}
+ c.restore()}
 // ---- tóc dài nữ: một khối liền mọc từ đỉnh đầu ----
 // Vẽ 2 lớp cùng một đường viền: lớp sau (sau thân, cả lọn tóc) và lớp trước (sau phần mái, cắt ngang gáy)
 // để tóc dài nối liền với mái, không lộ đường viền tóc ngắn đè lên.
 const fhStyle=k=>['knight','archer','rogue'].includes(k)?'tail':k==='barb'?'braid':'long';
+const fhLong=k=>fhStyle(k)==='long';
 function fhShape(c,st,t,hx,hy,outer){const sw=Math.sin(t*3.2)*3;c.beginPath();
  if(st==='tail'){c.moveTo(hx-3,hy-21);c.quadraticCurveTo(hx-18,hy-25,hx-26,hy-12);c.quadraticCurveTo(hx-36+sw,hy+2,hx-35+sw*1.3,hy+20);c.quadraticCurveTo(hx-33+sw*1.5,hy+32,hx-26+sw*1.6,hy+40);
   c.quadraticCurveTo(hx-25+sw,hy+24,hx-22,hy+13);if(outer)return;c.quadraticCurveTo(hx-16,hy+2,hx-10,hy-8);c.closePath()}
- else if(st==='long'){c.moveTo(hx-1,hy-21);c.quadraticCurveTo(hx-22,hy-21,hx-27,hy-2);c.quadraticCurveTo(hx-29+sw,hy+18,hx-22+sw,hy+34);c.quadraticCurveTo(hx-16+sw,hy+38,hx-9+sw,hy+33);
-  c.quadraticCurveTo(hx-13,hy+22,hx-12,hy+12);if(outer)return;c.quadraticCurveTo(hx-11,hy+2,hx-5,hy-8);c.closePath()}
+ else if(st==='long'){c.moveTo(hx-1,hy-21);c.quadraticCurveTo(hx-22,hy-23,hx-27,hy-5);c.quadraticCurveTo(hx-32+sw*.6,hy+12,hx-29+sw,hy+30);
+  c.lineTo(hx-31+sw*1.2,hy+39);c.quadraticCurveTo(hx-26+sw,hy+33,hx-23+sw,hy+35);c.lineTo(hx-21+sw*1.1,hy+42);c.quadraticCurveTo(hx-18+sw,hy+33,hx-15+sw,hy+35);c.lineTo(hx-11+sw,hy+37);
+  c.quadraticCurveTo(hx-13+sw*.5,hy+25,hx-12,hy+12);if(outer)return;c.quadraticCurveTo(hx-11,hy+2,hx-5,hy-8);c.closePath()}
  else{c.moveTo(hx-3,hy-21);c.quadraticCurveTo(hx-20,hy-21,hx-24,hy-6);c.quadraticCurveTo(hx-26,hy+6,hx-20,hy+13);if(outer)return;c.quadraticCurveTo(hx-12,hy+4,hx-7,hy-8);c.closePath()}}
 function fhLine(c,F,st,hc,t,hx,hy){const sw=Math.sin(t*3.2)*3;c.strokeStyle=F(shade(hc,.35));c.lineWidth=1.5;c.beginPath();
  if(st==='tail'){c.moveTo(hx-14,hy-20);c.quadraticCurveTo(hx-28,hy-10,hx-30+sw,hy+6);c.quadraticCurveTo(hx-30+sw*1.3,hy+20,hx-28+sw*1.5,hy+30)}
- else if(st==='long'){c.moveTo(hx-12,hy-19);c.quadraticCurveTo(hx-22,hy-8,hx-22+sw*.6,hy+10);c.quadraticCurveTo(hx-21+sw,hy+22,hx-17+sw,hy+30)}
+ else if(st==='long'){c.moveTo(hx-10,hy-19);c.quadraticCurveTo(hx-20,hy-15,hx-23,hy-4);c.stroke();c.strokeStyle=F(shade(hc,-.28));c.lineWidth=1.1;c.beginPath();
+  c.moveTo(hx-19,hy-8);c.quadraticCurveTo(hx-25,hy+12,hx-23+sw,hy+33);c.moveTo(hx-13,hy-2);c.quadraticCurveTo(hx-18,hy+16,hx-17+sw,hy+33)}
  else{c.moveTo(hx-12,hy-19);c.quadraticCurveTo(hx-20,hy-10,hx-20,hy+4)}
  c.stroke();c.strokeStyle=OL;c.lineWidth=1.5}
 function fhTie(c,F,st,k,hx,hy){if(st==='tail'){c.fillStyle=F(k==='knight'?'#d64040':k==='archer'?'#ffd166':'#d23c3c');c.save();c.translate(hx-23,hy-13);c.rotate(.5);rr(c,-3.5,-3,7,6,2);c.fill();c.stroke();c.restore()}}
@@ -258,6 +271,7 @@ function hairFrontN(c,k,L,F,t,hx,hy){const hc=FEMHAIR[k]||L.hair,st=fhStyle(k);c
  c.fillStyle=F(hc);fhShape(c,st,t,hx,hy);c.fill();fhShape(c,st,t,hx,hy,1);c.stroke();fhLine(c,F,st,hc,t,hx,hy);fhTie(c,F,st,k,hx,hy);c.restore()}
 let PSK=null;
 function head(c,k,L,F,o,t,mv,fem,k0=k){const hx=2,hy=-51,R=17;const ec=EYEC[k0]||'#3a2a22';PSK=F(L.skin);
+ if(fem&&!fhLong(k0))hairOrigN(c,k0,L,F,t,hx,hy,fem);
  if(k0==='barb'&&!fem){c.fillStyle=F(L.hair);c.beginPath();for(let i=0;i<=12;i++){const a=Math.PI*.55+i/12*Math.PI*1.25,r=i%2?R+3:R+10+Math.sin(t*3+i)*1;c.lineTo(hx-3+Math.cos(a)*r,hy+2+Math.sin(a)*r)}c.closePath();c.fill();c.stroke()}
  const skull=()=>cel(c,F,L.skin,()=>c.arc(hx,hy,R,0,7),2.6,-2,[hx+8,hy-6,4,2.6,-.4]);
  switch(k){
@@ -737,7 +751,7 @@ function novHead(c,L,F,o,t,hx,hy,R,ec,fem,k0,skull,noBand){const hc=fem?(FEMHAIR
   cel(c,F,hc,()=>{c.moveTo(hx-R-3,hy+12);c.quadraticCurveTo(hx-R-5,hy-R-4,hx-1,hy-R-4);c.quadraticCurveTo(hx+R+4,hy-R-3,hx+R+2,hy-1);
    c.quadraticCurveTo(hx+14,hy-8,hx+9,hy-6);c.quadraticCurveTo(hx+5,hy-10,hx-1,hy-6);c.quadraticCurveTo(hx-5,hy-2,hx-7,hy+4);
    c.quadraticCurveTo(hx-5,hy+12,hx-4,hy+19);c.quadraticCurveTo(hx-9,hy+20,hx-11,hy+14);c.quadraticCurveTo(hx-14,hy+16,hx-R-3,hy+12);c.closePath()},2.6,-2.2,[hx+4,hy-12,6,2.8]);
-  c.strokeStyle=F(shade(hc,-.3));c.lineWidth=1.1;c.beginPath();c.moveTo(hx+2,hy-R-2);c.quadraticCurveTo(hx+8,hy-12,hx+10,hy-7);c.moveTo(hx-6,hy-R);c.quadraticCurveTo(hx-4,hy-8,hx-7,hy+2);c.stroke();c.strokeStyle=OL;c.lineWidth=1.5;hairFrontN(c,k0,L,F,t,hx,hy)}
+  c.strokeStyle=F(shade(hc,-.3));c.lineWidth=1.1;c.beginPath();c.moveTo(hx+2,hy-R-2);c.quadraticCurveTo(hx+8,hy-12,hx+10,hy-7);c.moveTo(hx-6,hy-R);c.quadraticCurveTo(hx-4,hy-8,hx-7,hy+2);c.stroke();c.strokeStyle=OL;c.lineWidth=1.5;if(fhLong(k0))hairFrontN(c,k0,L,F,t,hx,hy)}
  else{cel(c,F,hc,()=>{c.moveTo(hx-R-1,hy+6);c.quadraticCurveTo(hx-R-3,hy-R-2,hx-2,hy-R-3);c.quadraticCurveTo(hx+R+3,hy-R-2,hx+R+1,hy-3);c.lineTo(hx+15,hy-6);c.lineTo(hx+11,hy-3);c.lineTo(hx+8,hy-8);c.lineTo(hx+3,hy-4);c.lineTo(hx-1,hy-9);c.quadraticCurveTo(hx-8,hy-3,hx-10,hy+4);c.quadraticCurveTo(hx-13,hy+9,hx-R-1,hy+6);c.closePath()},2.4,-2,[hx+5,hy-12,5,2.6]);}
  if(!fem){c.beginPath();c.moveTo(hx-4,hy-R-2);c.quadraticCurveTo(hx+2,hy-R-12+Math.sin(t*3),hx+8,hy-R-5);c.stroke()}
  if(!noBand){c.fillStyle=F('#c9a36a');rr(c,hx-R,hy-9,R*2-2,3.6,1.5);c.fill();c.stroke()}}
