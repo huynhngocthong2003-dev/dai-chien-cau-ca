@@ -92,10 +92,20 @@ Object.assign(SK,{
 
 // ---- nhánh đang theo (hoặc đang thí luyện) ----
 function mbJ(){if(!S||!P)return null;const T=G&&G.mbTry;if(T)return JOBS[T.k];const J=curJob();return J&&J.core&&J.base==='mage'&&!S.fromCls?J:null}
-function mbSet(J,full){const a=J.skills.slice();if(full||S.jobUp)a[J.up[0]]=J.up[1];if(full||S.jobM){const u=!full&&S.tm&&typeof UF_TM!=='undefined'&&UF_TM.includes(S.tm)&&UF[J.ult]?ufId(J.ult,S.tm):J.ult;a[2]=u}return a}
-const _sklMB=skl;skl=function(){const T=G&&G.mbTry;if(T&&JOBS[T.k])return mbSet(JOBS[T.k],1);const J=mbJ();if(J&&S.jobM)return mbSet(J);return _sklMB()};
-// tên thức tỉnh khi đã Tinh Thông (Đại thức tỉnh)
-const _clsNMB=clsN;clsN=function(){const J=curJob();if(J&&J.aw&&S.jobM&&!(typeof cdJ==='function'&&cdJ()))return J.aw;return _clsNMB()};
+// ---- nguyên tố: mỗi nhánh một nguyên tố gốc; Thăng Hoa và Tinh Thông có thể dung hợp thêm (tối đa 3) ----
+const MB_EL={hoama:'hoa',bangsuong:'thuy',daidia:'tho',kimkiem:'kim',tempest:'loi',arcanist:'mk'};
+const EL_CORE={hoa:'hoa',thuy:'bang',tho:'tho',kim:'kim',loi:'loi',moc:'moc',mk:'mk'};
+function mbElsOf(J){if(!J)return[];const T=G&&G.mbTry;if(T)return[MB_EL[T.k]];const e0=MB_EL[Object.keys(JOBS).find(k=>JOBS[k]===J)];const L=(S.mbEl&&S.mbEl[0]===e0)?S.mbEl.slice(0,3):[e0];return L}
+const mbPure=()=>{const J=curJob();return !!J&&J.core&&mbElsOf(J).length===1};
+// sức mạnh từng cơ chế: nguyên tố gốc 1 (chuyên tinh: 1,4 khi Thăng Hoa, 1,8 khi Tinh Thông), nguyên tố thứ hai 0,5, thứ ba 0,35
+function mbW(){const J=mbJ();if(!J)return{};const L=mbElsOf(J),W={};const pure=L.length===1&&!(G&&G.mbTry);
+ L.forEach((e,i)=>{const c=EL_CORE[e];W[c]=Math.max(W[c]||0,i===0?1+(pure?(S.jobUp?.4:0)+(S.jobM?.4:0):0):i===1?.5:.35)});return W}
+function mbSet(J,full){const a=J.skills.slice(),L=full?[]:mbElsOf(J);if(full||S.jobUp)a[J.up[0]]=L.length>=2?mbPairId(L[0],L[1]):J.up[1];
+ if(full||S.jobM){let u=L.length>=3?'tamnguyen':J.ult;if(!full&&S.tm&&typeof UF_TM!=='undefined'&&UF_TM.includes(S.tm)&&UF[u])u=ufId(u,S.tm);a[2]=u}return a}
+const _sklMB=skl;skl=function(){const T=G&&G.mbTry;if(T&&JOBS[T.k])return mbSet(JOBS[T.k],1);const J=mbJ();if(J&&(S.jobM||(S.jobUp&&mbElsOf(J).length>=2)))return mbSet(J);return _sklMB()};
+// tên: chuyên tinh tới Tinh Thông thì mang danh hiệu thức tỉnh; dung hợp thì mang tên hệ phái
+function mbName(J){const L=mbElsOf(J);if(L.length>=3)return mbTriName(L);if(L.length===2)return MB_PAIR[mbPK(L[0],L[1])].n;return S.jobM?J.aw:null}
+const _clsNMB=clsN;clsN=function(){const J=curJob();if(J&&J.core&&!(typeof cdJ==='function'&&cdJ())){const n=mbName(J);if(n)return n}return _clsNMB()};
 // tối thượng của nhánh cũng biến hình theo Đạo Thiên Mệnh
 if(typeof UF!=='undefined'){Object.assign(UF,{
  thienhoa:{motif:'flame',col:'#ff6a1a',c2:'#ffd27a',names:['Phần Thiên Diệt Hỏa','Hỏa Ngục Kết Giới','Thiên Hỏa Lưu Tinh']},
@@ -103,55 +113,63 @@ if(typeof UF!=='undefined'){Object.assign(UF,{
  daidiasup:{motif:'axe',col:'#d0a060',c2:'#fff0c0',names:['Sơn Băng Nhất Kích','Thạch Thành Bất Động','Lạc Thạch Thiên Vũ']},
  vankiemqt:{motif:'sword',col:'#e8e0b0',c2:'#ffffff',names:['Nhất Kiếm Đoạn Kim','Kim Kiếm Hộ Trận','Vạn Kiếm Quy Nhất']},
  cuuthien:{motif:'arrow',col:'#6fd0ff',c2:'#e0f6ff',names:['Lôi Đình Diệt Thế','Lôi Trận Hộ Thân','Cửu Tiêu Lôi Vũ']},
- thienma:{motif:'sword',col:'#a070ff',c2:'#e8d8ff',names:['Thiên Ma Đoạn Hồn','Ma Kiếm Kết Giới','Thiên Ma Kiếm Vũ']}});
- for(const u of ['thienhoa','bangha','daidiasup','vankiemqt','cuuthien','thienma'])UF_TM.forEach((tm,i)=>{const id=ufId(u,tm),B=SKILLS[u];
+ thienma:{motif:'sword',col:'#a070ff',c2:'#e8d8ff',names:['Thiên Ma Đoạn Hồn','Ma Kiếm Kết Giới','Thiên Ma Kiếm Vũ']},
+ tamnguyen:{motif:'flame',col:'#ffd27a',c2:'#ffffff',names:['Tam Nguyên Diệt Thế','Tam Nguyên Kết Giới','Tam Nguyên Thiên Vũ']}});
+ SKILLS.tamnguyen={n:'Tam Nguyên Cộng Hưởng',ult:1,cd:2,ico:['meteor','#ffd27a'],d:'Tối thượng. Ba nguyên tố lần lượt bùng nổ tại cụm kẻ địch gần nhất: nguyên tố thứ nhất khống chế, hai nguyên tố sau mỗi đợt 320% sát thương kèm hiệu ứng riêng.'};
+ SKMUL.tamnguyen=3.2;
+ for(const u of ['thienhoa','bangha','daidiasup','vankiemqt','cuuthien','thienma','tamnguyen'])UF_TM.forEach((tm,i)=>{const id=ufId(u,tm),B=SKILLS[u];
   SKILLS[id]={...B,n:UF[u].names[i],ult:1,uf:{u,tm},get d(){return ufDesc[tm](ufG())}};SK[id]=()=>ufCast(u,tm);
   Object.defineProperty(SKMUL,id,{get:()=>tm==='pha'?[0,7.5,9.75,12][ufG()]:tm==='bat'?.9:1.6,configurable:true})})}
 
-// ---- cơ chế cốt lõi ----
+// ---- cơ chế cốt lõi (chạy cùng lúc mọi nguyên tố đang có, theo sức mạnh từng cái) ----
 function mbH(n){const m=mbS();m.h=Math.min(12,m.h+n);m.hT=G.t+5}
-function mbChill(f){if(!f||f.dead||f.type==='dummy'&&!G.mbTry)return;if(f.chImm>G.t)return;f.ch=(f.ch||0)+1;f.chT=G.t+6;
+function mbChill(f,w=1){if(!f||f.dead||f.type==='dummy'&&!G.mbTry)return;if(f.chImm>G.t)return;f.ch=(f.ch||0)+w;f.chT=G.t+6;
  if(f.ch>=5){f.ch=0;f.chImm=G.t+5;const F=FOES[f.type];ring(f.x,f.y,70,'#bff0ff');fx('ice',f.x,f.y,{d:.8,r:80});
   if(F&&F.boss){dmgFoe(f,0,{raw:D.atk*1.2,dot:1,stagM:3,mbx:1});callout('BĂNG PHONG','#bff0ff',f.x,f.y-170)}else{f.frz=Math.max(f.frz||0,1.6);f.wind=0;f.lunge=0;callout('ĐÓNG BĂNG','#bff0ff',f.x,f.y-110)}}}
-function mbChain(f){const L=G.foes.filter(g=>g!==f&&!g.dead&&g.type!=='dummy'&&Dd(g,f)<320).sort((a,b)=>Dd(a,f)-Dd(b,f)).slice(0,4);let p=f;
+function mbChain(f){const L=G.foes.filter(g=>g!==f&&!g.dead&&g.type!=='dummy'&&Dd(g,f)<320).sort((a,b)=>Dd(a,f)-Dd(b,f)).slice(0,4);
  L.forEach((g,i)=>later(i*.06,()=>{if(g.dead)return;fx('pillar',g.x,g.y,{col:'rgba(140,210,255,1)',d:.25,r:14});sparks(g.x,g.y-40,'#bfe8ff',8);dmgFoe(g,0,{raw:D.atk*1.2,dot:1,mbx:1})}));
  callout('PHÓNG ĐIỆN','#6fd0ff',f.x,f.y-150);sfx('crit')}
-function mbOnHit(J,f,a){const m=mbS();
- if(J.core==='hoa'){mbH(1);if(G.mbBoostT>G.t){f.poison=4;f.poisonD=Math.max(f.poisonD||0,D.atk*.12)}}
- else if(J.core==='bang')mbChill(f);
- else if(J.core==='loi'){m.l=Math.min(100,m.l+8);if(m.l>=100){m.l=0;mbChain(f)}}}
+function mbOnHit(W,f,a){const m=mbS();
+ if(W.hoa){mbH(W.hoa);if(G.mbBoostT>G.t){f.poison=4;f.poisonD=Math.max(f.poisonD||0,D.atk*.12)}}
+ if(W.bang)mbChill(f,W.bang);
+ if(W.loi){m.l=Math.min(100,m.l+8*W.loi);if(m.l>=100){m.l=0;mbChain(f)}}
+ if(W.kim&&!mbJ().melee)m.k=Math.min(8,m.k+.5*W.kim);
+ if(W.moc){if(!FOES[f.type].boss&&f.type!=='dummy'&&Math.random()<.15*W.moc){f.stun=Math.max(f.stun||0,.8);f.wind=0;fx('spike',f.x,f.y,{d:.5,r:30,col:'#6ad060'})}
+  if(G.t>(m.mT||0)&&P.hp<D.hp){m.mT=G.t+.25;P.hp=Math.min(D.hp,P.hp+D.hp*.004*W.moc)}}}
 const _dmgMB=dmgFoe;
-dmgFoe=function(f,mul,o={}){const J=mbJ();if(!J||!f||f.dead)return _dmgMB(f,mul,o);
- if(!o.raw){if(G.mbBoostT>G.t)mul*=1.5;if(J.core==='bang'&&f.frz>0)mul*=1.2}
+dmgFoe=function(f,mul,o={}){const J=mbJ();if(!J||!f||f.dead)return _dmgMB(f,mul,o);const W=mbW();
+ if(!o.raw){if(G.mbBoostT>G.t)mul*=G.mbBoostM||1.5;if(W.bang&&f.frz>0)mul*=1+.2*Math.min(1,W.bang)}
  const a=_dmgMB(f,mul,o);
  if(G.mbTry&&f.type==='dummy'&&a)mbTryHit(a);
- if(a&&!o.dot&&!o.mbx)mbOnHit(J,f,a);return a};
+ if(a&&!o.dot&&!o.mbx)mbOnHit(W,f,a);return a};
 // đòn thường cận chiến cho Kim Kiếm và Ma Kiếm Sư
 const _resMB=resolveAtk;
 resolveAtk=function(step){const J=mbJ();if(!J||!J.melee)return _resMB(step);const p=P,mul=[1,1.1,1.75][step]*1.05,rng=[115,120,155][step];
  fx('slash',p.x+p.face*(34+step*6),p.y-34,{d:step===2?.26:.2,face:p.face,step,col:J.col,sz:1.25});let hit=0;
  for(const f of G.foes){if(f.dead)continue;const dx=(f.x-p.x)*p.face;if(dx>-16&&dx<rng+f.r*.5&&Math.abs(f.y-p.y)<34+(f.r>40?26:0)){dmgFoe(f,mul,{kb:step===2?40:12});hit++}}
  hitTrees(t=>{const dx=(t.x-p.x)*p.face;return dx>-16&&dx<rng+12&&Math.abs(t.y-p.y)<30},p.x);
- if(!hit)return;const m=mbS();
- if(J.core==='kim'){m.k=Math.min(8,m.k+1);if(step===2)sparks(p.x+p.face*60,p.y-40,'#fff6c0',6)}
- else if(J.core==='mk'&&P.mp>=2){P.mp-=2;const x=p.x+p.face*70;later(.05,()=>{aoe(x,p.y,70,0,{raw:D.atk*.4,dot:1,mbx:1});fx('boom',x,p.y,{r:60,col:'#a070ff',d:.3})})}};
+ if(!hit)return;const m=mbS(),W=mbW();
+ if(W.kim){m.k=Math.min(8,m.k+1);if(step===2)sparks(p.x+p.face*60,p.y-40,'#fff6c0',6)}
+ if(W.mk&&P.mp>=2){P.mp-=2;const x=p.x+p.face*70;later(.05,()=>{aoe(x,p.y,70,0,{raw:D.atk*.4*W.mk,dot:1,mbx:1});fx('boom',x,p.y,{r:60,col:'#a070ff',d:.3})})}};
 const _saMB=startAtk;startAtk=function(){_saMB();const J=mbJ();if(J&&J.melee&&P)P.x=clamp(P.x+P.face*10,30,WORLD-30)};
 // dùng kỹ năng: Hỏa Chủng bùng nổ, Kiếm Khí phóng ra
 const _castMB=cast;
 cast=function(i){const c0=P&&P.cd?P.cd[i]:0,r0=P?P.rage:0;const r=_castMB.apply(this,arguments);const J=mbJ();if(!J||!P||!P.cd)return r;
- const sk=SKILLS[skl()[i]],used=P.cd[i]>c0+.01||(sk&&sk.ult&&r0>=100&&P.rage<r0);if(!used)return r;const m=mbS();
- if(J.core==='hoa'&&m.h>=8){m.h=0;G.mbBoostT=G.t+1.5;callout('HỎA CHỦNG BÙNG NỔ','#ff7a2a',P.x,P.y-150);fx('boom',P.x,P.y,{r:90,col:'#ff7a2a',d:.4});sfx('ult')}
- if(J.core==='kim'&&m.k>=1){const n=Math.floor(m.k);m.k=0;const L=jNear(3,600);if(L.length)for(let j=0;j<n;j++)later(.1+j*.07,()=>{const f=L[j%L.length];if(!f||f.dead)return;
-  const bm=FOES[f.type]&&FOES[f.type].boss?1.3:1;fx('sword',f.x+rand(-12,12),f.y,{d:.35});dmgFoe(f,0,{raw:D.atk*.45*bm,dot:1,stagM:2,mbx:1})});if(n>=4)callout('KIẾM KHÍ ×'+n,'#fff6c0',P.x,P.y-150)}
+ const sk=SKILLS[skl()[i]],used=P.cd[i]>c0+.01||(sk&&sk.ult&&r0>=100&&P.rage<r0);if(!used)return r;const m=mbS(),W=mbW();
+ if(W.hoa&&m.h>=8){m.h=0;G.mbBoostT=G.t+1.5;G.mbBoostM=1+.5*Math.min(1.8,W.hoa);callout('HỎA CHỦNG BÙNG NỔ','#ff7a2a',P.x,P.y-150);fx('boom',P.x,P.y,{r:90,col:'#ff7a2a',d:.4});sfx('ult')}
+ if(W.kim&&m.k>=1){const n=Math.floor(m.k);m.k=0;const L=jNear(3,600);if(L.length)for(let j=0;j<n;j++)later(.1+j*.07,()=>{const f=L[j%L.length];if(!f||f.dead)return;
+  const bm=FOES[f.type]&&FOES[f.type].boss?1.3:1;fx('sword',f.x+rand(-12,12),f.y,{d:.35});dmgFoe(f,0,{raw:D.atk*.45*bm*Math.max(1,W.kim),dot:1,stagM:2,mbx:1})});if(n>=4)callout('KIẾM KHÍ ×'+n,'#fff6c0',P.x,P.y-150)}
  return r};
 // chịu đòn: Bàn Thạch và Ma Giáp
 const _hurtMB=hurtP;
-hurtP=function(dmg,src){const J=mbJ();if(J&&P&&!P.dead){if(J.core==='tho')dmg*=1-.06*Math.floor(mbS().t);if(J.core==='mk'&&P.mp>D.mp*.5)dmg*=.88}return _hurtMB(dmg,src)};
+hurtP=function(dmg,src){const J=mbJ();if(J&&P&&!P.dead){const W=mbW();if(W.tho)dmg*=1-Math.min(.4,.06*W.tho*Math.floor(mbS().t));if(W.mk&&P.mp>D.mp*.5)dmg*=1-.12*W.mk}return _hurtMB(dmg,src)};
 const _updMB=update;
-update=function(rdt){_updMB(rdt);if(!S||!P||typeof mode==='undefined'||mode!=='play')return;const dt=Math.min(.1,rdt||0),J=mbJ(),m=mbS();
+update=function(rdt){_updMB(rdt);if(!S||!P||typeof mode==='undefined'||mode!=='play')return;const dt=Math.min(.1,rdt||0),J=mbJ(),m=mbS(),W=J?mbW():{};
  if(m.h>0&&G.t>(m.hT||0))m.h=Math.max(0,m.h-dt*3);
- if(J&&J.core==='tho'){if(P.mv||P.dodge){m.still=0;m.t=Math.max(0,m.t-dt*2)}else{m.still+=dt;if(m.still>.5)m.t=Math.min(5,m.t+dt*1.25)}}else m.t=0;
+ if(W.tho){if(P.mv||P.dodge){m.still=0;m.t=Math.max(0,m.t-dt*2)}else{m.still+=dt;if(m.still>.5)m.t=Math.min(5,m.t+dt*1.25)}}else m.t=0;
  if(G.mbTry)mbTryU(dt)};
+// chuyên tinh: dồn hết vào một nguyên tố thì sát thương cao hơn
+const _derMB=derive;derive=function(){const d=_derMB();try{if(S&&!S.fromCls&&mbPure()&&S.jobUp){const k=1+(S.jobUp?.08:0)+(S.jobM?.08:0);d.atk=Math.round(d.atk*k)}}catch(e){}return d};
 
 // ---- Thí Luyện: thử bộ kỹ năng của nhánh trên hình nộm, đồng thời là thử thách thức tỉnh ----
 const MB_TRY_T=60,MB_TRY_GOAL=60; // sát thương mục tiêu = 60 × sức công
@@ -213,12 +231,13 @@ const _bpMB=beginPlay;beginPlay=function(){const r=_bpMB.apply(this,arguments);t
 
 // ---- hiển thị cơ chế cốt lõi trên đầu nhân vật ----
 const _dfMB=drawFx;
-drawFx=function(c){_dfMB(c);const J=mbJ();if(!J||!P||P.hidden||P.dead)return;const m=mbS(),x=P.x,y=P.y-128;let txt='',col=J.col,pct=0;
+drawFx=function(c){_dfMB(c);const J=mbJ();if(!J||!P||P.hidden||P.dead)return;const m=mbS(),x=P.x,y=P.y-128,E=mbElsOf(J);let txt='',col=J.col,pct=0;
  if(J.core==='hoa'){pct=m.h/12;txt='Hỏa Chủng '+Math.floor(m.h)+(m.h>=8?' ✦':'')}
  else if(J.core==='loi'){pct=m.l/100;txt='Tích Điện '+Math.round(m.l)+'%'}
  else if(J.core==='kim'){pct=m.k/8;txt='Kiếm Khí '+Math.floor(m.k)}
  else if(J.core==='tho'){pct=Math.floor(m.t)/5;txt='Bàn Thạch '+Math.floor(m.t)+'/5'}
  else if(J.core==='mk'){pct=D.mp?P.mp/D.mp:0;txt=P.mp>D.mp*.5?'Ma Giáp':'Ma lực thấp'}
+ if(E.length>1)txt+=' · '+E.map(e=>EL_N[e].n).join('+');
  if(txt){c.save();c.globalAlpha=.9;c.fillStyle='#0008';c.fillRect(x-34,y,68,5);c.fillStyle=col;c.fillRect(x-34,y,68*Math.max(0,Math.min(1,pct)),5);c.font="700 11px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle=col;c.fillText(txt,x,y-3);c.restore()}
  if(J.core==='tho'&&m.t>=1){c.save();c.translate(x,P.y);c.scale(1,.3);c.strokeStyle='#d0a060';c.globalAlpha=.25+.1*Math.floor(m.t);c.lineWidth=3;c.beginPath();c.arc(0,0,40+Math.floor(m.t)*4,0,7);c.stroke();c.restore()}
  const T=G.mbTry;if(T){c.save();c.font="800 13px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='#ffd166';c.fillText('THÍ LUYỆN · '+JOBS[T.k].n+' · '+Math.ceil(T.t)+'s · '+Math.min(100,Math.floor(T.dmg/T.need*100))+'%',x,y-20);c.restore()}};
@@ -235,3 +254,78 @@ jtCols=function(){const L=_jtColsMB();if(!S||S.mbRe)return L;const t=jTier(),t2c
  if(myT3)return L.filter(c=>c.t==='t3'?c.k===myT3:c.k===t2c);
  if(t2c)return L.filter(c=>c.t==='t2'?c.k===t2c:!S.jobUp);
  return L};
+
+
+// ================= DUNG HỢP NGUYÊN TỐ =================
+// Thăng Hoa (cấp 50): chọn CHUYÊN TINH (giữ một nguyên tố, cơ chế cốt lõi ×1,4, +8% sát thương)
+//   hoặc DUNG HỢP thêm một nguyên tố tương thích → hệ phái song nguyên tố + kỹ năng cộng hưởng riêng.
+// Tinh Thông (cấp 100): chuyên tinh → tối thượng của nhánh, cốt lõi ×1,8, thêm +8% sát thương;
+//   song nguyên tố → giữ nguyên, hoặc dung hợp nguyên tố thứ ba → tam nguyên tố + tối thượng Tam Nguyên Cộng Hưởng.
+// Tối đa 3 nguyên tố. Chỉ ghép được các cặp tương thích. Đã chọn thì không đổi lại.
+// Đơn nguyên tố mạnh về chuyên sâu; dung hợp mạnh về đa dạng (cơ chế phụ chỉ 50% và 35% sức mạnh).
+const EL_N={hoa:{n:'Hỏa',col:'#ff7a2a'},thuy:{n:'Thủy',col:'#8fe0ff'},moc:{n:'Mộc',col:'#6ad060'},tho:{n:'Thổ',col:'#d0a060'},kim:{n:'Kim',col:'#e8e0b0'},loi:{n:'Lôi',col:'#6fd0ff'},mk:{n:'Ma Kiếm',col:'#c8a0ff'}};
+const EL_CD={hoa:'Hỏa Chủng: đòn đánh tích tầng, đủ 8 tầng thì kỹ năng kế tiếp bùng nổ',thuy:'Hàn Khí: phủ lớp băng, đủ 5 lớp thì đóng băng (trùm bị phá giáp)',moc:'Sinh Trưởng: đòn đánh có thể trói chân quái, mỗi đòn hồi một ít máu',
+ tho:'Bàn Thạch: đứng yên thì giảm sát thương nhận vào',kim:'Kiếm Khí: tích khí, dùng kỹ năng thì phóng phi kiếm xuyên giáp',loi:'Tích Điện: đầy điện thì phóng sét qua 4 kẻ địch',mk:'Ma Lực Kiếm: đòn thường nổ phép, nhiều năng lượng thì có Ma Giáp'};
+const mbPK=(a,b)=>[a,b].sort().join('+');
+const MB_PAIR={
+ 'hoa+moc':{n:'Viêm Mộc Pháp Sư',sk:'Hỏa Mộc Trường Sinh',d:'Rễ cây trồi lên quanh vùng phía trước trói chân kẻ địch, rồi bốc cháy thành biển lửa',a:'moc',b:'hoa'},
+ 'hoa+tho':{n:'Dung Nham Pháp Sư',sk:'Dung Nham Phún Trào',d:'Mặt đất nứt toác làm choáng kẻ địch, dung nham phun lên thiêu đốt cả vùng',a:'tho',b:'hoa'},
+ 'hoa+kim':{n:'Viêm Kim Pháp Sư',sk:'Nung Kim Liệt Kiếm',d:'Kiếm kim loại cắm xuống phá giáp, rồi nung đỏ và nổ tung',a:'kim',b:'hoa'},
+ 'moc+thuy':{n:'Sinh Mệnh Pháp Sư',sk:'Thủy Mộc Hồi Xuân',d:'Sương giá làm đông cứng kẻ địch, rồi rừng non mọc lên gây sát thương và hồi máu cho bạn',a:'thuy',b:'moc'},
+ 'thuy+tho':{n:'Băng Thạch Pháp Sư',sk:'Băng Thạch Phong Thành',d:'Đóng băng vùng phía trước, rồi núi đá trồi lên nghiền nát và dựng giáp cho bạn',a:'thuy',b:'tho'},
+ 'loi+thuy':{n:'Bão Tố Pháp Sư',sk:'Lôi Vũ Bão Tố',d:'Mưa băng phủ lớp Hàn Khí, rồi sét đánh xuống lan qua cả bầy',a:'thuy',b:'loi'},
+ 'kim+loi':{n:'Lôi Kiếm Pháp Sư',sk:'Lôi Kiếm Thiểm Không',d:'Phi kiếm cắm quanh mục tiêu làm cột thu lôi, sét giáng xuống theo kiếm',a:'kim',b:'loi'},
+ 'moc+tho':{n:'Đại Địa Sinh Mệnh Sư',sk:'Cổ Thụ Hóa Thạch',d:'Rễ cổ thụ trói chân kẻ địch rồi hóa đá, nổ tung và dựng giáp đá cho bạn',a:'moc',b:'tho'},
+ 'hoa+mk':{n:'Viêm Ma Kiếm Sư',sk:'Hỏa Ma Kiếm',d:'Châm lửa phía trước, rồi chém một đường ma kiếm bốc cháy',a:'hoa',b:'mk'},
+ 'loi+mk':{n:'Lôi Ma Kiếm Sư',sk:'Lôi Ma Thiểm Kiếm',d:'Sét đánh xuống làm tê liệt, rồi một nhát ma kiếm chém xuyên',a:'loi',b:'mk'}};
+// tam nguyên tố có tên riêng; tổ hợp khác dùng tên ghép
+const MB_TRI={'hoa+moc+tho':'Thiên Địa Dung Lâm Sư','moc+thuy+tho':'Vạn Vật Sinh Thạch Sư','hoa+kim+loi':'Lôi Hỏa Kim Thần','kim+loi+thuy':'Bão Kiếm Lôi Thần','hoa+kim+tho':'Luyện Kim Dung Sơn Sư','loi+moc+thuy':'Lôi Vũ Sinh Mệnh Sư'};
+const mbTriName=L=>MB_TRI[L.slice().sort().join('+')]||('Tam Nguyên Pháp Tôn · '+L.map(e=>EL_N[e].n).join('·'));
+const mbPairId=(a,b)=>'mbp_'+mbPK(a,b).replace('+','_');
+// nguyên tố có thể dung hợp tiếp: tương thích với ít nhất một nguyên tố đang có, không trùng, Ma Kiếm không phải nguyên tố để thêm
+function mbNext(L){if(L.length>=3)return[];const out=[];for(const k in MB_PAIR){const [a,b]=k.split('+');for(const [x,y] of [[a,b],[b,a]])if(L.includes(x)&&!L.includes(y)&&y!=='mk'&&!out.includes(y)&&(L.length===1?x===L[0]:true))out.push(y)}return out}
+// hiệu ứng từng nguyên tố: mở đầu (khống chế) và bùng nổ (sát thương)
+const EL_FX={
+ hoa:{a(x,y,r){aoe(x,y,r,.5,{poison:.8});fx('boom',x,y,{r,col:'#ff6a1a',d:.4})},b(x,y,r,m){aoe(x,y,r,m,{poison:1.2,kb:16});fx('boom',x,y,{r,col:'#ff5a1a',d:.5});fx('pillar',x,y,{col:'rgba(255,120,40,1)',d:.4,r:34});mbH(2)}},
+ thuy:{a(x,y,r){aoe(x,y,r,.4,{frz:1.4});fx('ice',x,y,{d:.9,r})},b(x,y,r,m){for(const f of G.foes)if(!f.dead&&Dd(f,{x,y})<r+f.r*.6)mbChill(f,2);aoe(x,y,r,m,{frz:1});fx('ice',x,y,{d:1,r})}},
+ moc:{a(x,y,r){aoe(x,y,r,.4,{stun:1.3});for(let i=0;i<6;i++)fx('spike',x+rand(-r*.7,r*.7),y+rand(-r*.25,r*.25),{d:.8,r:34,col:'#6ad060'})},b(x,y,r,m){aoe(x,y,r,m,{stun:.5});ring(x,y,r,'#6ad060');sparkRise(x,y,'#9dff7a',14);jHeal(.08)}},
+ tho:{a(x,y,r){aoe(x,y,r,.5,{stun:1});fx('crack',x,y,{d:1,r});dustRing(x,y)},b(x,y,r,m){aoe(x,y,r,m,{stun:1.2,stagM:2,kb:30});fx('crack',x,y,{d:1,r});dustRing(x,y);P.shield=Math.max(P.shield||0,Math.round(D.hp*.15))}},
+ kim:{a(x,y,r){for(let i=0;i<5;i++)fx('sword',x+rand(-r*.6,r*.6),y+rand(-r*.2,r*.2),{d:.6});aoe(x,y,r,.5,{stagM:2})},b(x,y,r,m){aoe(x,y,r,m,{stagM:3,kb:12});fx('slashx',x,y,{d:.3,col:'#fff6c0',r})}},
+ loi:{a(x,y,r){aoe(x,y,r,.5,{stun:.6});for(let i=0;i<3;i++)fx('pillar',x+rand(-r*.5,r*.5),y,{col:'rgba(140,210,255,1)',d:.3,r:16})},b(x,y,r,m){aoe(x,y,r,m,{stun:.4});fx('pillar',x,y,{col:'rgba(140,210,255,1)',d:.4,r:40});const f=G.foes.find(g=>!g.dead&&g.type!=='dummy'&&Dd(g,{x,y})<r);if(f)mbChain(f)}},
+ mk:{a(x,y,r){aoe(x,y,r,.6,{kb:10});fx('slashx',x,y,{d:.25,col:'#c8a0ff',r})},b(x,y,r,m){aoe(x,y,r,m,{kb:34});fx('slashx',x,y,{d:.35,col:'#a070ff',r});ring(x,y,r,'#c8a0ff')}}};
+for(const k in MB_PAIR){const Q=MB_PAIR[k],id=mbPairId(...k.split('+'));
+ SKILLS[id]={n:Q.sk,mp:20,cd:8,ico:[Q.b==='hoa'?'fireball':Q.b==='thuy'?'frost':Q.b==='loi'?'storm':Q.b==='tho'?'slam':Q.b==='kim'?'heaven':Q.b==='mk'?'iai':'holy',EL_N[Q.a].col],d:'Kỹ năng cộng hưởng '+EL_N[Q.a].n+' + '+EL_N[Q.b].n+'. '+Q.d+': 260% sát thương diện rộng.'};
+ SKMUL[id]=2.6;
+ SK[id]=()=>pose('raise',.55,.22,()=>{const near=jNear(1,520)[0],x=near?near.x:P.x+P.face*180,y=near?near.y:P.y,r=150;EL_FX[Q.a].a(x,y,r);ring(x,y,r,EL_N[Q.a].col);
+  tele(x,y,r,.6,()=>{EL_FX[Q.b].b(x,y,r,2.6);G.shake=Math.max(G.shake,10);sfx('boom')},EL_N[Q.b].col,1)})}
+SK.tamnguyen=()=>pose('raise',.85,.25,()=>{const J=curJob(),L=J?mbElsOf(J):['hoa','tho','moc'],near=jNear(1,600)[0],x=near?near.x:P.x+P.face*200,y=near?near.y:P.y,r=210;P.inv=1.2;
+ EL_FX[L[0]].a(x,y,r);ring(x,y,r,EL_N[L[0]].col);[1,2].forEach(i=>later(.45*i,()=>{EL_FX[L[i]||L[0]].b(x,y,r,3.2);ring(x,y,r+20*i,EL_N[L[i]||L[0]].col);G.shake=Math.max(G.shake,14);sfx('boom')}))});
+
+// ---- chọn hướng ở Thăng Hoa và Tinh Thông ----
+function mbFuseOpts(stage){const J=curJob();if(!J||!J.core||S.fromCls)return null;const L=mbElsOf(J);
+ if(stage==='up'){if(S.jobUp||L.length!==1)return null;return mbNext(L)}
+ if(stage==='m'){if(S.jobM||L.length!==2)return null;return mbNext(L)}return null}
+const elChip=e=>`<span class="elc" style="--ec:${EL_N[e].col}">${EL_N[e].n}</span>`;
+function mbFuseBox(stage){const J=curJob(),L=mbElsOf(J),O=mbFuseOpts(stage);if(!O)return'';const can=jCan(stage);
+ const head=stage==='up'?'Chuyển chức lần 2 · chọn một con đường':'Chuyển chức lần 3 · chọn một con đường';
+ const pure=stage==='up'?`<div class="mbopt"><b>Chuyên tinh ${elChip(L[0])}</b><small>Giữ một nguyên tố. Cơ chế cốt lõi ×1,4 (Tinh Thông ×1,8), +8% sát thương mỗi mốc, kỹ năng ${esc(SKILLS[J.up[1]].n)}. Dùng nút Thăng Hoa ở trên.</small></div>`
+  :`<div class="mbopt"><b>Giữ song nguyên tố ${L.map(elChip).join('')}</b><small>Nhận tối thượng ${esc(SKILLS[J.ult].n)} của nhánh. Dùng nút Tinh Thông ở trên.</small></div>`;
+ const opts=O.map(e=>{const nl=L.concat(e),nm=nl.length===2?MB_PAIR[mbPK(nl[0],nl[1])].n:mbTriName(nl),sk=nl.length===2?SKILLS[mbPairId(nl[0],nl[1])]:SKILLS.tamnguyen,a=stage+':'+e;
+  return`<div class="mbopt fz"><b>Dung hợp ${nl.map(elChip).join('')} → ${esc(nm)}</b><small>Thêm cơ chế ${esc(EL_CD[e])} (${nl.length===2?'50%':'35%'} sức mạnh). Kỹ năng mới: <b>${esc(sk.n)}</b>.</small>
+  ${can?`<button class="sbtn" data-mbfz="${a}">${G.jobAsk==='fz:'+a?'Bấm lần nữa để xác nhận':'Dung hợp '+EL_N[e].n}</button>`:''}</div>`}).join('');
+ return`<div class="mbbox"><b>${head}</b>${pure}${opts}${can?'':'<small>Đạt đủ điều kiện ở trên để chọn.</small>'}<small>Tối đa 3 nguyên tố. Chỉ ghép các nguyên tố tương thích. Đã chọn thì không đổi lại.</small></div>`}
+const _jtdFZ=jtDetail;
+jtDetail=function(id){let h=_jtdFZ(id);const [kind,k]=id.split(':');const J=curJob();if(!J||!J.core||k!==jT2())return h;
+ if(kind==='up'&&!S.jobUp)h=h.replace(/>Thăng Hoa<\/button>/,'>Thăng Hoa · Chuyên tinh</button>')+mbFuseBox('up');
+ else if(kind==='m'&&!S.jobM&&mbElsOf(J).length===2)h=h.replace(/>Tinh Thông<\/button>/,'>Tinh Thông · Giữ song nguyên tố</button>')+mbFuseBox('m');
+ const L=mbElsOf(J);if((kind==='up'&&S.jobUp)||(kind==='m'&&S.jobM))h+=`<div class="mbbox"><b>Hệ phái</b><p>${L.map(elChip).join('')} ${esc(mbName(J)||J.n)}</p><small>${L.map((e,i)=>esc(EL_CD[e])+(i?' ('+(i===1?'50%':'35%')+')':'')).join('<br>')}</small></div>`;
+ return h};
+const _jtnFZ=jtNodes;
+jtNodes=function(){const R=_jtnFZ();const J=curJob(),t2c=jT2();if(J&&J.core&&t2c){const L=mbElsOf(J);for(const n of R.N){if(n.id==='up:'+t2c&&S.jobUp)n.n=L.length>=2?MB_PAIR[mbPK(L[0],L[1])].n:'Chuyên Tinh';if(n.id==='m:'+t2c&&S.jobM)n.n=L.length>=3?mbTriName(L):mbName(J)||'Tinh Thông'}}return R};
+$('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-mbfz]');if(!b)return;e.stopPropagation();const a=b.dataset.mbfz;if(G.jobAsk!=='fz:'+a){G.jobAsk='fz:'+a;sfx('ui');renderSys();return}
+ const [stage,el]=a.split(':'),O=mbFuseOpts(stage);if(!O||!O.includes(el)||!jCan(stage))return;const J=curJob(),L=mbElsOf(J);S.mbEl=L.concat(el);jDo(stage);
+ const nm=mbName(J);later(1.2,()=>ui.sys('<span class="enc">▓▓ Dung hợp nguyên tố ▓▓</span><br><b>'+esc(nm)+'</b>',S.mbEl.map(e=>EL_N[e].n).join(' + ')+'. Kỹ năng mới: '+esc(SKILLS[S.mbEl.length===2?mbPairId(S.mbEl[0],S.mbEl[1]):'tamnguyen'].n)+'.','secret'))});
+// Thăng Hoa bằng nút thường = chuyên tinh: ghi lại nguyên tố gốc
+const _jDoFZ=jDo;jDo=function(a){const J=curJob();if(J&&J.core&&(a==='up'||a==='m')&&!S.mbEl)S.mbEl=[MB_EL[S.job]];return _jDoFZ(a)};
+{const st=document.createElement('style');st.textContent=`.elc{display:inline-block;padding:1px 7px;margin:0 2px;border-radius:99px;background:color-mix(in srgb,var(--ec) 25%,#0000);color:var(--ec);border:1px solid var(--ec);font:800 11px 'Be Vietnam Pro'}
+.mbopt{padding:6px 8px;border-radius:8px;background:#ffffff06;border:1px solid #ffffff12;display:flex;flex-direction:column;gap:4px}.mbopt.fz{border-color:#ffd27a44}.mbopt>b{color:#fff2c8;font:700 12px 'Be Vietnam Pro'}.mbopt small{color:#a8b6cc}`;document.head.appendChild(st)}
