@@ -5,17 +5,17 @@
 const TMU_G=[0,10,25];
 const TMU={
  pha:{suf:'Phá Quân',col:'#ff5a3a',ico:'⚔',
-  t:['Trong 6 giây sau chiêu cuối: +40% sát thương. Kết thúc chiêu bằng Phá Quân Trảm quanh thân (300% sát thương)',
-     'Tăng lên +70% sát thương, Phá Quân Trảm 450%',
-     'Tăng lên +100% sát thương, Phá Quân Trảm 600%, mọi đòn trong lúc đó đều chí mạng']},
+  t:['Chiêu cuối hoá thành đòn Diệt: tụ lực rồi giáng vũ khí khổng lồ vào kẻ địch gần nhất (750%, choáng 2 giây), sau đó +40% sát thương trong 6 giây',
+     'Đòn Diệt 975%, +70% sát thương',
+     'Đòn Diệt 1200%, +100% sát thương, mọi đòn trong lúc đó đều chí mạng']},
  bat:{suf:'Bất Động',col:'#6fb8ff',ico:'⛨',
-  t:['Khi tung chiêu cuối: nhận khiên 30% máu, giảm 40% sát thương nhận vào trong 5 giây, Thạch Trận dội 3 nhịp quanh thân (150% mỗi nhịp)',
-     'Khiên 45% máu, Thạch Trận 4 nhịp',
-     'Khiên 60% máu, Thạch Trận 5 nhịp và làm choáng kẻ địch 1 giây']},
+  t:['Chiêu cuối hoá thành Trận: pháo đài quanh thân 5 giây, khiên 30% máu, giảm 40% sát thương nhận vào, 4 vũ khí xoay quanh chém kẻ địch áp sát',
+     'Khiên 45% máu, 5 vũ khí xoay',
+     'Khiên 60% máu, 6 vũ khí xoay, kết thúc bằng cú nổ làm choáng']},
  huyen:{suf:'Huyền Cơ',col:'#c48bff',ico:'✺',
-  t:['Sau chiêu cuối: hoàn lại 30 Nộ, 1,5 giây sau Huyền Ảnh giáng 3 tia sao vào kẻ địch gần nhất (140% mỗi tia)',
-     'Hoàn lại 45 Nộ, Huyền Ảnh 4 tia',
-     'Hoàn lại 60 Nộ, Huyền Ảnh 6 tia']}};
+  t:['Chiêu cuối hoá thành Vũ: mở trận đồ trên trời, trút 8 vũ khí xuống kẻ địch (160% mỗi đòn), hoàn lại 30 Nộ',
+     '10 vũ khí, hoàn lại 45 Nộ',
+     '13 vũ khí, hoàn lại 60 Nộ']}};
 const tmuG=()=>{const n=typeof tmN==='function'?tmN():0;return n>=TMU_G[2]?3:n>=TMU_G[1]?2:1};
 const tmuOn=()=>S&&S.tm&&TMU[S.tm];
 const tmuUlt=()=>{if(!S)return null;const L=skl();return L.find(id=>SKILLS[id]&&SKILLS[id].ult)||null};
@@ -32,7 +32,7 @@ const _bsTMU=buildSkills;buildSkills=function(){tmuName();const r=_bsTMU.apply(t
 // ---- hiệu ứng khi tung chiêu cuối ----
 const _castTMU=cast;
 cast=function(i){const id=skl()[i],sk=SKILLS[id],r0=P?P.rage:0,c0=P&&P.cd?P.cd[i]:0;_castTMU(i);
- if(!P||!sk||!sk.ult||!tmuOn()||P.cd[i]<=c0)return;const U=TMU[S.tm],g=tmuG(),k=S.tm;
+ if(!P||!sk||!sk.ult||!tmuOn()||P.cd[i]<=c0)return;if(sk.uf){later(.3,()=>{if(P)callout(TMU[S.tm].suf.toUpperCase()+' · GIAI '+tmuRom[tmuG()],TMU[S.tm].col,P.x,P.y-150)});return}const U=TMU[S.tm],g=tmuG(),k=S.tm;
  later(.3,()=>{if(!P)return;callout(U.suf.toUpperCase()+' · GIAI '+tmuRom[g],U.col,P.x,P.y-150);ring(P.x,P.y,150,U.col)});
  if(k==='pha'){G.tmuPha=G.t+6;G.tmuPhaM=[0,.4,.7,1][g];
   later(1.4,()=>{if(!P)return;const m=[0,3,4.5,6][g];fx('boom',P.x,P.y,{r:220,col:U.col,d:.6});ring(P.x,P.y,220,'#ffb13d');aoe(P.x,P.y,220,m,{kb:40});G.shake=Math.max(G.shake,14);sparkRise(P.x,P.y,U.col,24);sfx('boom')})}
@@ -50,8 +50,8 @@ const _hurtTMU=hurtP;hurtP=function(dmg,src){if(S&&S.tm==='bat'&&G.tmuBat>G.t)dm
 
 // ---- hiện trong thẻ Đạo ----
 if(typeof tmCard==='function'){const _tc=tmCard;tmCard=function(k){const h=_tc(k),U=TMU[k];if(!U)return h;const id=tmuUlt(),n=S&&S.tm===k?tmuG():0;
- const nm=id?SKILLS[id].n0||SKILLS[id].n:'Chiêu cuối';const base=nm.replace(/ · (Phá Quân|Bất Động|Huyền Cơ)$/,'');
- const blk=`<div class="tmu-b" style="--tmc:${U.col}"><b>Chiêu cuối hoá thành: ${esc(base)} · ${U.suf}</b><ul>${U.t.map((x,i)=>`<li class="${n>i?'y':''}">${n>i?'✓':'◇'} <i>Giai ${tmuRom[i+1]}${i?' · '+TMU_G[i]+' Ấn':''}</i> ${esc(x)}</li>`).join('')}</ul></div>`;
+ const u0=id?(SKILLS[id].uf?SKILLS[id].uf.u:id):null,base=u0&&SKILLS[u0+'__'+k]?SKILLS[u0+'__'+k].n:'Chiêu cuối mới';
+ const blk=`<div class="tmu-b" style="--tmc:${U.col}"><b>Chiêu cuối hoá thành: ${esc(base)}</b><ul>${U.t.map((x,i)=>`<li class="${n>i?'y':''}">${n>i?'✓':'◇'} <i>Giai ${tmuRom[i+1]}${i?' · '+TMU_G[i]+' Ấn':''}</i> ${esc(x)}</li>`).join('')}</ul></div>`;
  return /<button class="sbtn jbtn"|<span class="jtag/.test(h)?h.replace(/(<button class="sbtn jbtn"|<span class="jtag)/,blk+'$1'):h.replace(/<\/div><\/div>$/,blk+'</div></div>')}}
 // ---- thông báo ----
 if(typeof tmDo==='function'){const _td=tmDo;tmDo=function(k){const had=S&&S.tm;_td(k);if(!had&&S.tm){buildSkills();const id=tmuUlt();if(id)later(2.6,()=>ui.sys('<b style="color:'+TMU[S.tm].col+'">CHIÊU CUỐI BIẾN ĐỔI</b>','<b>'+esc(SKILLS[id].n)+'</b> · Giai '+tmuRom[tmuG()]+': '+TMU[S.tm].t.slice(0,tmuG()).join('. ')+'.','secret'))}}}
