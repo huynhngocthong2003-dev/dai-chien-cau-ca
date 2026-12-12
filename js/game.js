@@ -39,17 +39,18 @@ for(const k in CLASSES){const C=CLASSES[k];if(C._atk)continue;const old=C.coef||
 const atkStat=()=>CLASSES[S.cls]._atk||'str';
 function derive(){const C=CLASSES[S.cls],T=(TITLES[S.title]||{}).b||{};const s={};
  const Q=eqStats();for(const k of STATS)s[k]=C.base[k]+S.alloc[k]+S.bonus[k]+(T[k]||0)+(T.all||0)+(C.coef[k]?Math.round((Q.main||0)*(C._gm||1)):0)+(k==='per'?Q.per||0:0);
- const d={s};d.hp=Math.round((100+s.vit*13+S.lv*14)*C.hpM*(1+(T.hpP||0))*(1+(Q.hp||0)));d.mp=Math.round(40+s.int*5+S.lv*3+(Q.mp||0));
- let a=8+S.lv*2.5;for(const k of STATS)a+=s[k]*Math.max(C.coef[k]||0,ATK_OFF[k]||0);d.atk=Math.round(a*(1+(T.dmgP||0))*(1+(Q.dmg||0)));
- d.crit=Math.min(.75,.05+s.agi*.004+(S.cls==='rogue'?.1:0)+(Q.crit||0));d.aspd=1+s.agi*.006+(Q.aspd||0);d.spd=1+s.agi*.003+(Q.spd||0);d.def=Math.min(.6,s.vit*.004+(Q.def||0));
+ const d={s};const Lc=Math.min(S.lv,200),LG=typeof LV_GROW!=='undefined'?(LV_GROW[S.cls]||LV_GROW._):[14,3];d.hp=Math.round(((100+s.vit*13)*C.hpM+Lc*LG[0])*(1+(T.hpP||0))*(1+(Q.hp||0)));d.mp=Math.round(40+s.int*5+Lc*LG[1]+(Q.mp||0));
+ let a=8+Lc*2.5;for(const k of STATS)a+=s[k]*Math.max(C.coef[k]||0,ATK_OFF[k]||0);d.atk=Math.round(a*(1+(T.dmgP||0))*(1+(Q.dmg||0)));
+ d.crit=Math.min(.75,.05+s.agi*.004+(S.cls==='rogue'?.1:0)+(Q.crit||0));d.aspd=1+s.agi*.006+(Q.aspd||0);d.spd=1+s.agi*.003+(Q.spd||0);d.def=Math.min(.6,s.vit*.004+Lc*.0004+(Q.def||0));
  d.cdr=Math.min(.45,s.per*.004+(Q.cdr||0));d.gold=s.per*.006+(Q.gold||0);d.mpr=1.6+s.int*.09;d.boss=T.bossP||0;d.sk={};if(S.eq)for(const sl of SLOTS){const k=itemSkill(S.eq[sl],(S.enh||{})[sl]||0);if(k)d.sk[k.k]=(d.sk[k.k]||0)+k.v}d.gold+=d.sk.fortune||0;return d}
 // đổi cách tính chỉ số (bản 1211i): hoàn trả toàn bộ điểm đã cộng một lần, kể cả từ bản thử Tu Luyện
 function statV2(){if(!S||S.statV>=2)return 0;let n=STATS.reduce((a,k)=>a+((S.alloc&&S.alloc[k])||0),0);
  if(S.tl){n=(S.tl.sp||0);delete S.tl}for(const k of STATS)S.alloc[k]=0;S.pts=(S.pts||0)+n;S.statV=2;return n}
 function refresh(){const oh=D?D.hp:0;D=derive();if(P){if(oh&&D.hp>oh)P.hp+=D.hp-oh;P.hp=Math.min(P.hp,D.hp);P.mp=Math.min(P.mp,D.mp)}}
-const needB=l=>Math.round(50+l*40+l*l*6);
+// EXP lên cấp: 80 × L^2,05 tới Lv.200; sau đó EXP(200) × 1,015^(L−200)
+const needB=l=>l<=200?Math.ceil(80*Math.pow(Math.max(1,l),2.05)):Math.ceil(80*Math.pow(200,2.05)*Math.pow(1.015,l-200));
 // từ cấp 200: mỗi cấp cần gấp 1,5 lần kinh nghiệm của cấp trước
-const need=()=>S.lv<200?needB(S.lv):Math.round(needB(199)*Math.pow(1.5,S.lv-199));
+const need=()=>needB(S.lv);
 
 // ================= NGƯỜI CHƠI & THẾ GIỚI =================
 function mkPlayer(x=560,y=410){return{x,y,face:1,hp:D.hp,mp:D.mp,rage:0,walk:0,mv:0,atk:null,cast:null,lock:0,combo:0,comboT:0,buf:0,cd:[0,0,0],inv:0,dodge:null,dodgeCd:0,perfect:0,critNext:0,hurt:0,dead:0,buffs:{},dustT:0,potCd:0,spin:0,spinA:0,spinT:0,multi:null,hidden:0}}
@@ -97,9 +98,10 @@ function tele(x,y,r,delay,fn,col='#ff4d3d',own=0,kind=''){G.tele.push({x,y,r,del
 function snapP(){const p=P;const o={x:p.x,y:p.y,face:p.face,t:G.t,walk:p.walk,mv:p.mv,fem:S.sex==='f',eq:visEq(),ghost:1};if(p.atk)o.atk={p:p.atk.t/p.atk.dur,step:p.atk.step};if(p.cast)o.cast={p:p.cast.t/p.cast.dur,type:p.cast.type};if(p.dodge&&!p.dodge.dash)o.dodge=p.dodge.t/p.dodge.dur;return o}
 
 // ================= HỆ THỐNG TIẾN TRÌNH =================
-function gainXP(n){n*=1+((D&&D.sk.fortune)||0);S.xp+=Math.round(n);let up=0;while(S.xp>=need()){S.xp-=need();S.lv++;S.pts+=5;up=1}if(up)checkUnlocks();
+function gainXP(n){n*=1+((D&&D.sk.fortune)||0);if(typeof lvXpMul==='function')n=lvXpMul(n);S.xp+=Math.round(n);let up=0;
+ while(S.xp>=need()){if(typeof lvGated==='function'&&lvGated()){lvPend();break}S.xp-=need();S.lv++;if(S.lv<=200)S.pts+=5;up=1}if(up)checkUnlocks();
  if(up){refresh();P.hp=D.hp;P.mp=D.mp;fx('lvl',P.x,P.y,{d:1.4});sparkRise(P.x,P.y,'#ffd166',40);sfx('lvl');G.shake=6;
-  ui.sys(`<b>Cấp độ tăng!</b> Cấp ${S.lv}`,`Nhận 5 điểm chỉ số. Nhấn <kbd>C</kbd> để cộng.`,'lvl');save()}}
+  ui.sys(`<b>Cấp độ tăng!</b> Cấp ${S.lv}`,typeof lvUpMsg==='function'?lvUpMsg():`Nhận 5 điểm chỉ số. Nhấn <kbd>C</kbd> để cộng.`,'lvl');save()}}
 function questProg(id,n){const q=MAINQ[S.q];if(!q||q.id!==id)return;S.qn+=n;if(S.qn>=q.need)completeQuest()}
 function completeQuest(){const q=MAINQ[S.q];S.q++;S.qn=0;let r=[];if(q.xp){r.push(q.xp+' KN')}if(q.gold){S.gold+=q.gold;r.push(q.gold+' vàng')}if(q.item){const it=q.item;later(1.6,()=>grantItem(it,'Phần thưởng nhiệm vụ'))}
  ui.sys('<b>Hoàn thành nhiệm vụ</b> · '+q.n,r.length?'Phần thưởng: '+r.join(', '):'','quest');sfx('ting');if(q.xp)gainXP(q.xp);
@@ -397,7 +399,7 @@ function npcU(dt){let best=null,bd=90;for(const n of G.npcs){if(n.wander){n.wt-=
 function secretsU(dt){
  const night=G.sky.d>.38;
  if(!S.ev.well&&night&&Dd(P,WELL)<70&&!P.mv&&!P.atk&&!P.dead){G.wellT+=dt;if(Math.random()<.2)part({x:WELL.x+rand(-20,20),y:WELL.y-10,z:-10,vz:-50,d:1,s:3,col:'#9be7ff',add:1});
-  if(G.wellT>6){S.ev.well=1;gainXP(need()-S.xp);secret('Giếng biết lắng nghe','Bạn đứng lặng dưới trăng... và giếng đáp lại. +1 cấp độ.');grantTitle('wished');later(3,()=>grantItem(pickOf(3),'Quà của Giếng'))}}else G.wellT=0;
+  if(G.wellT>6){S.ev.well=1;S.xp=Math.max(S.xp,need());gainXP(0);secret('Giếng biết lắng nghe','Bạn đứng lặng dưới trăng... và giếng đáp lại. +1 cấp độ.');grantTitle('wished');later(3,()=>grantItem(pickOf(3),'Quà của Giếng'))}}else G.wellT=0;
  if(!S.ev.stone&&Dd(P,STONE)<44){S.ev.stone=1;S.pts+=5;fx('pillar',STONE.x,STONE.y,{col:'rgba(255,200,120,1)',d:1,r:40});secret('Phiến đá Hừng Đông','<span class="enc">"Ấn thứ ▓ đã thức ▓ỉnh."</span> +5 điểm chỉ số.');grantTitle('watcher');later(3,()=>grantItem(pickOf(3),'Phiến đá Hừng Đông ban tặng'))}
  if(P.x>VEND+300&&P.x<ARENA[0]-200&&!G.foes.some(f=>f.type==='ghost'&&!f.dead)){G.ghostT-=dt;if(G.ghostT<=0){G.ghostT=rand(70,110);const x=clamp(P.x+(Math.random()<.5?-1:1)*rand(260,380),VEND+80,ARENA[0]-80);const g=mkFoe('ghost',x,rand(TOP+20,BOT-20),Math.random()*9);g.face=Math.sign(x-P.x);G.foes.push(g);callout('Một bóng mờ lướt qua...','#9be7ff',x,g.y-80)}}
  uqCheck();G.chest=null;if(!G.near&&!P.dead){let bd=58;for(const ch of CHESTS){if(ch.per&&D.s.per<ch.per)continue;if(!chestReady(ch))continue;const d=Dd(P,ch);if(d<bd){bd=d;G.chest=ch}}if(G.chest&&tap('talk'))openChest(G.chest)}

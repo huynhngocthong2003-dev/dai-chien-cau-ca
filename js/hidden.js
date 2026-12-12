@@ -120,7 +120,7 @@ function choosePath(k){const h=hxS();h.path=k;h.pt=1;h.st=2;h.ws.stage=2;G.wsCap
 function mirrorU(dt){const h=hxS();if(h.st!==2||!h.mirQ||h.mir)return;const night=G.sky.d>.38;
  if(!night||P.x<VEND+300||P.x>ARENA[0]-200||G.foes.some(f=>f.type==='mirror'&&!f.dead)){G.mirT=3;return}
  G.mirT=(G.mirT??3)-dt;if(G.mirT>0)return;G.mirT=99;
- const F=FOES.mirror;F.lv=S.lv;F.dmg=Math.round(D.hp*.085);F.xp=Math.round(need()*.25);const hp=Math.round(D.atk*42+D.hp*1.2);
+ const F=FOES.mirror;F.lv=S.lv;F.dmg=Math.round(D.hp*.085);F.xp=Math.round(need()*.25/(typeof lvBaseK==='function'?lvBaseK():1));const hp=Math.round(D.atk*42+D.hp*1.2);
  const x=clamp(P.x-P.face*200,VEND+80,ARENA[0]-80),f=mkFoe('mirror',x,P.y,x);f.max=f.hp=hp;f.face=Math.sign(P.x-x)||1;f.aggro=4;G.foes.push(f);
  for(let i=0;i<30;i++)part({x:x+rand(-20,20),y:P.y,z:-rand(0,90),vz:-rand(40,120),d:rand(.6,1.2),s:rand(2,4),col:'#9a6bff',add:1});
  G.shake=8;sfx('boom');callout('Bóng của bạn tách khỏi mặt đất…','#c8a0ff',x,P.y-130,1)}
