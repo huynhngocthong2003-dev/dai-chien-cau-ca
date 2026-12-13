@@ -63,7 +63,7 @@ if(typeof EXTRA_P!=='undefined')EXTRA_P.adv=function(){const s=avS().set,t=avNow
  F.sort((x,y)=>on(y)-on(x));
  const rows=F.map(a=>{const m=avM(a.id),o=G.av&&G.av.find(q=>q.id===a.id),inP=avParty.includes(a.id),onl=on(a),r=avRegAt(a,t),here=onl&&!!o;
   const btn=inP?`<button class="sbtn" data-avk="${a.id}">${icSvg('x')}</button>`:here?`<button class="sbtn" data-avi="${a.id}">${icSvg('users')}</button>`:'';
-  const wh=inP?'Cùng tổ đội':onl?(here?'Cùng vùng với bạn':'Online · '+esc(regNm(r))):'Offline';
+  const wh=inP?'Cùng tổ đội':onl?(typeof avWhat==='function'?avWhat(a,t,here,r):here?'Cùng vùng với bạn':'Online · '+esc(regNm(r))):'Offline';
   return`<div class="avr ${inP?'pt':''} ${onl?'':'off'}"><canvas width="80" height="80" data-avp="${a.id}"></canvas><div><b>${esc(a.n)}</b><small>Lv${m.lv} · ${esc(CLASSES[a.c].n)} <span class="avh">${icSvg('heart','#ff8ab0')}${Math.floor(m.aff)}</span></small><small>${icSvg(onl?'point':'moon',onl?'#8fe3a8':'#8a7aa8')} ${wh}</small></div>${btn}</div>`}).join('');
  return`<div class="avw"><div class="avs"><button class="sbtn ${s.inv?'on':''}" data-avs="inv">${icSvg(s.inv?'mail':'x')} Lời mời</button><button class="sbtn" data-avs="max">${icSvg('users')} ${avParty.length}/${s.max}</button></div><div class="avg">${rows||'<p class="dim" style="grid-column:1/-1">Chưa có bạn bè. Gặp ai hợp cạ thì rủ vào tổ đội nhé!</p>'}</div></div>`};
 // trang cá nhân khi chạm vào bạn
