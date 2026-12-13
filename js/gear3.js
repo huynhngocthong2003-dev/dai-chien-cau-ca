@@ -327,11 +327,11 @@ function g3EnhBox(ctx,lbl){const g=g3S(),l=ctx.get();if(l>=G3E_MAX)return`<p cla
 function g3ItemPop(it){const g=g3S(),eqSl=Object.keys(g.eq).find(s=>g.eq[s]===it.u),T=G3T[it.t];const cmpU=eqSl?null:g.eq[it.ty==='r'?(g.eq.r1?'r1':'r2'):it.ty],cmp=cmpU&&g3Find(cmpU);
  const st=g3ItemSt(it);const ps=g3PS(it);
  return`<div class="ipop g3pop" style="--tc:${T.c}"><button class="px" data-pop="x">✕</button><div class="ph"><img src="${g3Icon(it)}"><div><b>${g3esc(it.n)} <i>+${it.e||0}</i></b><small><i class="bac" style="background:${T.c}">${T.n}</i> ${G3_TN[it.ty]} · cấp đồ ${it.il}</small></div></div>
+ <div class="pb g3top">${eqSl?`<button class="ibtn" data-g3off="${eqSl}">Tháo</button>`:it.ty==='r'?`<button class="ibtn gold" data-g3wear="${it.u}" data-s="r1">Mặc Nhẫn 1</button><button class="ibtn gold" data-g3wear="${it.u}" data-s="r2">Mặc Nhẫn 2</button>`:`<button class="ibtn gold" data-g3wear="${it.u}">Mặc</button>`}</div>
  ${g3Enhbar(it.e||0)}<div class="srows">${g3Rows(st,cmp?g3ItemSt(cmp):null)}</div>
  ${it.p?`<p class="isk"><b>Nội tại · ${G3P[it.p].n}</b>${G3P[it.p].d(ps)}</p>`:''}${it.set?g3SetHtml(it.set,(D.g3s||{})[it.set]):''}
  ${g3EnhBox(g3ItemCtx(it),'u'+it.u)}<p class="g3msg">${ui.g3msg||''}</p>
- <div class="pb">${eqSl?`<button class="ibtn" data-g3off="${eqSl}">Tháo</button>`:it.ty==='r'?`<button class="ibtn gold" data-g3wear="${it.u}" data-s="r1">Mặc Nhẫn 1</button><button class="ibtn gold" data-g3wear="${it.u}" data-s="r2">Mặc Nhẫn 2</button>`:`<button class="ibtn gold" data-g3wear="${it.u}">Mặc</button>`}
- <button class="ibtn" data-g3lk="${it.u}">${it.lk?'Mở khoá':'Khoá'}</button><button class="ibtn" data-g3rr="${it.u}" title="${g3CostTxt(g3RerollCost(it)).replace(/<[^>]+>/g,'')}">Tái luyện dòng phụ</button>${eqSl||it.lk?'':`<button class="ibtn" data-g3sv="${it.u}">Phân giải (+${g3SalvV(it)} Tinh Hồn)</button>`}</div></div>`}
+ <div class="pb"> <button class="ibtn" data-g3lk="${it.u}">${it.lk?'Mở khoá':'Khoá'}</button><button class="ibtn" data-g3rr="${it.u}" title="${g3CostTxt(g3RerollCost(it)).replace(/<[^>]+>/g,'')}">Tái luyện dòng phụ</button>${eqSl||it.lk?'':`<button class="ibtn" data-g3sv="${it.u}">Phân giải (+${g3SalvV(it)} Tinh Hồn)</button>`}</div></div>`}
 // popup ô chính: thay popup cường hoá +10 cũ
 function g3CorePop(sl){const id=S.eq[sl],it=itemInfo(S.cls,id),l=S.enh[sl]||0,g=g3S(),sub=g3CoreSub(sl),r=+id[1];const nx={};for(const k in ENH[sl])nx[k]=ENH[sl][k];
  return`<div class="ipop g3pop" style="--tc:${RAR[it.r].c}"><button class="px" data-pop="x">✕</button><div class="ph"><img src="${itemIcon(id)}"><div><b>${g3esc(it.n)} <i>+${l}</i></b><small><i class="bac">Bậc ${BAC[it.r]}</i> ${RAR[it.r].n} · ${SLOT_N[sl]}</small></div></div>${skH(id,l)}
@@ -418,6 +418,7 @@ const _invClickG3=invClick;invClick=function(e){const I=ui.inv;if(!I||sysTab!=='
 {const st=document.createElement('style');st.textContent=`
 .btabs .g3br{flex-basis:100%;height:0}.g3hd .btabs{margin-bottom:calc(.4*var(--u))}.btabs button{align-self:flex-start}.btabs .g3tb{color:#ffe7a3;background:#3a2a0b}.btabs .g3tb.on{color:#2a1505;background:linear-gradient(#ffe7a3,#ffb703)}
 .g3pop{max-height:calc(100% - 5*var(--u));overflow:auto;width:min(calc(34*var(--u)),94%)}
+.g3pop .g3top{justify-content:flex-start;margin-top:calc(.5*var(--u))}
 .g3pop .bac{color:#0a0e18;border-radius:4px;padding:0 4px;font-style:normal}
 .srows span.rd{color:#ffcf7a}
 .enhb.g3eb i.s3.on{background:linear-gradient(#ffc6f7,#ff7af0)}.enhb.g3eb i.s4.on{background:linear-gradient(#bffff3,#3affd8)}

@@ -53,18 +53,20 @@ document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest
  const same=txPop&&txPop._for===i;txClose();if(same)return;txPop=document.createElement('div');txPop.className='txpop';txPop.textContent=i.dataset.tx;txPop._for=i;document.body.appendChild(txPop);
  const r=i.getBoundingClientRect(),w=Math.min(300,innerWidth-16);txPop.style.width=w+'px';const x=Math.max(8,Math.min(innerWidth-w-8,r.left-w/2));let y=r.bottom+6;if(y+txPop.offsetHeight>innerHeight-8)y=Math.max(8,r.top-txPop.offsetHeight-6);txPop.style.left=x+'px';txPop.style.top=y+'px'},true);
 function fitAll(){if(FIT.busy)return;FIT.busy=1;try{txClose();for(const s of ['#sysw','.ov:not([hidden]):not(#endov):not(#deadov)'])for(const r of document.querySelectorAll(s))if(r.offsetParent!==null||r.id==='sysw')terse(r);const L=[];for(const s of FIT_SEL)for(const b of document.querySelectorAll(s))if(!L.includes(b)&&fitVis(b))L.push(b);
- for(const b of L)if(!L.some(o=>o!==b&&o.contains(b)&&o.classList.contains('fzp')))fitBox(b);
+ for(const b of L)if(!L.some(o=>o!==b&&o.contains(b)&&o.classList.contains('fzp'))){if(b._fzSig===fitSig(b))continue;fitBox(b);b._fzSig=fitSig(b)}
  // khung ngoài (.panel) còn tràn thì thu nhỏ cả khung
  for(const pn of document.querySelectorAll('.panel')){if(!fitVis(pn))continue;pn.style.removeProperty('--pz');pn.classList.remove('fzo');if(pn.scrollHeight>pn.clientHeight+2){pn.classList.add('fzo');const z=Math.max(.6,pn.clientHeight/pn.scrollHeight);pn.style.setProperty('--pz',z.toFixed(3))}}}
  catch(e){console.error(e)}finally{FIT.mo&&FIT.mo.takeRecords();FIT.busy=0}}
+// chữ ký khung: nội dung + kích thước không đổi → không đo lại (tránh nhảy giao diện, mất cú chạm)
+const fitSig=b=>b.clientWidth+'x'+b.clientHeight+'|'+fitKey(b)+'|'+b.innerHTML;
 let fitRAF=0;const fitSoon=()=>{if(fitRAF)return;fitRAF=requestAnimationFrame(()=>{fitRAF=0;fitAll()})};
-function fitFlip(b,d){if(!b||!b._fzN)return;const k=fitKey(b),n=b._fzN,c=Math.max(0,Math.min(n-1,(FIT.pg[k]||0)+d));if(c===FIT.pg[k])return;FIT.pg[k]=c;fitBox(b);FIT.mo&&FIT.mo.takeRecords();try{sfx('ui')}catch(e){}}
+function fitFlip(b,d){if(!b||!b._fzN)return;const k=fitKey(b),n=b._fzN,c=Math.max(0,Math.min(n-1,(FIT.pg[k]||0)+d));if(c===FIT.pg[k])return;FIT.pg[k]=c;fitBox(b);b._fzSig=fitSig(b);FIT.mo&&FIT.mo.takeRecords();try{sfx('ui')}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest('.fzpg button');if(!t)return;e.stopPropagation();e.preventDefault();fitFlip(t.closest('.fzp'),+t.dataset.fz)},true);
 let fitWh=0;document.addEventListener('wheel',e=>{const b=e.target.closest&&e.target.closest('.fzp');if(!b)return;e.preventDefault();const now=performance.now();if(now-fitWh<260)return;fitWh=now;fitFlip(b,e.deltaY>0||e.deltaX>0?1:-1)},{passive:false});
 let fitTs=null;document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('.fzp');fitTs=b?{b,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!fitTs)return;const t=e.changedTouches[0],dx=t.clientX-fitTs.x,dy=t.clientY-fitTs.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)fitFlip(fitTs.b,dx<0?1:-1);else if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3)fitFlip(fitTs.b,dy<0?1:-1);fitTs=null},{passive:true});
 const FIT_Q=FIT_SEL.join(',')+',.panel,#sysw';
-FIT.mo=new MutationObserver(rs=>{if(FIT.busy)return;for(const r of rs){const t=r.target.nodeType===1?r.target:r.target.parentElement;if(r.type==='attributes'||(t&&t.closest&&t.closest(FIT_Q))){fitSoon();return}}});FIT.mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+FIT.mo=new MutationObserver(rs=>{if(FIT.busy)return;for(const r of rs){const t=r.target.nodeType===1?r.target:r.target.parentElement;if(t&&t.closest&&(t.closest(FIT_Q)||(r.type==='attributes'&&(t.matches('.ov,.panel')||t.querySelector(FIT_Q))))){fitSoon();return}}});FIT.mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',fitSoon);
 {const st=document.createElement('style');st.textContent=`
 ${FIT_SEL.join(',')}{overflow:hidden!important;scrollbar-width:none}
@@ -83,7 +85,7 @@ ${FIT_SEL.join(',')}{overflow:hidden!important;scrollbar-width:none}
 .fzc .me canvas{width:min(calc(12*var(--u)),22vh)!important;height:auto!important}.fzc .me .kv{margin-top:2px}
 .fzc .acts{margin-top:4px}.fzc .respec{margin-top:4px;padding-top:4px}.fzc .pm{min-height:30px;min-width:30px}
 .fzp .ql{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fzp .ql>*{margin:0}
-.fzp{position:relative}
+.fzp:not(.ipop){position:relative}
 .fzp>:not(.fzpg){height:auto!important;min-height:0!important;flex-shrink:0!important;align-items:start!important}.fzp>:not(.fzpg)>*{height:auto!important;min-height:0!important}
 .fzpg{grid-column:1/-1;width:100%;flex-shrink:0;position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0 2px;margin-top:4px;background:linear-gradient(#0000,#0b1424e6 40%);z-index:3}
 .fzpg span{font:800 12px 'Be Vietnam Pro',sans-serif;color:#ffe08a;letter-spacing:.04em;min-width:96px;text-align:center}

@@ -382,6 +382,7 @@ function fitGame(){const m=document.querySelector('main'),w=$('#wrap');if(!m||!w
  else{const cs=getComputedStyle(m),r=m.getBoundingClientRect();aw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);ah=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
  if(aw<80||ah<80)return;
  const a=phone?Math.max(1.3,Math.min(3.2,aw/ah)):Math.max(16/9,Math.min(2.4,aw/ah)),ww=Math.min(aw,ah*a),hh=ww/a;w.style.width=ww+'px';w.style.height=hh+'px';
+ const sg=[ww,hh,ox,oy].map(Math.round).join(',')+phone;if(sg===fitGame.sg&&Math.round(H*a)===W)return;fitGame.sg=sg;
  if(phone){w.style.position='fixed';w.style.margin='0';w.style.left=(ox+(aw-ww)/2)+'px';w.style.top=(oy+(ah-hh)/2)+'px'}else{w.style.position='';w.style.left=w.style.top='';w.style.margin=''}
  const nw=Math.round(H*a);if(nw!==W){W=nw;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(typeof G!=='undefined'&&G&&P)G.cam=clamp(G.cam,0,WORLD-W)}}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitGame);visualViewport.addEventListener('scroll',fitGame)}

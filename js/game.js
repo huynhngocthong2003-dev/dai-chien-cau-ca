@@ -122,7 +122,7 @@ function grantItem(id,src){if(id==='B')id='b1'+(CLSL[S.cls]||'a');const it=itemI
  if(it.r>=3){G.shake=Math.max(G.shake,8);fx('pillar',P.x,P.y,{col:'rgba(255,230,160,1)',d:1,r:40+it.r*8});sparkRise(P.x,P.y,R0.c,30+it.r*6)}
  ui.sys(`<b style="color:${R0.c}">${it.r>=4?'★ ':''}${R0.n.toUpperCase()} · ${it.n}</b>`,(src?src+'. ':'')+statText(it.st)+'. Mở Túi đồ (phím C) để mặc.',it.r>=3?'secret':'title');ui.gearDot=1;save()}
 function gainMat(k,n,x,y){S.mat[k]=(S.mat[k]||0)+n;callout('+'+n+' '+MAT_N[k],k==='core'?'#ff5a7a':k==='seal'?'#ffb13d':'#9be7ff',x??P.x,(y??P.y)-150);sfx('ting')}
-function equip(id){const sl=id[0];if(!S.bag.includes(id)||!canWear(S.cls,id))return;S.eq[sl]=id;refresh();const r=+id[1];sfx(r>=4?'ult':'ting');fx('lvl',P.x,P.y,{d:.8});sparkRise(P.x,P.y,RAR[r].c,12+r*6);if(eqSet())ring(P.x,P.y,120,RAR[eqSet()].c);save()}
+function equip(id){const sl=id[0];if(!S.bag.includes(id)||!canWear(S.cls,id)){try{callout(S.bag.includes(id)?'Nghề này không mặc được':'Không còn trong túi','#ff8a8a')}catch(e){}return}S.eq[sl]=id;refresh();const r=+id[1];sfx(r>=4?'ult':'ting');fx('lvl',P.x,P.y,{d:.8});sparkRise(P.x,P.y,RAR[r].c,12+r*6);if(eqSet())ring(P.x,P.y,120,RAR[eqSet()].c);save()}
 function poolOf(r,sl){const out=[];for(const s2 of sl?[sl]:SLOTS)for(const id of ALLID(s2))if(+id[1]===r&&canWear(S.cls,id))out.push(id);return out}
 function missingOf(r,sl){return poolOf(r,sl).filter(id=>!S.bag.includes(id))}
 function pickOf(r){const m=missingOf(r);const a=m.length?m:poolOf(r);return a[Math.floor(Math.random()*a.length)]}
