@@ -116,8 +116,8 @@ function n12GDone(T){G.g12=null;const p=T.p,k=N12_GP[p.t],n=n12S(),t=Math.min(p.
  sparkRise(p.x,p.y,N12_TC[t],14);n12XP(k,10+6*t,t);if(t<p.tier&&!n.lowTip){n.lowTip=1;ui.sys('<b>Tay nghề chưa đủ</b>',N12N[k]+' cấp '+(p.tier*20)+' mới khai thác được '+N12M[mk][p.tier]+'.')}save()}
 {const _u=update;update=function(rdt){const r=_u(rdt);try{if(S&&S.n12){const n=S.n12;let ch=0;for(const k in n.bf){const s=n.bf[k];if(s&&s.left>0){s.left-=rdt;if(s.left<=0){delete n.bf[k];ch=1}}}if(ch)refresh()}
  if(mode==='play'&&P&&G&&PROPS){for(const p of PROPS)if((p.t==='n12q'||p.t==='n12g')&&p.got>0)p.got-=rdt;n12GU(rdt);G.n12N=null;
-  if(!G.g12&&!G.near&&!G.chest&&!G.portal&&!G.glyph&&!G.tameM&&!G.tame&&!G.wellAw&&!P.dead){const p=n12Near();if(p){G.n12N=p;if(tap('talk'))n12GStart(p)}}}}catch(e){}return r}}
-{const _h=hudTick;hudTick=function(dt){const r=_h(dt);try{if(mode==='play'&&!$('#prompt').textContent){const p=G.g12?G.g12.p:G.n12N;if(p)setTxt('#prompt',G.g12?'E · Dừng vạch sáng trong vùng xanh':'E · '+(p.t==='n12q'?'Khai khoáng':'Đốn gỗ'))}}catch(e){}return r}}
+  if(!G.g12&&!G.near&&!G.chest&&!G.portal&&!G.glyph&&!G.tameM&&!G.tame&&!G.wellAw&&!P.dead){const p=n12Near();if(p)G.n12N=p}}}catch(e){}return r}}
+{const _h=hudTick;hudTick=function(dt){const r=_h(dt);try{if(mode==='play'&&!$('#prompt').textContent){const p=G.g12?G.g12.p:G.n12N;if(p)setTxt('#prompt','Đánh để '+(p.t==='n12q'?'khai khoáng':'đốn gỗ'))}}catch(e){}return r}}
 {const _f=drawFx;drawFx=function(c){_f(c);const T=G.g12;if(!T)return;try{const p=T.p,bw=180,bx=p.x-bw/2,by=p.y+42>(G.camY||0)+H-120?p.y-110:p.y+42;c.save();c.fillStyle='rgba(10,6,18,.75)';c.strokeStyle=N12_TC[p.tier];c.lineWidth=2;c.beginPath();c.roundRect(bx-8,by-24,bw+16,48,9);c.fill();c.stroke();
  c.font="800 12px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='#fff';c.fillText((p.t==='n12q'?'Khai khoáng ':'Đốn gỗ ')+'●'.repeat(T.hits)+'○'.repeat(3-T.hits)+(T.miss?' ✕':''),p.x,by-7);
  c.fillStyle='#3a2a44';c.fillRect(bx,by,bw,14);c.fillStyle=T.flash>0?'#fff':'#4fe08a';c.fillRect(bx+bw*T.z0,by,bw*(T.z1-T.z0),14);c.fillStyle='#ffffff66';const m=(T.z0+T.z1)/2,w=(T.z1-T.z0)*.18;c.fillRect(bx+bw*(m-w),by,bw*w*2,14);
@@ -135,7 +135,7 @@ function n12Panel(){const n=n12S(),p=n12Sel,L=n.lv[p],g=N12G[p],cap=n12Cap(p),z=
  if(L>=99&&!n.ts.includes(p))h+=`<small class="n12q">Thử thách Tông Sư ${n.tq[p]||0}/20 việc bậc 6</small>`;h+='</div>';
  const tiers=`<div class="n12t">${[0,1,2,3,4,5].map(t=>`<button class="sbtn ${t===n12T?'on':''}" data-n12t="${t}" ${n12TOk(p,t)?'':'disabled'} style="--tc:${N12_TC[t]}">Bậc ${t+1}</button>`).join('')}</div>`;
  const chip=(k,t)=>`<span class="n12c" style="--tc:${N12_TC[t]}">${esc(N12M[k][t])} <b>${n.m[k][t]}</b></span>`;
- if(g==='thu'){const how={khoang:'Tìm mỏ quặng phát sáng ngoài bãi quái, bấm E rồi dừng vạch 3 lần.',go:'Tìm gốc cây phát sáng ngoài bãi quái, bấm E rồi dừng vạch 3 lần.',duoc:'Đi qua dược thảo ngoài đồng là tự hái. Xem ở tab Hoạt Động.',ca:'Câu cá ở tab Hoạt Động.',san:'Hạ quái có cơ hội lột được da và thịt. Quái Tinh Anh, Lão Luyện rơi nhiều hơn.'}[p];
+ if(g==='thu'){const how={khoang:'Tìm mỏ quặng phát sáng ngoài bãi quái, dùng vũ khí đánh 4 nhát.',go:'Tìm gốc cây phát sáng ngoài bãi quái, dùng vũ khí đánh 4 nhát.',duoc:'Đi qua dược thảo ngoài đồng là tự hái. Xem ở tab Hoạt Động.',ca:'Câu cá ở tab Hoạt Động.',san:'Hạ quái có cơ hội lột được da và thịt. Quái Tinh Anh, Lão Luyện rơi nhiều hơn.'}[p];
   h+=`<p class="npd">${how} Khu này: bậc ${z+1}${!n12TOk(p,z)?` (cần cấp ${z*20})`:''}.</p>`;const mk={khoang:'quang',go:'go',san:'da'}[p];
   if(mk)h+=`<div class="n12cs">${[0,1,2,3,4,5].map(t=>chip(mk,t)).join('')}</div>`;
   else if(p==='duoc')h+=`<div class="n12cs">${HERB.map((nm,i)=>`<span class="n12c" style="--tc:${HERB_C[i]}">${nm} <b>${npS().h[i]||0}</b></span>`).join('')}</div>`;
@@ -173,3 +173,12 @@ $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-n12p],[d
 .n12cs{display:flex;flex-wrap:wrap;gap:4px}.n12c{font-size:11.5px;background:#ffffff0d;border:1px solid var(--tc,#5fe3ff55);border-radius:7px;padding:2px 6px;color:#e6f2ff}.n12c b{color:#ffd27a}
 .n12r .npg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;margin:0}.n12r .npc{padding:5px;gap:2px}.n12r .npc b{font-size:12px}.n12r .npc small{font-size:10.5px}
 .n12r .npc .no{color:#ff9a8a}.n12e{color:#9fefff}.n12r .npd{margin:2px 0;font-size:12px}`;document.head.appendChild(st)}
+// khai thác bằng vũ khí: đứng cạnh mỏ quặng / gốc cây phát sáng, đánh thường 4 nhát là xong (không còn canh vạch xanh)
+const N12_HITS=4;
+function n12AtkNode(){if(!PROPS||!P)return null;let b=null,bd=120;for(const p of PROPS){if((p.t!=='n12q'&&p.t!=='n12g')||p.got>0)continue;const dx=p.x-P.x,d=Math.hypot(dx,(p.y-P.y)*1.4);if(d<bd){bd=d;b=p}}return b}
+{const _sa=startAtk;startAtk=function(){const r=_sa.apply(this,arguments);try{if(mode==='play'&&!P.dead){const p=n12AtkNode();if(p){P.face=Math.sign(p.x-P.x)||P.face;
+ later(.12,()=>{if(p.got>0||Math.hypot(p.x-P.x,(p.y-P.y)*1.4)>140)return;if(G.t-(p.hxT||0)>8)p.hx=0;p.hx=(p.hx||0)+1;p.hxT=G.t;const k=N12_GP[p.t];
+  sfx(k==='khoang'?'hit':'ting');sparks(p.x,p.y-20,N12_TC[p.tier],8);G.shake=Math.max(G.shake,3);
+  if(p.hx>=N12_HITS){p.hx=0;n12GDone({p,perf:Math.random()<.25?3:0})}})}}}catch(e){}return r}}
+{const _f=drawFx;drawFx=function(c){_f(c);try{if(!PROPS)return;for(const p of PROPS){if((p.t!=='n12q'&&p.t!=='n12g')||!p.hx||p.got>0||G.t-(p.hxT||0)>8)continue;
+ c.save();c.font="800 13px 'Be Vietnam Pro'";c.textAlign='center';c.lineWidth=3;c.strokeStyle='#120a1a';const tx='●'.repeat(p.hx)+'○'.repeat(N12_HITS-p.hx);c.strokeText(tx,p.x,p.y-128);c.fillStyle=N12_TC[p.tier]||"#fff";c.fillText(tx,p.x,p.y-128);c.restore()}}catch(e){}}}
