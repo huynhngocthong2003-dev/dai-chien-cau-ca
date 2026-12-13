@@ -60,9 +60,11 @@ function zSummon(f){const sp=G.spawners.find(s=>Math.abs(s.x-f.x)<900)||G.spawne
 
 // ---- cơ chế môi trường ----
 const ZS={t:0,gT:0,g:0,gv:0,bT:0,b:0,cl:[],mud:null,mr:-1,wT:30,cur:0};
-function zEnvU(dt){if(!zOn()||P.dead||!zField()){ZS.g=0;ZS.b=0;return}const e=zEnv(zId()),hp=D.hp;ZS.t-=dt;
+function zEnvU(dt){if(!zOn()||P.dead||!zField()){ZS.g=0;ZS.b=0;return}
+ // đang thuần phục thú hoặc khai thác: tạm dừng gió và đòn môi trường
+ if(G.tame||G.g12){ZS.g=0;ZS.t=Math.max(ZS.t,1.5);return}const e=zEnv(zId()),hp=D.hp;ZS.t-=dt;
  if(e==='gio'){ZS.gT-=dt;if(ZS.g>0){ZS.g-=dt;P.x=clamp(P.x+ZS.gv*dt,VEND+20,ARENA[0]-60);if(Math.random()<dt*20)part({x:G.cam+(ZS.gv>0?0:W),y:P.y+rand(-200,60),z:-rand(20,140),vx:ZS.gv*4,vz:0,d:1.2,s:3,col:'rgba(230,245,255,.7)',k:'leaf'})}
-  else if(ZS.gT<=0){ZS.gT=rand(8,11);ZS.g=3.2;ZS.gv=(Math.random()<.5?-1:1)*150;zBan('Gió lốc '+(ZS.gv>0?'→':'←'),'#d8f0ff')}}
+  else if(ZS.gT<=0){ZS.gT=rand(12,16);ZS.g=2.2;ZS.gv=(Math.random()<.5?-1:1)*55;zBan('Gió lốc '+(ZS.gv>0?'→':'←'),'#d8f0ff')}}
  if(e==='lava'&&ZS.t<=0){ZS.t=rand(4,5.2);for(let i=0;i<2;i++){const x=P.x+(i?rand(-220,220):0),y=clamp(P.y+(i?rand(-80,80):0),TOP,BOT);tele(x,y,80,.95,()=>{if(Math.hypot((P.x-x)*.8,P.y-y)<80)hurtP(hp*.14);fx('boom',x,y,{d:.5});sparks(x,y-20,'#ff8a2a',10)},'#ff5a1a')}}
  if(e==='sao'&&ZS.t<=0){ZS.t=rand(5.5,7);for(let i=0;i<3;i++){const x=P.x+rand(-260,260),y=clamp(P.y+rand(-90,90),TOP,BOT);tele(x,y,70,1.1+i*.15,()=>{if(Math.hypot((P.x-x)*.8,P.y-y)<70)hurtP(hp*.12);fx('crack',x,y,{d:.5});sparks(x,y-30,'#c8a0ff',12)},'#b07aff')}}
  if(e==='set'&&ZS.t<=0){ZS.t=rand(4.5,6);const x=P.x,y=P.y;tele(x,y,60,.85,()=>{if(Math.hypot((P.x-x)*.8,P.y-y)<60)hurtP(hp*.16);fx('pillar',x,y,{d:.4});G.shake=Math.max(G.shake,6)},'#9adcff')}

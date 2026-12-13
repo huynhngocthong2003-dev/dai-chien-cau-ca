@@ -98,14 +98,14 @@ function avU(dt){if(!G.av)G.av=[];const H=myHour(),field=x=>x>VEND+120&&x<ARENA[
     if(P.x<VEND&&Math.random()<dt*.05)avSay(o,avLine('idle',a))}
    // mục sư hồi máu cho chủ tổ đội
    if(a.c==='cleric'&&o.scd<=0&&P.hp<D.hp*.6&&!P.dead&&Dd(o,P)<420){o.scd=rand(9,12);const h=Math.round(D.hp*.06);P.hp=Math.min(D.hp,P.hp+h);num(P.x,P.y-96,'+'+h,'heal');sparkRise(P.x,P.y,'#fff1c1',14);o.cast={p0:0,t0:G.t,ty:'raise'};avSay(o,avPick(AVL.heal))}
-   // dịch chuyển theo nếu bị bỏ xa (như người thật dùng bùa về)
-   if(Dd(o,P)>900){o.x=P.x-P.face*rand(140,220);o.y=clamp(P.y+rand(-30,30),TOP+10,BOT-10);dustRing(o.x,o.y)}}
+   // bị bỏ xa thì chạy nhanh đuổi theo (không dịch chuyển)
+   if(Dd(o,P)>600){o.tgt=null;o.tx=P.x-P.face*rand(140,220);o.ty=clamp(P.y+rand(-30,30),TOP+10,BOT-10)}}
   // ---- di chuyển kiểu người: có lúc dừng, có lúc chạy, không bám đuôi ----
   let gx=o.tx,gy=o.ty||o.y,stop=18;
   if(o.tgt){const f=o.tgt,rng=a.c==='archer'?rand(260,320):a.c==='mage'||a.c==='cleric'?220:52+f.r*.45;gx=f.x-(Math.sign(f.x-o.x)||1)*rng;gy=f.y+((o.seed|0)%3-1)*14;stop=a.c==='archer'||a.c==='mage'||a.c==='cleric'?60:16}
   if(o.pick>0){o.pick-=dt;o.mv=0;if(o.pick<=0)sparkRise(o.x,o.y,'#8fe05a',8);continue}
   if(o.wait>0){o.wait-=dt;o.mv=0}
-  else{const dx=gx-o.x,dy=gy-o.y,l=Math.hypot(dx,dy);if(l>stop){const sp=(o.tgt?260:o.st==='party'||o.st==='boss'?clamp(l/1.2,120,300):o.st==='rest'||o.st==='travel'?220:130)*(.9+.2*Math.sin(G.t*.7+o.seed));const k=Math.min(l,sp*dt);o.x+=dx/l*k;o.y+=dy/l*k*.85;o.mv=1;o.walk+=dt;if(Math.abs(dx)>6)o.face=Math.sign(dx);
+  else{const dx=gx-o.x,dy=gy-o.y,l=Math.hypot(dx,dy);if(l>stop){const sp=(o.tgt?260:o.st==='party'||o.st==='boss'?(l>600?Math.min(620,l*.8):clamp(l/1.2,120,300)):o.st==='rest'||o.st==='travel'?220:130)*(.9+.2*Math.sin(G.t*.7+o.seed));const k=Math.min(l,sp*dt);o.x+=dx/l*k;o.y+=dy/l*k*.85;o.mv=1;o.walk+=dt;if(Math.abs(dx)>6)o.face=Math.sign(dx);
     if(!o.tgt&&Math.random()<dt*.08)o.wait=rand(.4,1.6);if(Math.random()<dt*.03&&!o.tgt)o.vz=-300}
    else{o.mv=0;if(o.tgt)o.face=Math.sign(o.tgt.x-o.x)||o.face}}
   if(!inP&&o.st!=='off'&&o.st!=='rest'&&o.st!=='town'){o.x=clamp(o.x,VEND+120,ARENA[0]-180)}
@@ -221,6 +221,6 @@ $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-avs],[da
  else if(b.dataset.avk)avLeave(b.dataset.avk,'Ờ, vậy tui đi farm tiếp nha!');
  else if(b.dataset.avi){const id=b.dataset.avi,a=AVM[id],m=avM(id);let o=G.av.find(q=>q.id===id);
   const ok=avParty.length<s.max&&Math.abs(m.lv-S.lv)<=15&&Math.random()<.55+m.aff*.05+a.soc*.3;
-  if(!o){o=avMk(a,P.x<VEND);o.x=P.x-P.face*rand(200,300);o.y=clamp(P.y+rand(-30,30),TOP+10,BOT-10);G.av.push(o);dustRing(o.x,o.y)}
+  if(!o){o=avMk(a,P.x<VEND);o.x=P.x+(P.face>0?-1:1)*(W*.6+80);o.y=clamp(P.y+rand(-30,30),TOP+10,BOT-10);G.av.push(o)}
   if(avParty.length>=s.max)ui.sys('<b>Tổ đội đã đủ</b>','','quest');else if(ok)avJoin(o);else{avSay(o,avPick(AVL.busy),1);ui.sys('<b>'+esc(a.n)+'</b>',esc(o.chat),'quest')}}
  sfx('ui');save();renderSys()});

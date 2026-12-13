@@ -84,17 +84,17 @@ function wildSpawnU(dt){G.wild=G.wild||[];if(G.wildT==null)G.wildT=22;
    ui.sys('<b>Thú hoang xuất hiện</b>','Một con '+MOUNTS[k].n+' đang lang thang gần đây. Lại gần nhẹ nhàng rồi bấm E để thuần phục.','quest');sfx('ting')}}}}
 function drawWild(c,m){const M=MOUNTS[m.k];drawMount(c,m.k,m.x,m.y,m.face,G.t+m.x*.01,m.mv,m.a);
  if(!m.flee&&!G.tame&&Dd(P,m)<300){c.save();c.font="800 13px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='rgba(10,6,18,.6)';const w=c.measureText(M.n).width+16;c.fillRect(m.x-w/2,m.y-(M.leg+M.h)*1.6-60,w,20);c.fillStyle='#ffe9a8';c.fillText(M.n,m.x,m.y-(M.leg+M.h)*1.6-45);c.restore()}
- const T=G.tame;if(T&&T.m===m){const bx=m.x-70,by=m.y-(M.leg+M.h)*1.6-80,bw=140;c.save();c.fillStyle='rgba(10,6,18,.75)';c.strokeStyle='#ffd27a';c.lineWidth=2;c.beginPath();c.roundRect(bx-6,by-22,bw+12,40,8);c.fill();c.stroke();
+ const T=G.tame;if(T&&T.m===m){const bw=180,bx=m.x-bw/2,lo=m.y+42>(G.camY||0)+H-120,by=lo?m.y-(M.leg+M.h)*1.6-40:m.y+42;c.save();c.fillStyle='rgba(10,6,18,.85)';c.strokeStyle='#ffd27a';c.lineWidth=2;c.beginPath();c.roundRect(bx-8,by-24,bw+16,48,9);c.fill();c.stroke();
   c.font="800 12px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='#ffe9a8';icTextC(c,'Thuần phục '+'♥'.repeat(T.hits)+'♡'.repeat(3-T.hits)+(T.miss?'  ✕'.repeat(T.miss):''),m.x,by-7);
-  c.fillStyle='#3a2a44';c.fillRect(bx,by,bw,10);c.fillStyle=T.flash>0?'#ffffff':'#4fe08a';c.fillRect(bx+bw*T.z0,by,bw*(T.z1-T.z0),10);
-  c.fillStyle='#ffd27a';c.fillRect(bx+bw*T.pos-2,by-4,4,18);c.restore()}}
+  c.fillStyle='#3a2a44';c.fillRect(bx,by,bw,14);c.fillStyle=T.flash>0?'#ffffff':'#4fe08a';c.fillRect(bx+bw*T.z0,by,bw*(T.z1-T.z0),14);c.strokeStyle='#bfffcf';c.lineWidth=1.5;c.strokeRect(bx+bw*T.z0,by,bw*(T.z1-T.z0),14);
+  c.fillStyle='#fff';c.strokeStyle='#22161c';c.lineWidth=1.5;c.beginPath();c.rect(bx+bw*T.pos-3,by-5,6,24);c.fill();c.stroke();c.restore()}}
 
 // ----- thuần phục -----
 function tameStart(m){const w=.22;const c0=rand(.2,.8-w);G.tame={m,pos:0,dir:1,spd:1.1,z0:c0,z1:c0+w,hits:0,miss:0,flash:0,cool:.25};m.vx=m.vy=0;m.face=Math.sign(P.x-m.x)||1;P.face=-m.face;sfx('ui')}
 function tameU(dt){const T=G.tame;if(!T)return;const m=T.m;P.lock=Math.max(P.lock,.15);T.flash-=dt;T.cool-=dt;
  T.pos+=T.dir*T.spd*dt;if(T.pos>1){T.pos=1;T.dir=-1}if(T.pos<0){T.pos=0;T.dir=1}
  if(m.flee||Dd(P,m)>200){G.tame=null;return}
- if(T.cool<=0&&tap('talk')){T.cool=.25;if(T.pos>=T.z0&&T.pos<=T.z1){T.hits++;T.flash=.15;sfx('ting');sparkRise(m.x,m.y,'#ffd27a',8);
+ if(T.cool<=0&&tap('talk')){T.cool=.25;const gr=Math.min(.06,T.spd*dt*1.2+.015);if(T.pos>=T.z0-gr&&T.pos<=T.z1+gr){T.hits++;T.flash=.15;sfx('ting');sparkRise(m.x,m.y,'#ffd27a',8);
    if(T.hits>=3){tameDone(m);return}const w=Math.max(.12,(T.z1-T.z0)*.75);const c0=rand(.05,.95-w);T.z0=c0;T.z1=c0+w;T.spd*=1.3}
   else{T.miss++;sfx('hit');G.shake=5;callout('Nó giật mình!','#ff9a7a',m.x,m.y-90);m.x+=m.face*-30;
    if(T.miss>=2){G.tame=null;m.flee=1;m.dir=Math.sign(m.x-P.x)||1;callout(MOUNTS[m.k].n+' đã bỏ chạy...','#ffb0a0',m.x,m.y-80)}}}}

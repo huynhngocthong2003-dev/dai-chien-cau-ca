@@ -107,7 +107,7 @@ function n12Near(){if(!PROPS)return null;let b=null,bd=70;for(const p of PROPS){
 function n12GStart(p){const w=.24,c0=rand(.15,.85-w);G.g12={p,pos:0,dir:1,spd:1.05,z0:c0,z1:c0+w,hits:0,miss:0,flash:0,cool:.25,perf:0};P.face=Math.sign(p.x-P.x)||1;sfx('ui')}
 function n12GU(dt){const T=G.g12;if(!T)return;P.lock=Math.max(P.lock,.15);T.flash-=dt;T.cool-=dt;T.pos+=T.dir*T.spd*dt;if(T.pos>1){T.pos=1;T.dir=-1}if(T.pos<0){T.pos=0;T.dir=1}
  if(P.dead||Math.hypot(T.p.x-P.x,T.p.y-P.y)>140){G.g12=null;return}
- if(T.cool<=0&&tap('talk')){T.cool=.22;const k=N12_GP[T.p.t];if(T.pos>=T.z0&&T.pos<=T.z1){T.hits++;T.flash=.15;const mid=(T.z0+T.z1)/2;if(Math.abs(T.pos-mid)<(T.z1-T.z0)*.18)T.perf++;
+ if(T.cool<=0&&tap('talk')){T.cool=.22;const k=N12_GP[T.p.t],gr=Math.min(.06,T.spd*dt*1.2+.015);if(T.pos>=T.z0-gr&&T.pos<=T.z1+gr){T.hits++;T.flash=.15;const mid=(T.z0+T.z1)/2;if(Math.abs(T.pos-mid)<(T.z1-T.z0)*.18)T.perf++;
    sfx(k==='khoang'?'hit':'ting');sparks(T.p.x,T.p.y-20,N12_TC[T.p.tier],8);G.shake=Math.max(G.shake,3);
    if(T.hits>=3){n12GDone(T);return}const w=Math.max(.12,(T.z1-T.z0)*.8),c0=rand(.05,.95-w);T.z0=c0;T.z1=c0+w;T.spd*=1.25}
   else{T.miss++;sfx('nope');callout('Trượt!','#ff9a7a',T.p.x,T.p.y-80);if(T.miss>=2){G.g12=null;callout('Hỏng mất, thử lại nhé','#ffb0a0',T.p.x,T.p.y-90)}}}}
@@ -118,10 +118,10 @@ function n12GDone(T){G.g12=null;const p=T.p,k=N12_GP[p.t],n=n12S(),t=Math.min(p.
  if(mode==='play'&&P&&G&&PROPS){for(const p of PROPS)if((p.t==='n12q'||p.t==='n12g')&&p.got>0)p.got-=rdt;n12GU(rdt);G.n12N=null;
   if(!G.g12&&!G.near&&!G.chest&&!G.portal&&!G.glyph&&!G.tameM&&!G.tame&&!G.wellAw&&!P.dead){const p=n12Near();if(p){G.n12N=p;if(tap('talk'))n12GStart(p)}}}}catch(e){}return r}}
 {const _h=hudTick;hudTick=function(dt){const r=_h(dt);try{if(mode==='play'&&!$('#prompt').textContent){const p=G.g12?G.g12.p:G.n12N;if(p)setTxt('#prompt',G.g12?'E · Dừng vạch sáng trong vùng xanh':'E · '+(p.t==='n12q'?'Khai khoáng':'Đốn gỗ'))}}catch(e){}return r}}
-{const _f=drawFx;drawFx=function(c){_f(c);const T=G.g12;if(!T)return;try{const p=T.p,bx=p.x-70,by=p.y-100,bw=140;c.save();c.fillStyle='rgba(10,6,18,.75)';c.strokeStyle=N12_TC[p.tier];c.lineWidth=2;c.beginPath();c.roundRect(bx-6,by-22,bw+12,40,8);c.fill();c.stroke();
+{const _f=drawFx;drawFx=function(c){_f(c);const T=G.g12;if(!T)return;try{const p=T.p,bw=180,bx=p.x-bw/2,by=p.y+42>(G.camY||0)+H-120?p.y-110:p.y+42;c.save();c.fillStyle='rgba(10,6,18,.75)';c.strokeStyle=N12_TC[p.tier];c.lineWidth=2;c.beginPath();c.roundRect(bx-8,by-24,bw+16,48,9);c.fill();c.stroke();
  c.font="800 12px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='#fff';c.fillText((p.t==='n12q'?'Khai khoáng ':'Đốn gỗ ')+'●'.repeat(T.hits)+'○'.repeat(3-T.hits)+(T.miss?' ✕':''),p.x,by-7);
- c.fillStyle='#3a2a44';c.fillRect(bx,by,bw,10);c.fillStyle=T.flash>0?'#fff':'#4fe08a';c.fillRect(bx+bw*T.z0,by,bw*(T.z1-T.z0),10);c.fillStyle='#ffffff55';const m=(T.z0+T.z1)/2,w=(T.z1-T.z0)*.18;c.fillRect(bx+bw*(m-w),by,bw*w*2,10);
- c.fillStyle='#ffd27a';c.fillRect(bx+bw*T.pos-2,by-4,4,18);c.restore()}catch(e){}}}
+ c.fillStyle='#3a2a44';c.fillRect(bx,by,bw,14);c.fillStyle=T.flash>0?'#fff':'#4fe08a';c.fillRect(bx+bw*T.z0,by,bw*(T.z1-T.z0),14);c.fillStyle='#ffffff66';const m=(T.z0+T.z1)/2,w=(T.z1-T.z0)*.18;c.fillRect(bx+bw*(m-w),by,bw*w*2,14);
+ c.fillStyle='#fff';c.strokeStyle='#22161c';c.lineWidth=1.5;c.beginPath();c.rect(bx+bw*T.pos-3,by-5,6,24);c.fill();c.stroke();c.restore()}catch(e){}}}
 {const _sr=setRegion;setRegion=function(i){const r=_sr(i);if(typeof G!=='undefined'&&G)G.g12=null;return r}}
 
 // ----- bảng Nghề -----
