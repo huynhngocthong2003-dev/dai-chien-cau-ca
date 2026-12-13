@@ -936,12 +936,12 @@ function uqBack(c,F,k,t,mv,o,bob){const U=UNQ[k];if(!SILB){c.save();c.translate(
   for(let i=0;i<3;i++){const p=(t*.5+i/3)%1;c.globalAlpha=1-p;c.fillStyle='#9dffb0';c.beginPath();c.arc(cx-16+i*16+Math.sin(t*3+i)*3,cy-Rr-4-p*26,2.2*(1-p)+.6,0,7);c.fill()}c.globalAlpha=1;break}
  case 'longviem':{// Hồn Rồng Lửa kiểu phương Đông: thân dài uốn sóng, râu dài, sừng hươu, ngọc lửa
   const EY={};const DR=(c)=>{
-  const K=[[10,8],[2,4],[-16,-2],[-34,-16],[-30,-38],[-44,-58],[-24,-74],[-4,-70],[6,-66]];
+  const K=[[12,6],[2,2],[-16,6],[-36,-2],[-48,-22],[-38,-42],[-20,-44],[-16,-58],[-32,-70],[-18,-82],[-2,-78],[8,-74]];
   const CR=(u)=>{const n=K.length-3,f=Math.min(n-1e-4,u*n),i=Math.floor(f),q=f-i,[p0,p1,p2,p3]=[K[i],K[i+1],K[i+2],K[i+3]],q2=q*q,q3=q2*q;
    return[0,1].map(j=>.5*(2*p1[j]+(-p0[j]+p2[j])*q+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*q2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*q3))};
   const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
-  const N=48,L=[],R=[],P=[];for(let i=0;i<=N;i++){const u=i/N,A=CR(u),Bp=CR(Math.min(1,u+.008)),D=CR(Math.max(0,u-.008));let tx=Bp[0]-D[0],ty=Bp[1]-D[1];const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
-   const wg=Math.sin(u*10-t*3)*2*(1-u*.7)*sm(0,.1,u),x=A[0]-ty*wg,y=A[1]+tx*wg,w=1+5.6*sm(0,.3,u)-.6*sm(.85,1,u);P.push([x,y,tx,ty,w]);L.push([x+ty*w,y-tx*w]);R.push([x-ty*w,y+tx*w])}
+  const N=60,L=[],R=[],P=[];for(let i=0;i<=N;i++){const u=i/N,A=CR(u),Bp=CR(Math.min(1,u+.008)),D=CR(Math.max(0,u-.008));let tx=Bp[0]-D[0],ty=Bp[1]-D[1];const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
+   const wg=Math.sin(u*12-t*3)*2.2*(1-u*.7)*sm(0,.1,u),x=A[0]-ty*wg,y=A[1]+tx*wg,w=1+5.6*sm(0,.3,u)-.6*sm(.85,1,u);P.push([x,y,tx,ty,w]);L.push([x+ty*w,y-tx*w]);R.push([x-ty*w,y+tx*w])}
   const smooth=(A)=>{c.lineTo(A[0][0],A[0][1]);for(let i=1;i<A.length-1;i++)c.quadraticCurveTo(A[i][0],A[i][1],(A[i][0]+A[i+1][0])/2,(A[i][1]+A[i+1][1])/2);c.lineTo(A[A.length-1][0],A[A.length-1][1])};
   const flame=(h,w2,c1,c2)=>{c.fillStyle=c1;c.beginPath();c.moveTo(-w2,0);c.bezierCurveTo(-w2,-h*.5,w2*.6,-h*.6,-w2*.2,-h);c.bezierCurveTo(w2*1.4,-h*.55,w2,-h*.2,w2,0);c.closePath();c.fill();
    if(c2){c.fillStyle=c2;c.beginPath();c.moveTo(-w2*.45,0);c.bezierCurveTo(-w2*.45,-h*.35,w2*.2,-h*.4,0,-h*.6);c.bezierCurveTo(w2*.7,-h*.35,w2*.45,-h*.1,w2*.45,0);c.closePath();c.fill()}};
