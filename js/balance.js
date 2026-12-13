@@ -18,7 +18,12 @@ const BAL={bossHp:4,bossStag:2.5,bossDmg:1.6,partyFree:4,partyExtra:.8,bossFloor
 const BAL_CLS={knight:1.8,archer:.93,barb:1.08,rogue:1.11,mage:.81,cleric:1,saint:.28,necro:1.6,dragoon:1.22,windsage:.29};
 // ---- trùm ----
 const _bhuBAL=bossHpUp;bossHpUp=function(f){const had=f.hpUp;const r=_bhuBAL.apply(this,arguments);
- if(!had&&f.hpUp&&!f.balB){f.balB=1;const hm=G&&G.inst?BAL.instHp:BAL.bossHp;f.max=Math.round(f.max*hm);f.hp=Math.round(f.hp*hm);f.stag=Math.round((f.stag||0)*BAL.bossStag)}return r};
+ if(!had&&f.hpUp&&!f.balB){f.balB=1;const hm=G&&G.inst?BAL.instHp:balGroupHp();f.max=Math.round(f.max*hm);f.hp=Math.round(f.hp*hm);f.stag=Math.round((f.stag||0)*BAL.bossStag)}return r};
+// máu trùm theo số người thật sự cùng đánh (người chơi cùng vùng/tổ đội + nhà thám hiểm trong tổ đội tính 0,6 người):
+// 1 người ×1,6 · 2 người ×2,4 · 3 người ×3,2 · 4 người ×4 (đủ sức 4 người như cũ). Từ người thứ 5 vẫn +80% mỗi người (mpScaleBoss).
+function balGroupN(){let n=1;try{const mp=(typeof mpBossAllowed==='function'&&mpBossAllowed()&&MP.bok&&MP.bok.n)?MP.bok.n-1:(typeof mpMatesHere==='function'?mpMatesHere().length:0);n+=mp;
+ if(typeof avParty!=='undefined')n+=avParty.length*.6}catch(e){}return Math.min(BAL.partyFree,n)}
+function balGroupHp(){return BAL.bossHp*(.4+.6*(balGroupN()-1)/(BAL.partyFree-1))}
 const _bdmBAL=bossDmgMul;bossDmgMul=function(t){return _bdmBAL(t)*BAL.bossDmg};
 // tổ đội: trùm đã tính sẵn sức 4 người
 if(typeof mpScaleBoss==='function')mpScaleBoss=function(f){if(f.mpS)return;f.mpS=1;bossHpUp(f);
@@ -28,7 +33,7 @@ if(typeof mpScaleBoss==='function')mpScaleBoss=function(f){if(f.mpS)return;f.mpS
 // lần đầu gặp trùm khi đi một mình: nhắc
 const _sbBAL=startBoss;startBoss=function(f){const was=f&&f.mode;const r=_sbBAL.apply(this,arguments);
  if(was==='idle'&&f.mode!=='idle'&&!(typeof mpMatesHere==='function'&&mpMatesHere().length)&&!(S.balTip>=3)){S.balTip=(S.balTip||0)+1;
-  later(1.2,()=>ui.sys('<b style="color:#ff8a6a">TRÙM TỔ ĐỘI</b>','Trùm mạnh ngang sức 4 người. Đi một mình phải né thật giỏi, hoặc rủ bạn bè cùng đánh.','new'))}return r};
+  later(1.2,()=>ui.sys('<b style="color:#ff8a6a">TRÙM TỔ ĐỘI</b>','Máu trùm theo số người cùng đánh (một mình ít máu nhất, đủ 4 người là trâu nhất). Đòn trùm vẫn rất đau: phải né!','new'))}return r};
 // ---- hệ số sát thương theo chức ----
 const _drvBAL=derive;derive=function(){const d=_drvBAL.apply(this,arguments);const m=S&&BAL_CLS[S.cls];if(m&&m!==1)d.atk=Math.round(d.atk*m);return d};
 // ---- phải xong hết nhiệm vụ của ải mới được đánh trùm ----
@@ -78,3 +83,7 @@ const _rInvBAL=renderInv;renderInv=function(){const r=_rInvBAL.apply(this,argume
   '<em>Chỉ số trang bị càng chồng cao càng giảm dần hiệu lực: đồ tốt giúp sức, nhưng thắng trùm là nhờ kỹ năng và đồng đội.</em>'}catch(e){}return r};
 {const st=document.createElement('style');st.textContent=`.balgear{grid-column:1/-1;margin:8px 4px 2px;padding:7px 10px;border-radius:10px;background:rgba(10,14,30,.55);border:1px solid rgba(255,255,255,.12);font:600 12px/1.45 'Baloo 2',sans-serif;color:#cfe3ff;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .balgear i{font-style:normal;color:#ffd166;font-weight:800}.balgear s{opacity:.55}.balgear b{color:#8fe3a8}.balgear em{flex-basis:100%;font-style:normal;font-size:11px;opacity:.75}`;document.head.appendChild(st)}
+
+// đánh trúng trùm khi nó còn ngủ (chưa vào trận) thì không mất máu → nhắc cách khiêu chiến
+{const _d=dmgFoe;dmgFoe=function(f,mul,o){if(f&&!f.mir&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&G&&!G.inst&&(!G.balIdT||G.t-G.balIdT>4)){G.balIdT=G.t;
+  callout('Trùm đang ngủ · bước vào hang để khiêu chiến','#ffd166',f.x,f.y-200)}return _d.apply(this,arguments)}}
