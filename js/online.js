@@ -101,6 +101,8 @@ function mpPartyJoin(id,lead){mpPartyLeave(1);const P0={id,lead,mem:{},jt:Date.n
   ch.on('broadcast',{event:'bv'},({payload})=>mpBvGot(payload));
   ch.on('broadcast',{event:'bva'},({payload})=>payload&&mpBvAns(payload));
   ch.on('broadcast',{event:'bvx'},({payload})=>{if(payload&&MP.bv&&MP.bv.vid===payload.vid)mpBvEnd(esc(mpStr(payload.why,60)))});
+  ch.on('broadcast',{event:'bin'},({payload})=>{const W=MP.bwait;if(payload&&W&&W.vid===payload.vid&&W.need.includes(payload.id))W.got[payload.id]=1});
+  ch.on('broadcast',{event:'bxx'},({payload})=>{const W=MP.bwait;if(payload&&W&&W.vid===payload.vid)mpBxEnd(esc(mpStr(payload.why,80)))});
   ch.on('broadcast',{event:'bgo'},({payload})=>{if(payload&&MP.bv&&MP.bv.vid===payload.vid)mpBvGo(payload)});
   ch.on('broadcast',{event:'m'},({payload})=>{if(typeof mpGotMsg==='function')mpGotMsg(payload,1)});
   ch.on('broadcast',{event:'q'},({payload})=>{const m=payload&&MP.party&&MP.party.mem[payload.id];if(m&&MP_CHAT[payload.i]&&m.r!==REG.id)ui.sys('<b>Tổ · '+esc(m.n)+'</b>',esc(MP_CHAT[payload.i]))});
@@ -139,31 +141,48 @@ const _startBossMP=startBoss;
 function mpScaleBoss(f){if(f.mpS)return;f.mpS=1;bossHpUp(f);const n=mpBossAllowed()?Math.max(0,(MP.bok.n||1)-1):mpMatesHere().length;if(n>0){const k=1+.6*n;f.max=Math.round(f.max*k);f.hp=Math.round(f.hp*k);callout('Tổ đội '+(n+1)+' người · trùm mạnh hơn','#8fe3a8',f.x,f.y-230)}}
 startBoss=function(f){const was=f&&f.mode;_startBossMP(f);if(was==='idle'&&f.mode!=='idle')mpScaleBoss(f)};
 // ----- vào trùm cùng tổ: cả tổ phải đồng ý, đồng ý xong cả tổ được dịch chuyển vào đấu trường -----
-MP.bv=null;MP.bok=null;MP.goBoss=null;
+MP.bv=null;MP.bok=null;MP.goBoss=null;MP.bwait=null;
 const mpGateOn=()=>!!(MP.pch&&MP.party&&mpMates().length&&G&&!G.inst);
 const mpBossAllowed=()=>!!(MP.bok&&MP.bok.r===REG.id&&Date.now()-MP.bok.t<15*60000);
 const mpRegOk=i=>i===0||!!(i===1?S.gate:S['gate'+i]);
+// lý do người này không được vào phòng trùm của vùng r (giống khoá trùm ở balance.js: cấp trùm, nhiệm vụ ải)
+function mpBossWhy(r){const R=REGIONS[r];if(!R||!S)return'';const F=FOES[R.boss];
+ if(!S[R.bk]&&typeof balBossQ==='function'){const bi=balBossQ(r);if(bi>=0&&S.q<bi){const left=MAINQ.filter((q,i)=>i>=S.q&&i<bi&&(q.reg||0)===r).length;if(left)return'còn '+left+' nhiệm vụ của ải chưa xong'}}
+ if(F&&F.lv&&S.lv<F.lv)return'cần cấp '+F.lv+', mới cấp '+S.lv;return''}
 function mpBvSend(ev,pl){if(MP.pch)MP.pch.send({type:'broadcast',event:ev,payload:{...pl,id:MP.pid}}).catch(()=>{})}
 function mpBossAsk(f){P.x=Math.min(P.x,ARENA[0]-30);if(MP.bv)return;if(MP.askT&&Date.now()-MP.askT<2500)return;MP.askT=Date.now();
  MP.bv={st:'ask',b:(typeof ASW!=='undefined'&&ASW)||f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
 function mpBvStart(){const B=MP.bv;if(!B||B.st!=='ask')return;const mem=mpMates().map(m=>Object.keys(MP.party.mem).find(k=>MP.party.mem[k]===m));
  Object.assign(B,{st:'wait',lead:1,vid:MP.pid+Date.now().toString(36),mem,votes:{},t:Date.now()});mpBvSend('bv',{vid:B.vid,n:mpStr(S.name,16),r:B.r,b:B.b});mpBvR()}
 function mpBvGot(q){if(!q||!q.vid||!FOES[q.b]||!MP.party)return;const r=mpNum(q.r,0,99)|0;let why='';
- if(G.inst)why='đang trong thử thách';else if(P.dead)why='đang gục';else if(!mpRegOk(r))why='chưa mở vùng này';else if(mode==='title')why='chưa vào game';
+ if(G.inst)why='đang trong thử thách';else if(P.dead)why='đang gục';else if(!mpRegOk(r))why='chưa mở vùng này';else if(mode==='title')why='chưa vào game';else why=mpBossWhy(r);
  if(why){mpBvSend('bva',{vid:q.vid,ok:0,why});return}
  MP.bv={st:'vote',vid:q.vid,from:mpStr(q.n,16),b:q.b,r,t:Date.now()};sfx('ting');mpBvR()}
 function mpBvAns(q){const B=MP.bv;if(!B||!B.lead||B.st!=='wait'||q.vid!==B.vid)return;const n=(MP.party.mem[q.id]||{}).n||'Đồng đội';
  if(!q.ok){mpBvSend('bvx',{vid:B.vid,why:n+' từ chối'+(q.why?' ('+mpStr(q.why,40)+')':'')});mpBvEnd(n+' từ chối'+(q.why?' ('+esc(mpStr(q.why,40))+')':''));return}
- B.votes[q.id]=1;mpBvR();if(B.mem.every(k=>B.votes[k])){const pl={vid:B.vid,r:B.r,b:B.b,n:B.mem.length+1};mpBvSend('bgo',pl);mpBvGo(pl)}}
+ B.votes[q.id]=1;mpBvR();if(B.mem.every(k=>B.votes[k])){const pl={vid:B.vid,r:B.r,b:B.b,n:B.mem.length+1,m:[MP.pid,...B.mem]};mpBvSend('bgo',pl);mpBvGo(pl)}}
+function mpBxSend(why){const W=MP.bwait;if(!W)return;mpBvSend('bxx',{vid:W.vid,why});mpBxEnd(esc(why))}
+function mpBxEnd(msg){MP.bwait=null;MP.bok=null;MP.goBoss=null;
+if(P&&G&&!G.boss&&P.x>ARENA[0]-40)P.x=ARENA[0]-60;
+ sfx('nope');ui.sys('<b>Không vào trùm</b>',msg+'. Cả tổ chưa thể vào đánh trùm.')}
 function mpBvEnd(msg){MP.bv=null;mpBvR();if(msg)ui.sys('<b>Vào trùm cùng tổ</b>','Đã huỷ: '+msg+'.')}
 function mpBvGo(q){const r=mpNum(q.r,0,99)|0;MP.bv=null;mpBvR();MP.bok={r,n:mpNum(q.n,1,4)|0,t:Date.now()};MP.goBoss=r;
+ // chờ cả tổ thật sự vào tới phòng trùm rồi mới mở trận; ai không vào được thì huỷ cho cả tổ
+ const need=Array.isArray(q.m)?q.m.filter(x=>typeof x==='string').slice(0,4):[];MP.bwait=need.length?{vid:q.vid,r,need,got:{},t:Date.now()}:null;
+ const bad=G.inst?'đang trong thử thách':P.dead?'đang gục':!mpRegOk(r)?'chưa mở vùng này':G.fade&&G.fade.to!==r?'đang dịch chuyển':mpBossWhy(r);
+ if(bad&&MP.bwait){mpBxSend(mpStr(S.name,16)+' không vào được phòng trùm ('+bad+')');return}
  const R=REGIONS[r];if(!R)return;const x=R.arena[0]+130+rand(0,90),y=(TOP+BOT)/2+rand(-40,40);callout('Cả tổ vào đấu trường!','#8fe3a8');
  if(r===REG.id){P.x=x;P.y=y;dustRing(P.x,P.y);sfx('dodge')}else travel(r,x,y)}
-function mpBvTick(){const B=MP.bv;if(!B)return;const age=Date.now()-B.t;
- if(B.st==='wait'&&age>20000){mpBvSend('bvx',{vid:B.vid,why:'quá thời gian chờ'});mpBvEnd('có người chưa trả lời')}
+function mpBvTick(){const B=MP.bv,age=B?Date.now()-B.t:0;
+ if(!B);else if(B.st==='wait'&&age>20000){mpBvSend('bvx',{vid:B.vid,why:'quá thời gian chờ'});mpBvEnd('có người chưa trả lời')}
  else if(B.st==='vote'&&age>20000){mpBvSend('bva',{vid:B.vid,ok:0,why:'không trả lời'});mpBvEnd('')}
  else if((B.st==='ask'||B.st==='solo')&&age>20000)mpBvEnd('');
- if(MP.goBoss!=null&&G&&!G.fade&&REG.id===MP.goBoss&&mode!=='title'){const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);MP.goBoss=null;if(f&&f.mode==='idle'){if(P.x<ARENA[0]+40)P.x=ARENA[0]+130;startBoss(f)}}
+ if(MP.goBoss!=null&&G&&!G.fade&&REG.id===MP.goBoss&&mode!=='title'){const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);MP.goBoss=null;
+  if(MP.bwait){const why=mpBossWhy(REG.id);if(why)mpBxSend(mpStr(S.name,16)+' không vào được phòng trùm ('+why+')');else{if(P.x<ARENA[0]+40)P.x=ARENA[0]+130;MP.bwait.got[MP.pid]=1;mpBvSend('bin',{vid:MP.bwait.vid})}}
+  else if(f&&f.mode==='idle'){if(P.x<ARENA[0]+40)P.x=ARENA[0]+130;startBoss(f)}}
+ const W=MP.bwait;if(W){
+  if(W.need.every(k=>W.got[k])){W.ok=1;MP.bwait=null;if(REG.id===W.r&&G&&!G.fade){const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);if(f&&f.mode==='idle'){if(P.x<ARENA[0]+40)P.x=ARENA[0]+130;startBoss(f)}}}
+  else if(Date.now()-W.t>25000){const miss=W.need.filter(k=>!W.got[k]).map(k=>k===MP.pid?S.name:((MP.party&&MP.party.mem[k])||{}).n||'Đồng đội');mpBxSend(miss.map(n=>mpStr(n,16)).join(', ')+' không vào được phòng trùm')}}
  mpBvR(1)}
 function mpBvR(tick){let el=$('#mpbv');if(!el){el=document.createElement('div');el.id='mpbv';el.className='pe';document.getElementById('hud').appendChild(el)}
  const B=MP.bv;if(!B){el.hidden=true;el._k='';return}el.hidden=false;const left=Math.max(0,20-Math.floor((Date.now()-B.t)/1000));const F=FOES[B.b],bn=F?F.n:'trùm';
@@ -197,9 +216,10 @@ function mpSoloAsk(f){P.x=Math.min(P.x,ARENA[0]-30);if(MP.bv)return;if(MP.askT&&
  MP.bv={st:'solo',b:(typeof ASW!=='undefined'&&ASW)||f.type,r:REG.id,t:Date.now()};sfx('ting');mpBvR()}
 function mpSoloGo(){const B=MP.bv;MP.bv=null;mpBvR();if(!B||B.r!==REG.id)return;const f=G.foes.find(g=>g.type===REG.boss&&!g.dead);if(!f||f.mode!=='idle')return;
  MP.soloOk=1;P.x=ARENA[0]+130;dustRing(P.x,P.y);sfx('dodge');startBoss(f);MP.soloOk=0}
-startBoss=function(f){if(mpNeedAsk(f)){mpGateOn()?mpBossAsk(f):mpSoloAsk(f);return}return _startBossBV(f)};
+const mpWaitHold=f=>{if(!MP.bwait||!f||f.mode!=='idle'||!FOES[f.type]||!FOES[f.type].boss)return 0;const W=MP.bwait,n=W.need.filter(k=>W.got[k]).length;if(!MP.holdT||Date.now()-MP.holdT>2500){MP.holdT=Date.now();callout('Chờ cả tổ vào phòng trùm… '+n+'/'+W.need.length,'#8fe3a8',P.x,P.y-140)}return 1};
+startBoss=function(f){if(mpWaitHold(f))return;if(mpNeedAsk(f)){mpGateOn()?mpBossAsk(f):mpSoloAsk(f);return}return _startBossBV(f)};
 const _dmgFoeBV=dmgFoe;
-dmgFoe=function(f,mul,o){if(mpNeedAsk(f)){mpGateOn()?mpBossAsk(f):mpSoloAsk(f);return 0}return _dmgFoeBV(f,mul,o)};
+dmgFoe=function(f,mul,o){if(mpWaitHold(f))return 0;if(mpNeedAsk(f)){mpGateOn()?mpBossAsk(f):mpSoloAsk(f);return 0}return _dmgFoeBV(f,mul,o)};
 // ----- chiêu hỗ trợ của Mục sư có tác dụng lên đồng đội cùng tổ -----
 const MP_BUFF={holy:1,angel:1,sanct:1};
 const _castBF=cast;cast=function(i){const id=skl()[i],c0=P&&P.cd?P.cd[i]:0;_castBF(i);
