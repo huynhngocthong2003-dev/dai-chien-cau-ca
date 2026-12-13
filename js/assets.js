@@ -7,6 +7,12 @@ const ASSETS=['bg_village','bg_field','bg_arena','bg_city','bg_ash','bg_lava','b
  'fx_slash','fx_fire','fx_frost','fx_circle','fx_holy','fx_meteor','fx_hit','fx_poison','fx_whirl','fx_wings',
  ...['knight','archer','barb','rogue','mage','cleric'].flatMap(c=>['m','f'].flatMap(s=>['p_'+c+'_'+s,'b_'+c+'_'+s])),
  ...['elder','merchant','smith','kid'].flatMap(n=>['p_npc_'+n,'b_npc_'+n])];
+// ảnh nền 10 vùng gốc: chỉ tải khi tới vùng đó (lazybg.js), lúc mở game chỉ tải làng đầu và ảnh tiêu đề
+const BG_LAZY=new Set(ASSETS.filter(k=>k.startsWith('bg_')&&!['bg_village','bg_field','bg_arena','bg_title'].includes(k)));
+ASSETS.splice(0,ASSETS.length,...ASSETS.filter(k=>!BG_LAZY.has(k)));
+const BGL={};
+function bgLoad(k,cb){if(!k)return;if(IMG[k]){cb&&cb();return}if(BGL[k]){if(cb)BGL[k].push(cb);return}BGL[k]=cb?[cb]:[];const im=new Image();
+ im.onload=()=>{IMG[k]=im;const L=BGL[k]||[];delete BGL[k];for(const f of L)try{f()}catch(e){}};im.onerror=()=>{delete BGL[k]};im.src='assets/'+k+'.jpg'}
 function loadAssets(done,prog){let n=0;const fin=()=>{n++;prog&&prog(n/ASSETS.length);if(n===ASSETS.length)done()};
  for(const k of ASSETS){const im=new Image();im.onload=()=>{IMG[k]=im;fin()};im.onerror=fin;im.src='assets/'+k+(k.startsWith('bg_')?'.jpg':'.png')}}
 // vẽ hiệu ứng ánh sáng (ảnh nền đen, cộng sáng)
