@@ -190,7 +190,11 @@ const _npcTalkSH=npcTalk;npcTalk=function(n){
 function shOpen(k){SH.cur=k||SH.cur;SH.tab='buy';SH.pg=0;SH.sel=null;if(mode==='sys'){sysTab='shop';renderSys()}else openSys('shop')}
 
 // ----- bảng Cửa Hàng -----
-function shPer(){return innerWidth<720||innerHeight<430?6:8}
+function shPer(){const b=innerWidth<720||innerHeight<430?6:8,k=innerWidth+'x'+innerHeight;if(SH.fitK!==k){SH.fitK=k;SH.perFit=0}return SH.perFit?Math.min(b,SH.perFit):b}
+// đo khung thật: lưới hàng tràn xuống dưới (bị thanh lật trang đè) thì bớt mỗi trang 2 món rồi vẽ lại
+{const _r=renderSys;let busy=0;const chk=()=>{if(busy||typeof sysTab==='undefined'||sysTab!=='shop'||mode!=='sys')return;busy=1;
+ try{for(let i=0;i<3;i++){const g=document.querySelector('#sysc .shg'),last=g&&g.lastElementChild,pg=document.querySelector('#sysc .shpg'),m=g&&g.closest('.shm');if(!last)break;const lb=last.getBoundingClientRect().bottom,lim=pg?pg.getBoundingClientRect().top-2:(m?m.getBoundingClientRect().bottom+1:1e9);if(lb<=lim&&g.scrollHeight<=g.clientHeight+2)break;const per=shPer();if(per<=2)break;SH.perFit=per-2;_r()}}catch(e){}finally{busy=0}};
+ renderSys=function(){const r=_r.apply(this,arguments);if(!busy&&typeof sysTab!=='undefined'&&sysTab==='shop'){chk();requestAnimationFrame(()=>requestAnimationFrame(chk))}return r}}
 function shPanel(){const s=shS(),sh=SH_SHOPS.find(x=>x.k===SH.cur)||SH_SHOPS[0];SH.cur=sh.k;
  const L=`<div class="shl">${SH_SHOPS.map(x=>{const lk=x.lock&&x.lock();return`<button data-shs="${x.k}" class="${x.k===sh.k?'on':''}${lk?' lk':''}"${lk?` title="${esc(lk)}"`:''}><i>${x.ic}</i>${x.n}</button>`}).join('')}</div>`;
  const cur=`<div class="shc">${['gold','bac','tt','xk','ev','hh'].map(k=>`<span title="${SH_CUR[k][0]}" style="color:${SH_CUR[k][1]}">${SH_CUR[k][2]} ${fmt(shHas(k))}</span>`).join('')}</div>`;
@@ -254,4 +258,5 @@ $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-shs],[da
 .shd .bb{display:flex;gap:6px;margin-top:auto}.shd .why{color:#ff9a9a;font-style:normal;font-size:12px;font-weight:700}
 .shb{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 8px;border-radius:10px;background:#0a1220;font:800 12px 'Be Vietnam Pro',sans-serif;color:#ff8a9a}
 .shb button{padding:2px 9px;border-radius:7px;border:1px solid #ffd16655;background:#16213a;color:#ffe08a;font:700 12px sans-serif;cursor:pointer}.shb button.on{background:#ffd16633;border-color:#ffd166}.shb button:disabled{opacity:.4}
-.shb .bf{color:#c8a0ff;font-weight:700;white-space:nowrap}.shb>span{white-space:nowrap}`;document.head.appendChild(st)}
+.shb .bf{color:#c8a0ff;font-weight:700;white-space:nowrap}.shb>span{white-space:nowrap}
+@media (max-height:360px){.shd .ic{display:none}.shd{padding:5px 8px;gap:2px}.shd h5{font-size:13px}.shd p{font-size:11px;line-height:1.25}.shd .pr{font-size:12px}}`;document.head.appendChild(st)}

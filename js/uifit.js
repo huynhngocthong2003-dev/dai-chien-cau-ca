@@ -14,11 +14,12 @@ const fitVis=el=>el.offsetParent!==null&&el.clientHeight>40;
 const isHead=el=>/^H[1-6]$/.test(el.tagName)||el.classList.contains('cxt');
 function fitReset(b){b.classList.remove('fzc');for(const el of b.querySelectorAll('.fzb')){el.classList.remove('fzb');el.style.removeProperty('zoom')}b.classList.remove('fz','fzp');b.style.removeProperty('--fz');for(const el of b.querySelectorAll('.fzh'))el.classList.remove('fzh');const pg=b.querySelector(':scope>.fzpg');if(pg)pg.remove()}
 // tab dạng bảng điều khiển (Trạng thái, Cấp Độ, Cửa Hàng): luôn gọn trong MỘT khung, không chia trang
-const FIT_ONE=['status','lv','shop','cg'];
+const FIT_ONE=['status','lv','shop','cg','gear'];
 // tab dài theo chiều dọc (cây Chuyển Chức): cho kéo xuống thay vì chia trang
 const FIT_SCROLL=['job'];
 const fitScroll=b=>b.id==='sysc'&&typeof sysTab!=='undefined'&&FIT_SCROLL.includes(sysTab);
-const fitOne=b=>b.id==='sysc'&&typeof sysTab!=='undefined'&&FIT_ONE.includes(sysTab);
+// popup trang bị (.ipop): không chia trang (nút Mặc/Tháo luôn thấy được), chỉ thu nhỏ cho vừa
+const fitOne=b=>b.classList.contains('ipop')||b.id==='sysc'&&typeof sysTab!=='undefined'&&FIT_ONE.includes(sysTab);
 function fitBox(b){fitReset(b);b.classList.remove('fzc','fzs');if(fitScroll(b)){b.classList.add('fzs');return}const H=b.clientHeight;if(!H||b.scrollHeight<=H+2)return;
  if(fitOne(b)){b.classList.add('fzc');if(b.scrollHeight<=H+2)return;b.classList.add('fz');let z=1;for(let i=0;i<6;i++){z=Math.max(.45,z*(H-4)/b.scrollHeight);b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2||z<=.451)break}return}
  // 1) thu nhỏ
@@ -38,7 +39,7 @@ function fitPaginate(b,z,pager,avail,tries){for(const el of b.querySelectorAll('
  for(const r of R)if(r.p!==cur)r.el.classList.add('fzh');
  // khung chứa không còn con nào hiện → ẩn luôn (kể cả tiêu đề của nó)
  const hideEmpty=el=>{for(const c of el.children){if(c===pager||c.classList.contains('fzh'))continue;if(c.children.length&&!B.includes(c)){hideEmpty(c);if(![...c.children].some(x=>!x.classList.contains('fzh')))c.classList.add('fzh')}}};hideEmpty(b);
- pager.querySelector('span').textContent='Trang '+(cur+1)+' / '+n;pager.querySelector('[data-fz="-1"]').disabled=cur<=0;pager.querySelector('[data-fz="1"]').disabled=cur>=n-1;b._fzN=n;
+ pager.querySelector('span').textContent='Trang '+(cur+1)+' / '+n;pager.style.display=n>1?'':'none';pager.querySelector('[data-fz="-1"]').disabled=cur<=0;pager.querySelector('[data-fz="1"]').disabled=cur>=n-1;b._fzN=n;
  let bot=0;for(const r of R)if(r.p===cur&&!r.el.classList.contains('fzh')){const q=r.el.getBoundingClientRect();if(q.height)bot=Math.max(bot,q.bottom-top0)}
  const lim=H-pager.offsetHeight-4;if(bot>lim+2&&tries<3)fitPaginate(b,z,pager,avail-(bot-lim)-4,tries+1)}
 // ---- ít chữ: đoạn mô tả dài thu vào nút "?" (rê chuột hoặc chạm để xem) ----

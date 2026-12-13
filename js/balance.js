@@ -79,10 +79,11 @@ const _uiSysBAL=ui.sys;ui.sys=function(t,m){if(typeof m==='string'&&m.indexOf('P
 const _rInvBAL=renderInv;renderInv=function(){const r=_rInvBAL.apply(this,arguments);try{const box=$('#sysc');if(!box||!S||!S.eq||(ui.inv&&ui.inv.g3v&&ui.inv.g3v!=='core'))return r;
  const raw=_eqStatsBAL(),eff=eqStats(),pc=v=>'+'+Math.round(v*100)+'%',row=(n,a,b)=>a?`<span>${n} <s>${a}</s> → <b>${b}</b></span>`:'';
  let el=box.querySelector('.balgear');if(!el){el=document.createElement('div');el.className='balgear';const cap=box.querySelector('.bag .cap');if(cap)cap.before(el);else box.appendChild(el)}
- el.innerHTML='<i>Hiệu lực trang bị</i>'+row('Sát thương',raw.dmg&&pc(raw.dmg),pc(eff.dmg||0))+row('Máu',raw.hp&&pc(raw.hp),pc(eff.hp||0))+row('Chỉ số chính',raw.main&&('+'+raw.main),'+'+(eff.main||0))+
-  '<em>Chỉ số trang bị càng chồng cao càng giảm dần hiệu lực: đồ tốt giúp sức, nhưng thắng trùm là nhờ kỹ năng và đồng đội.</em>'}catch(e){}return r};
-{const st=document.createElement('style');st.textContent=`.balgear{grid-column:1/-1;margin:8px 4px 2px;padding:7px 10px;border-radius:10px;background:rgba(10,14,30,.55);border:1px solid rgba(255,255,255,.12);font:600 12px/1.45 'Baloo 2',sans-serif;color:#cfe3ff;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
-.balgear i{font-style:normal;color:#ffd166;font-weight:800}.balgear s{opacity:.55}.balgear b{color:#8fe3a8}.balgear em{flex-basis:100%;font-style:normal;font-size:11px;opacity:.75}`;document.head.appendChild(st)}
+ el.innerHTML='<i title="Chỉ số trang bị càng chồng cao càng giảm dần hiệu lực: đồ tốt giúp sức, nhưng thắng trùm là nhờ kỹ năng và đồng đội.">Hiệu lực trang bị</i>'+row('Sát thương',raw.dmg&&pc(raw.dmg),pc(eff.dmg||0))+row('Máu',raw.hp&&pc(raw.hp),pc(eff.hp||0))+row('Chỉ số chính',raw.main&&('+'+raw.main),'+'+(eff.main||0))}catch(e){}return r};
+{const st=document.createElement('style');st.textContent=`.balgear{grid-column:1/-1;margin:4px 4px 2px;padding:4px 10px;border-radius:10px;background:rgba(10,14,30,.55);border:1px solid rgba(255,255,255,.12);font:600 12px/1.45 'Baloo 2',sans-serif;color:#cfe3ff;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.balgear i{font-style:normal;color:#ffd166;font-weight:800}.balgear s{opacity:.55}.balgear b{color:#8fe3a8}.balgear em{display:none}
+.bag .btabs button:not(.g3tb){white-space:nowrap;padding-left:calc(.5*var(--u));padding-right:calc(.5*var(--u))}
+.bag .bgrid{min-height:calc(var(--cs)*2 + .6*var(--u) + 4px)}`;document.head.appendChild(st)}
 
 // đánh trúng trùm khi nó còn ngủ (chưa vào trận) thì không mất máu → nhắc cách khiêu chiến
 {const _d=dmgFoe;dmgFoe=function(f,mul,o){if(f&&!f.mir&&f.mode==='idle'&&FOES[f.type]&&FOES[f.type].boss&&!f.hb&&G&&!G.inst&&(!G.balIdT||G.t-G.balIdT>4)){G.balIdT=G.t;
