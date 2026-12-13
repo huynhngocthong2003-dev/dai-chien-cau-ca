@@ -34,7 +34,11 @@ function avDer(id,lv){const key=id+'|'+lv;if(AVD_C.has(key))return AVD_C.get(key
  if(AVD_C.size>400)AVD_C.clear();AVD_C.set(key,d);return d}
 const avDerO=o=>{const m=avM(o.id);return m?avDer(o.id,m.lv):null};
 // ---- đánh quái bằng sức thật ----
-{const _h=avHit;avHit=function(o,f,mul,inP){if(inP)return _h(o,f,mul,inP);const d=avDerO(o);if(!d||!f||f.dead)return _h(o,f,mul,inP);
+{const _h=avHit;avHit=function(o,f,mul,inP){
+ // trong tổ đội: đánh bằng chỉ số thật của chính họ, đi qua dmgFoe như đồng đội (trùm choáng / đổi pha / rơi đồ bình thường)
+ if(inP){const d=avDerO(o);if(!d||!f||f.dead)return _h(o,f,mul,inP);const a=AVM[o.id],cr=Math.random()<d.crit,raw=Math.max(1,Math.round(d.atk*(.95+Math.random()*.15)*mul*(cr?1.6:1)));
+  G.petAct=1;try{dmgFoe(f,0,{raw,dot:1,pet:1,av:1})}finally{G.petAct=0}if(f.dead&&typeof avGain==='function')avGain(o,FOES[f.type].boss?25:2);sparks(f.x,f.y-34,CLASSES[a.c].col||'#ffffff',4);return}
+ const d=avDerO(o);if(!d||!f||f.dead)return _h(o,f,mul,inP);
  const a=AVM[o.id],F=FOES[f.type];if(f.avT!==o)f.acd=Math.min(f.acd||0,.5);f.avT=o;f.avTT=G.t+6;
  const cr=Math.random()<d.crit;let raw=d.atk*(.95+Math.random()*.15)*mul*(cr?1.6:1);raw=Math.max(1,Math.round(raw));
  f.hp-=raw;f.flash=.1;f.hurt=.28;f.aggro=0;if(Math.abs(f.x-P.x)<W)num(f.x+rand(-10,10),f.y-70,raw,cr?'crit':'dot');
