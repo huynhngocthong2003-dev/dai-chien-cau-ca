@@ -49,7 +49,7 @@ function panelSeal(c,t,T,W2,H2){skyG(c,W2,H2,'#050816','#1a1d4a','#2a2350');draw
  bigGate(c,800,760,2.1,T,false);
  // vòng ấn phong
  c.save();c.translate(800,508);c.globalCompositeOperation='lighter';c.strokeStyle='rgba(170,140,255,.8)';c.shadowColor='#a58cff';c.shadowBlur=20;c.lineWidth=4;
- for(let k=0;k<2;k++){c.save();c.rotate(T*(k?-.3:.2));c.beginPath();c.arc(0,0,250-k*40,0,7);c.stroke();for(let i=0;i<8;i++){c.rotate(Math.PI/4);c.font='700 26px serif';c.fillStyle='rgba(200,180,255,.85)';c.fillText('✦',250-k*40-10,8)}c.restore()}
+ for(let k=0;k<2;k++){c.save();c.rotate(T*(k?-.3:.2));c.beginPath();c.arc(0,0,250-k*40,0,7);c.stroke();for(let i=0;i<8;i++){c.rotate(Math.PI/4);c.font='700 26px serif';c.fillStyle='rgba(200,180,255,.85)';icTextC(c,'✦',250-k*40-10,8)}c.restore()}
  c.restore();hills(c,W2,820,'#070914',20,5)}
 function panelCrack(c,t,T,W2,H2){skyG(c,W2,H2,'#1a0306','#6b0f12','#2a0808');
  c.save();c.globalCompositeOperation='lighter';glow(c,800,420,520,'rgba(255,60,30,1)',.35+.1*Math.sin(T*3));c.restore();

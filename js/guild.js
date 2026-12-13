@@ -285,6 +285,8 @@ const _beginGD=typeof beginPlay==='function'?beginPlay:null;if(_beginGD)beginPla
 .gdn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gdn b{font:900 17px 'Baloo 2';letter-spacing:.04em}.gdn small{color:#9fb3c9;font-size:11.5px}.gdn small i{font-style:normal;font-weight:800}
 .gdx{position:relative;height:12px;border-radius:6px;background:#0a0f1a;border:1px solid #d8a24a44;overflow:hidden}.gdx i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b8862a,#ffd27a)}.gdx em{position:relative;display:block;text-align:center;font:800 9.5px/12px sans-serif;color:#fff;text-shadow:0 1px 1px #000}
 .gdk{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font:800 12px 'Be Vietnam Pro',sans-serif;color:#ffd166}.gdsp{color:#9fb3c9;animation:gdspin 1s linear infinite;display:inline-block}@keyframes gdspin{to{transform:rotate(360deg)}}
+#sgdock button[data-sg="tr"]{grid-column:auto!important}
+#wrap:not(.tm) #hud #notes{top:calc(22.4*var(--u))}
 .gdt{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden}
 .gdt button{flex:0 0 auto}
 @media (max-width:960px){.gdt button:not(.on) span{display:none}.gdt button{padding:3px 7px}}

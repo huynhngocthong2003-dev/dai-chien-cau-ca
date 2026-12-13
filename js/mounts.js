@@ -85,7 +85,7 @@ function wildSpawnU(dt){G.wild=G.wild||[];if(G.wildT==null)G.wildT=22;
 function drawWild(c,m){const M=MOUNTS[m.k];drawMount(c,m.k,m.x,m.y,m.face,G.t+m.x*.01,m.mv,m.a);
  if(!m.flee&&!G.tame&&Dd(P,m)<300){c.save();c.font="800 13px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='rgba(10,6,18,.6)';const w=c.measureText(M.n).width+16;c.fillRect(m.x-w/2,m.y-(M.leg+M.h)*1.6-60,w,20);c.fillStyle='#ffe9a8';c.fillText(M.n,m.x,m.y-(M.leg+M.h)*1.6-45);c.restore()}
  const T=G.tame;if(T&&T.m===m){const bx=m.x-70,by=m.y-(M.leg+M.h)*1.6-80,bw=140;c.save();c.fillStyle='rgba(10,6,18,.75)';c.strokeStyle='#ffd27a';c.lineWidth=2;c.beginPath();c.roundRect(bx-6,by-22,bw+12,40,8);c.fill();c.stroke();
-  c.font="800 12px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='#ffe9a8';c.fillText('Thuần phục '+'♥'.repeat(T.hits)+'♡'.repeat(3-T.hits)+(T.miss?'  ✕'.repeat(T.miss):''),m.x,by-7);
+  c.font="800 12px 'Be Vietnam Pro'";c.textAlign='center';c.fillStyle='#ffe9a8';icTextC(c,'Thuần phục '+'♥'.repeat(T.hits)+'♡'.repeat(3-T.hits)+(T.miss?'  ✕'.repeat(T.miss):''),m.x,by-7);
   c.fillStyle='#3a2a44';c.fillRect(bx,by,bw,10);c.fillStyle=T.flash>0?'#ffffff':'#4fe08a';c.fillRect(bx+bw*T.z0,by,bw*(T.z1-T.z0),10);
   c.fillStyle='#ffd27a';c.fillRect(bx+bw*T.pos-2,by-4,4,18);c.restore()}}
 

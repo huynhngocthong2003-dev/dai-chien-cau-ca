@@ -168,7 +168,7 @@ function drawFoe(c,f){const F=FOES[f.type];const fl=f.flash>0;
  if(f.stun>0&&!F.boss){c.fillStyle='#ffe14d';for(let i=0;i<3;i++){const a=G.t*5+i*2.1;c.beginPath();c.arc(f.x+Math.cos(a)*16,f.y-top-6+Math.sin(a)*4,3.2,0,7);c.fill()}}
  if(f.wind>0&&!F.boss){c.fillStyle='#ff3b30';c.strokeStyle='#fff';c.lineWidth=3;c.font='800 26px "Baloo 2",sans-serif';c.textAlign='center';c.strokeText('!',f.x,f.y-top-8);c.fillText('!',f.x,f.y-top-8);
   if(f.type==='wolf'||f.type==='slime'||f.type==='spider'||f.type==='swolf'||f.type==='starling'||f.type==='shade'){c.fillStyle='rgba(255,50,40,.18)';const len=f.type==='slime'?130:210;c.fillRect(f.face>0?f.x:f.x-len,f.y-14,len,28)}}
- if(f.elite&&!f.hb&&!f.hbH){c.font='800 12px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#2a1408';c.fillStyle='#ffd166';c.strokeText('★ Tinh anh',f.x,f.y-top-10);c.fillText('★ Tinh anh',f.x,f.y-top-10)}
+ if(f.elite&&!f.hb&&!f.hbH){c.font='800 12px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#2a1408';c.fillStyle='#ffd166';icTextC(c,'★ Tinh anh',f.x,f.y-top-10,1);icTextC(c,'★ Tinh anh',f.x,f.y-top-10)}
  if(!F.boss&&!f.hb&&!f.hbH&&f.type!=='dummy'&&(f.hp<f.max||f.elite)){const w=40,x=f.x-w/2,y=f.y-top-2;c.fillStyle='rgba(20,10,15,.75)';rr(c,x-1,y-1,w+2,7,3);c.fill();c.fillStyle=f.type==='ghost'?'#9be7ff':'#e5383b';rr(c,x,y,w*Math.max(0,f.hp/f.max),5,2);c.fill();
   c.fillStyle='#fff';c.font='700 10px "Be Vietnam Pro",sans-serif';c.textAlign='right';c.fillText('Lv'+F.lv,x-3,y+6)}}
 function drawProj(c){for(const p of G.proj){

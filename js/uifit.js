@@ -25,7 +25,7 @@ function fitBox(b){fitReset(b);b.classList.remove('fzc','fzs');if(fitScroll(b)){
  b.classList.add('fz');let z=Math.max(FIT_MIN,H/b.scrollHeight);for(let i=0;i<3;i++){b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2)return;z=Math.max(FIT_MIN,z*H/b.scrollHeight);if(z<=FIT_MIN+.001){b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2)return;break}}
  // 2) chia trang
  z=Math.max(z,FIT_PAGE_Z);b.style.setProperty('--fz',z.toFixed(3));b.classList.add('fzp');
- const pager=document.createElement('div');pager.className='fzpg';pager.innerHTML='<button data-fz="-1" aria-label="Trang trước">‹</button><span></span><button data-fz="1" aria-label="Trang sau">›</button>';b.appendChild(pager);
+ const pager=document.createElement('div');pager.className='fzpg';pager.innerHTML='<button data-fz="-1" aria-label="Trang trước">'+icSvg('chl')+'</button><span></span><button data-fz="1" aria-label="Trang sau">'+icSvg('chr')+'</button>';b.appendChild(pager);
  fitPaginate(b,z,pager,H-pager.offsetHeight-6,0)}
 function fitPaginate(b,z,pager,avail,tries){for(const el of b.querySelectorAll('.fzh'))el.classList.remove('fzh');const H=b.clientHeight,top0=b.getBoundingClientRect().top;
  // khối = con trực tiếp; khối cao hơn khung thì tách thành các con của nó

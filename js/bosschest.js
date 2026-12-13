@@ -97,7 +97,7 @@ function bcDraw(c,x,y,t,ch){const col=(RAR[ch.r]||RAR[3]).c,hi=ch.hi,bob=Math.si
  c.save();c.globalCompositeOperation='lighter';for(let i=0;i<(hi?6:4);i++){const a=t*1.6+i/(hi?6:4)*6.283,rx=Math.cos(a)*60,ry=-40+Math.sin(a)*16-Math.sin(t*3+i)*8,s=3+2*Math.sin(t*5+i);
   c.fillStyle=i%2?'#ffffff':col;c.globalAlpha=.85;c.beginPath();c.moveTo(rx,ry-s*1.8);c.lineTo(rx+s*.5,ry);c.lineTo(rx,ry+s*1.8);c.lineTo(rx-s*.5,ry);c.closePath();c.fill();c.beginPath();c.moveTo(rx-s*1.8,ry);c.lineTo(rx,ry+s*.5);c.lineTo(rx+s*1.8,ry);c.lineTo(rx,ry-s*.5);c.closePath();c.fill()}c.restore();
  // nhãn
- if(hi){c.font='bold 14px sans-serif';c.textAlign='center';c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=4;const ty=-H*3.4+Math.sin(t*2)*3;c.strokeText('★ ĐỒ XỊN ★',0,ty);c.fillText('★ ĐỒ XỊN ★',0,ty)}
+ if(hi){c.font='bold 14px sans-serif';c.textAlign='center';c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=4;const ty=-H*3.4+Math.sin(t*2)*3;icTextC(c,'★ ĐỒ XỊN ★',0,ty,1);icTextC(c,'★ ĐỒ XỊN ★',0,ty)}
  c.restore()}
 
 // ================= CHIA ĐỒ TỔ ĐỘI =================
