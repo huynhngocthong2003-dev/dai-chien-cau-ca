@@ -75,12 +75,13 @@ drawMount=function(c,k,...a){return _drawMountM2(c,mtWildDraw||!S||!S.mtd||!S.mt
 // ================= THÚ XUẤT CHIẾN =================
 // G.pet = {k,x,y,face,hp,sp,cmd,tgt,cd[4],atk,aw,awCd,...}
 function petCanSummon(){const k=S.petK;return k&&mtS().includes(k)&&mtCan(k)}
+let petWant=null;
 function petSummon(k){k=k||S.petK;if(!k||!mtS().includes(k)||!mtCan(k)||P.dead)return;if(G.petDown&&G.petDown.k===k&&G.petDown.t>G.t){callout('Thú đang hồi sức','#ffb0a0',P.x,P.y-120);sfx('nope');return}
  if(P.ride===k)rideOff(1);S.petK=k;const st=mtStats(k),d=mtD(k);
  G.pet={k,x:P.x-P.face*70,y:clamp(P.y+18,TOP+10,BOT-10),face:P.face,hp:st.hp,sp:G.petSp??40,cmd:'follow',tgt:null,cd:[0,0,0,0],act:0,aw:0,awCd:G.petAwCd||0,t:0,mv:0,lunge:0,hurt:0,wob:rand(0,6)};
- dustRing(G.pet.x,G.pet.y);ring(G.pet.x,G.pet.y,70,MT_EL[MTC[d.f].el][0]);sfx('ting');petHud(1);save()}
+ petWant=k;dustRing(G.pet.x,G.pet.y);ring(G.pet.x,G.pet.y,70,MT_EL[MTC[d.f].el][0]);sfx('ting');petHud(1);save()}
 function petRecall(q){const p=G.pet;if(!p)return;G.petSp=p.sp;G.petAwCd=p.awCd;if(!q){dustRing(p.x,p.y);sfx('dodge')}G.pet=null;petHud(1)}
-function petToggle(){if(G.pet)petRecall();else if(petCanSummon())petSummon();else{const k=mtS().find(mtCan);if(k){S.petK=k;petSummon(k)}else{callout('Chưa có thú chiến đấu','#ffb0a0',P.x,P.y-120);sfx('nope')}}}
+function petToggle(){if(G.pet){petRecall();petWant=null}else if(petCanSummon())petSummon();else{const k=mtS().find(mtCan);if(k){S.petK=k;petSummon(k)}else{callout('Chưa có thú chiến đấu','#ffb0a0',P.x,P.y-120);sfx('nope')}}}
 function petCmd(c){const p=G.pet;if(!p)return;const d=mtD(p.k);
  if(c==='guard'&&d.bond<15){callout('Gắn Bó 15','#ffb0a0',p.x,p.y-90);sfx('nope');return}
  if(c==='skill'){petCast(p.cd[3]<=0&&d.bond>=MT_BOND[3]?3:1,1);return}
@@ -150,7 +151,7 @@ function petAwaken(){const p=G.pet;if(!p)return;const d=mtD(p.k),C=MTC[d.f];
 
 // thú nhận sát thương
 function petHurt(a){const p=G.pet;if(!p||p.hp<=0||p.inv>0)return;const st=mtStats(p.k);a=Math.max(1,Math.round(a*(1-st.def)*rand(.9,1.1)));p.hp-=a;p.hurt=.25;num(p.x,p.y-70,a,'hurt');
- if(p.hp<=0){p.hp=0;G.petDown={k:p.k,t:G.t+30};callout(MOUNTS[mtShow(p.k)].n+' kiệt sức','#ffb0a0',p.x,p.y-100);for(let i=0;i<14;i++)part({x:p.x,y:p.y,z:-30,vx:rand(-120,120),vy:rand(-40,40),vz:-rand(40,120),d:.6,s:rand(3,6),col:'#e0e0f0'});petRecall(1)}}
+ if(p.hp<=0){p.hp=0;G.petDown={k:p.k,t:G.t+30};petWant=null;callout(MOUNTS[mtShow(p.k)].n+' kiệt sức','#ffb0a0',p.x,p.y-100);for(let i=0;i<14;i++)part({x:p.x,y:p.y,z:-30,vx:rand(-120,120),vy:rand(-40,40),vz:-rand(40,120),d:.6,s:rand(3,6),col:'#e0e0f0'});petRecall(1)}}
 // đòn của quái thường trúng cả thú nếu đứng trong tầm
 const _foeStrikeM2=foeStrike;
 foeStrike=function(f,F){const r=_foeStrikeM2(f,F);const p=G.pet;if(p&&!F.boss){const dx=(p.x-f.x)*f.face;if(dx>-12&&dx<(F.rng||60)+30&&Math.abs(p.y-f.y)<34)petHurt(F.dmg*(f.elite?1.5:1)*FOE_DMM)}return r};
@@ -163,7 +164,7 @@ function petU(dt){const p=G.pet;
  for(let i=0;i<4;i++)if(p.cd[i]>0)p.cd[i]-=dt;for(const k of ['act','lunge','hurt','inv'])if(p[k]>0)p[k]-=dt;
  if(p.hp>st.hp)p.hp=st.hp;
  if(P.dead){p.mv=0;return}
- if(P.ride===p.k){petRecall(1);return}
+ if(P.ride===p.k){petRecall(1);petWant=null;return}
  p.sp=Math.min(100,p.sp+st.spr*dt*(P.x>VEND+150?1:.3));
  if(p.cmd==='back'){p.hp=Math.min(st.hp,p.hp+st.hp*.05*dt);if(p.hp>=st.hp&&Dd(p,P)<120){p.cmd='follow';petHud()}}
  else if(P.x<VEND)p.hp=Math.min(st.hp,p.hp+st.hp*.08*dt);
@@ -207,7 +208,7 @@ function petBossU(dt){const p=G.pet;if(!p)return;const b=G.foes.find(f=>!f.dead&
 const st0=q=>mtStats(q.k).hp;
 
 const _secretsUM2=secretsU;
-secretsU=function(dt){_secretsUM2(dt);if(mode!=='play'||!P)return;
+secretsU=function(dt){_secretsUM2(dt);if(mode!=='play'||!P)return;if(petWant&&!G.pet&&!P.dead&&P.ride!==petWant&&mtS().includes(petWant))petSummon(petWant);
  if(tap('pet'))petToggle();for(let i=0;i<4;i++)if(tap('pk'+i)&&G.pet)petCast(i,1);
  try{petU(dt);petBossU(dt)}catch(e){console.error(e)}petHudTick()};
 
@@ -231,7 +232,7 @@ const _deriveM2=derive;
 derive=function(){const d=_deriveM2();try{if(typeof P!=='undefined'&&P&&S){const L=[P.ride&&mtForm(P.ride),G&&G.pet&&mtD(G.pet.k).f].filter(Boolean).map(x=>MTC[x]&&MTC[x].aura);
  if(L.includes('star')&&REG.id===3)d.crit=(d.crit||0)+.08;if(L.includes('dusk')&&G.sky&&G.sky.d>.38)d.spd*=1.06;if(L.includes('wood')&&REG.id===6){d.sk=d.sk||{};d.sk.regen=(d.sk.regen||0)+.004}}}catch(e){}return d};
 // lên thú cùng loài đang xuất chiến thì thu thú lại
-const _rideOnM2=rideOn;rideOn=function(k){if(G.pet&&G.pet.k===k)petRecall(1);return _rideOnM2(k)};
+const _rideOnM2=rideOn;rideOn=function(k){if(G.pet&&G.pet.k===k){petRecall(1);petWant=null}return _rideOnM2(k)};
 const _setRegionM2=setRegion;setRegion=function(i){_setRegionM2(i);if(typeof G!=='undefined'&&G&&G.pet&&P){G.pet.x=P.x-P.face*60;G.pet.y=P.y+16;G.pet.tgt=null}};
 
 // ---- vẽ thú xuất chiến (chen vào danh sách vẽ theo chiều sâu) ----
@@ -338,8 +339,8 @@ const mtcss=document.createElement('style');mtcss.textContent=`
 .mtd{background:#140c24;border-radius:12px;box-shadow:inset 0 0 0 1px #ffd27a33;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .mth{display:flex;gap:8px;align-items:center}.mth canvas{width:64px;height:64px;border-radius:10px;background:radial-gradient(#3a2a5a,#140c24);flex:0 0 auto}
 .mth b{font-size:15px;color:#ffe9a8;display:block}.mtt{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
-.mtt i{font-style:normal;font:700 10px 'Be Vietnam Pro';padding:1px 6px;border-radius:8px;background:#2a1c40;color:#d8c8f8;display:inline-flex;align-items:center;gap:3px}
-.mtt i.r1{color:#c8c8c8}.mtt i.r2{color:#7fe08a}.mtt i.r3{color:#7fc8ff}.mtt i.r4{color:#d08cff}.mtt i.r5{color:#ffb13d}.mtt i.vdi{background:#5a4a1a;color:#fff}
+.mtt em{font-style:normal;font:700 10px 'Be Vietnam Pro';padding:1px 6px;border-radius:8px;background:#2a1c40;color:#d8c8f8;display:inline-flex;align-items:center;gap:3px}
+.mtt em.r1{color:#c8c8c8}.mtt em.r2{color:#7fe08a}.mtt em.r3{color:#7fc8ff}.mtt em.r4{color:#d08cff}.mtt em.r5{color:#ffb13d}.mtt em.vdi{background:#5a4a1a;color:#fff}
 .mtbar{display:grid;grid-template-columns:52px 1fr 54px;gap:6px;align-items:center;font:700 10px 'Be Vietnam Pro';color:#c8b8e8}
 .mtbar div{height:7px;border-radius:6px;background:#0008;overflow:hidden}.mtbar div i{display:block;height:100%}
 .mtst{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.mtst span{background:#1a1230;border-radius:7px;padding:3px 5px;font:700 10px 'Be Vietnam Pro';color:#a898c8;display:flex;justify-content:space-between}.mtst span b{color:#fff}
@@ -353,7 +354,7 @@ mountPanel=function(){const L=mtS();if(!mtSel||!L.includes(mtSel))mtSel=S.petK&&
  const grid=MT_SP.map(k=>{const ok=L.includes(k);return`<button class="mtc ${ok?'':'lk'} ${mtSel===k?'on':''}" ${ok?`data-ms="${k}"`:''}><canvas width="80" height="80" data-mtp="${k}" data-lk="${ok?0:1}"></canvas><span>${ok?esc(MOUNTS[mtShow(k)].n):'?'}</span><em class="mtb">${ok&&S.mount===k?icSvg('horse','#ffd27a'):''}${ok&&S.petK===k&&mtCan(k)?icSvg('swords','#ff9a7a'):''}</em></button>`}).join('');
  return`<div class="mtw"><div><div class="mtg">${grid}</div></div>${mtSel?mtDetail(mtSel):''}</div>`};
 function mtDetail(k){const d=mtD(k),f=d.f,M=MOUNTS[mtShow(k)],sp=MT_SPC[k]||['move',1],C=MTC[f],st=C?mtStats(k):null,vr=MT_VR[d.vr];
- const tag=`<i class="r${C&&C.r?C.r:sp[1]}">${'★'.repeat(C&&C.r?C.r:sp[1])}</i><i>${icSvg(MT_GI[sp[0]])}${MT_GN[sp[0]]}</i>${d.vr!=='nor'?`<i class="${d.vr==='di'?'vdi':''}" title="${esc(vr[2])}">${esc(mtVrName(k))}</i>`:''}${C?`<i style="color:${MT_EL[C.el][0]}">${icSvg('spark')}${{ice:'Băng',fire:'Hỏa',thunder:'Lôi',star:'Tinh',wood:'Mộc',light:'Quang',void:'Hư'}[C.el]}</i>`:''}`;
+ const tag=`<em class="r${C&&C.r?C.r:sp[1]}">${'★'.repeat(C&&C.r?C.r:sp[1])}</em><em>${icSvg(MT_GI[sp[0]])}${MT_GN[sp[0]]}</em>${d.vr!=='nor'?`<em class="${d.vr==='di'?'vdi':''}" title="${esc(vr[2])}">${esc(mtVrName(k))}</em>`:''}${C?`<em style="color:${MT_EL[C.el][0]}">${icSvg('spark')}${{ice:'Băng',fire:'Hỏa',thunder:'Lôi',star:'Tinh',wood:'Mộc',light:'Quang',void:'Hư'}[C.el]}</em>`:''}`;
  const bar=(n,v,mx,col,t)=>`<div class="mtbar"><span>${n}</span><div><i style="width:${clamp(v/mx,0,1)*100}%;background:${col}"></i></div><span>${t}</span></div>`;
  let h=`<div class="mtd"><div class="mth"><canvas width="128" height="128" data-mtp="${k}" data-lk="0"></canvas><div><b>${esc(M.n)}</b><div class="mtt">${tag}</div></div></div>`;
  h+=`<div class="mtst"><span>${icSvg('horse')}<b>+${Math.round(M.spd*100)}%</b></span>`;
@@ -372,7 +373,7 @@ const _renderSysM2=renderSys;renderSys=function(){const r=_renderSysM2.apply(thi
 $('#sysc').addEventListener('click',e=>{const s=e.target.closest('[data-ms]');if(s){mtSel=s.dataset.ms;sfx('ui');renderSys();return}
  const b=e.target.closest('[data-ma]');if(!b||b.disabled)return;const k=mtSel,d=mtD(k),a=b.dataset.ma;
  if(a==='ride'){S.mount=k;rideOn(k);buildSkills()}
- else if(a==='pet'){if(G.pet&&G.pet.k===k)petRecall();else{petRecall(1);S.petK=k;petSummon(k)}}
+ else if(a==='pet'){if(G.pet&&G.pet.k===k){petRecall();petWant=null}else{petRecall(1);S.petK=k;petSummon(k)}}
  else if(a==='evo'){const E=MT_EVO[d.f];if(E&&E.to&&d.lv>=E.lv&&d.bond>=E.bond){d.ms[E.to]=d.ms[d.f]||0;d.f=E.to;ui.sys('<b>Tiến hóa: '+MOUNTS[E.to].n+'</b>','','new');sfx('lvl');if(P.ride===k)refresh()}}
  else if(a==='br'){const E=MT_EVO[d.f],t=b.dataset.b;if(E&&E.br&&E.br.includes(t)&&d.lv>=E.lv&&d.bond>=E.bond){d.ms[t]=d.ms[d.f]||0;d.f=t;d.br=t;ui.sys('<b>'+MOUNTS[t].n+'</b>',MT_BRN[t],'new');sfx('lvl')}}
  else if(a==='sw'){const t=b.dataset.b;if((S.mtStone||0)>0&&MT_BRN[d.f]&&MT_BRN[t]){S.mtStone--;const keep=Math.floor((d.ms[d.f]||0)*.6);d.ms[d.f]=keep;d.ms[t]=Math.max(d.ms[t]||0,keep);d.f=t;d.br=t;ui.sys('<b>Chuyển nhánh: '+MOUNTS[t].n+'</b>','-40% tinh thông','new');sfx('lvl')}}
