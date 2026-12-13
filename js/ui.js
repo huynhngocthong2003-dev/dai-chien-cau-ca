@@ -260,8 +260,9 @@ function invPop(){const P2=ui.inv.pop;if(!P2)return'';
  const fv=(k,v)=>['main','per','mp'].includes(k)?Math.round(v):Math.round(v*100)+'%';
  const rows=keys.map(k=>{const a=it.st[k]||0,b=cur.st[k]||0,d=a-b;return`<div><span>${STN[k]}</span><b>+${fv(k,a)}</b>${on||!d?'<i></i>':`<i class="${d>0?'p':'n'}">${d>0?'▲':'▼'}${fv(k,Math.abs(d))}</i>`}</div>`}).join('');
  return`<div class="ipop" style="--tc:${RAR[it.r].c}"><button class="px" data-pop="x">✕</button><div class="ph"><img src="${itemIcon(id)}"><div><b>${own||it.u?esc(it.n):'???'}</b><small><i class="bac">Bậc ${BAC[it.r]}</i> ${RAR[it.r].n} · ${SLOT_N[sl]}</small></div></div>
+  ${own?`<div class="pb g3top">${on?'<span class="eqd">Đang mặc</span>':`<button class="ibtn gold" data-wear="${id}">Mặc</button>`}<button class="ibtn ${lk?'on':''}" data-look="${id}">${lk?'Bỏ ngoại trang':'Ngoại trang'}</button></div>`:''}
   ${own?`<div class="srows">${rows}</div>`:''}${skH(id,on?S.enh[sl]||0:0)}${it.u?`<p class="sp">${esc(it.u.sp)}</p>${own?`<p class="lore">“${esc(it.u.lore)}”</p>`:`<p class="how">${esc(it.u.how)} ${uqProg(sl)}</p>`}`:own?'':`<p class="how">${SRC[it.r]||''}</p>`}
-  ${own?`<div class="pb">${on?'<span class="eqd">Đang mặc</span>':`<button class="ibtn gold" data-wear="${id}">Mặc</button>`}<button class="ibtn ${lk?'on':''}" data-look="${id}">${lk?'Bỏ ngoại trang':'Ngoại trang'}</button></div>`:''}</div>`}
+</div>`}
 function invClick(e){const I=ui.inv;if(!I||sysTab!=='gear')return false;const t=e.target;
  const bt=t.closest('[data-bt]');if(bt){I.tab=bt.dataset.bt;I.pop=null;sfx('ui');renderInv();return true}
  const px=t.closest('[data-pop]');if(px){I.pop=null;renderInv();return true}

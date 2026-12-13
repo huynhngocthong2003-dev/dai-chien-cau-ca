@@ -4,7 +4,7 @@
 //   1) nội dung hơi dài → tự thu nhỏ vừa khung (không nhỏ hơn FIT_MIN);
 //   2) danh sách quá dài → chia trang, có thanh «‹ Trang x/y ›», lăn chuột hoặc vuốt ngang để lật.
 // Trang đang xem được giữ lại khi bảng vẽ lại (bấm nút, cập nhật số liệu…).
-const FIT_SEL=['#sysc','.g3stage','.g3fcol','.g3pop','.setp','.info','.clist','.rk-l','.acc-hist','.mp-l','.bgrid'];
+const FIT_SEL=['#sysc','.g3stage','.g3fcol','.g3pop','.ipop','.setp','.info','.clist','.rk-l','.acc-hist','.mp-l','.bgrid'];
 const FIT_MIN=.8,FIT_PAGE_Z=.86;
 // khối không được cắt ra (sơ đồ, lưới có cấu trúc): thu nhỏ nguyên khối cho vừa một trang
 const FIT_NOSPLIT='.jtwrap,.jtg,.jtd,.me,canvas,svg,table,img,.npbn';
@@ -12,7 +12,8 @@ const FIT={pg:{},busy:0,last:new WeakMap()};
 const fitKey=b=>(b.id||b.className.split(' ')[0])+(b.id==='sysc'&&typeof sysTab!=='undefined'?':'+sysTab:'');
 const fitVis=el=>el.offsetParent!==null&&el.clientHeight>40;
 const isHead=el=>/^H[1-6]$/.test(el.tagName)||el.classList.contains('cxt');
-function fitReset(b){b.classList.remove('fzc');for(const el of b.querySelectorAll('.fzb')){el.classList.remove('fzb');el.style.removeProperty('zoom')}b.classList.remove('fz','fzp');b.style.removeProperty('--fz');for(const el of b.querySelectorAll('.fzh'))el.classList.remove('fzh');const pg=b.querySelector(':scope>.fzpg');if(pg)pg.remove()}
+function fitUnwrap(b){const w=b.querySelector(':scope>.fzw');if(!w)return;while(w.firstChild)b.insertBefore(w.firstChild,w);w.remove()}
+function fitReset(b){fitUnwrap(b);b.classList.remove('fzc');for(const el of b.querySelectorAll('.fzb')){el.classList.remove('fzb');el.style.removeProperty('zoom')}b.classList.remove('fz','fzp');b.style.removeProperty('--fz');for(const el of b.querySelectorAll('.fzh'))el.classList.remove('fzh');const pg=b.querySelector(':scope>.fzpg');if(pg)pg.remove()}
 // tab dạng bảng điều khiển (Trạng thái, Cấp Độ, Cửa Hàng): luôn gọn trong MỘT khung, không chia trang
 const FIT_ONE=['status','lv','shop','cg','gear'];
 // tab dài theo chiều dọc (cây Chuyển Chức): cho kéo xuống thay vì chia trang
@@ -21,7 +22,13 @@ const fitScroll=b=>b.id==='sysc'&&typeof sysTab!=='undefined'&&FIT_SCROLL.includ
 // popup trang bị (.ipop): không chia trang (nút Mặc/Tháo luôn thấy được), chỉ thu nhỏ cho vừa
 const fitOne=b=>b.classList.contains('ipop')||b.id==='sysc'&&typeof sysTab!=='undefined'&&FIT_ONE.includes(sysTab);
 function fitBox(b){fitReset(b);b.classList.remove('fzc','fzs');if(fitScroll(b)){b.classList.add('fzs');return}const H=b.clientHeight;if(!H||b.scrollHeight<=H+2)return;
- if(fitOne(b)){b.classList.add('fzc');if(b.scrollHeight<=H+2)return;b.classList.add('fz');let z=1;for(let i=0;i<6;i++){z=Math.max(.45,z*(H-4)/b.scrollHeight);b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2||z<=.451)break}return}
+ // thu nhỏ bằng transform (không dùng zoom: Safari/iPhone thu khung mà không thu chữ → chữ tràn, nút bị che)
+ if(fitOne(b)){b.classList.add('fzc');if(b.scrollHeight<=H+2)return;
+  const cs=getComputedStyle(b),iw=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ih=H-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const w=document.createElement('div');w.className='fzw';for(const k of ['display','flexDirection','flexWrap','gap','alignItems','justifyContent','gridTemplateColumns','gridTemplateRows'])w.style[k]=cs[k];
+  while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);
+  let z=1;for(let i=0;i<8;i++){w.style.width=(iw/z)+'px';w.style.height=(ih/z)+'px';const need=w.scrollHeight;if(need<=ih/z+2||z<=.451)break;z=Math.max(.45,Math.min(z*.98,ih/need))}
+  w.style.width=(iw/z)+'px';w.style.height=(ih/z)+'px';w.style.transform='scale('+z.toFixed(4)+')';b._fzZ=z;return}
  // 1) thu nhỏ
  b.classList.add('fz');let z=Math.max(FIT_MIN,H/b.scrollHeight);for(let i=0;i<3;i++){b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2)return;z=Math.max(FIT_MIN,z*H/b.scrollHeight);if(z<=FIT_MIN+.001){b.style.setProperty('--fz',z.toFixed(3));if(b.scrollHeight<=H+2)return;break}}
  // 2) chia trang
@@ -78,6 +85,10 @@ ${FIT_SEL.join(',')}{overflow:hidden!important;scrollbar-width:none}
 .txi:hover{background:#ffd16655}
 .txpop{white-space:pre-line;position:fixed;z-index:99999;padding:8px 10px;border-radius:10px;background:#0b1424f2;border:1px solid #ffd16688;box-shadow:0 8px 24px #000a;color:#dfe8f6;font:500 12.5px/1.45 'Be Vietnam Pro',sans-serif;pointer-events:auto}
 .fz>:not(.fzpg){zoom:var(--fz,1)}
+.fzw{transform-origin:0 0;flex:none;box-sizing:border-box;margin:0;padding:0}
+.ipop{max-height:calc(100% - 5*var(--u));overflow:hidden}
+.ipop .g3top{justify-content:flex-start;margin-top:calc(.5*var(--u))}
+.ipop .ph>div{padding-right:calc(2.4*var(--u))}
 .fzo>*{zoom:var(--pz,1)}
 .fzh{display:none!important}
 #sysc.fzs{overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
