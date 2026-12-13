@@ -123,7 +123,7 @@ function avU(dt){if(!G.av)G.av=[];const H=myHour(),field=x=>x>VEND+120&&x<ARENA[
 // đòn đánh: ở trong tổ đội thì tính như đồng đội (thưởng chung), một mình thì không tính thưởng cho ai
 function avHit(o,f,mul,inP){const a=AVM[o.id],m=avM(o.id);const lvk=clamp(1+(m.lv-S.lv)*.01,.85,1.1);
  if(inP){const raw=Math.max(1,Math.round(D.atk*.2*mul*lvk*rand(.9,1.1)*(FOES[f.type].boss?.8:1)));G.petAct=1;try{dmgFoe(f,0,{raw,dot:1,pet:1,av:1})}finally{G.petAct=0}if(f.dead)avGain(o,FOES[f.type].boss?25:2)}
- else{const F=FOES[f.type];const a0=Math.max(1,Math.round(f.max*rand(.12,.22)*mul));f.hp-=a0;f.flash=.1;f.hurt=.28;f.aggro=0;if(Math.abs(f.x-P.x)<W)num(f.x+rand(-10,10),f.y-70,a0,'dot');
+ else{const F=FOES[f.type];const a0=Math.max(1,Math.round(f.max*rand(.06,.11)*mul));f.hp-=a0;f.flash=.1;f.hurt=.28;f.aggro=0;if(Math.abs(f.x-P.x)<W)num(f.x+rand(-10,10),f.y-70,a0,'dot');
   if(f.hp<=0){f.hp=0;f.dead=1;f.deadT=0;burst(f.x,f.y,10);o.tgt=null;avGain(o,1)}}
  sparks(f.x,f.y-34,CLASSES[a.c].col||'#ffffff',4)}
 function avFx(o,f){const a=AVM[o.id],col=CLASSES[a.c].col||'#fff';o.cast={p0:0,t0:G.t,ty:a.c==='mage'||a.c==='cleric'?'raise':'thrust'};
