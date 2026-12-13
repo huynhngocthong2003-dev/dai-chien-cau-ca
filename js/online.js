@@ -21,7 +21,7 @@ async function mpJoin(key){mpLeave();MP.key=key;if(!key)return;await clLoad();if
  ch.on('broadcast',{event:'bye'},({payload})=>{payload&&MP.others.delete(payload.id);mpPanelR()});
  ch.on('broadcast',{event:'sk'},({payload})=>mpSkFx(payload));
  ch.on('broadcast',{event:'q'},({payload})=>{const o=payload&&MP.others.get(payload.id);if(o&&MP_CHAT[payload.i]){o.chat=MP_CHAT[payload.i];o.chatT=performance.now()}});
- ch.on('broadcast',{event:'m'},({payload})=>{if(typeof mpGotMsg==='function')mpGotMsg(payload,0)});
+ ch.on('broadcast',{event:'m'},({payload})=>{if(typeof mpGotMsg==='function')mpGotMsg(payload,0)});ch.on('broadcast',{event:'avh'},({payload})=>{try{if(typeof avfRecv==='function')avfRecv(payload)}catch(e){}});
  ch.on('broadcast',{event:'inv'},({payload})=>{if(payload&&payload.to===MP.pid)mpGotInv(payload)});
  ch.on('presence',{event:'sync'},()=>{MP.n=Math.max(0,Object.keys(ch.presenceState()).length-1);mpPanelR()});
  if(typeof mfBind==='function')mfBind(ch);
