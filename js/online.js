@@ -21,6 +21,7 @@ async function mpJoin(key){mpLeave();MP.key=key;if(!key)return;await clLoad();if
  ch.on('broadcast',{event:'bye'},({payload})=>{payload&&MP.others.delete(payload.id);mpPanelR()});
  ch.on('broadcast',{event:'sk'},({payload})=>mpSkFx(payload));
  ch.on('broadcast',{event:'q'},({payload})=>{const o=payload&&MP.others.get(payload.id);if(o&&MP_CHAT[payload.i]){o.chat=MP_CHAT[payload.i];o.chatT=performance.now()}});
+ ch.on('broadcast',{event:'m'},({payload})=>{if(typeof mpGotMsg==='function')mpGotMsg(payload,0)});
  ch.on('broadcast',{event:'inv'},({payload})=>{if(payload&&payload.to===MP.pid)mpGotInv(payload)});
  ch.on('presence',{event:'sync'},()=>{MP.n=Math.max(0,Object.keys(ch.presenceState()).length-1);mpPanelR()});
  if(typeof mfBind==='function')mfBind(ch);
@@ -101,6 +102,7 @@ function mpPartyJoin(id,lead){mpPartyLeave(1);const P0={id,lead,mem:{},jt:Date.n
   ch.on('broadcast',{event:'bva'},({payload})=>payload&&mpBvAns(payload));
   ch.on('broadcast',{event:'bvx'},({payload})=>{if(payload&&MP.bv&&MP.bv.vid===payload.vid)mpBvEnd(esc(mpStr(payload.why,60)))});
   ch.on('broadcast',{event:'bgo'},({payload})=>{if(payload&&MP.bv&&MP.bv.vid===payload.vid)mpBvGo(payload)});
+  ch.on('broadcast',{event:'m'},({payload})=>{if(typeof mpGotMsg==='function')mpGotMsg(payload,1)});
   ch.on('broadcast',{event:'q'},({payload})=>{const m=payload&&MP.party&&MP.party.mem[payload.id];if(m&&MP_CHAT[payload.i]&&m.r!==REG.id)ui.sys('<b>Tổ · '+esc(m.n)+'</b>',esc(MP_CHAT[payload.i]))});
   ch.subscribe(st=>{if(st==='SUBSCRIBED'){MP.stT=0;mpPstSend()}})});mpPanelR();mpHud()}
 function mpPartyLeave(silent){const ch=MP.pch;MP.pch=null;if(ch){try{ch.send({type:'broadcast',event:'bye',payload:{id:MP.pid}})}catch(e){}try{sb.removeChannel(ch)}catch(e){}}
