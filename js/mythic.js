@@ -72,7 +72,7 @@ const MYR={seal:0,sealT:0,cy:0,cyT:0,stl:0,act:0,stlF:0,seq:[],ei:0,tk:0,imm:0,r
 
 // ================= GHI NHẬN ÂM THẦM =================
 const _dmgFoeMy=dmgFoe;
-dmgFoe=function(f,mul,o={}){
+dmgFoe=function(f,mul,o={}){if(o&&o.pet)return _dmgFoeMy(f,mul,o);
  if(S&&f&&!f.dead&&f.type==='dummy'){myS().dum++;if(myS().dum===MY_C.dum)myWhisper('dum','Bù nhìn rơm khẽ cúi đầu trước ngươi.')}
  const M=myOn();let crit0=0;
  if(M&&f&&!f.dead&&f.type!=='dummy'){
@@ -93,7 +93,7 @@ hitTrees=function(test,sx){if(!S)return _hitTreesMy(test,sx);const before=PROPS.
  _hitTreesMy(test,sx);const now=L0.filter(t=>t.fell);if(!now.length)return;const m=myS();m.tree+=now.length;if(m.tree>=MY_C.tree)myWhisper('tree','Gió trong rừng gọi một cái tên. Không phải tên ngươi.');
  if(myBase()==='archer'&&myNight()&&now.some(t=>Math.abs(t.x-P.x)>=420))myTry('archer')};
 const _killFoeMy=killFoe;
-killFoe=function(f){const r=_killFoeMy(f);if(!S||!f)return r;const m=myS(),b=myBase();
+killFoe=function(f){const r=_killFoeMy(f);if(!S||!f||G.petAct)return r;const m=myS(),b=myBase();
  if(f.type==='ghost'){m.soul++;if(m.soul>=MY_C.soul)myWhisper('soul','Có những bước chân rất nhẹ đi theo sau ngươi.')}
  if(f.type!=='dummy'&&f.type!=='ghost'){
   if(Dd(f,P)>480)m.far++;
