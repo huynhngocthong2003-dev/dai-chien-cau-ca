@@ -122,7 +122,7 @@ $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-cgk],[da
  if(b.dataset.cgjs){cgJs=!cgJs;sfx('ui');renderSys();return}
  const [k,v]=b.dataset.cgk.split(':');const q=cgS();q[k]=+v;cgS();save();sfx('ting');renderSys()});
 // khung xem trước chuyển động (chỉ chạy khi bảng đang mở)
-(function cgLoop(){requestAnimationFrame(cgLoop);const box=document.getElementById('sysc');if(!box||!S||box.offsetParent===null)return;const L=box.querySelectorAll('canvas[data-cg]');if(!L.length)return;
+(function cgLoop(){requestAnimationFrame(cgLoop);if(typeof mode!=='undefined'&&mode!=='sys')return;const box=document.getElementById('sysc');if(!box||!S||box.offsetParent===null)return;const L=box.querySelectorAll('canvas[data-cg]');if(!L.length)return;
  const t=performance.now()/1000;L.forEach(cv=>{const k=cv.dataset.cg,c=cv.getContext('2d');try{if(k==='big')cgDraw(c,cgAi,t,1.55,1);else cgDraw(c,+k,t,.62,0)}catch(e){}})})();
 {const st=document.createElement('style');st.textContent=`.cgw{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.cgl{display:flex;flex-direction:column;gap:8px;align-items:center}
 .cgl>canvas{background:radial-gradient(ellipse at 50% 85%,#ffffff14,#0000 70%),#0b1220;border:1px solid #ffffff18;border-radius:12px}

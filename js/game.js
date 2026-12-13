@@ -153,12 +153,13 @@ function startAtk(){const p=P,C=CLASSES[S.cls];const step=p.comboT>0?(p.combo+1)
  const dur=base/(D.aspd*(p.buffs.fury?1.3:1));p.atk={step,t:0,dur,done:0};p.lock=dur*.72;p.comboT=dur+.42;p.cast=null;
  if(C.kind==='melee')p.x+=p.face*(COMBO[S.cls][step].step*.7);sfx('swing')}
 // Tầm đánh cận chiến lấy theo hình vũ khí thật (đo một lần cho mỗi nghề + bộ trang bị)
-const REACH={};
-function reachOf(eqo){const k=S.cls,eq=eqo||visEq(),key='v2|'+k+'|'+S.sex+'|'+JSON.stringify(eq);if(REACH[key])return REACH[key];
+const REACH=(()=>{try{const o=JSON.parse(localStorage.getItem('hd_reach')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})();
+const reachSave=()=>{try{const ks=Object.keys(REACH);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete REACH[k];localStorage.setItem('hd_reach',JSON.stringify(REACH))}catch(e){}};
+function reachOf(eqo){const k=S.cls,eq=eqo||visEq(),key='v3|'+k+'|'+S.sex+'|'+JSON.stringify(eq);if(REACH[key])return REACH[key];
  try{const W2=420,H2=260,o=document.createElement('canvas');o.width=W2;o.height=H2;const c=o.getContext('2d',{willReadFrequently:true});const res=[];
-  for(const step of [0,1,2]){let m=0;for(let pp=.2;pp<=.8;pp+=.05){c.clearRect(0,0,W2,H2);c.save();c.translate(140,200);c.scale(.5,.5);drawChar(c,k,{x:0,y:0,face:1,t:1,walk:0,mv:0,fem:S.sex==='f',eq,atk:{p:pp,step},sc:CSC,noTrail:1,job:null});c.restore();
+  for(const step of [0,1,2]){let m=0;for(let pp=.2;pp<=.81;pp+=.1){c.clearRect(0,0,W2,H2);c.save();c.translate(140,200);c.scale(.5,.5);drawChar(c,k,{x:0,y:0,face:1,t:1,walk:0,mv:0,fem:S.sex==='f',eq,atk:{p:pp,step},sc:CSC,noTrail:1,job:null});c.restore();
    const d=c.getImageData(0,0,W2,H2).data;for(let y=0;y<H2;y++)for(let x=W2-1;x>140+m/2;x--)if(d[(y*W2+x)*4+3]>215){m=(x-140)*2;break}}res.push(m)}
-  return REACH[key]=res}catch(e){const r=CLASSES[k].rng;return REACH[key]=[r,r,r*1.15]}}
+  REACH[key]=res;reachSave();return res}catch(e){const r=CLASSES[k].rng;return REACH[key]=[r,r,r*1.15]}}
 function resolveAtk(step){const C=CLASSES[S.cls],p=P;const mul=[1,1.1,1.75][step];
  if(C.kind==='melee'){if(S.cls==='dragoon')fx('lance',p.x,p.y-34,{d:step===2?.28:.2,face:p.face,step,len:Math.max(52,reachOf()[step]*.97),col:C.slash});else{const R0=reachOf()[step],sz=Math.max(.85,Math.min(1.9,R0/(step===2?112:100)));fx('slash',p.x+p.face*(30+step*6)*sz,p.y-34,{d:step===2?.26:.2,face:p.face,step,col:C.slash||'#fff',sz})}const rng=Math.max(52,reachOf()[step]*.97);const back=(S.cls==='barb'&&step===2)?rng:16;
   for(const f of G.foes){if(f.dead)continue;const dx=(f.x-p.x)*p.face;if(dx>-back&&dx<rng+f.r*.5&&Math.abs(f.y-p.y)<34+(f.r>40?26:0))dmgFoe(f,mul,{kb:step===2?44:14})}
@@ -462,3 +463,4 @@ function explode(p){p.exploded=1;aoe(p.x,p.y,p.explode.r,p.explode.mul,{kb:24});
 function respawn(){refresh();P.dead=0;P.hp=D.hp;P.mp=D.mp;P.x=REG.id?560:620;P.y=420;P.inv=2;P.rage=0;S.xp=Math.max(0,Math.round(S.xp-need()*.1));
  if(G.arena||G.boss){G.arena=0;G.boss=null;G.foes=G.foes.filter(f=>!f.summon&&f.type!==REG.boss);if(!bossWait()&&!G.foes.some(g=>g.type===REG.boss&&!g.dead)){const b=mkFoe(REG.boss,BOSS_X,(TOP+BOT)/2);G.foes.push(b)}}
  G.cam=clamp(P.x-W/2,0,WORLD-W);G.camY=camYT();save()}
+setInterval(()=>{try{if(mode==='play'&&S&&P&&!P.atk&&!P.dead)reachOf()}catch(e){}},1500); // đo tầm vũ khí lúc rảnh, không đợi tới cú đánh đầu

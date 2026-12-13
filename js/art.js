@@ -62,9 +62,10 @@ function weaponAngle(k,o){
 
 // ================= VẼ NHÂN VẬT (chibi khối: đầu to, giáp dày, vũ khí quá khổ, đổ bóng mảng) =================
 // cel: tô mảng tối toàn hình, rồi phủ màu gốc dịch về phía sáng (trên-phải) => dải bóng đều ở mép dưới-sau, thêm đốm sáng
+const CEL_B0=[[.3,-.24],[.55,-.16],[.78,-.08]],CEL_B1=[[.5,-.17]],CEL_B2=[];
 function cel(c,F,col,path,dx=2.6,dy=-2.4,hl=null){dx*=1.3;dy*=1.3;
  c.beginPath();path();c.fillStyle=F(shade(col,-.32));c.fill();
- c.save();c.clip();for(const [k,a] of [[.3,-.24],[.55,-.16],[.78,-.08]]){c.save();c.translate(dx*k,dy*k);c.beginPath();path();c.fillStyle=F(shade(col,a));c.fill();c.restore()}
+ c.save();c.clip();for(const [k,a] of (typeof PQ==='undefined'||PQ<1?CEL_B0:PQ<2?CEL_B1:CEL_B2)){c.save();c.translate(dx*k,dy*k);c.beginPath();path();c.fillStyle=F(shade(col,a));c.fill();c.restore()}
  c.translate(dx,dy);c.beginPath();path();
  if(hl){const g=c.createRadialGradient(hl[0]-dx,hl[1]-dy,0,hl[0]-dx,hl[1]-dy,Math.max(hl[2],hl[3])*4.2);g.addColorStop(0,F(shade(col,.22)));g.addColorStop(.55,F(col));g.addColorStop(1,F(shade(col,-.12)));c.fillStyle=g}else c.fillStyle=F(col);c.fill();
  if(hl){c.fillStyle=F(shade(col,.5));c.beginPath();c.ellipse(hl[0]-dx,hl[1]-dy,hl[2],hl[3],hl[4]||0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(hl[0]-dx+hl[2]*.25,hl[1]-dy-hl[3]*.2,hl[2]*.35,hl[3]*.3,hl[4]||0,0,7);c.fill()}
