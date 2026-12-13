@@ -47,18 +47,18 @@ function avfSolo(o,dt,k){const a=AVM[o.id];if(!a)return;
  if(o.leaving){o.vtg=null}
  // hồi máu ngoài giao tranh, uống bình khi máu thấp
  if(G.t-(o.hurtT||-99)>4)o.hp=Math.min(100,o.hp+dt*6);
- o.potT=(o.potT||0)-dt;if(o.hp<32&&o.potT<=0){o.potT=rand(16,24);o.hp=Math.min(100,o.hp+45);if(Math.abs(o.x-P.x)<W){num(o.x,o.y-96,'+'+45+'%','heal');sparkRise(o.x,o.y,'#ff7a9a',8)}if(Math.random()<.4)avSay(o,'Uống bình máu cái đã…')}
+ o.potT=(o.potT||0)-dt;if(o.hp<(o.potH||32)&&o.potT<=0){o.potT=rand(16,24);o.hp=Math.min(100,o.hp+45);if(Math.abs(o.x-P.x)<W){num(o.x,o.y-96,'+'+45+'%','heal');sparkRise(o.x,o.y,'#ff7a9a',8)}if(Math.random()<.4)avSay(o,'Uống bình máu cái đã…')}
  // tìm quái gần lộ trình
  const home={x:o.px,y:o.py};let f=o.vtg;
- if(f&&(f.dead||f.hp<=0||Dd(f,home)>AVF_LEASH+120||(!f.mir&&f.pT>G.t-6&&f.avT!==o)))f=o.vtg=null;
+ if(f&&(f.dead||f.hp<=0||Dd(f,home)>(o.leash||AVF_LEASH)+120||(!f.mir&&f.pT>G.t-6&&f.avT!==o)))f=o.vtg=null;
  o.scan=(o.scan||0)-dt;
  if(!f&&!o.leaving&&o.scan<=0){o.scan=rand(.4,.9);
-  const L=avFoesNear(home,AVF_LEASH,1).filter(g=>!G.av.some(q=>q!==o&&q.vtg===g)&&!(Dd(g,P)<170&&!P.dead));
-  f=o.vtg=L.sort((x,y)=>Dd(x,o)-Dd(y,o))[0]||null}
+  const L=avFoesNear(home,o.leash||AVF_LEASH,1).filter(g=>!G.av.some(q=>q!==o&&q.vtg===g)&&!(Dd(g,P)<170&&!P.dead));
+  f=o.vtg=L.sort((x,y)=>(Dd(x,o)-(o.pref&&o.pref(x)||0))-(Dd(y,o)-(o.pref&&o.pref(y)||0)))[0]||null}
  // muốn đứng ở đâu (lệch so với lộ trình)
  let gx=0,gy=0,stop=4;
  if(f){const r=avfRng(a);const side=Math.sign(o.x-f.x)||1;gx=f.x+side*(r||(46+f.r*.45))-o.px;gy=f.y+((o.seed|0)%3-1)*10-o.py;stop=r?40:10}
- const lim=f?AVF_LEASH+60:0;gx=clamp(gx,-lim,lim);gy=clamp(gy,-180,180);
+ const lim=f?(o.leash||AVF_LEASH)+60:0;gx=clamp(gx,-lim,lim);gy=clamp(gy,-180,180);
  const ex=gx-o.ox,ey=gy-o.oy,l=Math.hypot(ex,ey);let moved=0;
  const inR=f&&Dd(f,o)<(a.c==='archer'?340:a.c==='mage'||a.c==='cleric'?270:70+f.r*.5);
  const go=inR&&!o.ofw?false:o.ofw?l>stop:l>stop+(f?36:60);o.ofw=go;
