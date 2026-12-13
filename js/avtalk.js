@@ -119,7 +119,7 @@ chReact=function(raw){if(!G||!P||mode==='title'||!avtOn())return;const n=avtNorm
   who=(many?who:who.slice().sort(()=>Math.random()-.5)).slice(0,cnt)}
  if(k==='party'&&!byName.length)who=who.slice(0,1);
  who.forEach((a,i)=>setTimeout(()=>{try{if(!avtOn())return;const o=G.av&&G.av.find(q=>q.id===a.id),c=avtCtx(a);
-  const txt=avtAct(o,c,k)||avtReply(c,k,me);if(i===0&&typeof avAiAsk==='function'&&avAiAsk(a,c,raw,AVT_ACT,txt))return;avtSay(a,txt)}catch(e){}},(1.4+i*2.2+Math.random()*1.8)*1000))};
+  const txt=avtAct(o,c,k)||avtReply(c,k,me);avtSay(a,txt)}catch(e){}},(1.4+i*2.2+Math.random()*1.8)*1000))};
 {const st=document.createElement('style');st.textContent='.mpc-log .av b{color:#9fd8ff}.mpc-log>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.appendChild(st)}
 // chat nhanh cũng vào nhật ký và NPC hiểu luôn
 mpw.addEventListener('click',e=>{const b=e.target.closest('[data-mp="q"]');if(!b||b.disabled)return;const t=MP_CHAT[+b.dataset.i];if(!t)return;try{chLog(S?S.name:'Bạn',t,'me');chReact(t)}catch(x){}},true);
