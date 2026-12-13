@@ -94,16 +94,17 @@ function avtReply(c,k,me){const a=c.a,q=c.q,pick=arr=>arr[Math.floor(Math.random
  case 'sad':return pick(['Sao vậy bồ? Đi cày chung cho vui nè','Đừng buồn, có tụi mình mà','Ôm cái nè 🫂']);
  case 'q':return pick(['Hả?','Tui cũng không chắc nữa 😅','Hỏi khó dữ…','Chắc vậy á.']);
  default:return pick(['haha','Ok bồ','👍','Chuẩn luôn','Thiệt hả?','😂'])}}
-function avtAct(o,c,k){const a=c.a,m=avM(a.id);
- if(k==='party'){const s=avS().set;if(avParty.includes(a.id))return 'Tui đang trong tổ đội với bồ mà 😄';
-  if(avParty.length>=s.max)return 'Tổ đội đủ người rồi bồ';
-  if(!o||Dd(o,P)>650)return c.r===REG.id?'Bồ chạy lại gần tui rồi mời nha':'Tui đang ở '+c.rn+', bồ qua đó rồi mời nha';
-  if(Math.abs(m.lv-S.lv)>15)return 'Cấp tụi mình lệch quá, đi chung không được';
-  if(m.ld&&Math.random()<.5)return 'Lát nha, đang bận chút';
-  later(1,()=>{try{avJoin(o)}catch(e){}});return 'Ok vô liền!'}
+let AVT_ACT='';
+function avtAct(o,c,k){const a=c.a,m=avM(a.id);AVT_ACT='';
+ if(k==='party'){const s=avS().set;if(avParty.includes(a.id))return AVT_ACT='join_in','Tui đang trong tổ đội với bồ mà 😄';
+  if(avParty.length>=s.max)return AVT_ACT='join_full','Tổ đội đủ người rồi bồ';
+  if(!o||Dd(o,P)>650)return AVT_ACT='join_far',c.r===REG.id?'Bồ chạy lại gần tui rồi mời nha':'Tui đang ở '+c.rn+', bồ qua đó rồi mời nha';
+  if(Math.abs(m.lv-S.lv)>15)return AVT_ACT='join_gap','Cấp tụi mình lệch quá, đi chung không được';
+  if(m.ld&&Math.random()<.5)return AVT_ACT='join_busy','Lát nha, đang bận chút';
+  later(1,()=>{try{avJoin(o)}catch(e){}});AVT_ACT='join_ok';return 'Ok vô liền!'}
  if(k==='heal'&&o&&a.c==='cleric'&&!P.dead&&Dd(o,P)<520&&(o.hcd2||0)<G.t){o.hcd2=G.t+20;const h=Math.round(D.hp*.12);
-  later(.8,()=>{P.hp=Math.min(D.hp,P.hp+h);num(P.x,P.y-96,'+'+h,'heal');sparkRise(P.x,P.y,'#fff1c1',14);o.cast={p0:0,t0:G.t,ty:'raise'}});return 'Đây, hồi máu cho bồ nè!'}
- if(k==='heal')return a.c==='cleric'?'Lại gần tui chút mới hồi được':'Tui không biết hồi máu, kêu Tu sĩ đi';
+  later(.8,()=>{P.hp=Math.min(D.hp,P.hp+h);num(P.x,P.y-96,'+'+h,'heal');sparkRise(P.x,P.y,'#fff1c1',14);o.cast={p0:0,t0:G.t,ty:'raise'}});AVT_ACT='heal_ok';return 'Đây, hồi máu cho bồ nè!'}
+ if(k==='heal')return AVT_ACT=a.c==='cleric'?'heal_far':'heal_no',a.c==='cleric'?'Lại gần tui chút mới hồi được':'Tui không biết hồi máu, kêu Tu sĩ đi';
  if(k==='insult'){m.aff=Math.max(0,(m.aff||0)-.5)}
  if(k==='praise'||k==='thx'){m.aff=Math.min(10,(m.aff||0)+.2)}
  return null}
@@ -118,7 +119,7 @@ chReact=function(raw){if(!G||!P||mode==='title'||!avtOn())return;const n=avtNorm
   who=(many?who:who.slice().sort(()=>Math.random()-.5)).slice(0,cnt)}
  if(k==='party'&&!byName.length)who=who.slice(0,1);
  who.forEach((a,i)=>setTimeout(()=>{try{if(!avtOn())return;const o=G.av&&G.av.find(q=>q.id===a.id),c=avtCtx(a);
-  const txt=avtAct(o,c,k)||avtReply(c,k,me);avtSay(a,txt)}catch(e){}},(1.4+i*2.2+Math.random()*1.8)*1000))};
+  const txt=avtAct(o,c,k)||avtReply(c,k,me);if(i===0&&typeof avAiAsk==='function'&&avAiAsk(a,c,raw,AVT_ACT,txt))return;avtSay(a,txt)}catch(e){}},(1.4+i*2.2+Math.random()*1.8)*1000))};
 {const st=document.createElement('style');st.textContent='.mpc-log .av b{color:#9fd8ff}.mpc-log>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.appendChild(st)}
 // chat nhanh cũng vào nhật ký và NPC hiểu luôn
 mpw.addEventListener('click',e=>{const b=e.target.closest('[data-mp="q"]');if(!b||b.disabled)return;const t=MP_CHAT[+b.dataset.i];if(!t)return;try{chLog(S?S.name:'Bạn',t,'me');chReact(t)}catch(x){}},true);
