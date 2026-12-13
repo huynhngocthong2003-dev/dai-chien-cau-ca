@@ -92,7 +92,9 @@ const G3_SRC={
  world:{n:'Trùm thế giới (trùm ẩn đi lang thang)',ch:1,w:[0,0,0,0,0,90,10]},
  raid:{n:'Trùm vùng 1–10 (raid)',ch:1,w:[0,0,0,0,50,42,8]},
  high:{n:'Trùm cấp cao (vùng 11 trở lên)',ch:1,w:[0,0,0,0,0,55,40,5]},
- sec:{n:'Trùm bí mật (Cuồng Bạo ở vùng cao, trùm ẩn ở vùng cao)',ch:1,w:[0,0,0,0,0,0,70,29.5,.5]}};
+ sec:{n:'Trùm bí mật (Cuồng Bạo ở vùng cao, trùm ẩn ở vùng cao)',ch:1,w:[0,0,0,0,0,0,70,29.5,.5]},
+ hb:{n:'Ẩn Vương',ch:1,w:[0,0,0,0,0,40,52,8]},
+ hbs:{n:'Ẩn Vương vùng cao',ch:1,w:[0,0,0,0,0,0,50,45,5]}};
 // bảo hiểm (pity): sau N lần không ra bậc đó thì lần kế tiếp chắc chắn ra
 const G3_PITY={leg:{n:'Huyền thoại',t:5,N:30,src:['dung','mini','world']},myth:{n:'Thần thoại',t:6,N:15,src:['raid']},div:{n:'Thần khí',t:7,N:40,src:['high']},anc:{n:'Cổ đại',t:8,N:120,src:['sec']}};
 
@@ -188,7 +190,7 @@ function g3OnHit(f,a,crit){if(!P||P.dead||!f||f.type==='dummy')return;const c=g3
 const _killG3=killFoe;killFoe=function(f){const r=_killG3.apply(this,arguments);try{const F=FOES[f.type]||{};if(!P||f.type==='dummy'||f.mir)return r;
  let s;if((s=g3P('huyet'))&&!F.boss)P.hp=Math.min(D.hp,P.hp+D.hp*.03*s);
  if(!F.boss&&!f.hb&&f.type!=='ghost'&&!(G.inst&&G.inst.kind))g3Drop(f.elite?'elite':'norm');
- if(f.hb)g3Drop((REG.id>=10?'sec':'world'),{why:'Hạ '+(f.name||'trùm ẩn')})}catch(e){console.error(e)}return r};
+ if(f.hb){const sx=REG.id>=10?'hbs':'hb',nm=(typeof HBOSS!=='undefined'&&HBOSS[f.hb]?HBOSS[f.hb].n:'Ẩn Vương'),first=(S.hb||{})[f.hb]===1;later(.8,()=>g3Drop(sx,{why:'Hạ '+nm}));if(first)later(2.2,()=>g3Drop(sx,{why:'Lần đầu hạ '+nm}));g3S().charm++;later(1.4,()=>callout('+1 Bùa Hộ Ấn','#ffe27a',P.x,P.y-140))}}catch(e){console.error(e)}return r};
 const _bkG3=bossKilled;bossKilled=function(f){const r=_bkG3.apply(this,arguments);try{if(f&&f.type===REG.boss&&!f.mir){const hi=REG.id>=10;
  later(2,()=>{g3Drop(hi?(f.enraged?'sec':'high'):'raid',{why:'Phần thưởng trùm '+((FOES[f.type]||{}).n||'')});if(Math.random()<.2){g3S().charm++;callout('+1 Bùa Hộ Ấn','#ffe27a',P.x,P.y-140)}})}}catch(e){console.error(e)}return r};
 if(typeof dgWin==='function'){const _dgG3=dgWin;dgWin=function(I){const first=pgS().dg.last!==I.key;const r=_dgG3.apply(this,arguments);if(first){g3Drop('dung',{il:I.ri+1});later(.8,()=>g3Drop('dung',{il:I.ri+1}))}return r}}
