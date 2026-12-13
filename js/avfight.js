@@ -91,7 +91,7 @@ if(typeof mpDraw==='function'){const _d=mpDraw;mpDraw=function(c,o){_d(c,o);if(!
 const avfCli=()=>typeof MF!=='undefined'&&typeof mfOn==='function'&&mfOn()&&!!MF.cli;
 const avfNetOn=o=>avfCli()&&o.netT&&performance.now()-o.netT<2500;
 let avfSendT=0;
-function avfSend(){if(avfCli()||typeof mfOn!=='function'||!mfOn()||!MP.ch||!G||!G.av)return;const now=performance.now();if(now-avfSendT<400)return;avfSendT=now;
+function avfSend(){if(avfCli()||typeof mfOn!=='function'||!mfOn()||!MP.ch||!G||!G.av)return;const now=performance.now();if(document.hidden||now-(MF.simT||0)>600)return;if(now-avfSendT<400)return;avfSendT=now;
  const L=G.av.filter(o=>!avParty.includes(o.id)&&!o.gone).map(o=>[o.id,Math.round(o.hp??100),Math.round((o.down||0)*10),Math.round(o.ox||0),Math.round(o.oy||0),o.aseq||0,o.face>0?1:-1,(o.vtg&&o.vtg.nid)||'']);
  if(!L.length)return;MP.ch.send({type:'broadcast',event:'avh',payload:{id:MP.pid,r:REG.id,L}}).catch(()=>{})}
 function avfRecv(q){if(!q||!avfCli()||q.id!==MF.host||q.r!==REG.id||!Array.isArray(q.L)||!G||!G.av)return;const now=performance.now();

@@ -29,7 +29,11 @@ function mfBecomeHost(){MF.cli=0;for(const f of G.foes){if(!f.mir)continue;f.mir
   if(best){const n=MOB?Math.max(1,Math.ceil(best.n*.7)):best.n;for(let i=0;i<n;i++)if(!best.mem[i]||best.mem[i].dead){best.mem[i]=f;break}}}}
 function mfRole(){mfElect();if(MF.host===null)return;const cli=mfOn()&&MF.host!==MP.pid;if(cli&&!MF.cli)mfBecomeCli();else if(!cli&&MF.cli)mfBecomeHost()}
 // --- máy chủ: gửi ảnh chụp quái ---
-function mfSnap(){if(!mfOn()||MF.cli)return;const now=performance.now();if(now-MF.sent<250)return;MF.sent=now;const L=[];
+function mfSnap(){if(!mfOn()||MF.cli)return;const now=performance.now();
+ // máy chủ đang mở bảng / ẩn tab thì quái của nó không chạy: ngừng gửi để máy khác lên thay (khỏi đứng yên cả vùng)
+ if(document.hidden||now-(MF.simT||0)>600){MF.pz=1;return}
+ if(MF.pz){MF.pz=0;MF.since=Date.now()} // quay lại sau khi tạm dừng: nhường máy đang giữ quái
+ if(now-MF.sent<250)return;MF.sent=now;const L=[];
  for(const f of G.foes){if(!mfField(f))continue;if(!f.nid)f.nid=MP.pid.slice(0,4)+(++MF.seq).toString(36);
   L.push([f.nid,f.type,Math.round(f.x),Math.round(f.y),f.dead?0:Math.max(1,Math.round(f.hp/f.max*1000)),f.face>0?1:-1,(f.wind>0?1:0)|(f.atkT>0?2:0)|(f.stun>0?4:0)|(f.elite?8:0)|(f.mv?16:0),Math.round(f.air||0),Math.round(f.home)])}
  mfSend('fs',{id:MP.pid,r:REG.id,s:MF.since,n:MF.sn=(MF.sn||0)+1,L})}
@@ -102,3 +106,4 @@ document.addEventListener('visibilitychange',()=>{const now=performance.now();if
  if(MF.hidT&&now-MF.hidT>1500&&MF.host===MP.pid&&MF.since)MF.since=Date.now();MF.hidT=0});
 setInterval(()=>{try{if(typeof mode==='undefined'||mode==='title'||!G||!P)return;mfRole();mfSnap();const now=performance.now();if(now-MF.dqT>120){MF.dqT=now;mfFlushDmg()}mfFlushProj();
  const t=Date.now();for(const [k,v] of MF.tomb)if(t-v>60000)MF.tomb.delete(k);for(const [k,v] of MF.gone)if(t-v>20000)MF.gone.delete(k);for(const [k,v] of MF.bad)if(now-v>10000)MF.bad.delete(k)}catch(e){}},80);
+{const _u=update;update=function(){MF.simT=performance.now();return _u.apply(this,arguments)}}
