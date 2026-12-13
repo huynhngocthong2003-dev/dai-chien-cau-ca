@@ -12,9 +12,20 @@ const avOnVN=a=>{const h=avVNH();return a.hrs.some(([s,e])=>(h>=s&&h<e)||(h+24>=
 const avRid=()=>REGIONS.indexOf(REG);
 // ---- 10 nhân vật cố định, duy nhất, không reset ----
 // Cấp độ là của chung: tính từ ngày ra mắt + số giờ họ đã online (theo khung giờ riêng), ai mở game cũng thấy cùng một cấp, không bao giờ về lại cấp cũ.
-const AVS_EPOCH=Date.UTC(2026,11,1),AVS_L0={khoailang:3,susu:5,banhbao:8,cutun:12,meomap:15,tisun:22,mituot:30,bodau:40,gaubong:55,chethai:70};
+// Khởi đầu như người chơi mới: Lv1, đồ trắng, vào game cùng lúc (00:00 13/12 giờ VN). Sau đó chỉ lên cấp khi đang online theo khung giờ riêng (farm quái),
+// tốc độ khác nhau theo tính cách, và không vượt giới hạn tiến trình thế giới.
+const AVS_EPOCH=Date.UTC(2026,11,12,17);
 const avDayH=a=>a.hrs.reduce((s,[x,y])=>s+(y-x),0);
-function avGLv(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24;return Math.min(270,(AVS_L0[a.id]||10)+Math.floor(14*Math.log(1+H/120)))}
+const avWCap=t=>{const d=(t*1000-AVS_EPOCH)/864e5;return d<7?40:d<14?80:d<21?110:d<35?150:d<60?200:270};
+function avGLv(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24;return Math.min(avWCap(t),1+Math.floor(2.2*Math.pow(H,.6)*(1+a.lo*.03)))}
+// trang bị: mỗi món tự nhặt được ở một thời điểm riêng (trễ hơn cấp vài bậc, khác nhau từng món), bắt đầu từ đồ trắng như người chơi
+const AVS_RT=[[4,0],[10,1],[22,2],[40,3],[65,4],[100,5],[150,7],[200,8],[1e9,9]];
+const avTier=lv=>AVS_RT.findIndex(([m])=>lv<m);
+function avEqOf(id,lv){const o={};for(const sl of SLOTS){let ti=avTier(lv);while(ti>0&&lv-Math.floor(avH(id,sl,ti)*9)<AVS_RT[ti-1][0])ti--;const r=AVS_RT[ti][1];
+ let k=sl+r;if(!CATM[k]){const vs=['a','b','c'].filter(v=>CATM[sl+r+v]);k=vs.length?sl+r+vs[Math.floor(avH(id,sl,r,'v')*vs.length)]:sl+'0'}o[sl]=k}return o}
+let avEqId=null;{const _e=avEq;avEq=function(lv){return avEqId?avEqOf(avEqId,lv):_e(lv)}}
+{const _d=avDraw;avDraw=function(c,o){avEqId=o&&o.id;try{return _d.apply(this,arguments)}finally{avEqId=null}}}
+{const _p=avPortrait;avPortrait=function(cv,a){avEqId=a&&a.id;try{return _p.apply(this,arguments)}finally{avEqId=null}}}
 const avRL=()=>avRL.c||(avRL.c=REGIONS.map(R=>{const m=((R.zones&&R.zones.field&&R.zones.field[1])||'').match(/(\d+)\D+(\d+)/);return m?[+m[1],+m[2]]:[1,999]}));
 // mỗi lúc một người chỉ ở ĐÚNG MỘT vùng (đổi vùng mỗi 30 phút): phần lớn ở vùng hợp cấp, đôi khi về vùng thấp hơn dạo chơi
 function avRegAt(a,t){const blk=Math.floor(t/AVS_BLK),lv=avGLv(a,t),L=avRL();let b=0;for(let i=0;i<L.length;i++)if(L[i][0]<=lv+2&&L[i][1]<900)b=i;
@@ -57,7 +68,12 @@ function avEnter(a,t,edge){const o=avMk(a,0),rid=avRid();o.sync=1;o.st='farm';o.
    if(f){o.acd2=1+avH(o.id,Math.floor(t))*.4;o.face=Math.sign(f.x-o.x)||o.face;o.atk={p0:0,t0:G.t,st:(o.ast=(o.ast||0)+1)%3};if(!avShared())try{avHit(o,f,1,false)}catch(e){}}else o.acd2=.5}}
  G.av=G.av.filter(o=>!o.gone);
  // người mới có mặt theo lịch: bước vào từ mép bản đồ
- for(const a of avWho(rid,t))if(!G.av.some(o=>o.id===a.id))G.av.push(avEnter(a,t,1))}}
+ for(const a of avWho(rid,t))if(!G.av.some(o=>o.id===a.id))G.av.push(avEnter(a,t,1));
+ // tự lên cấp / nhặt đồ mới: ai đang ở gần thì thấy
+ if((G.avCk=(G.avCk||0)-dt)<=0){G.avCk=1;for(const o of G.av){const a=AVM[o.id],lv=avGLv(a,t),sg=Object.values(avEqOf(o.id,lv)).join();
+  if(o.lv0&&lv>o.lv0&&Math.abs(o.x-P.x)<W){callout(a.n+' Lv'+lv,'#ffe9a8',o.x,o.y-140);sparkRise(o.x,o.y,'#ffe48a',14)}
+  else if(o.sg0&&sg!==o.sg0&&Math.abs(o.x-P.x)<W)avSay(o,avPick(AVS_LOOT));o.lv0=lv;o.sg0=sg}}}}
+const AVS_LOOT=['Lụm được đồ mới nè, mặc liền!','Ơ rớt đồ xịn kìa, của tui nha!','Đồ mới nè, nhìn ngầu hơn chưa?','Cuối cùng cũng đổi được cái đồ cũ mèm!'];
 // bảng Bạn Đường: cấp chung, khung giờ riêng, đang ở vùng nào (để người chơi rủ nhau tới gặp)
 const avHrs=a=>a.hrs.map(([x,y])=>x+'–'+(y%24)+'h').join(', ');
 if(typeof EXTRA_P!=='undefined')EXTRA_P.adv=function(){const s=avS().set,t=avNow(),rid=avRid();
