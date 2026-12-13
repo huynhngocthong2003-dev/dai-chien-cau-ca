@@ -285,7 +285,9 @@ const _beginGD=typeof beginPlay==='function'?beginPlay:null;if(_beginGD)beginPla
 .gdn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gdn b{font:900 17px 'Baloo 2';letter-spacing:.04em}.gdn small{color:#9fb3c9;font-size:11.5px}.gdn small i{font-style:normal;font-weight:800}
 .gdx{position:relative;height:12px;border-radius:6px;background:#0a0f1a;border:1px solid #d8a24a44;overflow:hidden}.gdx i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b8862a,#ffd27a)}.gdx em{position:relative;display:block;text-align:center;font:800 9.5px/12px sans-serif;color:#fff;text-shadow:0 1px 1px #000}
 .gdk{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font:800 12px 'Be Vietnam Pro',sans-serif;color:#ffd166}.gdsp{color:#9fb3c9;animation:gdspin 1s linear infinite;display:inline-block}@keyframes gdspin{to{transform:rotate(360deg)}}
-.gdt{display:flex;gap:3px;flex-wrap:wrap}
+.gdt{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden}
+.gdt button{flex:0 0 auto}
+@media (max-width:960px){.gdt button:not(.on) span{display:none}.gdt button{padding:3px 7px}}
 .gdt button{position:relative;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;border:1px solid #d8a24a33;background:#101826;color:#b9c8d8;font:700 11.5px 'Be Vietnam Pro',sans-serif;cursor:pointer}
 .gdt button i{font-style:normal;color:#d8a24a}.gdt button.on{background:linear-gradient(#3a2a12,#221808);border-color:#d8a24a;color:#ffe9b8}.gdt button em{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#ff4a5a}
 .gdb{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
@@ -340,7 +342,8 @@ const _beginGD=typeof beginPlay==='function'?beginPlay:null;if(_beginGD)beginPla
 .gdwar{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:6px;flex:1;min-height:0}.gdwar>.gdcard:first-child{grid-row:span 2}
 .gdops{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.gdop{display:flex;flex-direction:column;font-size:11.5px;padding:2px 0;border-bottom:1px solid #ffffff10}.gdop span{color:#9fb3c9}.gdop b.me{color:#7dff9a}
 .gdmgr{display:grid;grid-template-columns:1fr 1.5fr;grid-template-rows:auto 1fr;gap:6px;flex:1;min-height:0}.gdmgr .gdlog{grid-column:auto}
-.gdset{display:flex;flex-direction:column;gap:4px;grid-row:span 2}.gdset input,.gdset select{width:100%}.gdset label{font-size:12px;display:flex;gap:6px;align-items:center}
+.gdset{display:flex;flex-direction:column;gap:4px;grid-row:span 2}
+@media (max-height:460px){.gdh{padding:3px 8px;gap:8px}.gdh svg,.gdh canvas{max-height:40px}.gdset{display:grid;grid-template-columns:1fr 1fr;gap:3px;align-content:start}.gdset h5,.gdset .gdpick{grid-column:1/-1}.gdset label input{width:auto;height:auto}.gdset button.sbtn{padding:3px;min-height:0}.gdperm th{height:30px!important;font-size:9px}.gdlog>div{display:none}.gdlog{flex-direction:row!important;align-items:center;justify-content:space-between}.gdlog h5{margin:0}.gdlog h5 small{display:none}.gdmgr{grid-template-rows:auto auto!important;align-content:start}.gdperm input{width:12px;height:12px;margin:1px}.gdlog{padding:3px 9px!important}.gdlog button{padding:2px 10px;min-height:0}.gdset input,.gdset select{padding:2px 5px;font-size:11px;min-height:0;height:22px}.gdpick button{width:19px;height:19px;font-size:10px}.gdperm th{height:36px}}.gdset input,.gdset select{width:100%}.gdset label{font-size:12px;display:flex;gap:6px;align-items:center}
 .gdperm table{border-collapse:collapse;font-size:10px;width:100%}.gdperm th{font-weight:700;color:#9fb3c9;padding:1px;writing-mode:vertical-rl;transform:rotate(180deg);height:44px}.gdperm td{text-align:center;padding:0}.gdperm td:first-child{text-align:left;font-weight:800;white-space:nowrap;font-size:11px}
 .gdperm input{width:13px;height:13px}.gdmgr .gdlog>div{white-space:nowrap}
 @media (max-width:760px){.gdmr{grid-template-columns:22px minmax(0,1fr) 44px 80px 60px}.gdmr span:nth-of-type(4),.gdmr small{display:none}.gdt button span{display:none}.gdov{grid-template-columns:1fr 1fr}.gdlog{grid-column:1/3}.gdnote{grid-row:auto}}`;document.head.appendChild(st)}
