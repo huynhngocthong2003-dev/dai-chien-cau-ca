@@ -17,7 +17,7 @@ const avRid=()=>REGIONS.indexOf(REG);
 const AVS_EPOCH=Date.UTC(2026,11,12,17);
 const avDayH=a=>a.hrs.reduce((s,[x,y])=>s+(y-x),0);
 const avWCap=t=>{const d=(t*1000-AVS_EPOCH)/864e5;return d<7?40:d<14?80:d<21?110:d<35?150:d<60?200:270};
-function avGLv(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24;return Math.min(avWCap(t),1+Math.floor(2.2*Math.pow(H,.6)*(1+a.lo*.03)))}
+function avGLv(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24+(typeof avHB==='function'?avHB(a.id):0);return Math.min(avWCap(t),1+Math.floor(2.2*Math.pow(H,.6)*(1+a.lo*.03)))}
 // trang bị: mỗi món tự nhặt được ở một thời điểm riêng (trễ hơn cấp vài bậc, khác nhau từng món), bắt đầu từ đồ trắng như người chơi
 const AVS_RT=[[4,0],[10,1],[22,2],[40,3],[65,4],[100,5],[150,7],[200,8],[1e9,9]];
 const avTier=lv=>AVS_RT.findIndex(([m])=>lv<m);

@@ -5,11 +5,11 @@
 // • Mỗi cấp (tới Lv200) +5 điểm chỉ số, tự cộng theo nghề và tính cách (người liều cộng công, người cẩn thận cộng thể lực…).
 // • Chỉ số tính bằng đúng công thức của người chơi + đồ đang mặc → Máu, Công, Phòng thủ, Chí mạng, Lực chiến thật,
 //   và dùng luôn khi đánh quái / bị quái đánh: cấp cao, đồ tốt thì hạ quái nhanh và trâu hơn.
-function avLvF(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24;return 1+2.2*Math.pow(H,.6)*(1+a.lo*.03)}
+function avLvF(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24+(typeof avHB==='function'?avHB(a.id):0);return 1+2.2*Math.pow(H,.6)*(1+a.lo*.03)}
 // EXP trong cấp hiện tại (0..1); chạm giới hạn thế giới thì EXP dồn chờ mở giới hạn
 function avExp(a,t){const lv=avGLv(a,t);if(lv>=avCapE(t))return 1;const f=avLvF(a,t);return clamp(f-Math.floor(f),0,.999)}
 // số quái đã hạ (ước theo giờ đã farm) — chung cho mọi máy
-function avKills(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24;return Math.floor(H*95*(1+a.lo*.02))}
+function avKills(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24;return Math.floor(H*95*(1+a.lo*.02))+(typeof AVSRV!=='undefined'?(AVSRV.k[a.id]||0):0)}
 // cộng điểm theo nghề + tính cách
 function avWeights(id){const a=AVM[id],q=(typeof AVP!=='undefined'&&AVP[id])||{},C=CLASSES[a.c],m=C._atk||'str';
  const w={str:0,agi:.12,int:0,vit:.22,per:.08};w[m]=(w[m]||0)+.5;
