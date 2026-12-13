@@ -37,7 +37,7 @@ const LOOK={
 const COMBO={
  knight:[{a:[-2.4,1.9],lean:.14,step:6},{a:[2.0,-1.5],lean:.1,step:6},{a:[1.0,1.57],lean:.22,step:16,thrust:1}],
  barb:[{a:[-1.0,2.3],lean:.12,step:8},{a:[-2.9,2.0],lean:.25,step:10,jump:1},{a:[-2.6,4.2],lean:.05,step:4,spin:1}],
- rogue:[{a:[0.6,1.57],lean:.15,step:10,thrust:1},{a:[-2.0,1.8],lean:.1,step:6,off:1},{a:[-2.3,2.2],lean:.2,step:18,cross:1}],
+ rogue:[{a:[0.8,1.7],lean:.22,step:18,thrust:1},{a:[1.25,1.25],lean:.14,step:10,off:1},{a:[-0.2,2.55],lean:.24,step:20,cross:1}],
  cleric:[{a:[-2.3,1.9],lean:.12,step:6},{a:[2.0,-1.4],lean:.1,step:6},{a:[-3.0,2.1],lean:.28,step:8,jump:1}],
  saint:[{a:[-2.6,2.0],lean:.18,step:10},{a:[2.2,-1.8],lean:.12,step:8},{a:[-2.8,2.4],lean:.3,step:22,cross:1}],
  dragoon:[{a:[1.0,1.57],lean:.2,step:12,thrust:1},{a:[-2.2,2.0],lean:.14,step:8},{a:[0.8,1.57],lean:.3,step:24,thrust:1}],
@@ -45,19 +45,33 @@ const COMBO={
 };
 // dáng đứng thủ thế riêng từng nghề: góc vũ khí, hạ thấp người, tay sau, độ rộng chân
 const STANCE={knight:{a:.75,cr:2,back:-.5,sp:2},barb:{a:1.45,cr:4,back:-1.25,sp:3.5},rogue:{a:1.25,cr:5,back:-1.05,sp:4},cleric:{a:.35,cr:1.5,back:.3,sp:1.5},goblin:{a:1.2,cr:3,back:-.4,sp:2.5},spear:{a:1.35,cr:2,back:-1.1,sp:2.5},smith:{a:2.2,cr:0,back:.15,sp:1},archer:{cr:2,back:.2,sp:2.5},mage:{cr:1,back:-.6,sp:1.5},necro:{cr:1.5,back:-.8,sp:1.5},saint:{a:1.6,cr:4,back:-1.2,sp:4},dragoon:{a:.85,cr:3,back:-.8,sp:3}};
-// ---- Sát thủ song đao: tay sau (dao găm thứ hai) cũng chém ----
-// đòn 2 (off): tay sau chém vòng cung, tay trước thủ thế · đòn 3 (cross): hai tay chém chéo cùng lúc
-const DUAL_B={off:[-2.0,1.8],cross:[-1.9,1.9]};
+// ---- Sát thủ song đao: đòn 1 đâm lao tới · đòn 2 tay sau chém vòng lên phía trước · đòn 3 hai tay chém chéo chữ X ----
+// góc theo quy ước tay trước: 0 = thẳng lên, π/2 = thẳng phía trước, π = thẳng xuống
+const DUAL_B={off:[-0.45,2.35],cross:[2.55,-0.2]};
 function dualArc(k,o){if(k!=='rogue'||!o.atk)return null;const st=COMBO.rogue[o.atk.step%3];return st.off?DUAL_B.off:st.cross?DUAL_B.cross:null}
-function dualBackA(k,o,backA){const A=dualArc(k,o);if(!A)return backA;const p=o.atk.p,a0=A[0]+Math.PI,a1=A[1]+Math.PI;
- if(p<.3)return lerp(backA,a0,ease(p/.3));if(p<.55)return lerp(a0,a1,ease((p-.3)/.25));return lerp(a1,backA,ease((p-.55)/.45))}
-function dualTrail(c,k,o){const A=dualArc(k,o);if(!A||o.noTrail||o.atk.p<=.3||o.atk.p>=.75)return;const p=o.atk.p,cur=p<.55?lerp(A[0],A[1],ease((p-.3)/.25)):A[1],fade=p<.55?1:1-(p-.55)/.2;
- c.save();c.translate(-10,-30);c.globalAlpha*=.8*fade;const r1=44,r0=r1*.45,s=Math.min(A[0],cur)-Math.PI/2,e=Math.max(A[0],cur)-Math.PI/2;
- const gr=c.createRadialGradient(0,0,r0,0,0,r1);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.7,CLASSES.rogue.slash);gr.addColorStop(1,'#ffffff');
- c.fillStyle=gr;c.beginPath();c.arc(0,0,r1,s,e);c.arc(0,0,r0,e,s,true);c.closePath();c.fill();c.restore()}
+function dualSw(A,p,rest){if(p<.28)return lerp(rest,A[0],ease(p/.28));if(p<.5)return lerp(A[0],A[1],ease((p-.28)/.22));return lerp(A[1],rest,ease((p-.5)/.5))}
+function dualBackA(k,o,backA){const A=dualArc(k,o);if(!A)return backA;return dualSw([A[0]+Math.PI,A[1]+Math.PI],o.atk.p,backA)}
+// vệt chém hình lưỡi liềm: dày ở mũi (vị trí dao hiện tại), mảnh dần về đuôi
+function dualCres(c,cx,cy,r,w,a0,a1,col,al){const N=14,d=a1-a0;if(Math.abs(d)<.05)return;c.save();c.translate(cx,cy);c.globalAlpha*=al;
+ const pt=(a,rr)=>[Math.sin(a)*rr,-Math.cos(a)*rr];c.beginPath();for(let i=0;i<=N;i++){const a=a0+d*i/N,[x,y]=pt(a,r);i?c.lineTo(x,y):c.moveTo(x,y)}
+ for(let i=N;i>=0;i--){const a=a0+d*i/N,t=Math.pow(i/N,.8),[x,y]=pt(a,r-w*t);c.lineTo(x,y)}c.closePath();c.fillStyle=col;c.fill();
+ c.globalAlpha*=.9;c.beginPath();for(let i=Math.floor(N*.45);i<=N;i++){const a=a0+d*i/N,[x,y]=pt(a,r-1);i>Math.floor(N*.45)?c.lineTo(x,y):c.moveTo(x,y)}c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke();c.restore()}
+function dualTrail(c,k,o){if(k!=='rogue'||!o.atk||o.noTrail)return;const p=o.atk.p;if(p<=.26||p>=.7)return;const st=COMBO.rogue[o.atk.step%3],col=CLASSES.rogue.slash,al=p<.5?1:1-(p-.5)/.2;
+ const prog=p<.5?ease((p-.28)/.22):1;
+ if(st.thrust){// vệt đâm: tia sáng thẳng, nhọn ở mũi
+  const a=1.65,L0=22,L1=22+64*prog;c.save();c.translate(8,-31);c.rotate(a-Math.PI/2);c.globalAlpha*=al;const g=c.createLinearGradient(L0,0,L1,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.75,col);g.addColorStop(1,'#fff');
+  c.fillStyle=g;c.beginPath();c.moveTo(L0,-1);c.lineTo(L1-8,-4.5);c.lineTo(L1+6,0);c.lineTo(L1-8,4.5);c.lineTo(L0,1);c.closePath();c.fill();
+  c.globalAlpha*=.7;c.strokeStyle='#fff';c.lineWidth=1;c.beginPath();c.moveTo(L1-30,-8);c.lineTo(L1-6,-6);c.moveTo(L1-34,8);c.lineTo(L1-10,6);c.stroke();c.restore();return}
+ if(st.cross){// chữ X: tay trước chém xuống, tay sau chém lên, hai vệt thẳng cắt nhau trước mặt
+  dualLine(c,6,-78,70,-2,prog,col,al);dualLine(c,4,-2,68,-80,Math.max(0,prog*1.15-.15),col,al);return}
+ const B=dualArc(k,o);if(B){const cur=B[0]+(B[1]-B[0])*prog;dualCres(c,-4,-34,50,15,B[0],cur,col,al)}}
+function dualLine(c,x0,y0,x1,y1,t,col,al){if(t<=.02)return;const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,w=5.5;
+ c.save();c.globalAlpha*=al;const g=c.createLinearGradient(x0,y0,x,y);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.6,col);g.addColorStop(1,'#fff');c.fillStyle=g;
+ const bx=x-dx/l*10,by=y-dy/l*10;c.beginPath();c.moveTo(x0,y0);c.lineTo(bx+nx*w,by+ny*w);c.lineTo(x+dx/l*6,y+dy/l*6);c.lineTo(bx-nx*w,by-ny*w);c.closePath();c.fill();
+ c.strokeStyle='#fff';c.lineWidth=1.2;c.globalAlpha*=.8;c.beginPath();c.moveTo(x0+(x-x0)*.5,y0+(y-y0)*.5);c.lineTo(x,y);c.stroke();c.restore()}
 function weaponAngle(k,o){
  if(o.atk){const st=(COMBO[k]||COMBO.knight)[o.atk.step%3]||COMBO.knight[0];const p=o.atk.p,A=st.a,rest=STANCE[k]?.a??2.0;
-  if(st.off&&k==='rogue')return rest-.55*Math.sin(Math.min(1,p/.55)*Math.PI*.5)*(p<.55?1:1-(p-.55)/.45);
+  if(k==='rogue'){if(st.off)return rest-.35*Math.sin(Math.min(1,p/.5)*Math.PI*.5)*(p<.5?1:1-(p-.5)/.5);return dualSw(A,p,rest)}
   if(p<.3)return lerp(rest,A[0],ease(p/.3));
   if(p<.55)return lerp(A[0],A[1],ease((p-.3)/.25));
   return lerp(A[1],A[1]*.85+rest*.15,(p-.55)/.45)}
@@ -509,7 +523,7 @@ function frontArm(c,k,L,F,o,t,mv,ph,W=F){const armC=L.arm||L.body2,gl=L.glove||L
   else{c.beginPath();c.arc(0,-40,6,Math.PI,0);c.lineWidth=3;c.stroke();c.lineWidth=1.5}
   c.restore();c.save();c.translate(8,-31);c.rotate(-.5+tilt*.6);FARM=c.getTransform();cel(c,F,L.robe?L.body:armC,()=>rr(c,-4.6,-1,9.2,13,4),1.4,-1.2);cel(c,F,gl,()=>c.arc(0,14,5,0,7),1,-1);c.restore();return}
  const a=weaponAngle(k,o);
- if(o.atk&&!o.noTrail&&o.atk.p>.28&&o.atk.p<.75&&CLASSES[k]&&!(k==='rogue'&&COMBO.rogue[o.atk.step%3].off)){const st=COMBO[k][o.atk.step%3];const A=st.a,cur=a;const fade=o.atk.p<.55?1:1-(o.atk.p-.55)/.2;
+ if(o.atk&&!o.noTrail&&o.atk.p>.28&&o.atk.p<.75&&CLASSES[k]&&k!=='rogue'){const st=COMBO[k][o.atk.step%3];const A=st.a,cur=a;const fade=o.atk.p<.55?1:1-(o.atk.p-.55)/.2;
   c.save();c.translate(8,-31);c.globalAlpha*=.85*fade;const r1=(k==='barb'?58:k==='saint'?62:k==='dragoon'?70:k==='rogue'?36:k==='cleric'?44:52)*1.22,r0=r1*.45;
   const s=Math.min(A[0],cur)-Math.PI/2,e=Math.max(A[0],cur)-Math.PI/2;const gr=c.createRadialGradient(0,0,r0,0,0,r1);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.7,CLASSES[k].slash);gr.addColorStop(1,'#ffffff');
   c.fillStyle=gr;c.beginPath();c.arc(0,0,r1,s,e);c.arc(0,0,r0,e,s,true);c.closePath();c.fill();
