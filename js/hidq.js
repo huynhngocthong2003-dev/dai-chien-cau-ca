@@ -24,3 +24,11 @@ function hidQHtml(){const Q=hidQ();if(!Q.length)return'';
  return'<h4>NHIỆM VỤ ẨN</h4><div class="ql">'+Q.map(q=>`<div class="qi secret ${q.done?'done':'cur'}"><span class="mk">${q.done?'✓':'!'}</span><div><b>${esc(q.n)}</b><span class="qo">${esc(q.o)}</span></div><small>${esc(q.p)}</small></div>`).join('')+'</div>'}
 {const _r=renderSys;renderSys=function(){const r=_r.apply(this,arguments);try{if(sysTab==='quests'){const box=$('#sysc'),h=hidQHtml();if(box&&h){box.insertAdjacentHTML('afterbegin',h)}}}catch(e){}return r}}
 {const st=document.createElement('style');st.textContent='.qi .qo{display:block;font-size:.86em;color:#8fb3c9;line-height:1.25}';document.head.appendChild(st)}
+// khung nhiệm vụ trên màn hình chơi: thêm nhiệm vụ ẩn đang làm (1 nhiệm vụ; điện thoại chỉ ghi tên + tiến độ), cập nhật mỗi 0,5 giây
+{const _t=tickQuest;tickQuest=function(){const r=_t.apply(this,arguments);try{const el=$('#quest');if(!el)return r;const now=performance.now();
+ if(el.querySelector('.hqb')&&now-(tickQuest.hT||0)<500)return r;tickQuest.hT=now;
+ const Q=hidQ().filter(q=>!q.done).slice(0,1),sm=coarse||innerHeight<520,k=Q.map(q=>q.n+q.o+q.p).join('|');let b=el.querySelector('.hqb');
+ if(!Q.length){if(b)b.remove();return r}if(b&&b.dataset.k===k)return r;
+ const h=Q.map(q=>`<div class="qn hqn">${esc(q.n)}${sm&&q.p?' · '+esc(q.p):''}</div>${sm?'':`<div class="qo">${esc(q.o)}</div>`}${!sm&&q.p?`<span class="qp">${esc(q.p)}</span>`:''}`).join('');
+ if(!b){b=document.createElement('div');b.className='hqb';const dl=el.querySelector('.dl');dl?el.insertBefore(b,dl):el.appendChild(b)}b.dataset.k=k;b.innerHTML='<h4>NHIỆM VỤ ẨN</h4>'+h}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent='#quest .hqb h4{color:#c9a8ff}#quest .hqn{color:#e4d4ff}';document.head.appendChild(st)}
