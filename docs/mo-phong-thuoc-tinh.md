@@ -116,3 +116,25 @@
 | Sát Thủ · Sát thủ AGI/STR | 5.655 | 31.627 | 112% |
 | Pháp Sư · Thuần INT | 7.188 | 29.529 | 142% |
 | Mục Sư · Hồi phục WIS | 2.763 | 33.358 | 55% |
+
+## Đã áp dụng (bản 1212i)
+
+Chốt theo gợi ý: giữ cỡ số của game hiện tại, chỉ lấy các nguyên tắc của bản thiết kế.
+
+- **Không có điểm phí.** Phần vượt trần được quy đổi:
+  - chí mạng quá 75% → sát thương chí mạng (1:1);
+  - giảm sát thương quá 60% → máu tối đa (+0,5% mỗi 1% vượt);
+  - giảm hồi chiêu quá 45% → sát thương (+0,2% mỗi 1% vượt).
+- **Tốc đánh** trong game không có trần, nên cộng AGI không bao giờ phí.
+- **Cảm quan → Tinh thần (WIS).** Giữ giảm hồi chiêu, vàng rơi, nhìn vật ẩn; thêm hồi năng lượng +0,04/giây mỗi điểm và máu được hồi +0,2% mỗi điểm (tối đa 40%).
+- **Pháp Sư:** đo trong game ở Lv.120 (dồn điểm chỉ số tấn công, đánh 20 giây):
+
+| Nghề | 1 mục tiêu | 6 mục tiêu | Trung bình nhân |
+|---|---|---|---|
+| Cung Thủ | 3.712 | 13.036 | 6.957 |
+| Chiến Binh Rìu | 3.383 | 24.086 | 9.027 |
+| Sát Thủ | 3.232 | 16.838 | 7.377 |
+| Pháp Sư | 1.889 | 33.061 | 7.903 (101%) |
+
+  Trong game Pháp Sư đã được nhân 0,81 từ đợt cân bằng trước, nên tổng thể ngang mặt bằng: yếu khi đánh 1 mục tiêu, mạnh khi đánh đông. Không giảm thêm.
+- **Bảng cơ sở dữ liệu:** không dùng; cấp và chỉ số vẫn lưu trong bản lưu.

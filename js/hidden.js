@@ -3,7 +3,7 @@
 // Mười Ấn Ký giấu ở mười vùng, mỗi Ấn chỉ hiện ra khi đúng điều kiện. Ấn Ký mở chuỗi sự kiện ẩn của Lữ Khách Không Tên,
 // đánh thức linh hồn vũ khí (Linh Vũ) và mở con đường phát triển ẩn của nhân vật (Ẩn Đạo: Bình Minh / Hoàng Hôn).
 const GLY=[
- {n:'Ấn Khởi Nguyên',x:2650,y:640,col:'255,214,120',k:'per',v:15,h:'Giữa đồng cỏ Sương Mai. Chỉ đôi mắt tinh tường (Cảm quan 15) mới thấy.',
+ {n:'Ấn Khởi Nguyên',x:2650,y:640,col:'255,214,120',k:'per',v:15,h:'Giữa đồng cỏ Sương Mai. Chỉ đôi mắt tinh tường (Tinh thần 15) mới thấy.',
   l:'“Ta sinh ra ở một ngôi làng có cái giếng biết lắng nghe. Ngày ta rời làng, mẹ gọi tên ta lần cuối.”'},
  {n:'Ấn Tro Tàn',x:3900,y:330,col:'255,130,60',k:'night',h:'Rừng Tro Tàn. Chỉ hiện ra khi trời tối.',
   l:'“Ngọn lửa đầu tiên ta dập tắt không phải của rồng. Đó là lửa thiêu ngôi làng của chính ta.”'},
@@ -15,7 +15,7 @@ const GLY=[
   l:'“Lúc mặt trời lặn, bóng ta dài nhất. Có lúc ta tưởng cái bóng mới là ta.”'},
  {n:'Ấn Thủy Triều',x:2050,y:600,col:'90,230,220',k:'pdodge',h:'Rạn San Hô Phát Sáng. Thủy triều nhường lối cho một cú né hoàn hảo.',
   l:'“Biển trả lại mọi thứ người ta ném xuống. Trừ cái tên của ta.”'},
- {n:'Ấn Cội Rễ',x:4700,y:360,col:'140,255,140',k:'per',v:40,h:'Rừng Nấm Phát Quang. Rễ cây chỉ thì thầm với người có Cảm quan 40.',
+ {n:'Ấn Cội Rễ',x:4700,y:360,col:'140,255,140',k:'per',v:40,h:'Rừng Nấm Phát Quang. Rễ cây chỉ thì thầm với người có Tinh thần 40.',
   l:'“Rễ cây nhớ mọi bước chân đi qua. Chúng nhớ cả ta, dù ta đã quên chính mình.”'},
  {n:'Ấn Thiên Khung',x:3000,y:520,col:'255,240,200',k:'stillnight',v:5,h:'Đảo Mây Lơ Lửng. Chờ đêm xuống rồi lặng yên.',
   l:'“Trên mây, ta gặp Hừng Đông. Nàng hỏi tên ta. Ta không trả lời được.”'},
@@ -33,7 +33,7 @@ const PNAME={knight:['Thánh Kỵ Sĩ','Hắc Kỵ Sĩ'],archer:['Xạ Thủ R�
  mage:['Tinh Quang Pháp Sư','Hắc Ám Pháp Sư'],cleric:['Thánh Giả','Ẩn Tu Hoàng Hôn'],saint:['Kiếm Thánh Sơ Quang','Kiếm Ma'],necro:['Linh Mục Vong Hồn','Minh Vương'],dragoon:['Kim Long Kỵ','Hắc Long Kỵ']};
 const pathN=k=>PATHS[k].n+' · '+(PNAME[S.cls]||PNAME.knight)[k==='dawn'?0:1];
 Object.assign(TITLES,{
- reader:{n:'Kẻ Đọc Ấn',d:'+10 Cảm quan',b:{per:10}},
+ reader:{n:'Kẻ Đọc Ấn',d:'+10 Tinh thần',b:{per:10}},
  mirror:{n:'Kẻ Đối Diện Chính Mình',d:'+6% sát thương, +6% máu tối đa',b:{dmgP:.06,hpP:.06}},
  named:{n:'Người Trả Lại Tên',d:'+4 mọi chỉ số, +10% sát thương lên trùm',b:{all:4,bossP:.1}}});
 FOES.mirror={n:'Bóng Của Chính Ngươi',hp:1000,dmg:50,spd:150,rng:130,cd:1.05,xp:100,gold:[300,420],r:18,lv:1};

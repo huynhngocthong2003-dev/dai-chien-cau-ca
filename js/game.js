@@ -41,8 +41,8 @@ function derive(){const C=CLASSES[S.cls],T=(TITLES[S.title]||{}).b||{};const s={
  const Q=eqStats();for(const k of STATS)s[k]=C.base[k]+S.alloc[k]+S.bonus[k]+(T[k]||0)+(T.all||0)+(C.coef[k]?Math.round((Q.main||0)*(C._gm||1)):0)+(k==='per'?Q.per||0:0);
  const d={s};const Lc=Math.min(S.lv,200),LG=typeof LV_GROW!=='undefined'?(LV_GROW[S.cls]||LV_GROW._):[14,3];d.hp=Math.round(((100+s.vit*13)*C.hpM+Lc*LG[0])*(1+(T.hpP||0))*(1+(Q.hp||0)));d.mp=Math.round(40+s.int*5+Lc*LG[1]+(Q.mp||0));
  let a=8+Lc*2.5;for(const k of STATS)a+=s[k]*Math.max(C.coef[k]||0,ATK_OFF[k]||0);d.atk=Math.round(a*(1+(T.dmgP||0))*(1+(Q.dmg||0)));
- d.crit=Math.min(.75,.05+s.agi*.004+(S.cls==='rogue'?.1:0)+(Q.crit||0));d.aspd=1+s.agi*.006+(Q.aspd||0);d.spd=1+s.agi*.003+(Q.spd||0);d.def=Math.min(.6,s.vit*.004+Lc*.0004+(Q.def||0));
- d.cdr=Math.min(.45,s.per*.004+(Q.cdr||0));d.gold=s.per*.006+(Q.gold||0);d.mpr=1.6+s.int*.09;d.boss=T.bossP||0;d.sk={};if(S.eq)for(const sl of SLOTS){const k=itemSkill(S.eq[sl],(S.enh||{})[sl]||0);if(k)d.sk[k.k]=(d.sk[k.k]||0)+k.v}d.gold+=d.sk.fortune||0;return d}
+ const crR=.05+s.agi*.004+(S.cls==='rogue'?.1:0)+(Q.crit||0);d.crit=Math.min(.75,crR);d.critX=Math.max(0,crR-.75);d.aspd=1+s.agi*.006+(Q.aspd||0);d.spd=1+s.agi*.003+(Q.spd||0);const dfR=s.vit*.004+Lc*.0004+(Q.def||0);d.def=Math.min(.6,dfR);d.defX=Math.max(0,dfR-.6);
+ const cdR=s.per*.004+(Q.cdr||0);d.cdr=Math.min(.45,cdR);d.cdrX=Math.max(0,cdR-.45);d.gold=s.per*.006+(Q.gold||0);d.mpr=1.6+s.int*.09;d.boss=T.bossP||0;d.sk={};if(S.eq)for(const sl of SLOTS){const k=itemSkill(S.eq[sl],(S.enh||{})[sl]||0);if(k)d.sk[k.k]=(d.sk[k.k]||0)+k.v}d.gold+=d.sk.fortune||0;return d}
 // đổi cách tính chỉ số (bản 1211i): hoàn trả toàn bộ điểm đã cộng một lần, kể cả từ bản thử Tu Luyện
 function statV2(){if(!S||S.statV>=2)return 0;let n=STATS.reduce((a,k)=>a+((S.alloc&&S.alloc[k])||0),0);
  if(S.tl){n=(S.tl.sp||0);delete S.tl}for(const k of STATS)S.alloc[k]=0;S.pts=(S.pts||0)+n;S.statV=2;return n}

@@ -6,7 +6,7 @@ const DAY_LEN=360; // giây cho một ngày trong game
 
 // ===== Chỉ số =====
 const STATS=['str','agi','int','vit','per'];
-const STAT_N={str:'Sức mạnh',agi:'Nhanh nhẹn',int:'Trí tuệ',vit:'Thể lực',per:'Cảm quan'};
+const STAT_N={str:'Sức mạnh',agi:'Nhanh nhẹn',int:'Trí tuệ',vit:'Thể lực',per:'Tinh thần'};
 const STAT_S={str:'STR',agi:'AGI',int:'INT',vit:'VIT',per:'PER'};
 const STAT_D={
  str:'Sát thương vật lý: chỉ số tấn công của các chức cận chiến và cung. Pháp sư, Mục sư, Tử Linh Sư nhận rất ít.',
@@ -113,7 +113,7 @@ const DAILY=[
 const TITLES={
  awaken:{n:'Người Thức Tỉnh',d:'+2 mọi chỉ số',b:{all:2}},
  keeper:{n:'Người Giữ Lời',d:'+6 Thể lực',b:{vit:6}},
- watcher:{n:'Kẻ Nhìn Thấu',d:'+8 Cảm quan',b:{per:8}},
+ watcher:{n:'Kẻ Nhìn Thấu',d:'+8 Tinh thần',b:{per:8}},
  wished:{n:'Kẻ Được Giếng Chọn',d:'+8% máu tối đa',b:{hpP:.08}},
  soul:{n:'Thợ Săn Linh Hồn',d:'+7% sát thương',b:{dmgP:.07}},
  boarslayer:{n:'Kẻ Diệt Lợn Gai',d:'+12% sát thương lên trùm',b:{bossP:.12}},
@@ -167,7 +167,7 @@ const CATM={};for(const e of VCAT)for(const sl of ['w','h','b','f','c'])CATM[sl+
 const ALLID=sl=>VCAT.map(e=>sl+e[0]);
 // ĐỘC NHẤT: mỗi nghề một bộ riêng, mỗi món chỉ tồn tại 1 chiếc.
 const UNQS={w:{st:{dmg:1.4,crit:.12,aspd:.1},sp:'Đòn thứ ba của chuỗi đánh phóng thêm một luồng sức mạnh xuyên mọi kẻ địch.',how:'Hạ trùm Cuồng Bạo trong vòng 90 giây mà không uống bình máu nào.'},
- h:{st:{main:30,per:20,cdr:.1},sp:'Nhìn thấu mọi bí mật bị che giấu (+20 Cảm quan).',how:'Khám phá đủ 4 bí mật và mở cả 2 Rương Ấn cổ.'},
+ h:{st:{main:30,per:20,cdr:.1},sp:'Nhìn thấu mọi bí mật bị che giấu (+20 Tinh thần).',how:'Khám phá đủ 4 bí mật và mở cả 2 Rương Ấn cổ.'},
  b:{st:{hp:.6,def:.16,night:.3},sp:'Ban đêm: +30% sát thương.',how:'Hạ 150 quái vật vào ban đêm.'},
  f:{st:{spd:.25,dmg:.2,crit:.06},sp:'Mỗi bước chân để lại vệt sáng, tốc chạy +25%.',how:'Hạ 30 quái Tinh anh.'},
  c:{st:{hp:.3,crit:.12,cdr:.15},sp:'Món cuối cùng của bộ Độc nhất.',how:'Sở hữu đủ 4 món Độc nhất còn lại.'}};
@@ -184,11 +184,11 @@ const UNQ={
 const BASEST={w:r=>({dmg:[0,.2,.4,.7,1.1,1.7,2.2][r]}),h:r=>({main:[0,4,9,16,26,40,48][r]}),b:r=>({hp:[0,.12,.24,.38,.56,.8,.9][r],def:[0,.04,.07,.1,.14,.18,.2][r]}),
  f:r=>({spd:[0,.03,.05,.08,.12,.17][r],def:[0,.01,.02,.03,.05,.07][r]}),c:r=>({crit:[0,.01,.02,.04,.07,.1][r],cdr:[0,0,.02,.04,.07,.1][r],dmg:[0,0,.03,.06,.1,.16][r]})};
 const EXP=[{crit:.04},{aspd:.08},{gold:.2},{per:5},{mp:30},{cdr:.05},{def:.03},{spd:.05},{hp:.06},{dmg:.06}];
-const STN={dmg:'sát thương',hp:'máu tối đa',def:'giảm sát thương',crit:'chí mạng',aspd:'tốc đánh',spd:'tốc chạy',gold:'vàng rơi',cdr:'giảm hồi chiêu',main:'chỉ số chính',per:'Cảm quan',mp:'năng lượng',night:'sát thương ban đêm'};
+const STN={dmg:'sát thương',hp:'máu tối đa',def:'giảm sát thương',crit:'chí mạng',aspd:'tốc đánh',spd:'tốc chạy',gold:'vàng rơi',cdr:'giảm hồi chiêu',main:'chỉ số chính',per:'Tinh thần',mp:'năng lượng',night:'sát thương ban đêm'};
 const SETB={4:{n:'Bộ Huyền thoại',st:{dmg:.15,hp:.1}},5:{n:'Bộ Thần thoại',st:{dmg:.3,hp:.2,crit:.05}},6:{n:'Bộ Độc nhất',st:{dmg:.5,hp:.3,crit:.08}}};
 const SRC={1:'Lò rèn · nhiệm vụ · quái thường',2:'Rương báu · Tinh anh · chợ đêm',3:'Trùm · rèn bằng Tinh thể · bí mật',4:'Rèn bằng Mảnh Ấn · trùm (cực hiếm)',5:'Thức tỉnh đồ Huyền thoại ở Giếng làng lúc trăng lên',6:'Chỉ có 1 chiếc trên toàn thế giới'};
 const MAT_N={cry:'Tinh thể Cổng',seal:'Mảnh Ấn Hừng Đông',core:'Lõi Thần Thoại'};
-const MAT_D={cry:'Quái Tinh anh, trùm, rương báu',seal:'Hạ trùm không uống bình máu, rương Ấn ẩn (cần Cảm quan cao), Tinh anh ban đêm',core:'Hạ trùm Cuồng Bạo (đánh trùm vào ban đêm)'};
+const MAT_D={cry:'Quái Tinh anh, trùm, rương báu',seal:'Hạ trùm không uống bình máu, rương Ấn ẩn (cần Tinh thần cao), Tinh anh ban đêm',core:'Hạ trùm Cuồng Bạo (đánh trùm vào ban đêm)'};
 // thức tỉnh: món Huyền thoại -> món Thần thoại
 const AWK={};for(const sl of ['w','h','b','f','c']){AWK[sl+'4a']=sl+'5a';AWK[sl+'4b']=sl+'5b'}
 function canWear(cls,id){return !!CATM[id]}
