@@ -14,7 +14,7 @@ const AVR_BIO={tisun:'Tank chính hiệu. Ai bị quái rượt cứ chạy về
 const avrHere=()=>(G&&G.av&&mode!=='title'&&!(G.inst)?G.av.filter(o=>o.st!=='off'&&!o.gone):[]);
 // bảng tên + bong bóng chat giống hệt người chơi trực tuyến
 avDraw=function(c,o){const a=AVM[o.id],m=avM(o.id);if(!a)return;const inP=avParty.includes(o.id);avEqId=o.id;AVBRJ=avBr(a,m.lv);
- try{const fr={x:o.x,y:o.y+o.z,face:o.face,t:G.t+o.seed,walk:o.walk*1.6,mv:o.mv,fem:a.s==='f',eq:avEqOf(o.id,m.lv),job:null};
+ try{const fr={x:o.x,y:o.y+o.z,face:o.face,t:G.t+o.seed,walk:o.walk,mv:o.mv,fem:a.s==='f',eq:avEqOf(o.id,m.lv),job:null};
   if(o.atk){const p=(G.t-o.atk.t0)/.33;if(p<1)fr.atk={p,step:o.atk.st};else o.atk=null}
   if(o.cast){const p=(G.t-o.cast.t0)/.5;if(p<1)fr.cast={p,type:o.cast.ty};else o.cast=null}
   if(o.down>0){fr.dead=1;fr.alpha=.45}

@@ -59,8 +59,10 @@ function avEnter(a,t,edge){const o=avMk(a,0),rid=avRid();o.sync=1;o.st='farm';o.
   // đích: lộ trình chung, hoặc mép bản đồ khi rời đi
   let gx,gy,dw=0;if(o.leaving){gx=o.x<(VEND+ARENA[0])/2?-120:ARENA[0]+120;gy=o.y}else{const p=avPos(o.id,rid,t);gx=p.x;gy=p.y;dw=p.mv?0:1}
   const dx=gx-o.x,dy=gy-o.y,l=Math.hypot(dx,dy);
-  if(l>6){const sp=o.leaving?200:l>500?360:l>120?240:Math.max(60,l*2);const k=Math.min(l,sp*dt);o.x+=dx/l*k;o.y+=dy/l*k;o.mv=1;o.walk+=dt;if(Math.abs(dx)>3)o.face=Math.sign(dx)}
-  else{o.x=gx;o.y=gy;o.mv=0}
+  // đi từng chặng dứt khoát như người chơi (không lết theo đích đang trôi chậm): cách >70px mới cất bước, tới nơi thì đứng
+  const go=o.walking?l>6:l>(o.leaving?6:90);o.walking=go;
+  if(go){const sp=o.leaving?210:l>500?360:215;const k=Math.min(l,sp*dt);o.x+=dx/l*k;o.y+=dy/l*k;o.mv=1;o.walk+=dt;if(Math.abs(dx)>3)o.face=Math.sign(dx)}
+  else{if(l<=6&&dw){o.x=gx;o.y=gy}o.mv=0}
   if(o.leaving&&(o.x<-100||o.x>ARENA[0]+100)){o.gone=1;continue}
   // đang dừng làm việc: vung vũ khí vào quái gần đó (chơi đơn mới gây sát thương, chơi mạng thì chỉ là động tác)
   o.acd2=(o.acd2??avH(o.id,'a')*1.2)-dt;

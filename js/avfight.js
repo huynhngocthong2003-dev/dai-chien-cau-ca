@@ -60,7 +60,9 @@ function avfSolo(o,dt,k){const a=AVM[o.id];if(!a)return;
  if(f){const r=avfRng(a);const side=Math.sign(o.x-f.x)||1;gx=f.x+side*(r||(46+f.r*.45))-o.px;gy=f.y+((o.seed|0)%3-1)*10-o.py;stop=r?40:10}
  const lim=f?AVF_LEASH+60:0;gx=clamp(gx,-lim,lim);gy=clamp(gy,-180,180);
  const ex=gx-o.ox,ey=gy-o.oy,l=Math.hypot(ex,ey);let moved=0;
- if(l>stop){const sp=f?250:220,s=Math.min(l,sp*dt);o.ox+=ex/l*s;o.oy+=ey/l*s;moved=1;if(Math.abs(ex)>2)o.face=Math.sign(ex)}
+ const inR=f&&Dd(f,o)<(a.c==='archer'?340:a.c==='mage'||a.c==='cleric'?270:70+f.r*.5);
+ const go=inR&&!o.ofw?false:o.ofw?l>stop:l>stop+(f?36:60);o.ofw=go;
+ if(go){const sp=f?240:215,s=Math.min(l,sp*dt);o.ox+=ex/l*s;o.oy+=ey/l*s;moved=1;if(Math.abs(ex)>2)o.face=Math.sign(ex)}
  o.x=o.px+o.ox;o.y=clamp(o.py+o.oy,TOP+8,BOT-8);
  if(moved){o.mv=1;o.walk+=dt}
  else if(k&&o.mv===0&&k.face)o.face=k.face;
@@ -99,9 +101,15 @@ function avfRecv(q){if(!q||!avfCli()||q.id!==MF.host||q.r!==REG.id||!Array.isArr
   if(o.down>0&&o.ndown<=0)sparkRise(o.x,o.y,'#9effc0',10);
   if((o.hp??100)-o.nhp>1.5&&o.ndown<=0&&Math.abs(o.x-P.x)<W)num(o.x+rand(-8,8),o.y-86,'-'+Math.round((o.hp??100)-o.nhp)+'%','hurt');
   o.netT=now}}
-function avfApply(o,dt){const k=Math.min(1,dt*8);o.ox=(o.ox||0)+((o.nox??0)-(o.ox||0))*k;o.oy=(o.oy||0)+((o.noy??0)-(o.oy||0))*k;
+function avfApply(o,dt){const ex=(o.nox??0)-(o.ox||0),ey=(o.noy??0)-(o.oy||0),l=Math.hypot(ex,ey);
+ // đi tới chỗ máy chủ báo với tốc độ chạy bình thường (không trôi lơ lửng); lệch quá xa thì đặt thẳng
+ if(l>420){o.ox=o.nox;o.oy=o.noy}else if(l>3){const s=Math.min(l,250*dt);o.ox=(o.ox||0)+ex/l*s;o.oy=(o.oy||0)+ey/l*s}
  const ox=o.x;o.x=o.px+o.ox;o.y=clamp(o.py+o.oy,TOP+8,BOT-8);
  o.hp=o.nhp??o.hp;const wasDown=o.down>0;o.down=o.ndown||0;if(o.down>0){o.atk=null;o.mv=0}
  if(!wasDown&&o.down>0)avSay(o,avPick(AVL.down),1);
  if(Math.abs(o.x-ox)>.5&&o.down<=0){o.mv=1;o.walk+=dt;o.face=Math.sign(o.x-ox)}else if(o.nt){o.face=o.nface}}
 {const _u=avU;avU=function(dt){_u(dt);try{avfSend()}catch(e){}}}
+// ---- bước chân khớp tốc độ thật: nhịp chân tính theo quãng đường đã đi (như người chơi: 215px ứng với 1 nhịp) ----
+{const _u=avU;avU=function(dt){const L=G&&G.av?G.av.map(o=>[o,o.x,o.y,o.walk||0]):[];_u(dt);if(!G||!G.av)return;
+ for(const [o,x0,y0,w0] of L){if(!G.av.includes(o))continue;const d=Math.hypot(o.x-x0,(o.y-y0)*1.47);
+  if(d>.25&&d<80&&!(o.down>0)){o.walk=w0+d/215;o.mv=1}else{o.walk=w0;o.mv=0}}}}
