@@ -371,16 +371,19 @@ $('#pf').addEventListener('click',()=>openSys('status'));
 $('#bmute').onclick=()=>{muted=!muted;hush();$('#bmute').textContent=$('#mmute').textContent='Âm thanh: '+(muted?'tắt':'bật')};
 $('#quest').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();navToggle()});
 // ===== khung game giãn theo tỉ lệ màn hình (16:9 → 2.4:1) =====
+function kbdOn(){const e=document.activeElement;return !!e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(button|checkbox|radio|range|color|file|submit)$/i.test(e.type))}
 function fitGame(){const m=document.querySelector('main'),w=$('#wrap');if(!m||!w)return;
  const phone=coarse||matchMedia('(max-height:520px)').matches;let aw,ah,ox=null,oy=null;
- if(phone){const v=window.visualViewport;aw=v?v.width:innerWidth;ah=v?v.height:innerHeight;ox=v?v.offsetLeft:0;oy=v?v.offsetTop:0}
+ if(phone){const v=window.visualViewport;aw=v?v.width:innerWidth;ah=v?v.height:innerHeight;ox=v?v.offsetLeft:0;oy=v?v.offsetTop:0;
+  // bàn phím ảo đang mở (ô nhập chữ được chọn) → giữ nguyên khung cũ, không co giao diện
+  if(kbdOn()&&fitGame.k){[aw,ah,ox,oy]=fitGame.k}else fitGame.k=[aw,ah,ox,oy]}
  else{const cs=getComputedStyle(m),r=m.getBoundingClientRect();aw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);ah=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
  if(aw<80||ah<80)return;
  const a=phone?Math.max(1.3,Math.min(3.2,aw/ah)):Math.max(16/9,Math.min(2.4,aw/ah)),ww=Math.min(aw,ah*a),hh=ww/a;w.style.width=ww+'px';w.style.height=hh+'px';
  if(phone){w.style.position='fixed';w.style.margin='0';w.style.left=(ox+(aw-ww)/2)+'px';w.style.top=(oy+(ah-hh)/2)+'px'}else{w.style.position='';w.style.left=w.style.top='';w.style.margin=''}
  const nw=Math.round(H*a);if(nw!==W){W=nw;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(typeof G!=='undefined'&&G&&P)G.cam=clamp(G.cam,0,WORLD-W)}}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitGame);visualViewport.addEventListener('scroll',fitGame)}
-addEventListener('resize',fitGame);addEventListener('orientationchange',()=>setTimeout(fitGame,250));document.addEventListener('fullscreenchange',()=>setTimeout(fitGame,60));fitGame();
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!kbdOn()){fitGame();if(typeof fitSoon==='function')fitSoon()}},120));addEventListener('resize',fitGame);addEventListener('orientationchange',()=>setTimeout(fitGame,250));document.addEventListener('fullscreenchange',()=>setTimeout(fitGame,60));fitGame();
 // ===== tự tải bản mới khi trình duyệt còn giữ bản cũ =====
 {const cur=(($('#ver')||{}).textContent||'').replace('bản ','').trim();if(cur&&/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.host)){
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/bản ([0-9a-z]+)</);if(m&&m[1]!==cur&&new URLSearchParams(location.search).get('v')!==m[1])location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}}
