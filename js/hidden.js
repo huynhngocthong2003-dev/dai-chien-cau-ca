@@ -174,7 +174,7 @@ npcTalk=function(n){if(n.id==='nameless')return nlTalk();const r=_npcTalk(n);con
 // ---------- bảng Hệ Thống: thẻ Bí Ẩn ----------
 function hxTabOn(){const h=hxS();return h&&(h.g.length>0||h.st>0||jobList().length>0)}
 function hxPanel(){const h=hxS(),w=h.ws,n=h.g.length;let s=jobPanel()+`<h4>ẤN KÝ HỪNG ĐÔNG · ${n}/10</h4><div class="ql">`;
- GLY.forEach((g,i)=>{const f=h.g.includes(i);s+=`<div class="qi secret ${f?'done':'lock'}"><span class="mk">${f?'✓':'?'}</span><div><b>${f?esc(g.n):'???'}</b><small>${esc(f?g.l:g.h)}</small></div><small>${i===9?'':'Vùng '+(i+1)}</small></div>`});s+='</div>';
+ GLY.forEach((g,i)=>{const f=h.g.includes(i);s+=`<div class="qi secret ${f?'done':'lock'}">${typeof glyIconC==='function'?`<img class="glyi${f?'':' off'}" src="${glyIconC(i)}" alt="">`:`<span class="mk">${f?'✓':'?'}</span>`}<div><b>${f?esc(g.n):'???'}</b><small>${esc(f?g.l:g.h)}</small></div><small>${i===9?'':'Vùng '+(i+1)}</small></div>`});s+='</div>';
  const step=['Tìm 2 Ấn Ký rồi về làng lúc đêm xuống.','Linh Vũ cấp 10 và 4 Ấn Ký, rồi tìm Lữ Khách lúc đêm.',h.mirQ?'Hạ Bóng Của Chính Ngươi ngoài cánh đồng, lúc đêm.':'Tìm 6 Ấn Ký, rồi gặp Lữ Khách.','Có 9 Ấn Ký và hạ Kẻ Nuốt Bình Minh, rồi gặp Lữ Khách.','Tìm Ấn Ký cuối cùng giữa Tâm Cổng.','Đã hoàn thành. Lữ Khách tên là Sơ Minh.'][h.st];
  s+=`<h4>LỮ KHÁCH KHÔNG TÊN</h4><div class="ql"><div class="qi ${h.st>=5?'done':'cur'}"><span class="mk">${h.st>=5?'✓':'!'}</span><div><b>${h.st?'Chuỗi sự kiện ẩn · bước '+Math.min(5,h.st+1)+'/6':'???'}</b><small>${esc(step)}</small></div><small></small></div></div>`;
  if(w.stage){const cap=WS_CAP[w.stage],pc=w.lv>=cap?100:Math.round(w.xp/wsNeed(w.lv)*100);
