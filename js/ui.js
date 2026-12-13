@@ -298,7 +298,7 @@ function beginPlay(fresh){const sv2=statV2();refresh();if(sv2)setTimeout(()=>ui.
 let selSex='m',selC='knight',demo={act:'idle',t:0,auto:1,hold:0,proj:[]};
 function openCreate(){mode='create';$('#title').hidden=true;$('#create').hidden=false;selC='knight';
  $('#clist').innerHTML=CK.map(k=>{const op=isOpen(k);return`<button class="cc${op?'':' lk'}${CLASSES[k].hidden?' hd':''}" data-c="${k}" style="--cc:${CLASSES[k].col}"><canvas width="150" height="150"></canvas><b>${op?CLASSES[k].n:'???'}</b><span>${op?CLASSES[k].role:'Nghề ẩn'}</span>${op?'':'<i class="lki">🔒</i>'}</button>`}).join('');
- drawCards();pickClass('knight');setTimeout(()=>$('#pname').focus({preventScroll:true}),50)}
+ drawCards();pickClass('knight');if(!coarse)setTimeout(()=>$('#pname').focus({preventScroll:true}),50)}
 function drawCards(){$$('#clist .cc').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');drawPortrait(c,b.dataset.c,150,0,selSex);if(!isOpen(b.dataset.c)){c.save();c.globalCompositeOperation='source-atop';c.fillStyle='#0d0816';c.fillRect(0,0,150,150);c.restore()}})}
 function setSex(x){selSex=x;$$('#sexb button').forEach(b=>b.classList.toggle('on',b.dataset.s===x));drawCards();$('#bust').hidden=true;sfx('ui')}
 function pickClass(k){selC=k;const C=CLASSES[k];const op=isOpen(k);$('#cgo').disabled=!op;$('#cgo').textContent=op?'Thức tỉnh':'🔒 Chưa mở';$('#create').style.setProperty('--cc',C.col);$$('#clist .cc').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
@@ -308,7 +308,9 @@ function pickClass(k){selC=k;const C=CLASSES[k];const op=isOpen(k);$('#cgo').dis
  $$('#info canvas').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.i,80));
  $('#demo').innerHTML=[['idle','Thủ thế'],['run','Chạy'],['combo','Chuỗi đòn'],['dodge','Lướt né'],...C.skills.map((id,i)=>['s'+i,SKILLS[id].n])].map(([a,n])=>`<button data-a="${a}">${esc(n)}</button>`).join('');
  demo={act:'idle',t:0,auto:1,hold:0,proj:[]};setSex(selSex)}
-$('#clist').addEventListener('click',e=>{const b=e.target.closest('.cc');if(b)pickClass(b.dataset.c)});
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('.cc');if(b&&b.dataset.c!==selC)pickClass(b.dataset.c)});
+// chạm (điện thoại): chọn ngay khi chạm xuống — không chờ click, vì bàn phím ảo đóng lại có thể làm khung dịch chuyển và nuốt mất cú chạm
+$('#clist').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('.cc');if(!b)return;const a=document.activeElement;if(a&&a.tagName==='INPUT')a.blur();if(b.dataset.c!==selC)pickClass(b.dataset.c)});
 $('#demo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;demo.act=b.dataset.a;demo.t=0;demo.auto=0;demo.hold=7;demo.proj=[]});
 $('#sexb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSex(b.dataset.s)});
 $('#cback').onclick=()=>{$('#create').hidden=true;showTitle()};
