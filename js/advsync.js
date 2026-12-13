@@ -4,26 +4,35 @@
 // hai người chơi cùng vùng nhìn thấy cùng một nhà thám hiểm ở cùng chỗ, cùng lúc.
 // Họ luôn đi bộ/chạy: mới tới thì bước vào từ mép bản đồ, rời đi thì bước ra mép rồi mới biến mất, không dịch chuyển tức thời.
 // Người trong tổ đội của bạn vẫn đi theo bạn (riêng mỗi người chơi), rời tổ đội thì tự đi bộ về lộ trình chung.
-const AVS_SEG=24,AVS_KNOT=300,AVS_BLK=1800,AVS_MAX=3;
+const AVS_SEG=24,AVS_KNOT=300,AVS_BLK=1800;
 const avNow=()=>Date.now()/1000;
 function avH(...a){let h=2166136261;for(const v of a){const s=String(v);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=124;h=Math.imul(h,16777619)}return((h>>>0)%1000003)/1000003}
 const avVNH=()=>Math.floor(Date.now()/36e5+7)%24;
 const avOnVN=a=>{const h=avVNH();return a.hrs.some(([s,e])=>(h>=s&&h<e)||(h+24>=s&&h+24<e))};
 const avRid=()=>REGIONS.indexOf(REG);
-// ai có mặt ở vùng này trong khung 30 phút hiện tại (tối đa 3)
-function avWho(rid,t){const blk=Math.floor(t/AVS_BLK);return AV.filter(a=>avOnVN(a)&&avH(a.id,rid,blk)<.6).sort((x,y)=>avH(x.id,rid,blk,'r')-avH(y.id,rid,blk,'r')).slice(0,AVS_MAX)}
+// ---- 10 nhân vật cố định, duy nhất, không reset ----
+// Cấp độ là của chung: tính từ ngày ra mắt + số giờ họ đã online (theo khung giờ riêng), ai mở game cũng thấy cùng một cấp, không bao giờ về lại cấp cũ.
+const AVS_EPOCH=Date.UTC(2026,11,1),AVS_L0={khoailang:3,susu:5,banhbao:8,cutun:12,meomap:15,tisun:22,mituot:30,bodau:40,gaubong:55,chethai:70};
+const avDayH=a=>a.hrs.reduce((s,[x,y])=>s+(y-x),0);
+function avGLv(a,t){const H=Math.max(0,(t*1000-AVS_EPOCH)/36e5)*avDayH(a)/24;return Math.min(270,(AVS_L0[a.id]||10)+Math.floor(14*Math.log(1+H/120)))}
+const avRL=()=>avRL.c||(avRL.c=REGIONS.map(R=>{const m=((R.zones&&R.zones.field&&R.zones.field[1])||'').match(/(\d+)\D+(\d+)/);return m?[+m[1],+m[2]]:[1,999]}));
+// mỗi lúc một người chỉ ở ĐÚNG MỘT vùng (đổi vùng mỗi 30 phút): phần lớn ở vùng hợp cấp, đôi khi về vùng thấp hơn dạo chơi
+function avRegAt(a,t){const blk=Math.floor(t/AVS_BLK),lv=avGLv(a,t),L=avRL();let b=0;for(let i=0;i<L.length;i++)if(L[i][0]<=lv+2&&L[i][1]<900)b=i;
+ return avH(a.id,blk,'g')<.65?Math.max(0,b-Math.floor(avH(a.id,blk,'o')*2)):Math.floor(avH(a.id,blk,'v')*(b+1))}
+const regNm=i=>{const R=REGIONS[i];return R&&R.zones?R.zones.field[0]:'Vùng '+(i+1)};
+// ai có mặt ở vùng này lúc này
+function avWho(rid,t){return AV.filter(a=>avOnVN(a)&&avRegAt(a,t)===rid)}
+{const _s=avS;let ct=-1;avS=function(){const o=_s();const t=Math.floor(avNow());if(t!==ct||!o._g){ct=t;o._g=1;for(const a of AV)if(o.m[a.id])o.m[a.id].lv=avGLv(a,t)}return o}}
+avGain=function(){};
 // lộ trình chung: tâm hoạt động trôi chậm trên bản đồ, mỗi 24 giây đi tới một điểm gần tâm rồi dừng lại làm việc
 function avCx(id,rid,k){const lo=200,hi=ARENA[0]-300;return lo+avH(id,rid,'c',k)*(hi-lo)}
 function avCenter(id,rid,t){const k=Math.floor(t/AVS_KNOT),f=t/AVS_KNOT-k,s=(1-Math.cos(Math.PI*f))/2;return avCx(id,rid,k)*(1-s)+avCx(id,rid,k+1)*s}
 function avWp(id,rid,i){const x=clamp(avCenter(id,rid,i*AVS_SEG)+(avH(id,rid,'w',i)-.5)*600,160,ARENA[0]-220);return{x,y:TOP+30+avH(id,rid,'y',i)*(BOT-TOP-60)}}
 function avPos(id,rid,t){const i=Math.floor(t/AVS_SEG),f=t/AVS_SEG-i,b=avWp(id,rid,i);if(f>=.45)return{x:b.x,y:b.y,mv:0,dw:f};
  const a=avWp(id,rid,i-1),u=f/.45,s=u*u*(3-2*u);return{x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,mv:1,face:Math.sign(b.x-a.x)||1}}
-// cấp hiển thị chung: theo vùng + tính cách
-function avLvHere(a){const [l0,l1]=avRegLv();const mid=l1>900?S.lv:(l0+l1)/2;return clamp(Math.round(mid+a.lo),1,999)}
 const avShared=()=>typeof mpMatesHere==='function'&&mpMatesHere().length>0;
 function avPlace(o,t){const p=avPos(o.id,avRid(),t);o.x=p.x;o.y=p.y;o.mv=p.mv;if(p.face)o.face=p.face}
 function avEnter(a,t,edge){const o=avMk(a,0),rid=avRid();o.sync=1;o.st='farm';o.stT=99;o.hp=100;o.tgt=null;o.wait=0;o.pick=0;
- const m=avM(a.id);if(m&&!avParty.includes(a.id))m.lv=avLvHere(a);
  if(edge){const p=avPos(a.id,rid,t);o.x=p.x<VEND?Math.max(G.cam-80,-40):Math.min(G.cam+W+80,ARENA[0]+60);o.y=p.y;o.face=Math.sign(p.x-o.x)||1}else avPlace(o,t);return o}
 // đổi vùng: thay người một mình bằng đúng những người đang có mặt theo lịch chung
 {const _p=avPopulate;avPopulate=function(){_p();try{const t=avNow();const keep=G.av.filter(o=>avParty.includes(o.id));G.av=keep.concat(avWho(avRid(),t).filter(a=>!avParty.includes(a.id)).map(a=>avEnter(a,t,0)))}catch(e){}}}
@@ -49,3 +58,12 @@ function avEnter(a,t,edge){const o=avMk(a,0),rid=avRid();o.sync=1;o.st='farm';o.
  G.av=G.av.filter(o=>!o.gone);
  // người mới có mặt theo lịch: bước vào từ mép bản đồ
  for(const a of avWho(rid,t))if(!G.av.some(o=>o.id===a.id))G.av.push(avEnter(a,t,1))}}
+// bảng Bạn Đường: cấp chung, khung giờ riêng, đang ở vùng nào (để người chơi rủ nhau tới gặp)
+const avHrs=a=>a.hrs.map(([x,y])=>x+'–'+(y%24)+'h').join(', ');
+if(typeof EXTRA_P!=='undefined')EXTRA_P.adv=function(){const s=avS().set,t=avNow(),rid=avRid();
+ const rows=AV.map(a=>{const m=avM(a.id),o=G.av.find(q=>q.id===a.id),inP=avParty.includes(a.id),on=avOnVN(a),r=avRegAt(a,t),here=on&&!!o,st=inP?(o&&o.st)||'party':on?(here?'farm':'travel'):'off',I=AV_ST[st]||AV_ST.off;
+  const btn=inP?`<button class="sbtn" data-avk="${a.id}">${icSvg('x')}</button>`:here?`<button class="sbtn" data-avi="${a.id}">${icSvg('users')}</button>`:'';
+  const wh=inP?'Đi cùng bạn':on?(r===rid?'Ở đây':esc(regNm(r))):avHrs(a);
+  return`<div class="avr ${inP?'pt':''} ${on?'':'off'}"><canvas width="80" height="80" data-avp="${a.id}"></canvas><div><b>${esc(a.n)}</b><small>Lv${m.lv} · ${esc(CLASSES[a.c].n)} <span class="avh">${icSvg('heart','#ff8ab0')}${Math.floor(m.aff)}</span></small><small>${icSvg(I[0],I[1])} ${wh}</small></div>${btn}</div>`}).join('');
+ return`<div class="avw"><div class="avs"><button class="sbtn ${s.inv?'on':''}" data-avs="inv">${icSvg(s.inv?'mail':'x')} Lời mời</button><button class="sbtn" data-avs="max">${icSvg('users')} ${avParty.length}/${s.max}</button></div><div class="avg">${rows}</div></div>`};
+{const st=document.createElement('style');st.textContent='.avr small{overflow:hidden;text-overflow:ellipsis}.avr small+small{color:#c8b8e8}';document.head.appendChild(st)}
