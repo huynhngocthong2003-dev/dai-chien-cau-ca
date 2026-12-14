@@ -52,6 +52,8 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('broadcast',{event:'bh'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bh',q)})
  .on('broadcast',{event:'bk'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bk',q)})
  .on('broadcast',{event:'bhu'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bhu',q)})
+ .on('broadcast',{event:'g'},({payload:q})=>{if(typeof giftMsg==='function')giftMsg('g',q)})
+ .on('broadcast',{event:'gr'},({payload:q})=>{if(typeof giftMsg==='function')giftMsg('gr',q)})
  .on('broadcast',{event:'c'},({payload:q})=>{if(!q||!q.t)return;const t=String(q.t).slice(0,80),n=String(q.n||'?').slice(0,24);NET.chat.push([n,t]);if(NET.chat.length>30)NET.chat.shift();const P=NET.peers[q.id];if(P){P.say=t;P.sayT=6}toast(n+': '+t);if(PN==='chat')ui.draw()})
  .on('presence',{event:'sync'},()=>{NET.online=Object.keys(NET.ch.presenceState()).length})
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}
