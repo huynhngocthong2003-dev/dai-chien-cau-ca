@@ -44,7 +44,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
   else if(k===6){const c=d[2];drawChicken(ctx,c.x*16,c.y*16,c.f,c.w,c.c.age>=3)}}
  drawBuildOverlay(ctx,m);
  // dây câu
- if(G.fish){const F=G.fish,hx=S.px*16+(S.dir===2?-10:S.dir===3?10:4),hy=S.py*16-22;const bx=F.x*16,by=F.y*16+(F.phase==='bite'?Math.sin(G.t*30)*2+2:Math.sin(G.t*3));
+ if(G.fish){const F=G.fish,hx=G.rodTip?G.rodTip[0]:S.px*16+(S.dir===2?-10:S.dir===3?10:4),hy=G.rodTip?G.rodTip[1]:S.py*16-22;const bx=F.x*16,by=F.y*16+(F.phase==='bite'?Math.sin(G.t*30)*2+2:Math.sin(G.t*3));
   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx,hy);ctx.quadraticCurveTo((hx+bx)/2,Math.max(hy,by)+6,bx,by);ctx.stroke();ctx.fillStyle='#e33';ctx.fillRect(bx-1.5,by-2,3,2);ctx.fillStyle='#fff';ctx.fillRect(bx-1.5,by,3,1.5)}
  // hiệu ứng
  for(const f of G.fx){const a=1-f.t/f.d;if(f.k==='spark'||f.k==='drop'){ctx.globalAlpha=a;ctx.fillStyle=f.k==='drop'?'#8fd0ff':f.c;ctx.fillRect(f.x*16-1,f.y*16-1,2,2)}
@@ -56,7 +56,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  ctx.setTransform(1,0,0,1,0,0);
  if(S.weather==='mua'&&!m.indoor){ctx.strokeStyle='rgba(180,210,255,.55)';ctx.lineWidth=1.2*DPR;ctx.beginPath();for(let i=0;i<120;i++){const x=(i*97+G.t*260*(1+i%3*.2))%(cv.width+100)-50,y=(i*173+G.t*900)%(cv.height+60)-30;ctx.moveTo(x,y);ctx.lineTo(x-4*DPR,y+12*DPR)}ctx.stroke();ctx.fillStyle='rgba(40,60,90,.18)';ctx.fillRect(0,0,cv.width,cv.height)}
  if(S.weather==='tuyet'&&!m.indoor){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<90;i++){const x=(i*131+Math.sin(G.t+i)*30+G.t*20)%cv.width,y=(i*71+G.t*60*(1+i%3*.3))%cv.height;ctx.fillRect(x,y,2*DPR,2*DPR)}}
- const h=hour();let dark=m.cave?0:h<6.5?.35:h<17.5?0:h<21?(h-17.5)/3.5*.55:.55;
+ const h=hour();let dark=m.cave?0:h<6.5?.35:h<17.5?0:h<21?(h-17.5)/3.5*.55:.55;if(m.home)dark*=.35;
  if(dark>0){ctx.fillStyle=`rgba(20,24,70,${dark})`;ctx.fillRect(0,0,cv.width,cv.height);
   // ánh đèn cửa sổ khi tối
   ctx.globalCompositeOperation='lighter';for(const b of m.bld){const D=BLDDEF[b.k];for(const wx of D.win||[]){const X=((b.x+wx)*16+8-G.cam[0])*K,Y=((b.y)*16+16-G.cam[1])*K;const g=ctx.createRadialGradient(X,Y,0,X,Y,18*K);g.addColorStop(0,`rgba(255,190,90,${dark*.6})`);g.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=g;ctx.fillRect(X-18*K,Y-18*K,36*K,36*K)}}ctx.globalCompositeOperation='source-over'}
