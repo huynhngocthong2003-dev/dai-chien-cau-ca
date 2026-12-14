@@ -73,7 +73,7 @@ function useItem(it,m,tx,ty,o){const I=ITEMS[it.id];G.swing=.28;
   for(const[x,y]of areaTiles(tx,ty,S.tools.cuoc)){const k=key(x,y),ob=m.obj[k];
    if(ob&&ob.k==='stone'){delete m.obj[k];addItem('da',1+(Math.random()<.3?1:0));gainXp('forage',3);pop(x,y,'#a8a8a2');did=1;continue}
    if(ob&&ob.k==='weed'){delete m.obj[k];pop(x,y,'#6cc048');did=1;continue}
-   if(!ob&&!m.soil[k]&&m.farmable(x,y)&&m.get(x,y)==='G'&&!m.solidB.has(k)){m.soil[k]={wet:S.weather!=='nang'?1:0};S.st.till++;pop(x,y,'#9c6a3c');did=1}}
+   if(!ob&&!m.deco[k]&&!m.soil[k]&&m.farmable(x,y)&&m.get(x,y)==='G'&&!m.solidB.has(k)){m.soil[k]={wet:S.weather!=='nang'?1:0};S.st.till++;pop(x,y,'#9c6a3c');did=1}}
   if(!did)toast('Không cuốc được chỗ này.');return}
  if(it.id==='binh'){if(isWater(m,tx,ty)||(m.spots.some(s=>s.k==='well'&&s.x===tx&&s.y===ty))||(m.obj[key(tx,ty)]&&m.obj[key(tx,ty)].k==='well')){S.water=WATER_CAP[S.tools.binh];toast('Đã đổ đầy bình ('+S.water+')');sfx('water');return}
   if(S.water<=0){toast('Bình hết nước. Ra giếng hoặc ao múc nước.');sfx('no');return}
@@ -88,7 +88,7 @@ function useItem(it,m,tx,ty,o){const I=ITEMS[it.id];G.swing=.28;
   const C=CROPS[I.crop];if(!C.s.includes(S.season)){toast(C.n+' chỉ trồng mùa '+C.s.map(i=>SEASONS[i]).join(', ')+'.');sfx('no');return}
   if(!useEnergy(1))return;takeItem(it.id,1);m.obj[key(tx,ty)]={k:'crop',c:{k:I.crop,d:0,ripe:0}};S.st.plant++;sfx('plant');pop(tx,ty,'#7fd36a');return}
  if(it.id==='phan'){const s=m.soil[key(tx,ty)];if(!s||s.fert){toast('Bón vào ô đất đã cuốc.');return}takeItem('phan',1);s.fert=1;sfx('plant');return}
- if(I.t==='place'){const k=key(tx,ty);if(m.id!=='farm'||!m.farmable(tx,ty)||o||m.get(tx,ty)!=='G'&&!m.soil[k]||m.solidB.has(k)){toast('Không đặt được ở đây.');return}takeItem(it.id,1);delete m.soil[k];m.obj[k]={k:it.id};sfx('plant');toast('Đã đặt '+I.n);return}
+ if(I.t==='place'){const k=key(tx,ty);if(m.id!=='farm'||!m.farmable(tx,ty)||o||m.deco[k]||m.get(tx,ty)!=='G'&&!m.soil[k]||m.solidB.has(k)){toast('Không đặt được ở đây.');return}takeItem(it.id,1);delete m.soil[k];m.obj[k]={k:it.id};sfx('plant');toast('Đã đặt '+I.n);return}
  if(it.id==='suong'){takeItem('suong',1);S.suong++;S.emax=emaxCalc();S.energy=S.emax;toast('Sức lực tối đa +25!','lv');sfx('lv');for(let i=0;i<30;i++)G.fx.push({k:'spark',x:S.px,y:S.py-1,vx:(Math.random()-.5)*4,vy:-Math.random()*4,t:0,d:1,c:'#bfe8ff'});return}
  if(I.e){takeItem(it.id,1);S.energy=Math.min(S.emax,S.energy+I.e);toast('Ăn '+I.n+': +'+I.e+' sức');sfx('eat');return}
  if(o&&o.k&&(o.k==='voi'||o.k==='bunhin')){const k=key(tx,ty);delete m.obj[k];addItem(o.k,1);toast('Đã nhặt lại '+ITEMS[o.k].n);return}}
@@ -137,7 +137,7 @@ function sleep(passed,lost){const farm=G.maps.farm,sum={sold:[],total:0,notes:[]
   if(S.coop.ch.length)sum.notes.push(eggs?'Gà đẻ '+eggs+' trứng.':S.coop.hay<=0?'Máng cỏ hết! Gà đói, không đẻ.':'')}
  // hái lượm + cỏ dại mọc lại
  spawnForage(farm,3);spawnForage(G.maps.lang,5);
- for(let i=0;i<3;i++){const x=2+Math.random()*36|0,y=8+Math.random()*20|0;const k=key(x,y);if(farm.get(x,y)==='G'&&!farm.obj[k]&&!farm.soil[k]&&!(x>=24&&x<=35&&y<=11))farm.obj[k]={k:'weed'}}
+ for(let i=0;i<3;i++){const x=2+Math.random()*36|0,y=8+Math.random()*20|0;const k=key(x,y);if(farm.get(x,y)==='G'&&!farm.obj[k]&&!farm.deco[k]&&!farm.soil[k]&&!(x>=24&&x<=35&&y<=11))farm.obj[k]={k:'weed'}}
  for(const k in S.rel){S.rel[k].talk=-1}
  // thức dậy
  S.min=360;S.energy=passed?Math.round(S.emax*.5):S.emax;S.map='farm';S.px=6.5;S.py=8.2;S.dir=0;G.fish=null;
@@ -146,7 +146,7 @@ function sleep(passed,lost){const farm=G.maps.farm,sum={sold:[],total:0,notes:[]
 function rollWeather(){const r=Math.random();if(S.season===3)return r<.25?'tuyet':'nang';return r<[.2,.14,.22][S.season]?'mua':'nang'}
 
 function spawnForage(m,n){const L=FORAGE[S?S.season:0];let tries=0;while(n>0&&tries++<200){const x=2+Math.random()*(m.w-4)|0,y=2+Math.random()*(m.h-4)|0;const k=key(x,y);
- if(m.get(x,y)!=='G'||m.obj[k]||m.soil[k]||m.solidB.has(k)||m.spots.some(s=>s.x===x&&s.y===y))continue;if(m.id==='farm'&&m.farmable(x,y)&&x>12&&y>9&&Math.random()<.6)continue;
+ if(m.get(x,y)!=='G'||m.obj[k]||m.deco[k]||m.soil[k]||m.solidB.has(k)||m.spots.some(s=>s.x===x&&s.y===y))continue;if(m.id==='farm'&&m.farmable(x,y)&&x>12&&y>9&&Math.random()<.6)continue;
  let id=L[Math.random()*L.length|0];if(id==='ocbuou'&&m.id==='lang'&&y<20)continue;if(id==='hoasen'&&m.id==='farm'&&Math.abs(y-22)>6)continue;m.obj[k]={k:id,f:1};n--}}
 
 // ---------- câu cá ----------

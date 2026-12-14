@@ -174,7 +174,7 @@ let tt=0;function titleScene(dt){tt+=dt;buildTiles(0);ctx.setTransform(1,0,0,1,0
  ctx.fillStyle='#fff';for(let i=0;i<5;i++){const x=((i*W/4+tt*12*k)%(W+200))-100,y=H*.12+i%2*H*.08;ctx.fillRect(x,y,60*k/2,10*k/2);ctx.fillRect(x+8*k/2,y-6*k/2,36*k/2,8*k/2)}
  for(const[c,y0,a]of[['#6a9ac0',.55,.6],['#5a9a5a',.68,.9]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8){ctx.lineTo(x,H*y0+Math.sin(x/W*6+a*3)*H*.05*a)}ctx.lineTo(W,H);ctx.fill()}
  ctx.save();ctx.scale(k,k);const w=W/k,h=H/k;for(let x=0;x<w;x+=16)for(let y=Math.floor(h*.74/16)*16;y<h;y+=16)ctx.drawImage(TILES.G[(hash2(x,y)*5)|0],x,y);
- ctx.drawImage(bldSprite('nha',0),w*.62,h*.74-96+6);for(let i=0;i<6;i++)ctx.drawImage(TREES[i%3],w*(.05+i*.09)-((i%2)*6),h*.74-40+(i%2)*4);
- for(let i=0;i<6;i++){const X=w*.18+i*18,Y=h*.86;ctx.drawImage(TILES.wet[0],X,Y);drawCrop(ctx,{k:['caingot','cachua','bap'][i%3],d:9,ripe:i%2},X,Y,tt)}
+ ctx.drawImage(bldSprite('nha',0),w*.62-5,h*.74-96+6-11);for(let i=0;i<6;i++)ctx.drawImage(TREES[[2,0,1,0,2,1][i]],w*(.03+i*.09)-((i%2)*6),h*.74-56+(i%2)*4);for(let i=0;i<4;i++)drawObj(ctx,i%2?'hoa':'bush',w*.6+i*18-60,h*.8,tt,i);drawObj(ctx,'huongduong',w*.62+16,h*.74+4,tt);
+ for(let i=0;i<6;i++){const X=w*.18+i*18,Y=h*.86;ctx.drawImage(TILES.wet[0],X,Y);drawCrop(ctx,{k:['caingot','cachua','bido'][i%3],d:9,ripe:1},X,Y,tt)}
  drawPerson(ctx,w*.5,h*.92,LOOKS[tLook],0,0,0);ctx.restore()}
 showTitle();requestAnimationFrame(loop);

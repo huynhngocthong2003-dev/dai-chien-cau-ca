@@ -2,7 +2,7 @@
 // ================= VẼ KHUNG HÌNH =================
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let K=3,VW=0,VH=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR|0;cv.height=VH*DPR|0;cv.style.width=VW+'px';cv.style.height=VH+'px';
- K=Math.max(2,Math.floor(Math.min(VW/(17*16),VH/(10*16))))*DPR;ctx.imageSmoothingEnabled=false}
+ K=Math.max(2,Math.floor(Math.min(VW*DPR/(20*16),VH*DPR/(11*16))));ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const PLOOK=()=>S.look;
 
@@ -15,25 +15,26 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  const x0=Math.max(0,Math.floor(cx/16)),y0=Math.max(0,Math.floor(cy/16)),x1=Math.min(m.w-1,Math.ceil((cx+vw)/16)),y1=Math.min(m.h-1,Math.ceil((cy+vh)/16)+3);
  const wf=(G.t*2|0)%3;
  // nền
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let t=m.get(x,y);if(t==='T')t='G';const X=x*16,Y=y*16;
-  if(t==='W'){ctx.drawImage(TILES['W'+((wf+x+y)%3)][0],X,Y);const up=m.get(x,y-1);if(up!=='W'&&up!=='F'){ctx.fillStyle=S.season===3?'#c8d8e8':'#6a9a4a';ctx.fillRect(X,Y,16,2);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X,Y+2,16,1)}continue}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let t=m.get(x,y);if(t==='T'||t==='A')t='G';const X=x*16,Y=y*16;
+  if(t==='W'){ctx.drawImage(TILES['W'+((wf+x+y)%3)][0],X,Y);const nw=(a,b)=>{const q=m.get(a,b);return q!=='W'&&q!=='F'};const bk=S.season===3?['#b8c4d0','#d8e2ec']:['#6e4a2a','#9a6e44'];if(nw(x,y-1)){ctx.fillStyle=bk[0];ctx.fillRect(X,Y,16,4);ctx.fillStyle=bk[1];ctx.fillRect(X,Y,16,1);ctx.fillStyle='rgba(10,30,70,.35)';ctx.fillRect(X,Y+4,16,2)}if(nw(x-1,y)){ctx.fillStyle=bk[0];ctx.fillRect(X,Y,2,16);ctx.fillStyle='rgba(10,30,70,.3)';ctx.fillRect(X+2,Y,1,16)}if(nw(x+1,y)){ctx.fillStyle=bk[0];ctx.fillRect(X+14,Y,2,16)}if(nw(x,y+1)){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X,Y+14,16,1);ctx.fillStyle=bk[1];ctx.fillRect(X,Y+15,16,1)}continue}
   if(t==='F'){ctx.drawImage(TILES.W0[0],X,Y);ctx.drawImage(TILES.F[0],X+2,Y,12,16);continue}
-  const T=TILES[t]||TILES.G;ctx.drawImage(T[(hash2(x,y)*T.length)|0],X,Y);
+  const T=TILES[t]||TILES.G;ctx.drawImage(T[(hash2(x,y)*T.length)|0],X,Y);if(t==='D'||t==='S'||t==='P'){const gr=(a,b)=>{const q=m.get(a,b);return q==='G'||q==='T'||q==='A'};if(gr(x,y-1))ctx.drawImage(TILES.E0[0],X,Y);if(gr(x,y+1))ctx.drawImage(TILES.E1[0],X,Y);if(gr(x-1,y))ctx.drawImage(TILES.E2[0],X,Y);if(gr(x+1,y))ctx.drawImage(TILES.E3[0],X,Y)}
   const s=m.soil[key(x,y)];if(s){ctx.drawImage((s.wet?TILES.wet:TILES.till)[(x+y)&1],X,Y);if(s.fert)ctx.drawImage(TILES.fert[0],X,Y)}}
  // vùng chọn trước mặt
  const it=selItem();if(!G.fish&&it&&!G.pause){const[tx,ty]=frontTile();const L=['cuoc','binh'].includes(it.id)?areaTiles(tx,ty,S.tools[it.id]):[[tx,ty]];ctx.strokeStyle='rgba(255,240,170,.85)';ctx.lineWidth=1;for(const[a,b]of L)ctx.strokeRect(a*16+.5,b*16+.5,15,15)}
  // vật thể cần xếp lớp theo chiều sâu
  const D=[];
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(m.get(x,y)==='T')D.push([y+1,1,x,y]);const o=m.obj[key(x,y)];if(o)D.push([y+(o.k==='weed'||o.k==='crop'||o.f||o.k==='egg'||o.k==='eggbig'?.5:.9),2,x,y,o])}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const tt=m.get(x,y);if(tt==='T'||tt==='A')D.push([y+1,1,x,y,tt]);const dc=m.deco[key(x,y)];if(dc)D.push([y+.85,7,x,y,dc]);const o=m.obj[key(x,y)];if(o)D.push([y+(o.k==='weed'||o.k==='crop'||o.f||o.k==='egg'||o.k==='eggbig'?.5:.9),2,x,y,o])}
  for(const b of m.bld)D.push([b.y+b.h,3,b]);
  D.push([S.py,4]);
  if(m.id==='lang')for(const k in G.npc){const n=G.npc[k];if(!n.hid)D.push([n.y,5,n])}
  if(m.id==='farm')for(const c of G.chk)D.push([c.y,6,c]);
  D.sort((a,b)=>a[0]-b[0]);
  for(const d of D){const k=d[1];
-  if(k===1){const v=(hash2(d[2],d[3],3)*3)|0;ctx.drawImage(TREES[v],d[2]*16-8,d[3]*16-32)}
-  else if(k===2){const o=d[4],X=d[2]*16,Y=d[3]*16;if(o.k==='crop')drawCrop(ctx,o.c,X,Y,G.t);else if(o.f){ctx.save();ctx.translate(X+2,Y+3);ctx.scale(.75,.75);drawIcon(ctx,o.k,0,0,16);ctx.restore()}else if(o.k==='fence'){ctx.fillStyle='#6a4424';ctx.fillRect(X+6,Y+2,4,13);ctx.fillStyle='#a8703c';ctx.fillRect(X+7,Y+2,2,12);ctx.fillRect(X,Y+5,16,2);ctx.fillRect(X,Y+10,16,2)}else drawObj(ctx,o.k,X,Y,G.t)}
-  else if(k===3){const b=d[2],sp=bldSprite(b.k,S.season);ctx.drawImage(sp,b.x*16,(b.y-BLDDEF[b.k].roof)*16)}
+  if(k===1){const v=d[4]==='A'?2:hash2(d[2],d[3],3)<.6?0:1;ctx.drawImage(TREES[v],d[2]*16-16,d[3]*16-48)}
+  else if(k===7){drawObj(ctx,d[4].k,d[2]*16,d[3]*16,G.t,d[4].v%5)}
+  else if(k===2){const o=d[4],X=d[2]*16,Y=d[3]*16;if(o.k==='crop')drawCrop(ctx,o.c,X,Y,G.t);else if(o.f){const sp=objSprite(o.k);ctx.save();ctx.translate(X+2,Y+3);ctx.scale(.75,.75);ctx.drawImage(sp.c,-1,-1);ctx.restore()}else if(o.k==='fence'){const fz=(a,b)=>{const q=m.obj[key(a,b)];return q&&q.k==='fence'?1:0};const sp=fenceSprite(fz(d[2]-1,d[3])|fz(d[2]+1,d[3])<<1|fz(d[2],d[3]-1)<<2|fz(d[2],d[3]+1)<<3);ctx.drawImage(sp.c,X+sp.ox,Y+sp.oy)}else drawObj(ctx,o.k,X,Y,G.t)}
+  else if(k===3){const b=d[2],sp=bldSprite(b.k,S.season);ctx.drawImage(sp,b.x*16-5,(b.y-BLDDEF[b.k].roof)*16-11)}
   else if(k===4)drawPlayer();
   else if(k===5){const n=d[2];drawPerson(ctx,n.x*16,n.y*16,NPCS[n.k].look,n.dir,n.walk,0);if(Math.hypot(n.x-S.px,n.y-S.py)<2.2&&!G.pause){const R=S.rel[n.k];ctx.fillStyle=R.talk===S.days?'rgba(255,255,255,.5)':'#ffd23f';ctx.fillRect(n.x*16-1,n.y*16-34,3,5);ctx.fillRect(n.x*16-1,n.y*16-28,3,2)}}
   else if(k===6){const c=d[2];drawChicken(ctx,c.x*16,c.y*16,c.f,c.w,c.c.age>=3)}}
