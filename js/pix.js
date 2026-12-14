@@ -209,7 +209,7 @@ function bldSprite(k,season){const key=k+season;if(BLD[key])return BLD[key];cons
  // mái ngói: các hàng vảy, đỉnh có nóc
  const R=D.roofc,RC=[shade(R,-.42),shade(R,-.2),R,shade(R,.25)],ov=4;
  for(let y=2;y<top+5;y++){const t=(y-2)/(top+3),ins=Math.round((1-t)*Math.min(w*.22,22)),X0=-ov+ins,X1=w+ov-ins;
-  const row=(y-2)/4|0,yy=(y-2)%4,off=row%2?3:0;for(let X=X0;X<X1;X++){const sx=(X-X0+off)%6;let ci=yy===0?3:yy===3?0:sx===5?1:2;if(sx===0&&yy<3)ci=Math.max(1,ci-1);if(sn&&yy<2)ci=-1;px(x,X,y,ci<0?'#f2f6fb':RC[ci])}}
+  const row=(y-2)/4|0,yy=(y-2)%4,off=row%2?3:0;for(let X=X0;X<X1;X++){const sx=(X-X0+off)%6;let ci=yy===0?3:yy===3?0:sx===5?1:2;if(sx===0&&yy<3)ci=Math.max(1,ci-1);if(D.thatch){ci=((X*5+(y>>1)*3)%7<2)?1:((X*3+y)%5===0)?3:2;if((y-2)%6===5)ci=0}if(sn&&yy<2)ci=-1;px(x,X,y,ci<0?'#f2f6fb':RC[ci])}}
  const rx0=Math.round(Math.min(w*.22,22))-ov;P(x,rx0,0,w-2*rx0,3,RC[0]);P(x,rx0,0,w-2*rx0,1,RC[3]);
  P(x,-ov,top+4,w+ov*2,1,RC[0]);
  if(D.curl){for(const s of[-1,1]){const X=s<0?-ov-2:w+ov-2;P(x,X,top,4,4,RC[2]);P(x,X+(s<0?0:2),top-3,2,3,RC[3])}P(x,w/2-7,-1,14,3,'#d8a83a');ball(x,w/2,-1,2,2,['#a87020','#e8b83a','#ffd860','#fff4b0'])}
@@ -218,7 +218,8 @@ function bldSprite(k,season){const key=k+season;if(BLD[key])return BLD[key];cons
  const dx=D.door*16,dc=D.doorc||'#7a4a24';P(x,dx+1,h-21,14,21,'#4a2c18');P(x,dx+1,h-21,14,2,shade(dc,.3));P(x,dx+3,h-19,10,19,dc);for(let i=0;i<3;i++)P(x,dx+5+i*3,h-18,1,17,shade(dc,-.3));P(x,dx+3,h-19,10,1,shade(dc,.3));
  ball(x,dx+11,h-9,1,1,['#8a6a10','#c89a20','#ffd23f','#fff4b0']);P(x,dx,h-1,16,2,'#a8a49a');P(x,dx,h-1,16,1,'#cecac0');
  // cửa sổ: khung, kính phản chiếu, cánh cửa sổ, bậu hoa
- for(const wx of D.win||[]){const X=wx*16+2,Y=top+10;P(x,X-2,Y-1,16,14,'#5e3a20');P(x,X,Y,12,11,'#f0e0c0');P(x,X+1,Y+1,10,9,'#5a8ac0');P(x,X+1,Y+1,10,3,'#8ab8e8');P(x,X+2,Y+2,2,1,'#e8f6ff');P(x,X+6,Y,1,11,'#f0e0c0');P(x,X,Y+5,12,1,'#f0e0c0');
+ if(D.floors)P(x,0,top+28,w,3,'#6e4628'),P(x,0,top+28,w,1,'#8a5a32');
+ for(const[wx,Y]of(D.win||[]).map(v=>[v,top+10]).concat((D.win2||[]).map(v=>[v,h-27]))){const X=wx*16+2;P(x,X-2,Y-1,16,14,'#5e3a20');P(x,X,Y,12,11,'#f0e0c0');P(x,X+1,Y+1,10,9,'#5a8ac0');P(x,X+1,Y+1,10,3,'#8ab8e8');P(x,X+2,Y+2,2,1,'#e8f6ff');P(x,X+6,Y,1,11,'#f0e0c0');P(x,X,Y+5,12,1,'#f0e0c0');
   if(D.shut){P(x,X-4,Y-1,3,13,D.shut);P(x,X+13,Y-1,3,13,D.shut);P(x,X-4,Y+3,3,1,shade(D.shut,-.3));P(x,X+13,Y+3,3,1,shade(D.shut,-.3))}
   if(!sn){P(x,X-1,Y+11,14,3,'#8a5a32');P(x,X-1,Y+11,14,1,'#b07a46');for(let i=0;i<5;i++){const fc=['#ff5a6a','#ffd23f','#ffffff','#ff9ac0','#ff8a3a'][(i+wx)%5];px(x,X+1+i*2.4|0,Y+10,fc);px(x,X+1+i*2.4|0,Y+9,'#4c9e36')}}}
  if(D.awning){for(let i=-2;i<w+2;i+=6){P(x,i,top+6,6,7,(i/6|0)%2?'#f4f0e0':'#d84a3a');P(x,i,top+12,6,1,(i/6|0)%2?'#c8c0a8':'#a02a1e')}P(x,-2,top+5,w+4,1,'#5e3a20')}

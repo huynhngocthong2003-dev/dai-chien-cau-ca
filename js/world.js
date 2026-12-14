@@ -2,7 +2,7 @@
 // ================= BẢN ĐỒ =================
 // Lưới ô 16×16. Lớp nền (t), công trình (bld), vật thể động (obj: đá, cỏ, cây trồng...), đất đã cuốc (soil).
 // A cây ăn trái · G cỏ · D đường đất · P đá lát · S cát · W nước · T cây lớn · F sàn gỗ (cầu)
-const SOLID_OBJ={stone:1,branch:1,stump:1,crate:1,well:1,voi:1,bunhin:1,fence:1,bush:1,tuong:1,den:1,huongduong:1};
+const SOLID_OBJ={stone:1,branch:1,stump:1,crate:1,well:1,voi:1,bunhin:1,fence:1,bush:1,tuong:1,den:1,huongduong:1,bang:1};
 const key=(x,y)=>x+','+y;
 
 function mkMap(id,w,h){const m={id,w,h,t:new Array(w*h).fill('G'),bld:[],spots:[],obj:{},deco:{},soil:{},places:{},solidB:new Set()};
