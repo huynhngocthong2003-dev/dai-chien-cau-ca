@@ -200,7 +200,9 @@ jtDetail=function(id){let h=_jtdMB(id);const [kind,k]=id.split(':');const J=JOBS
  const t=jTier(),set=mbSet(J,1);
  h+=`<div class="mbbox"><b>Bộ kỹ năng đầy đủ của nhánh</b><div class="jsk">${set.map((s,i)=>`<span title="${esc(SKILLS[s].d)}"><canvas width="64" height="64" data-ji="${s}"></canvas><small>${['Cấp 20','Thăng Hoa','Tinh Thông'][i===J.rep[0]?0:i===2?2:1]} · ${esc(SKILLS[s].n)}</small></span>`).join('')}</div>
  <p>Đại thức tỉnh: <b>${esc(J.aw)}</b></p>`;
- if(t===1)h+=`<button class="sbtn" data-mbtry="${k}">${mbTried(k)?'✓ Đã vượt Thí Luyện · thử lại':'Thí Luyện · thử nhánh '+MB_TRY_T+' giây'}</button><small>Chỉ mở ở Làng (vùng 1), cạnh hình nộm luyện tập. Không tốn gì, không ảnh hưởng lựa chọn.</small>`;
+ if(t===1){const tb=`<div class="mbtb"><button class="sbtn${mbTried(k)?' alt':''}" data-mbtry="${k}">${mbTried(k)?'✓ Đã vượt · thử lại':'⚔ Vào Thí Luyện ('+MB_TRY_T+' giây)'}</button><span>${mbTryCan()?'Đánh hình nộm bằng bộ kỹ năng nhánh':'Về Làng Sương Mai để vào'}</span></div>`;
+  // đặt nút ngay dưới danh sách điều kiện (không phải cuộn xuống mới thấy)
+  const m=h.search(/<span class="jtag|<button class="sbtn jbtn/);if(m>=0)h=h.slice(0,m)+tb+h.slice(m);else h+=tb}
  const rk=S.mbReK||'arcanist';if(S.mbRe&&jT2()===rk&&k!==rk&&JOBS[rk]&&JOBS[rk].base===J.base&&t>=2)h+=`<button class="sbtn" data-mbre="${k}">${G.jobAsk==='re:'+k?'Bấm lần nữa để xác nhận':'Đổi sang nhánh này (miễn phí 1 lần)'}</button><small>${rk==='arcanist'?'Chức Huyễn Thuật Sư cũ đã thành Ma Kiếm Sư. ':'Nghề đã có thêm nhánh mới. '}Bạn được đổi nhánh một lần, giữ nguyên Thăng Hoa và Tinh Thông.</small>`;
  return h+'</div>'};
 const _jtpMB=jobTreePanel3;
@@ -211,7 +213,7 @@ const mbRumor=()=>MB_RUM[jBase()]||'';MB_RUM.mage=`<div class="mbrum"><b>LỜI �
  <p>? <b>Nguyên Tố Chí Tôn</b>: "Sáu cổ vật nguyên tố, một trùm không ai thấy mặt."</p></div>`;
 if(typeof EXTRA_P!=='undefined')EXTRA_P.job=function(){const h=_jtpMB(),i=h.indexOf('<div class="jtd">');if(i<0)return h;const j=h.lastIndexOf('</div>',i);return h.slice(0,j)+mbRumor()+h.slice(j)};
 $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-mbtry],[data-mbre]');if(!b)return;e.stopPropagation();
- if(b.dataset.mbtry){mbTryStart(b.dataset.mbtry);return}
+ if(b.dataset.mbtry){if(!mbTryCan()&&typeof closeSys==='function')closeSys();mbTryStart(b.dataset.mbtry);return}
  const k=b.dataset.mbre,a='re:'+k;if(G.jobAsk!==a){G.jobAsk=a;sfx('ui');renderSys();return}
  const rk=S.mbReK||'arcanist';if(!S.mbRe||jT2()!==rk||!JOBS[k]||!JOBS[k].core||JOBS[k].base!==JOBS[rk].base)return;if(S.job===rk)S.job=k;else if(S.job2===rk)S.job2=k;S.jobs=S.jobs||{};S.jobs[k]=1;
  if(S.cd5&&CDJ[S.cd5]&&CDJ[S.cd5].br===rk)delete S.cd5;if(S.mbEl)delete S.mbEl;S.mbRe=0;delete S.mbReK;jAfter();jobCine(JOBS[k].base,k)});
@@ -338,3 +340,5 @@ $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-mbfz]');
 const _jDoFZ=jDo;jDo=function(a){const J=curJob();if(J&&J.core&&(a==='up'||a==='m')&&!S.mbEl)S.mbEl=[MB_EL[S.job]];return _jDoFZ(a)};
 {const st=document.createElement('style');st.textContent=`.elc{display:inline-block;padding:1px 7px;margin:0 2px;border-radius:99px;background:color-mix(in srgb,var(--ec) 25%,#0000);color:var(--ec);border:1px solid var(--ec);font:800 11px 'Be Vietnam Pro'}
 .mbopt{padding:6px 8px;border-radius:8px;background:#ffffff06;border:1px solid #ffffff12;display:flex;flex-direction:column;gap:4px}.mbopt.fz{border-color:#ffd27a44}.mbopt>b{color:#fff2c8;font:700 12px 'Be Vietnam Pro'}.mbopt small{color:#a8b6cc}`;document.head.appendChild(st)}
+
+(()=>{const st=document.createElement('style');st.textContent='.mbtb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.mbtb .sbtn{background:linear-gradient(#ffe48a,#ffb83a);color:#2a1a00;font-weight:800}.mbtb .sbtn.alt{background:none;color:inherit}.mbtb span{font-size:12px;opacity:.8}';document.head.appendChild(st)})();
