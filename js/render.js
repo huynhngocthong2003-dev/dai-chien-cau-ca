@@ -213,6 +213,12 @@ function drawProj(c){for(const p of G.proj){
  case 'hammer':c.globalCompositeOperation='lighter';glow(c,0,0,40,'rgba(255,220,120,.9)');c.globalCompositeOperation='source-over';c.rotate(p.a);c.fillStyle='#8a5a2b';c.fillRect(-2,-2,5,22);c.fillStyle='#ffd166';c.strokeStyle=OL;c.lineWidth=2;rr(c,-13,-16,26,14,3);c.fill();c.stroke();break;
  }
  c.restore()}}
+// bóng ảo (afterimage): vẽ nhân vật MỘT lần vào ảnh đệm rồi chỉ dán lại, thay vì vẽ lại cả bộ đồ + hào quang mỗi khung hình
+const GH_W=240,GH_H=270,GH_OX=120,GH_OY=205,GH_POOL=[];
+function ghostBake(c,e){try{const m=c.getTransform(),sc=Math.min(2.5,Math.max(.5,Math.hypot(m.a,m.b))),w=Math.ceil(GH_W*sc),h=Math.ceil(GH_H*sc);
+ let g=GH_POOL.find(q=>!q.own||q.own.t>=q.own.d||!G.fx.includes(q.own));if(!g){if(GH_POOL.length>=12)return null;g={cv:document.createElement('canvas'),own:null};GH_POOL.push(g)}
+ if(g.cv.width<w)g.cv.width=w;if(g.cv.height<h)g.cv.height=h;const x=g.cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,g.cv.width,g.cv.height);
+ x.setTransform(sc,0,0,sc,GH_OX*sc,GH_OY*sc);const o={...e.snap,flash:0,x:0,y:0};drawChar(x,S.cls,o);g.own=e;g.w=w;g.h=h;return g}catch(er){return null}}
 function drawFx(c){for(const e of G.fx){const p=e.t/e.d;c.save();
  switch(e.k){
  case 'slash':{const big=e.step===2;const w=(big?170:120)*(e.sz||1)*(.8+.35*ease(p));const rot=[-.35,.45,0][e.step||0];spr(c,'fx_slash',e.x+e.face*10*p,e.y,w,w,(1-p)*1.2,rot*e.face,-e.face,e.step===1?-1:1);break}
@@ -239,7 +245,7 @@ function drawFx(c){for(const e of G.fx){const p=e.t/e.d;c.save();
  case 'thrust':{c.translate(e.x,e.y-34);c.scale(e.face,1);c.globalAlpha=1-p;c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(-30,0);c.lineTo(30,0);c.stroke();break}
  case 'lvl':{c.globalCompositeOperation='lighter';const w=60*(1-p*.5);const g=c.createLinearGradient(e.x-w,0,e.x+w,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(255,210,100,.9)');g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=1-p;c.fillStyle=g;c.fillRect(e.x-w,-20,w*2,e.y+20);
   c.translate(e.x,e.y);c.scale(1,.45);for(let i=0;i<3;i++){c.strokeStyle='rgba(255,220,120,.9)';c.lineWidth=3;c.beginPath();c.arc(0,0,40+((p*2+i*.33)%1)*80,0,7);c.stroke()}break}
- case 'ghost':{c.globalAlpha=.4*(1-p);const o={...e.snap,flash:0};drawChar(c,S.cls,o);c.globalCompositeOperation='source-atop';break}
+ case 'ghost':{if(e.img===undefined)e.img=ghostBake(c,e);c.globalAlpha=.4*(1-p);if(e.img){const g=e.img;c.drawImage(g.cv,0,0,g.w,g.h,e.x-GH_OX,e.y-GH_OY,GH_W,GH_H)}else{const o={...e.snap,flash:0};drawChar(c,S.cls,o)}break}
  }
  c.restore()}}
 function drawParts(c,add){for(const p of G.parts){if(!!p.add!==!!add)continue;const k=p.t/p.d;const a=p.k==='fly'?Math.sin(k*Math.PI)*(.6+.4*Math.sin(G.t*8+p.x)):1-k;c.globalAlpha=Math.max(0,a);
