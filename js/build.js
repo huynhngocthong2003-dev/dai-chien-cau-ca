@@ -8,7 +8,7 @@ const BP={
  choi: {n:'Chòi nghỉ mát',d:'Ngồi nghỉ: hồi 40 sức, mỗi ngày một lần',w:3,h:2,need:{go:40,co:15},gold:300,days:1,spot:'nghi',max:2},
  gieng:{n:'Giếng đá',d:'Thêm chỗ múc nước gần ruộng',w:1,h:1,need:{da:25,go:10},gold:200,days:1,obj:'well'},
  thung:{n:'Thùng bán hàng',d:'Thêm thùng gỗ để bán đồ ngay ngoài ruộng',w:1,h:1,need:{go:15},gold:50,days:0,obj:'crate'},
- vua:  {n:'Vựa cỏ khô',d:'Cỏ cắt bằng liềm tự đổ vào máng gà (chứa 240)',w:2,h:2,need:{go:30,da:30},gold:400,days:1,max:1},
+ vua:  {cat:1,n:'Vựa cỏ khô',d:'Cỏ cắt bằng liềm tự đổ vào máng gà (chứa 240)',w:2,h:2,need:{go:30,da:30},gold:400,days:1,max:1},
  nha2: {n:'Mở rộng nhà',d:'Nhà hai tầng: +30 sức tối đa',w:6,h:4,need:{go:120,da:60},gold:2500,days:3,house:1,max:1}};
 const BP_ITEM=[
  {id:'hangrao',n:'Hàng rào gỗ ×10',out:10,need:{go:10},gold:0},
@@ -31,7 +31,7 @@ function applyBuilt(m){m.sites=[];
   if(b.st==='done'){for(const[a,c]of fpTiles(b.k,b.x,b.y))if(!BP[b.k].obj)delete m.obj[key(a,c)];
    if(B.obj){m.obj[key(b.x,b.y)]={k:B.obj};m.spots.push({x:b.x,y:b.y+1,k:B.obj})}
    else if(B.house){const old=m.bld.find(q=>q.k==='nha');if(old){m.bld=m.bld.filter(q=>q!==old);for(let j=0;j<old.h;j++)for(let i=0;i<old.w;i++)m.solidB.delete(key(old.x+i,old.y+j));m.spots=m.spots.filter(s=>s.k!=='bed')}addB(m,'nha2',b.x,b.y,'bed')}
-   else addB(m,b.k,b.x,b.y,B.spot)}
+   else{const vk=(b.lv===2&&typeof UPGB!=='undefined'&&UPGB[b.k])?UPGB[b.k].to:b.k,nb=addB(m,vk,b.x,b.y,B.spot);const sp=m.spots[m.spots.length-1];if(sp&&sp.b===nb){sp.id=b.id;if(b.upg)m.spots.unshift({x:sp.x,y:sp.y,k:'upsite',id:b.id})}}}
   else{m.sites.push(b);if(!B.house)for(const[a,c]of fpTiles(b.k,b.x,b.y))m.solidB.add(key(a,c));
    m.spots.push(B.house?{x:b.x+4,y:b.y+B.h,k:'site',id:b.id}:{x:b.x+(B.w>>1),y:b.y+B.h,k:'site',id:b.id})}}}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(S&&r!==false){S.bld=S.bld||[];S.kho=S.kho||new Array(36).fill(null);S.bid=S.bid||1;rebuildFarm();initChk()}return r}});
@@ -120,11 +120,11 @@ addEventListener('keydown',e=>{if(mode!=='play'||e.target.tagName==='INPUT'||e.k
 const PREV={};
 function bpPreview(k){const id=k+ART_SEASON;if(PREV[id])return PREV[id];const B=BP[k];const src=B.obj?objSprite(B.obj).c:bldSprite(k,S.season);const[c,x]=mkCv(64,48);const s=Math.min(64/src.width,48/src.height);
  x.drawImage(src,(64-src.width*s)/2,48-src.height*s,src.width*s,src.height*s);return PREV[id]=c.toDataURL()}
-PANELS.build=()=>{const tabs=['Công trình','Đồ đặt','Của bạn'];let b='';
- if(PNtab===0){b='<div class="bpg">'+Object.keys(BP).map(k=>{const B=BP[k],have=S.bld.filter(q=>q.k===k).length,full=B.max&&have>=B.max;
+PANELS.build=()=>{const tabs=['Nhà cửa','Trang trại','Đồ đặt','Của bạn'];let b='';
+ if(PNtab<2){b='<div class="bpg">'+Object.keys(BP).filter(k=>(BP[k].cat||0)===PNtab).map(k=>{const B=BP[k],have=S.bld.filter(q=>q.k===k).length,full=B.max&&have>=B.max;
   return`<div class="bp"><img class="bpi" src="${bpPreview(k)}" alt=""><div><b>${esc(B.n)}</b><small>${esc(B.d)}</small><div class="bpl">${Object.entries(B.need).map(([id,n])=>`<span class="nd">${img(id,'xs')}${n}</span>`).join('')}<span class="nd">${img('coin','xs')}${fmt(B.gold)}</span><span class="nd">${B.days?B.days+' ngày':'ngay'}</span><button class="sb" data-bp="${k}" ${full||S.gold<B.gold?'disabled':''}>${full?'Đã có':B.house?'Xây':'Chọn chỗ'}</button></div></div></div>`}).join('')+'</div>';
-  b+='<p class="dim">Chọn bản thiết kế, đặt chỗ ở vườn rồi mang vật liệu tới công trường.</p>'}
- else if(PNtab===2){const run=S.bld.filter(q=>q.st!=='done'),done=S.bld.filter(q=>q.st==='done'&&!BP[q.k].house);
+  b+='<p class="dim hint">Chọn bản thiết kế, đặt chỗ ở vườn rồi mang vật liệu tới công trường.</p>'}
+ else if(PNtab===3){const run=S.bld.filter(q=>q.st!=='done'),done=S.bld.filter(q=>q.st==='done'&&!BP[q.k].house);
   b=(run.length?`<h4>Đang xây</h4>`+run.map(q=>{const B=BP[q.k];return`<div class="row">${img('hammer','sm')}<b>${esc(B.n)}</b><span class="dim">${q.st==='site'?'Chờ góp vật liệu tại công trường':'Thợ đang xây, còn '+q.days+' ngày'}</span></div>`}).join(''):'')+
    (done.length?`<h4>Đã xây</h4><div class="cols">`+done.map(q=>`<div class="row"><b>${esc(BP[q.k].n)}</b><button class="sb alt" data-mv="${q.id}">Dời chỗ</button><button class="sb alt" data-rz="${q.id}">Dỡ</button></div>`).join('')+'</div>':'')||'<p class="dim">Chưa có công trình nào.</p>'}
  else b='<div class="cols">'+BP_ITEM.map(r=>{const can=S.gold>=r.gold&&Object.entries(r.need).every(([id,n])=>countItem(id)>=n);return`<div class="rc">${img(r.id)}<div><b>${esc(r.n)}</b><div>${needHTML(r.need)}${r.gold?`<span class="nd">${img('coin','sm')}${r.gold}</span>`:''}</div></div><button class="sb" data-bpi="${r.id}" ${can?'':'disabled'}>Làm</button></div>`}).join('')+'</div><p class="dim">Đặt xuống vườn như hạt giống. Dùng rìu để gỡ lại.</p>';

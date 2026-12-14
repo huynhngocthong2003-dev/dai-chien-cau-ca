@@ -53,7 +53,7 @@ function toastU(){const box=$('#toasts');const k=G.toast.map(t=>t.s).join('|');i
 // ---- bảng
 let PN=null,PNtab=0,PNsel=-1;
 const ui={
- open(k,tab){PN=k;PNtab=tab||0;PNsel=-1;G.pause=1;$('#pn').hidden=false;this.draw()},
+ open(k,tab){PN=k;PNtab=tab||0;PNsel=-1;G.pause=1;$('#pn').hidden=false;$('#pn').classList.toggle('wide',k==='build'||k==='shop');this.draw()},
  close(){PN=null;G.pause=0;$('#pn').hidden=true;$('#pn').innerHTML='';save()},
  draw(){const f=PANELS[PN];if(!f)return;const[title,body,wide]=f();$('#pn').className='wood'+(wide?' wide':'');$('#pn').innerHTML=`<div class="pt">${title}<button class="x" data-x>Đóng</button></div><div class="pb">${body}</div>`},
  say(k,lines,mood,ev){const L=[...lines];let i=0;G.pause=1;const N=NPCS[k];const box=$('#dlg');box.hidden=false;
@@ -77,7 +77,7 @@ const PANELS={
   return['Thùng gỗ bán hàng',`<div class="two"><div><p class="dim">Chạm món để bỏ vào thùng. Sáng mai thương lái tới lấy và trả tiền.</p><div class="grid g10">${inv}</div></div><div><h4>Trong thùng · tối nay được ${img('coin','sm')} ${fmt(tot)}đ</h4><div class="grid g10 cr">${S.crate.map((s,i)=>`<div class="sl" data-cr="${i}">${img(s.id)}<b>${s.n}</b></div>`).join('')||'<span class="dim">Chưa có gì.</span>'}</div><div class="row"><button class="sb" data-shipall>Bỏ hết nông sản, cá, trứng, đồ hái</button></div></div></div>`,1]},
  shop:()=>{const seeds=Object.keys(CROPS).filter(k=>CROPS[k].s.includes(S.season)).map(k=>'h_'+k);const other=['moi','phan'];if(S.coop.ok)other.push('gacon');
   const pr=id=>id==='gacon'?300:id==='moi'?10:id==='phan'?15:CROPS[ITEMS[id].crop].seed;
-  const row=id=>`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}</b><small>${ITEMS[id].crop?CROPS[ITEMS[id].crop].days+' ngày'+(CROPS[ITEMS[id].crop].regrow?' · ra trái lại':''):id==='gacon'?'Về chuồng ('+S.coop.ch.length+'/8)':''}</small></div><span>${img('coin','sm')}${pr(id)}</span><button class="sb" data-buy="${id}" data-p="${pr(id)}" data-n="1">Mua</button>${id==='gacon'?'':`<button class="sb" data-buy="${id}" data-p="${pr(id)}" data-n="5">×5</button>`}</div>`;
+  const row=id=>`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}</b><small>${ITEMS[id].crop?CROPS[ITEMS[id].crop].days+' ngày'+(CROPS[ITEMS[id].crop].regrow?' · ra trái lại':''):id==='gacon'?'Về chuồng ('+S.coop.ch.length+'/'+coopCap()+')':''}</small></div><span>${img('coin','sm')}${pr(id)}</span><button class="sb" data-buy="${id}" data-p="${pr(id)}" data-n="1">Mua</button>${id==='gacon'?'':`<button class="sb" data-buy="${id}" data-p="${pr(id)}" data-n="5">×5</button>`}</div>`;
   return['Tạp hóa Bà Tư',`<div class="cols">${seeds.concat(other).map(row).join('')}</div><p class="dim">Muốn bán đồ, bỏ vào thùng gỗ ở nhà.</p>`,1]},
  smith:()=>{const T={binh:'Bình tưới',cuoc:'Cuốc',riu:'Rìu',cau:'Cần câu'};return['Lò rèn Chú Ba','<div class="cols">'+Object.keys(UPG).map(k=>{const lv=S.tools[k],U=UPG[k][lv];if(!U)return`<div class="sr">${img(k)}<div><b>${T[k]}</b><small>Đã tốt nhất</small></div>${img('star','sm')}</div>`;const cost=Math.round(U.cost*(S.disc?.9:1));const can=S.gold>=cost&&Object.entries(U.need).every(([id,n])=>countItem(id)>=n);
   return`<div class="sr">${img(k)}<div><b>${esc(U.n)}</b><small>${esc(U.d)}</small><div>${needHTML(U.need)}</div></div><span>${img('coin','sm')}${fmt(cost)}</span><button class="sb" data-upg="${k}" ${can?'':'disabled'}>Rèn</button></div>`}).join('')+'</div>',1]},
@@ -101,11 +101,11 @@ $('#pn').addEventListener('click',e=>{const t=e.target.closest('button,[data-s],
  if(d.s!=null){const i=+d.s;if(PN==='crate'){const s=S.inv[i];if(!s||!ITEMS[s.id].price||ITEMS[s.id].t==='tool')return;const c=S.crate.find(c=>c.id===s.id);if(c)c.n+=s.n;else S.crate.push({id:s.id,n:s.n});S.inv[i]=null;sfx('coin');ui.draw();return}
   if(PNsel<0||PNsel===i){PNsel=PNsel===i?-1:i;if(i<10)S.sel=i}else{const a=S.inv[PNsel];S.inv[PNsel]=S.inv[i];S.inv[i]=a;PNsel=-1}ui.draw();return}
  if(d.cr!=null){const c=S.crate[+d.cr];if(c&&addItem(c.id,c.n))S.crate.splice(+d.cr,1);ui.draw();return}
- if('shipall' in d){for(let i=0;i<S.inv.length;i++){const s=S.inv[i];if(s&&['crop','fish','forage','animal','junk'].includes(ITEMS[s.id].t)){const c=S.crate.find(c=>c.id===s.id);if(c)c.n+=s.n;else S.crate.push({id:s.id,n:s.n});S.inv[i]=null}}sfx('coin');ui.draw();return}
+ if('shipall' in d){for(let i=0;i<S.inv.length;i++){const s=S.inv[i];if(s&&['crop','fish','forage','animal','junk','artisan'].includes(ITEMS[s.id].t)){const c=S.crate.find(c=>c.id===s.id);if(c)c.n+=s.n;else S.crate.push({id:s.id,n:s.n});S.inv[i]=null}}sfx('coin');ui.draw();return}
  if('trash' in d){if(PNsel>=0&&S.inv[PNsel]&&ITEMS[S.inv[PNsel].id].t!=='tool'){S.inv[PNsel]=null;PNsel=-1}ui.draw();return}
  if(d.craft){const r=RECIPES.find(r=>r.id===d.craft);for(const[id,n]of Object.entries(r.need))takeItem(id,n);addItem(r.out[0],r.out[1]);toast('Đã làm '+r.n);ui.draw();return}
  if(d.buy){const p=+d.p,n=+d.n;if(S.gold<p*n){toast('Không đủ tiền.');sfx('no');return}
-  if(d.buy==='gacon'){if(S.coop.ch.length>=8){toast('Chuồng đầy rồi.');return}const names=['Mơ','Mận','Bông','Tí','Sún','Na','Mít','Cốm'];S.gold-=p;S.coop.ch.push({n:names[S.coop.ch.length],love:0,age:0,pet:0});initChk();toast('Gà con đã về chuồng!');ui.draw();return}
+  if(d.buy==='gacon'){if(S.coop.ch.length>=coopCap()){toast('Chuồng đầy rồi.');return}const names=['Mơ','Mận','Bông','Tí','Sún','Na','Mít','Cốm'];S.gold-=p;S.coop.ch.push({n:names[S.coop.ch.length],love:0,age:0,pet:0});initChk();toast('Gà con đã về chuồng!');ui.draw();return}
   if(addItem(d.buy,n)){S.gold-=p*n;sfx('coin')}ui.draw();return}
  if(d.upg){const k=d.upg,U=UPG[k][S.tools[k]];const cost=Math.round(U.cost*(S.disc?.9:1));S.gold-=cost;for(const[id,n]of Object.entries(U.need))takeItem(id,n);S.tools[k]++;if(k==='binh')S.water=WATER_CAP[S.tools.binh];toast('Nhận '+U.n+'!','lv');sfx('lv');ui.draw();return}
  if('fix' in d){takeItem('go',30);S.gold-=300;S.coop.ok=1;G.maps.farm.bld=G.maps.farm.bld.map(b=>b.k==='chuongHu'?{...b,k:'chuong'}:b);toast('Chuồng gà đã sửa xong!','lv');sfx('lv');ui.draw();return}

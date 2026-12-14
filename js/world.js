@@ -58,6 +58,6 @@ function genLang(){const m=mkMap('lang',44,30);const r=rng(77);
  return m}
 
 // ---- va chạm
-function solidAt(m,x,y){const t=m.get(x,y);if(t==='T'||t==='W'||t==='A')return true;const dc=m.deco[key(x,y)];if(dc&&SOLID_OBJ[dc.k])return true;if(m.solidB.has(key(x,y)))return true;const o=m.obj[key(x,y)];return!!(o&&SOLID_OBJ[o.k])}
+function solidAt(m,x,y){const t=m.get(x,y);if(t==='T'||t==='W'||t==='A'||t==='X')return true;const dc=m.deco[key(x,y)];if(dc&&SOLID_OBJ[dc.k])return true;if(m.solidB.has(key(x,y)))return true;const o=m.obj[key(x,y)];return!!(o&&SOLID_OBJ[o.k])}
 function blocked(m,px,py){const r=.28;for(const[dx,dy]of[[-r,-.18],[r,-.18],[-r,.12],[r,.12]]){if(solidAt(m,Math.floor(px+dx),Math.floor(py+dy)))return true}return false}
 const isWater=(m,x,y)=>m.get(x,y)==='W';

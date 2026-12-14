@@ -73,7 +73,7 @@ function useItem(it,m,tx,ty,o){const I=ITEMS[it.id];G.swing=.28;
   for(const[x,y]of areaTiles(tx,ty,S.tools.cuoc)){const k=key(x,y),ob=m.obj[k];
    if(ob&&ob.k==='stone'){delete m.obj[k];addItem('da',1+(Math.random()<.3?1:0));gainXp('forage',3);pop(x,y,'#a8a8a2');did=1;continue}
    if(ob&&ob.k==='weed'){delete m.obj[k];pop(x,y,'#6cc048');did=1;continue}
-   if(!ob&&!m.deco[k]&&!m.soil[k]&&m.farmable(x,y)&&m.get(x,y)==='G'&&!m.solidB.has(k)){m.soil[k]={wet:S.weather!=='nang'?1:0};S.st.till++;pop(x,y,'#9c6a3c');did=1}}
+   if(!ob&&!m.deco[k]&&!m.soil[k]&&m.farmable(x,y)&&(m.get(x,y)==='G'||m.get(x,y)==='Q')&&!m.solidB.has(k)){m.soil[k]={wet:S.weather!=='nang'?1:0};S.st.till++;pop(x,y,'#9c6a3c');did=1}}
   if(!did)toast('Không cuốc được chỗ này.');return}
  if(it.id==='binh'){if(isWater(m,tx,ty)||(m.spots.some(s=>s.k==='well'&&s.x===tx&&s.y===ty))||(m.obj[key(tx,ty)]&&m.obj[key(tx,ty)].k==='well')){S.water=WATER_CAP[S.tools.binh];toast('Đã đổ đầy bình ('+S.water+')');sfx('water');return}
   if(S.water<=0){toast('Bình hết nước. Ra giếng hoặc ao múc nước.');sfx('no');return}
@@ -85,10 +85,10 @@ function useItem(it,m,tx,ty,o){const I=ITEMS[it.id];G.swing=.28;
   if(m.get(tx,ty)==='G'&&!o&&Math.random()<.15&&useEnergy(1)){addItem('co',1);sfx('cut');pop(tx,ty,'#c8b45a');return}sfx('cut');return}
  if(it.id==='cau')return castLine(m,tx,ty);
  if(I.t==='seed'){const s=m.soil[key(tx,ty)];if(!s){toast('Phải cuốc đất trước khi gieo.');return}if(o){toast('Ô này đã có cây.');return}
-  const C=CROPS[I.crop];if(!C.s.includes(S.season)){toast(C.n+' chỉ trồng mùa '+C.s.map(i=>SEASONS[i]).join(', ')+'.');sfx('no');return}
+  const C=CROPS[I.crop];if(!C.s.includes(S.season)&&m.id!=='kinh'){toast(C.n+' chỉ trồng mùa '+C.s.map(i=>SEASONS[i]).join(', ')+'.');sfx('no');return}
   if(!useEnergy(1))return;takeItem(it.id,1);m.obj[key(tx,ty)]={k:'crop',c:{k:I.crop,d:0,ripe:0}};S.st.plant++;sfx('plant');pop(tx,ty,'#7fd36a');return}
  if(it.id==='phan'){const s=m.soil[key(tx,ty)];if(!s||s.fert){toast('Bón vào ô đất đã cuốc.');return}takeItem('phan',1);s.fert=1;sfx('plant');return}
- if(I.t==='place'){const k=key(tx,ty);if(m.id!=='farm'||!m.farmable(tx,ty)||o||m.deco[k]||m.get(tx,ty)!=='G'&&!m.soil[k]||m.solidB.has(k)){toast('Không đặt được ở đây.');return}takeItem(it.id,1);delete m.soil[k];m.obj[k]={k:it.id};sfx('plant');toast('Đã đặt '+I.n);return}
+ if(I.t==='place'){const k=key(tx,ty);if((m.id!=='farm'&&m.id!=='kinh')||!m.farmable(tx,ty)||o||m.deco[k]||!['G','Q'].includes(m.get(tx,ty))&&!m.soil[k]||m.solidB.has(k)){toast('Không đặt được ở đây.');return}takeItem(it.id,1);delete m.soil[k];m.obj[k]={k:it.id};sfx('plant');toast('Đã đặt '+I.n);return}
  if(it.id==='suong'){takeItem('suong',1);S.suong++;S.emax=emaxCalc();S.energy=S.emax;toast('Sức lực tối đa +25!','lv');sfx('lv');for(let i=0;i<30;i++)G.fx.push({k:'spark',x:S.px,y:S.py-1,vx:(Math.random()-.5)*4,vy:-Math.random()*4,t:0,d:1,c:'#bfe8ff'});return}
  if(I.e){takeItem(it.id,1);S.energy=Math.min(S.emax,S.energy+I.e);toast('Ăn '+I.n+': +'+I.e+' sức');sfx('eat');return}
  if(o&&o.k&&(o.k==='voi'||o.k==='bunhin')){const k=key(tx,ty);delete m.obj[k];addItem(o.k,1);toast('Đã nhặt lại '+ITEMS[o.k].n);return}}

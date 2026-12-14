@@ -30,6 +30,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  D.push([S.py,4]);
  if(m.id==='lang')for(const k in G.npc){const n=G.npc[k];if(!n.hid)D.push([n.y,5,n])}
  if(m.id==='farm')for(const c of G.chk)D.push([c.y,6,c]);
+ if(window.extraDraw)extraDraw(D,m);
  D.sort((a,b)=>a[0]-b[0]);
  for(const d of D){const k=d[1];
   if(k===1){const v=d[4]==='A'?2:hash2(d[2],d[3],3)<.6?0:1;ctx.drawImage(TREES[v],d[2]*16-16,d[3]*16-48)}
@@ -39,6 +40,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
   else if(k===4)drawPlayer();
   else if(k===5){const n=d[2];drawPerson(ctx,n.x*16,n.y*16,NPCS[n.k].look,n.dir,n.walk,0);if(Math.hypot(n.x-S.px,n.y-S.py)<2.2&&!G.pause){const R=S.rel[n.k];ctx.fillStyle=R.talk===S.days?'rgba(255,255,255,.5)':'#ffd23f';ctx.fillRect(n.x*16-1,n.y*16-34,3,5);ctx.fillRect(n.x*16-1,n.y*16-28,3,2)}}
   else if(k===8)drawSite(ctx,d[2]);
+  else if(k===9)d[2](ctx);
   else if(k===6){const c=d[2];drawChicken(ctx,c.x*16,c.y*16,c.f,c.w,c.c.age>=3)}}
  drawBuildOverlay(ctx,m);
  // dây câu
@@ -52,8 +54,8 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  ctx.globalAlpha=1;
  // thời tiết + ngày đêm (vẽ trong toạ độ màn hình)
  ctx.setTransform(1,0,0,1,0,0);
- if(S.weather==='mua'){ctx.strokeStyle='rgba(180,210,255,.55)';ctx.lineWidth=1.2*DPR;ctx.beginPath();for(let i=0;i<120;i++){const x=(i*97+G.t*260*(1+i%3*.2))%(cv.width+100)-50,y=(i*173+G.t*900)%(cv.height+60)-30;ctx.moveTo(x,y);ctx.lineTo(x-4*DPR,y+12*DPR)}ctx.stroke();ctx.fillStyle='rgba(40,60,90,.18)';ctx.fillRect(0,0,cv.width,cv.height)}
- if(S.weather==='tuyet'){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<90;i++){const x=(i*131+Math.sin(G.t+i)*30+G.t*20)%cv.width,y=(i*71+G.t*60*(1+i%3*.3))%cv.height;ctx.fillRect(x,y,2*DPR,2*DPR)}}
+ if(S.weather==='mua'&&!m.indoor){ctx.strokeStyle='rgba(180,210,255,.55)';ctx.lineWidth=1.2*DPR;ctx.beginPath();for(let i=0;i<120;i++){const x=(i*97+G.t*260*(1+i%3*.2))%(cv.width+100)-50,y=(i*173+G.t*900)%(cv.height+60)-30;ctx.moveTo(x,y);ctx.lineTo(x-4*DPR,y+12*DPR)}ctx.stroke();ctx.fillStyle='rgba(40,60,90,.18)';ctx.fillRect(0,0,cv.width,cv.height)}
+ if(S.weather==='tuyet'&&!m.indoor){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<90;i++){const x=(i*131+Math.sin(G.t+i)*30+G.t*20)%cv.width,y=(i*71+G.t*60*(1+i%3*.3))%cv.height;ctx.fillRect(x,y,2*DPR,2*DPR)}}
  const h=hour();let dark=h<6.5?.35:h<17.5?0:h<21?(h-17.5)/3.5*.55:.55;
  if(dark>0){ctx.fillStyle=`rgba(20,24,70,${dark})`;ctx.fillRect(0,0,cv.width,cv.height);
   // ánh đèn cửa sổ khi tối
