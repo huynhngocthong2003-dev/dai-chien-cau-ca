@@ -45,20 +45,20 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('postgres_changes',{event:'*',schema:'public',table:'vq_edits'},p=>{const r=p.new;if(!r||r.x==null)return;const C=WC.get((r.x>>4)+','+(r.y>>4));if(!C||!C.ld)return;
    const i=(r.y&15)*16+(r.x&15);if(C.snap&&C.snap[i]===JSON.stringify(r.d))return;netApply(C,r)})
  .on('postgres_changes',{event:'*',schema:'public',table:'vq_claims'},p=>{if(p.eventType==='DELETE'){const o=p.old||{};if(o.ck)delete NET.claims[o.ck]}else if(p.new&&p.new.ck)NET.claims[p.new.ck]=p.new})
- .on('broadcast',{event:'p'},({payload:q})=>{if(!q||!q.id)return;const P=NET.peers[q.id]||(NET.peers[q.id]={x:q.x,y:q.y,walk:0});Object.assign(P,{n:q.n,tx:q.x,ty:q.y,dir:q.d,mv:q.m,map:q.map,seen:performance.now()});if(q.l)P.look=q.l;if(P.map!=='hoang')P.x=q.x,P.y=q.y})
+ .on('broadcast',{event:'p'},({payload:q})=>{if(!q||!q.id)return;const P=NET.peers[q.id]||(NET.peers[q.id]={x:q.x,y:q.y,walk:0});Object.assign(P,{n:q.n,tx:q.x,ty:q.y,dir:q.d,mv:q.m,map:q.map,seen:performance.now(),h:q.h});if(q.w&&!P.wOn)P.sw=.28;P.wOn=q.w;if(q.l)P.look=q.l;if(P.map!=='hoang')P.x=q.x,P.y=q.y})
  .on('broadcast',{event:'c'},({payload:q})=>{if(!q||!q.t)return;const t=String(q.t).slice(0,80),n=String(q.n||'?').slice(0,24);NET.chat.push([n,t]);if(NET.chat.length>30)NET.chat.shift();const P=NET.peers[q.id];if(P){P.say=t;P.sayT=6}toast(n+': '+t);if(PN==='chat')ui.draw()})
  .on('presence',{event:'sync'},()=>{NET.online=Object.keys(NET.ch.presenceState()).length})
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}
-function netPos(force){if(!NET.ch||!NET.on)return;const s=[S.map,S.px.toFixed(2),S.py.toFixed(2),S.dir,G.moving].join('|');const now=performance.now();
+function netPos(force){if(!NET.ch||!NET.on)return;const hi=selItem(),hid=hi&&ITEMS[hi.id]&&['tool','weapon'].includes(ITEMS[hi.id].t)?hi.id:0,sw=G.swing>0?1:0;const s=[S.map,S.px.toFixed(2),S.py.toFixed(2),S.dir,G.moving,hid,sw].join('|');const now=performance.now();
  if(!force&&(s===NET.lastPos&&now-NET.hbT<2500||now-NET.posT<120))return;const hb=force||now-NET.hbT>2500;NET.lastPos=s;NET.posT=now;if(hb)NET.hbT=now;
- NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,map:S.map==='hoang'?'hoang':'nha',l:hb?S.look:undefined}})}
+ NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,map:S.map==='hoang'?'hoang':'nha',l:hb?S.look:undefined}})}
 function netSay(t){t=String(t||'').trim().slice(0,80);if(!t||!NET.ch)return;NET.ch.send({type:'broadcast',event:'c',payload:{id:NET.user.id,n:NET.name,t}});NET.chat.push([NET.name,t]);if(NET.chat.length>30)NET.chat.shift();G.mySay=t;G.mySayT=6}
 
 // ---- vòng cập nhật: gửi/nhận, nội suy người chơi khác, cây lớn theo giờ thật
 let netT=0,netCT=0;
 {const f=update;update=function(dt){f(dt);if(!NET.on||mode!=='play')return;netT+=dt;netCT+=dt;if(netT>.35){netT=0;netFetch();netPush()}netPos(0);
  const now=performance.now();for(const id in NET.peers){const P=NET.peers[id];if(now-P.seen>8000){delete NET.peers[id];continue}const dx=P.tx-P.x,dy=P.ty-P.y,l=Math.hypot(dx,dy);
-  if(l>6){P.x=P.tx;P.y=P.ty}else if(l>.01){const sp=Math.min(l,6*dt);P.x+=dx/l*sp;P.y+=dy/l*sp}P.walk=P.mv||l>.05?(P.walk||0)+dt:0;if(P.sayT>0)P.sayT-=dt}if(G.mySayT>0)G.mySayT-=dt;
+  if(l>6){P.x=P.tx;P.y=P.ty}else if(l>.01){const sp=Math.min(l,6*dt);P.x+=dx/l*sp;P.y+=dy/l*sp}P.walk=P.mv||l>.05?(P.walk||0)+dt:0;if(P.sayT>0)P.sayT-=dt;if(P.sw>0)P.sw-=dt}if(G.mySayT>0)G.mySayT-=dt;
  if(netCT>3){netCT=0;const t=Date.now(),px=Math.floor(S.px)>>4,py=Math.floor(S.py)>>4;for(const C of WC.values()){if(!C.ld||Math.abs(C.cx-px)>3||Math.abs(C.cy-py)>3)continue;
   for(const k in C.o){const o=C.o[k];if(o.k==='crop'&&o.c){if(o.c.t0===undefined){o.c.t0=t-(o.c.d||0)*NET_GROW;wDirty(C)}const Cr=CROPS[o.c.k];const d=Math.min(Cr.days,Math.floor((t-o.c.t0)/NET_GROW));o.c.d=d;o.c.ripe=d>=Cr.days?1:0}
    else if(o.k==='cayn'){if(o.t0===undefined){o.t0=t;wDirty(C)}else if(t-o.t0>2*NET_GROW){const[x,y]=k.split(',').map(Number);delete C.o[k];const i=(y&15)*16+(x&15);C.t[i]='T';C.tm[i]='T';wDirty(C)}}}}}}}
@@ -80,7 +80,7 @@ function netUnclaim(m,tx,ty,o){if(!NET.on||!m.wild){return true}const ck=(tx>>4)
 
 // ---- vẽ: người chơi khác, tên, lời nói, ranh giới đất có chủ
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!NET.on||!m.wild)return;
- for(const id in NET.peers){const P=NET.peers[id];if(P.map!=='hoang'||Math.abs(P.x-S.px)>20||Math.abs(P.y-S.py)>14)continue;D.push([P.y,9,x=>{drawPerson(x,P.x*16,P.y*16,P.look||LOOKS[0],P.dir||0,P.walk,0);netTag(x,P.x*16,P.y*16-30,P.n||'?',P.sayT>0?P.say:'')}])}
+ for(const id in NET.peers){const P=NET.peers[id];if(P.map!=='hoang'||Math.abs(P.x-S.px)>20||Math.abs(P.y-S.py)>14)continue;D.push([P.y,9,x=>{peerDraw(P);netTag(x,P.x*16,P.y*16-30,P.n||'?',P.sayT>0?P.say:'')}])}
  if(G.mySayT>0)D.push([S.py+.01,9,x=>netTag(x,S.px*16,S.py*16-30,'',G.mySay)]);
  const px=Math.floor(S.px)>>4,py=Math.floor(S.py)>>4;for(let j=-1;j<=1;j++)for(let i=-2;i<=2;i++){const ck=(px+i)+','+(py+j),c=NET.claims[ck];if(!c)continue;const mine=c.owner===NET.user.id,X=(px+i)*16*16,Y=(py+j)*16*16;
   D.push([(py+j)*16-.5,9,x=>{x.strokeStyle=mine?'rgba(90,224,255,.55)':'rgba(232,56,74,.5)';x.lineWidth=1;x.setLineDash([4,3]);x.strokeRect(X+.5,Y+.5,255,255);x.setLineDash([]);
@@ -118,3 +118,7 @@ $('#pn').addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(a==='up'&&!r.data.session)NET.msg='Đã tạo tài khoản. Mở email để xác nhận rồi đăng nhập.';else{NET.user=r.data.user;NET.name=(NET.user.user_metadata&&NET.user.user_metadata.display_name)||nm||S.name;NET.msg='Đăng nhập thành công!'}}
  catch(err){const s=String(err&&err.message||err);NET.msg=/Invalid login/i.test(s)?'Sai email hoặc mật khẩu.':/registered/i.test(s)?'Email này đã có tài khoản, hãy đăng nhập.':'Lỗi: '+s}
  NET.busy=0;ui.draw()});
+function peerDraw(P){const X=P.x*16,Y=P.y*16,d=P.dir||0,L=P.look||LOOKS[0],id=P.h;
+ if(!id||!ITEMS[id]||typeof drawHeld!=='function'){drawPerson(ctx,X,Y,L,d,P.walk,0);return}
+ const kind=TOOLKIND[id]||'pour';let T;if(P.sw>0){const p=1-P.sw/.28,ph=p<.3?0:p<.6?1:2;const[a,pose]=SWING[kind][ph];T={kind,pose,a,ph}}else T={kind,pose:0,a:kind==='pour'?0:-.3,idle:1};
+ const rt=G.rodTip,behind=d===1||T.pose===1;if(behind)drawHeld(id,X,Y,d,T);drawPerson(ctx,X,Y,L,d,P.walk,T.pose);if(!behind)drawHeld(id,X,Y,d,T);G.rodTip=rt}

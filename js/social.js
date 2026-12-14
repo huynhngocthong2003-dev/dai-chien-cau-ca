@@ -53,9 +53,10 @@ function giftMul(k,id,d){socInit();if(!isBday(k))return[d];const K=S.year+'_'+k;
 // ---- bạn đời sống ở vườn
 function spouseSet(){socInit();const k=S.soc.spouse;if(!k||!G.npc[k])return;const n=G.npc[k];n.map='farm';n.x=9.5;n.y=9.8;n.hid=false;n.path=null;n.wt=0}
 {const f=initNpcs;initNpcs=function(){f();if(S&&S.soc)spouseSet()}}
-{const f=npcU;npcU=function(dt){f(dt);const k=S.soc&&S.soc.spouse;if(!k)return;const n=G.npc[k];if(!n||!n.map)return;const h=hour();n.hid=h<6.5||h>=21;
- if(n.talking||G.pause)return;n.wt=(n.wt||0)-dt;if(n.wt<=0){n.goal=[7+Math.random()*8,8.6+Math.random()*3.5];n.wt=3+Math.random()*4}if(!n.goal){n.walk=0;return}
- const m=G.maps.farm,dx=n.goal[0]-n.x,dy=n.goal[1]-n.y,l=Math.hypot(dx,dy),sp=1.3*dt;if(l<.05){n.walk=0;return}
+{const f=npcU;npcU=function(dt){f(dt);const k=S.soc&&S.soc.spouse;if(!k)return;const n=G.npc[k];if(!n||!n.map)return;const h=hour();const inn=(h>=18||h<6.5)&&G.maps.nhatrong;const mp=inn?'nhatrong':'farm';
+ if(n.map!==mp){n.map=mp;if(inn){n.x=8.5;n.y=7.8}else{n.x=9.5;n.y=9.8}n.goal=null;n.wt=0}n.hid=inn?(h>=22||h<6.5):false;
+ if(n.talking||G.pause)return;n.wt=(n.wt||0)-dt;if(n.wt<=0){n.goal=inn?[2+Math.random()*9,3.8+Math.random()*4]:[7+Math.random()*8,8.6+Math.random()*3.5];n.wt=3+Math.random()*4}if(!n.goal){n.walk=0;return}
+ const m=G.maps[mp],dx=n.goal[0]-n.x,dy=n.goal[1]-n.y,l=Math.hypot(dx,dy),sp=1.3*dt;if(l<.05){n.walk=0;return}
  const nx=n.x+dx/l*Math.min(sp,l),ny=n.y+dy/l*Math.min(sp,l);if(blocked(m,nx,ny)){n.goal=null;n.wt=1;n.walk=0;return}n.x=nx;n.y=ny;n.walk+=dt;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}}
 
 // ---- bảng tin làng

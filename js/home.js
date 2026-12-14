@@ -5,7 +5,7 @@
 const HOME_W=14,HOME_H=10,HOME_SOLID={h1:1,h2:1,h4:1,hl:1,hr:1,hb:1};
 const HOME_OK=['ban','ghe','giuong','ruonggo','den','longden','chaumai','luonghoa','lonung','bepcui','humuoi','noimut'];
 
-function genHome(){const m=mkMap('nhatrong',HOME_W,HOME_H);m.indoor=1;m.home=1;m.farmable=()=>false;m.exits=[];m.places={};
+function genHome(){const m=mkMap('nhatrong',HOME_W,HOME_H);m.indoor=1;m.home=1;m.inner=1;m.farmable=()=>false;m.exits=[];m.places={};
  m.t.fill('h5');for(let x=0;x<HOME_W;x++){m.set(x,0,x===3||x===10?'h4':'h1');m.set(x,1,'h2');m.set(x,HOME_H-1,'hb')}
  for(let y=0;y<HOME_H;y++){m.set(0,y,y<2?'h1':'hl');m.set(HOME_W-1,y,y<2?'h1':'hr')}
  m.set(6,HOME_H-1,'h7');m.set(7,HOME_H-1,'h7');rect(m,4,4,9,6,'h6');return m}
@@ -18,7 +18,7 @@ function goHome(){homeMap();goMap('nhatrong',7,HOME_H-1.35);S.dir=1;sfx('pick')}
 function leaveHome(){const d=homeDoor();if(!d)return;goMap('farm',d.x+.5,d.y+.75);S.dir=0}
 Object.assign(SOLID_OBJ,{banthoba:1,chumnuoc:1});
 
-{const f=solidAt;solidAt=function(m,x,y){if(m.home&&HOME_SOLID[m.get(x,y)])return true;return f(m,x,y)}}
+{const f=solidAt;solidAt=function(m,x,y){if(m.inner&&HOME_SOLID[m.get(x,y)])return true;return f(m,x,y)}}
 // cửa nhà ở vườn: bấm hoặc đi thẳng vào là vào nhà (giường giờ ở trong nhà)
 {const f=useSpot;useSpot=function(sp){if(sp.k==='bed'&&S.map==='farm')return goHome();return f(sp)}}
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S)return;
