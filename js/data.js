@@ -1,4 +1,6 @@
 'use strict';
+// bộ nhớ an toàn: nếu trình duyệt chặn localStorage thì dùng bộ nhớ tạm
+(function(){let ok=1;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){ok=0}if(!ok){const M={};try{Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in M?M[k]:null,setItem:(k,v)=>{M[k]=String(v)},removeItem:k=>{delete M[k]},clear:()=>{for(const k in M)delete M[k]}}})}catch(e){}}})();
 // ================= DỮ LIỆU GAME: VƯỜN QUÊ =================
 // Tách dữ liệu khỏi logic: thêm cây/cá/dân làng mới chỉ cần sửa file này.
 const SEASONS=['Xuân','Hạ','Thu','Đông'];
