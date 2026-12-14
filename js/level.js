@@ -93,7 +93,7 @@ function lvPanel(){lvS();const L=S.lv,si=lvStageI(Math.min(L,200)),gated=lvGated
  let h=`<div class="lvp"><div class="lvh"><b>Lv.${L}</b><span>${lvStageN(L)}</span><small>Vùng · Lv.${lvZone()}</small></div><div class="lvst">${st}</div>
  <div class="lvbar"><i style="width:${pct}%"></i><em>${L>=200?'Thần Thoại EXP':'EXP'} ${fmt(S.xp)} / ${fmt(need())}</em></div>`;
  if(gated){const why=lvTrialCan();h+=`<div class="lvbar p"><i style="width:${Math.min(100,S.xpP/lvCap()*100)}%"></i><em>Chờ đột phá ${fmt(S.xpP)} / ${fmt(lvCap())}</em></div>
-  <button class="sbtn lvbt" data-lvbt="1"${why&&why!=='Ra vùng hoang dã để đột phá'?' disabled':''}>⚔ Đột phá ${LV_ROMAN[LV_GATE.indexOf(L)]} · Lv.${L} → ${L+1}</button><small class="lvwhy">${why||'3 đợt quái + Thủ Vệ · '+LV_TRY_T+' giây · thất bại không mất EXP'}</small>`}
+  <button class="sbtn lvbt" data-lvbt="1"${why&&why!=='Ra vùng hoang dã để đột phá'?' disabled':''}>⚔ Đột phá ${LV_ROMAN[LV_GATE.indexOf(L)]} · Lv.${L} → ${L+1}</button><div class="lvwhy${why?' warn':''}">${why||'3 đợt quái + Thủ Vệ · '+LV_TRY_T+' giây · thua không mất EXP'}</div>`}
  if(nx)h+=`<div class="lvms">Mốc tiếp <b>Lv.${nx}</b> · ${LV_MS[nx]}</div>`;
  if(L>=200){h+=`<div class="lvmh">Thần Thoại Điểm <b>${mytFree()}</b> / ${mytAll()} <button class="sbtn" data-mytr="1"${mytUsed()?'':' disabled'}>↺ ${fmt(MYT_RESET)} vàng</button></div><div class="lvmy">`+
   MYT.map(t=>{const v=S.myt[t.k];return`<div class="lvmc" style="--c:${t.col}"><b>${t.n}</b><span>${v}/${MYT_MAX}</span><small>${t.d}</small><small class="${v>=10?'ok':''}">10 · ${t.m10}</small><small class="${v>=20?'ok':''}">20 · ${t.m20}</small><button class="sbtn" data-myt="${t.k}"${!mytFree()||v>=MYT_MAX?' disabled':''}>+1</button></div>`}).join('')+'</div>'}
@@ -102,7 +102,7 @@ function lvPanel(){lvS();const L=S.lv,si=lvStageI(Math.min(L,200)),gated=lvGated
 if(typeof EXTRA_P!=='undefined'){EXTRA_P.lv=lvPanel;const _xtLV=extraTabs;extraTabs=function(){return[..._xtLV(),['lv','Cấp Độ']]}}
 if(typeof SG!=='undefined'&&SG[0]&&!SG[0].tabs.includes('lv'))SG[0].tabs.splice(1,0,'lv');
 $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-lvbt],[data-myt],[data-mytr]');if(!b||b.disabled)return;e.stopPropagation();
- if(b.dataset.lvbt){lvTrialStart();return}
+ if(b.dataset.lvbt){const w=lvTrialCan();if(w&&typeof closeSys==='function')closeSys();lvTrialStart();return}
  if(b.dataset.myt){if(!mytFree()||S.myt[b.dataset.myt]>=MYT_MAX)return;S.myt[b.dataset.myt]++;refresh();sfx('ting')}
  if(b.dataset.mytr){if(S.gold<MYT_RESET){callout('Không đủ vàng','#ff9a9a');sfx('nope');return}S.gold-=MYT_RESET;S.myt={luc:0,the:0,hon:0,bo:0};refresh();sfx('ui')}
  save();renderSys()});
@@ -111,7 +111,14 @@ $('#sysc').addEventListener('click',e=>{const b=e.target.closest('[data-lvbt],[d
 .lvst{display:flex;gap:4px}.lvsc{flex:1;text-align:center;padding:3px 0;border-radius:6px;background:rgba(255,255,255,.06);font-size:11px;opacity:.5}.lvsc.ok{opacity:.85;background:rgba(255,209,102,.18)}.lvsc.on{opacity:1;background:#ffd166;color:#2a1a00;font-weight:800}
 .lvbar{position:relative;height:20px;border-radius:10px;background:rgba(0,0,0,.4);overflow:hidden;border:1px solid rgba(255,255,255,.12)}.lvbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c47a12,#ffd166)}
 .lvbar.p i{background:linear-gradient(90deg,#6a3ad0,#c8a0ff)}.lvbar em{position:relative;display:block;text-align:center;font-style:normal;font-size:12px;line-height:20px;font-weight:700;text-shadow:0 1px 2px #000}
-.lvbt{font-size:15px;padding:8px}.lvwhy{text-align:center;opacity:.7}.lvms{font-size:13px;opacity:.9}.lvms.dim{opacity:.55}.lvmh{display:flex;align-items:center;gap:8px;font-size:14px}.lvmh b{color:#ffd166;font-size:18px}.lvmh button{margin-left:auto}
+.lvbt{font-size:15px;padding:8px}.lvwhy{text-align:center;font-size:12.5px;opacity:.75}.lvwhy.warn{opacity:1;color:#ffd166;font-weight:700}.lvms{font-size:13px;opacity:.9}.lvms.dim{opacity:.55}.lvmh{display:flex;align-items:center;gap:8px;font-size:14px}.lvmh b{color:#ffd166;font-size:18px}.lvmh button{margin-left:auto}
 .lvmy{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lvmc{display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:8px;border:1px solid var(--c);background:rgba(0,0,0,.25)}.lvmc b{color:var(--c)}.lvmc small{font-size:10.5px;opacity:.6}.lvmc small.ok{opacity:1;color:var(--c)}`;document.head.appendChild(st)}
 // chuyển bản lưu ngay khi vào game
 {const _bp=beginPlay;beginPlay=function(){try{lvS()}catch(e){}const r=_bp.apply(this,arguments);try{refresh()}catch(e){}return r}}
+
+// ---- nhắc đột phá trên ảnh đại diện: nhấp nháy, bấm để mở bảng Cấp Độ ----
+(()=>{const port=document.getElementById('port');if(!port)return;const b=document.createElement('button');b.id='lvbtn';b.hidden=true;b.textContent='Đột phá';port.appendChild(b);
+ b.addEventListener('click',e=>{e.stopPropagation();if(typeof openSys==='function')openSys('lv')});
+ const st=document.createElement('style');st.textContent=`#lvbtn{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);pointer-events:auto;cursor:pointer;z-index:3;white-space:nowrap;font:800 11px 'Be Vietnam Pro',sans-serif;color:#2a1a00;background:linear-gradient(#ffe48a,#ffb83a);border:1px solid #fff2c0;border-radius:9px;padding:2px 8px;box-shadow:0 0 10px #ffb83a;animation:lvbp 1.2s ease-in-out infinite}@keyframes lvbp{50%{box-shadow:0 0 18px #ffd166;transform:translateX(-50%) scale(1.08)}}`;document.head.appendChild(st);
+ let last=-1;const _su=secretsU;secretsU=function(dt){_su(dt);const on=!!(S&&P&&lvGated()&&S.xp>=need()&&!G.bt)?1:0;if(on!==last){last=on;b.hidden=!on;
+  if(on&&G&&!(S.lvHint>=S.lv)){S.lvHint=S.lv;later(1,()=>ui.sys('<b>Cần đột phá · Lv.'+S.lv+'</b>','Đầy EXP rồi. Ra bãi quái, mở Hệ Thống › Cấp Độ và bấm Đột phá (hoặc bấm nút vàng dưới ảnh đại diện).','lvl'))}}}})();
