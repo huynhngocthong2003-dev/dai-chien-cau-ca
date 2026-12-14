@@ -174,21 +174,21 @@ function npcPlace(k){const h=hour();let pl=NPCS[k].sched[0][1];for(const[t,p]of 
 function bfs(m,sx,sy,tx,ty){if(sx===tx&&sy===ty)return[];const W=m.w,prev=new Int32Array(W*m.h).fill(-1),q=[sy*W+sx];prev[sy*W+sx]=sy*W+sx;
  while(q.length){const c=q.shift(),cx=c%W,cy=c/W|0;if(cx===tx&&cy===ty)break;for(const[dx,dy]of DIRV){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=m.h)continue;const n=ny*W+nx;if(prev[n]>=0)continue;if(solidAt(m,nx,ny)&&!(nx===tx&&ny===ty))continue;prev[n]=c;q.push(n)}}
  if(prev[ty*W+tx]<0)return null;const path=[];let c=ty*W+tx;while(c!==sy*W+sx){path.unshift([c%W,c/W|0]);c=prev[c]}return path}
-function npcU(dt){const m=G.maps.lang,here=S.map==='lang';for(const k in G.npc){const n=G.npc[k];const pl=npcPlace(k);
+function npcU(dt){const m=G.maps.lang,here=S.map==='lang';for(const k in G.npc){const n=G.npc[k];if(n.map)continue;const pl=npcPlace(k);
  if(pl!==n.pl){n.pl=pl;const p=m.places[pl];if(!here){n.x=p[0]+.5;n.y=p[1]+.8;n.hid=!!p[2];n.path=null}else{n.hid=false;n.path=bfs(m,Math.floor(n.x),Math.floor(n.y),p[0],p[1])||[];if(!n.path.length){n.x=p[0]+.5;n.y=p[1]+.8}}}
  if(n.path&&n.path.length&&!n.talking){const[tx,ty]=n.path[0];const gx=tx+.5,gy=ty+.8,dx=gx-n.x,dy=gy-n.y,l=Math.hypot(dx,dy),sp=2.2*dt;
   if(l<=sp){n.x=gx;n.y=gy;n.path.shift();if(!n.path.length){n.hid=!!m.places[n.pl][2];n.walk=0;n.dir=0}}else{n.x+=dx/l*sp;n.y+=dy/l*sp;n.walk+=dt;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}}
  else n.walk=0}}
-function npcNear(x,y){if(S.map!=='lang')return null;let best=null,bd=.95;for(const k in G.npc){const n=G.npc[k];if(n.hid)continue;const d=Math.hypot(n.x-x,n.y-y);if(d<bd){bd=d;best=n}}return best}
+function npcNear(x,y){let best=null,bd=.95;for(const k in G.npc){const n=G.npc[k];if(n.hid||(n.map||'lang')!==S.map)continue;const d=Math.hypot(n.x-x,n.y-y);if(d<bd){bd=d;best=n}}return best}
 const hearts=k=>Math.min(10,Math.floor(S.rel[k].pts/250));
 function talkNpc(n){const N=NPCS[n.k],R=S.rel[n.k],it=selItem();n.dir=Math.abs(S.px-n.x)>Math.abs(S.py-n.y)?(S.px<n.x?2:3):(S.py<n.y?1:0);
  const gift=it&&ITEMS[it.id]&&!['tool','place','special','chick'].includes(ITEMS[it.id].t);
  if(!R.met){R.met=1;R.pts+=20;R.talk=S.days;return ui.say(n.k,['Ồ, cháu/em là người mới về ở khu vườn cũ phải không?','Tui là '+N.n+', '+N.role.toLowerCase()+' của làng. Có gì cần cứ ghé nha.'],'happy')}
  // sự kiện trái tim
- for(const th of[2,4,6])if(N.ev[th]&&hearts(n.k)>=th&&!R.ev.includes(th)){R.ev.push(th);const rw=N.evr&&N.evr[th];if(rw)addItem(rw[0],rw[1]);if(n.k==='chuba'&&th===4)S.disc=1;return ui.say(n.k,N.ev[th],'happy',1)}
+ for(const th of[2,4,6,8,10])if(N.ev[th]&&hearts(n.k)>=th&&!R.ev.includes(th)){R.ev.push(th);const rw=N.evr&&N.evr[th];if(rw)addItem(rw[0],rw[1]);if(typeof heartEv==='function')heartEv(n.k,th);if(n.k==='chuba'&&th===4)S.disc=1;return ui.say(n.k,N.ev[th],'happy',1)}
  if(gift&&R.gift!==S.days){R.gift=S.days;takeItem(it.id,1);const id=it.id;let d=20,mood='',line='Cảm ơn nha.';
   if(N.love.includes(id)){d=80;mood='happy';line='Trời ơi, '+ITEMS[id].n+'! Sao biết tui thích món này vậy?'}else if(N.like.includes(id)){d=45;mood='happy';line='Ồ, '+ITEMS[id].n+' hả? Dễ thương quá, cảm ơn nghen.'}else if(N.hate.includes(id)){d=-40;mood='sad';line='Ờm... cái này thì... thôi để tui cất.'}
-  R.pts=Math.max(0,Math.min(2500,R.pts+d));if(!R.known.includes(id))R.known.push(id);sfx(d>0?'pick':'no');return ui.say(n.k,[line],mood)}
+  if(typeof giftMul==='function'){const g=giftMul(n.k,id,d);d=g[0];if(g[1])line=g[1]}R.pts=Math.max(0,Math.min(2500,R.pts+d));if(!R.known.includes(id))R.known.push(id);sfx(d>0?'pick':'no');return ui.say(n.k,[line],mood)}
  if(gift&&R.gift===S.days&&R.talk===S.days)return ui.say(n.k,['Hôm nay nhận quà rồi, mai đi nha.']);
  if(R.talk!==S.days){R.talk=S.days;R.pts=Math.min(2500,R.pts+20)}
  const L=N.lines,line=L[(S.days+n.k.length)%L.length];ui.say(n.k,[line],hearts(n.k)>=4?'happy':'')}

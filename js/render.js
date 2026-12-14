@@ -28,7 +28,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  for(const b of m.bld)D.push([b.y+b.h,3,b]);
  if(m.sites)for(const b of m.sites)D.push([b.y+BP[b.k].h+(BP[b.k].house?.1:-.05),8,b]);
  D.push([S.py,4]);
- if(m.id==='lang')for(const k in G.npc){const n=G.npc[k];if(!n.hid)D.push([n.y,5,n])}
+ for(const k in G.npc){const n=G.npc[k];if(!n.hid&&(n.map||'lang')===m.id)D.push([n.y,5,n])}
  if(m.id==='farm')for(const c of G.chk)D.push([c.y,6,c]);
  if(window.extraDraw)extraDraw(D,m);
  D.sort((a,b)=>a[0]-b[0]);
