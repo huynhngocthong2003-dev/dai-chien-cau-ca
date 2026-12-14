@@ -45,3 +45,7 @@ function giftPeer(){if(typeof NET==='undefined'||!NET.on||!NET.ch||S.map!=='hoan
 function giftMsg(ev,q){if(!q||!NET.user||q.to!==NET.user.id||!ITEMS[q.it])return;const n=Math.max(1,Math.min(999,q.n|0));
  if(ev==='g'){if(addItem(q.it,n)){toast(String(q.nm||'?').slice(0,24)+' tặng bạn '+n+' '+ITEMS[q.it].n,'lv');sfx('coin')}else NET.ch.send({type:'broadcast',event:'gr',payload:{to:q.id,it:q.it,n,nm:NET.name}})}
  else if(ev==='gr'){addItem(q.it,n);toast(String(q.nm||'?').slice(0,24)+' đầy túi, đồ đã trả lại bạn.')}}
+// Anh Khoa chỉ cách săn lần đầu đi sâu vào Miền Hoang; chưa có vũ khí thì cho dao rựa
+{const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||G.dlgNext||!S||S.map!=='hoang'||S.st.huntIntro)return;if(Math.hypot(S.px-WO,S.py-WO)<20)return;
+ S.st.huntIntro=1;const arm=['rua','kiemdong','kiemsat','kiemngoc'].some(k=>countItem(k));if(!arm)addItem('rua',1);
+ ui.say('anhkhoa',['Ê, đi xa vậy là bắt đầu đụng thú rồi đó.','Thỏ, gà rừng, vịt trời thấy người là chạy. Heo rừng, sói ban đêm với gấu núi thì dữ lắm, coi chừng.',arm?'Cầm dao hay kiếm mà chém, hạ được là có thịt.':'Nè, cầm cây dao rựa này phòng thân. Cầm dao mà chém, hạ được là có thịt.','Thịt đem về bếp nấu, hoặc bỏ thùng bán. Da với lông thì lên cái bàn trong nhà mà may áo, làm bẫy.'],'',1)}}

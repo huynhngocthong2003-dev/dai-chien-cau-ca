@@ -91,7 +91,7 @@ function drawHeld(id,X,Y,dir,T){const H=heldSprite(id),[hx,hy]=handAt(X,Y,dir,T.
  ctx.save();ctx.translate(hx,hy);if(dir===3)ctx.scale(-1,1);ctx.rotate(qa(a));const s=id==='binh'?.6:T.idle?.8:1;ctx.scale(s,s);ctx.drawImage(H.c,-H.g[0],-H.g[1]);ctx.restore();
  if(id==='cau'){const r=qa(a),L=H.g[1]-2;G.rodTip=[hx+(dir===3?-1:1)*L*Math.sin(r)*s,hy-L*Math.cos(r)*s]}}
 drawPlayer=function(){const X=S.px*16,Y=S.py*16,it=selItem(),T=it&&!G.pause?toolPose(it.id):null;
- const carry=it&&!T&&['crop','fish','forage','animal','artisan','food'].includes((ITEMS[it.id]||{}).t)&&G.swing<=0&&!G.fish;
+ const carry=it&&!T&&['crop','fish','forage','animal','artisan','food','meat'].includes((ITEMS[it.id]||{}).t)&&G.swing<=0&&!G.fish;
  const pose=T?T.pose:carry?4:(G.swing>0?3:0);
  const behind=T&&(S.dir===1||(T.pose===1&&S.dir!==1));
  if(T&&behind)drawHeld(it.id,X,Y,S.dir,T);
