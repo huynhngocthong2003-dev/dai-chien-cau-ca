@@ -38,43 +38,64 @@ GOALS.push({k:'san',n:'Săn được một con thú ở Miền Hoang',t:s=>s.st&
  r[1]=tabs+`<div class="cols c3 ck">${L}</div><p class="dim hint">Săn thú ở Miền Hoang lấy thịt. Thịt sống bán được.</p>`;return r}}
 
 // ---------- sinh / xoá thú quanh người chơi ----------
-G.bst=[];let BSTT=0;
+// Thế giới chung: trong một khu, máy có mã người chơi nhỏ nhất làm "chủ khu" — tính thú, gửi cho người xung quanh 5 lần/giây.
+// Người khác chém thì gửi cú chém về chủ khu; ai hạ thú người đó nhận thịt.
+G.bst=[];let BSTT=0,BSTN=0,BSTID=0;G.bstRole=null;G.bstHost=null;
 const isNight=()=>{const h=hour();return h>=19||h<5};
-function bstSpawn(m){const a=Math.random()*Math.PI*2,r=11+Math.random()*6,x=S.px+Math.cos(a)*r,y=S.py+Math.sin(a)*r,X=Math.floor(x),Y=Math.floor(y);
+const myId=()=>typeof NET!=='undefined'&&NET.user?NET.user.id:'me';
+function bstNear(){const L=[];if(typeof NET==='undefined'||!NET.on)return L;const now=performance.now();for(const id in NET.peers){const P=NET.peers[id];if(P.map==='hoang'&&now-(P.seen||0)<6000&&Math.hypot(P.x-S.px,P.y-S.py)<40)L.push({id,x:P.x,y:P.y})}return L}
+function bstRoleNow(){if(typeof NET==='undefined'||!NET.on||!NET.ch||!NET.user||S.map!=='hoang')return null;const me=NET.user.id;let h=me;for(const p of bstNear())if(p.id<h)h=p.id;G.bstHost=h;return h===me?'host':'peer'}
+function bstNew(k,x,y,sc){const B=BEAST[k];return{i:myId().slice(0,6)+'.'+(++BSTID),k,x,y,tx:x,ty:y,hp:Math.round(B.hp*sc),mx:Math.round(B.hp*sc),dmg:Math.round((B.dmg||0)*sc),sc,t:Math.random()*9,f:1,wt:0,gx:0,gy:0,mad:0,fl:0,kb:0,ch:0,cd:1,hc:{}}}
+function bstSpawn(m,cx,cy){const a=Math.random()*Math.PI*2,r=11+Math.random()*6,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,X=Math.floor(x),Y=Math.floor(y);
  const d=Math.hypot(X-WO,Y-WO);if(d<22||blocked(m,x,y)||m.get(X,Y)==='W')return;
  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const o=m.obj[key(X+i,Y+j)];if(o&&(o.pl||WALLK[o.k]))return}
  const b=wInfo(X,Y)[1],night=isNight();const C=[];for(const k in BEAST){const B=BEAST[k];if(!B.bio.includes(b)||d<B.minD)continue;if(B.night&&!night)continue;C.push([k,B.w*(B.night?2:1)*(B.calm&&night?.5:1)])}
  if(!C.length)return;let t=Math.random()*C.reduce((s,c)=>s+c[1],0),k=C[0][0];for(const[c,w]of C){t-=w;if(t<=0){k=c;break}}
  const B=BEAST[k],n=B.pack?2+(Math.random()*2|0):1,sc=Math.min(2.6,1+Math.max(0,d-B.minD)/350);
- for(let i=0;i<n;i++){const ox=x+(i?(Math.random()-.5)*2:0),oy=y+(i?(Math.random()-.5)*2:0);if(i&&blocked(m,ox,oy))continue;
-  G.bst.push({k,x:ox,y:oy,hp:Math.round(B.hp*sc),mx:Math.round(B.hp*sc),dmg:Math.round((B.dmg||0)*sc),sc,t:Math.random()*9,f:1,wt:0,gx:0,gy:0,mad:0,fl:0,kb:0,ch:0,cd:1})}}
+ for(let i=0;i<n;i++){const ox=x+(i?(Math.random()-.5)*2:0),oy=y+(i?(Math.random()-.5)*2:0);if(i&&blocked(m,ox,oy))continue;G.bst.push(bstNew(k,ox,oy,sc))}}
 function bstMove(m,q,vx,vy,dt){const nx=q.x+vx*dt,ny=q.y+vy*dt;let ok=0;if(!blocked(m,nx,q.y)&&m.get(Math.floor(nx),Math.floor(q.y))!=='W'){q.x=nx;ok++}if(!blocked(m,q.x,ny)&&m.get(Math.floor(q.x),Math.floor(ny))!=='W'){q.y=ny;ok++}if(vx)q.f=vx<0?-1:1;return ok}
-function bstU(dt){const m=curMap();if(!m||!m.wild){if(G.bst.length)G.bst=[];return}
- BSTT-=dt;if(BSTT<=0){BSTT=1.6;if(G.bst.length<7)bstSpawn(m)}
- G.bst=G.bst.filter(q=>q.hp>0&&Math.hypot(q.x-S.px,q.y-S.py)<28);
+function bstSend(ev,payload){if(NET.ch)NET.ch.send({type:'broadcast',event:ev,payload})}
+function bstU(dt){const m=curMap();if(!m||!m.wild){if(G.bst.length)G.bst=[];G.bstRole=null;return}
+ const role=bstRoleNow();if(role!==G.bstRole){if(role==='peer')G.bst=[];else if(G.bstRole==='peer')G.bst=G.bst.filter(o=>BEAST[o.k]).map(o=>Object.assign(bstNew(o.k,o.x,o.y,o.sc||1),{i:o.i,hp:o.hp,mx:o.mx}));G.bstRole=role}
+ if(role==='peer'){for(const q of G.bst){q.t+=dt;if(q.fl>0)q.fl-=dt;const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k}
+  G.bst=G.bst.filter(q=>performance.now()-q.seen<1500);return}
+ const pl=[{id:'me',x:S.px,y:S.py}].concat(role==='host'?bstNear():[]);
+ BSTT-=dt;if(BSTT<=0){BSTT=1.6;if(G.bst.length<Math.min(14,7+3*(pl.length-1))){const c=pl[Math.random()*pl.length|0];bstSpawn(m,c.x,c.y)}}
+ G.bst=G.bst.filter(q=>q.hp>0&&pl.some(p=>Math.hypot(q.x-p.x,q.y-p.y)<28));
  for(const q of G.bst){const B=BEAST[q.k];q.t+=dt;if(q.fl>0)q.fl-=dt;q.mv=0;
   if(q.kb>0){q.kb-=dt;bstMove(m,q,q.kx,q.ky,dt);continue}
-  const dx=S.px-q.x,dy=S.py-.2-q.y,d=Math.hypot(dx,dy)||1;
+  let tg=pl[0],d=1e9;for(const p of pl){const e=Math.hypot(p.x-q.x,p.y-.2-q.y);if(e<d){d=e;tg=p}}d=d||1;const dx=tg.x-q.x,dy=tg.y-.2-q.y;
   if(B.calm){if(d<3.8||q.mad>0){q.mad=Math.max(0,q.mad-dt);const s=B.sp*(q.mad>0?1.15:1);q.mv=bstMove(m,q,-dx/d*s+Math.sin(q.t*3)*.6,-dy/d*s+Math.cos(q.t*2.6)*.6,dt);continue}}
   else{if(d<B.aggro*(isNight()?1.25:1)||q.mad>0)q.mad=d>15?0:Math.max(q.mad,1.5);
    if(q.mad>0){q.mad-=dt*.2;q.cd-=dt;
     if(B.charge&&q.ch<=0&&q.cd<=0&&d<4.5){q.ch=1.05;q.cx=dx/d;q.cy=dy/d;q.cd=2.6}
     if(q.ch>0){q.ch-=dt;if(q.ch>.55){q.mv=0}else q.mv=bstMove(m,q,q.cx*B.sp*3.2,q.cy*B.sp*3.2,dt)}
     else q.mv=bstMove(m,q,dx/d*B.sp,dy/d*B.sp,dt);
-    if(d<.75&&G.inv<=0){hurt(q.dmg,q);q.kb=.2;q.kx=-dx/d*4;q.ky=-dy/d*4}continue}}
-  // đi lang thang
+    if(d<.75){if(tg.id==='me'){if(G.inv<=0){hurt(q.dmg,q);q.kb=.2;q.kx=-dx/d*4;q.ky=-dy/d*4}}
+     else if(!(q.hc[tg.id]>performance.now())){q.hc[tg.id]=performance.now()+1000;bstSend('bhu',{to:tg.id,d:q.dmg,x:+q.x.toFixed(2),y:+q.y.toFixed(2)});q.kb=.2;q.kx=-dx/d*4;q.ky=-dy/d*4}}continue}}
   q.wt-=dt;if(q.wt<=0){q.wt=1.5+Math.random()*3;const r=Math.random()<.45;q.gx=r?0:Math.random()-.5;q.gy=r?0:Math.random()-.5}
-  if(q.gx||q.gy){const l=Math.hypot(q.gx,q.gy)||1;q.mv=bstMove(m,q,q.gx/l*B.sp*.32,q.gy/l*B.sp*.32,dt);if(!q.mv)q.wt=0}}}
+  if(q.gx||q.gy){const l=Math.hypot(q.gx,q.gy)||1;q.mv=bstMove(m,q,q.gx/l*B.sp*.32,q.gy/l*B.sp*.32,dt);if(!q.mv)q.wt=0}}
+ if(role==='host'&&pl.length>1){BSTN-=dt;if(BSTN<=0){BSTN=.2;bstSend('b',{h:NET.user.id,L:G.bst.map(q=>[q.i,q.k,+q.x.toFixed(2),+q.y.toFixed(2),q.hp,q.mx,+q.sc.toFixed(2),q.f,q.mv?1:0,q.ch>.55?1:0])})}}}
+// tin nhắn mạng về thú
+function bstNetMsg(ev,q){if(!q||S.map!=='hoang')return;const me=myId();
+ if(ev==='b'){if(G.bstRole!=='peer'||q.h!==G.bstHost||!Array.isArray(q.L))return;const now=performance.now(),old={};for(const o of G.bst)old[o.i]=o;const L=[];
+  for(const r of q.L.slice(0,20)){const[i,k,x,y,hp,mx,sc,f,mv,ch]=r;if(!BEAST[k])continue;const o=old[i]||{i,k,x,y,t:Math.random()*9,fl:0,kb:0};Object.assign(o,{k,tx:x,ty:y,hp,mx,sc,f:f<0?-1:1,mv,ch:ch?1:0,seen:now});if(Math.hypot(o.x-x,o.y-y)>4){o.x=x;o.y=y}L.push(o)}G.bst=L}
+ else if(ev==='bh'){if(G.bstRole!=='host')return;const t=G.bst.find(o=>o.i===q.i);if(t&&t.hp>0)bstDamage(t,Math.max(1,Math.min(80,+q.d||1)),!!q.c,q.by,+q.ax,+q.ay)}
+ else if(ev==='bk'){if(q.by===me)bstLoot(q.k,+q.sc||1)}
+ else if(ev==='bhu'){if(q.to===me&&G.inv<=0&&S.hp>0)hurt(Math.max(1,Math.min(80,+q.d||1)),{x:+q.x,y:+q.y})}}
 {const f=update;update=function(dt){f(dt);if(mode==='play'&&!G.pause&&S)bstU(dt)}}
-['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){G.bst=[];return f.apply(this,a)}});
+['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){G.bst=[];G.bstRole=null;return f.apply(this,a)}});
 
 // ---------- đánh thú ----------
-function bstHit(q,dmg){const B=BEAST[q.k];let d=Math.max(1,Math.round(dmg*(.85+Math.random()*.3)));const crit=Math.random()<.1;if(crit)d*=2;q.hp-=d;q.fl=.18;q.mad=B.calm?3:4;sfx('hit');
- const a=Math.atan2(q.y-S.py,q.x-S.px);q.kb=.16;q.kx=Math.cos(a)*6;q.ky=Math.sin(a)*6;q.ch=0;MFX.push({k:'num',x:q.x,y:q.y-1,n:d,c:crit?'#ffd23f':'#fff',t:0,d:.7});
- if(q.hp<=0){sfx('die');S.st.hunt=(S.st.hunt||0)+1;S.st['hunt_'+q.k]=(S.st['hunt_'+q.k]||0)+1;gainXp('forage',(B.calm?5:12)+Math.round(q.mx/6));
-  for(let i=0;i<8;i++)G.fx.push({k:'spark',x:q.x,y:q.y-.3,vx:(Math.random()-.5)*4,vy:-Math.random()*3,t:0,d:.45,c:'#e8d8c0'});
-  for(const[id,p,n]of B.drop)if(Math.random()<p){const c=n+(id.startsWith('thit')&&q.sc>1.6?1:0);if(addItem(id,c))G.fx.push({k:'item',id,x:q.x,y:q.y-.5,t:0,d:.9})}
-  toast('Hạ được '+B.n.toLowerCase())}}
+function bstLoot(k,sc){const B=BEAST[k];if(!B)return;S.st.hunt=(S.st.hunt||0)+1;S.st['hunt_'+k]=(S.st['hunt_'+k]||0)+1;gainXp('forage',(B.calm?5:12)+Math.round(B.hp*sc/6));
+ for(const[id,p,n]of B.drop)if(Math.random()<p){const c=n+(id.startsWith('thit')&&sc>1.6?1:0);if(addItem(id,c))G.fx.push({k:'item',id,x:S.px,y:S.py-1.2,t:0,d:.9})}toast('Hạ được '+B.n.toLowerCase())}
+function bstDamage(q,d,crit,by,ax,ay){const B=BEAST[q.k];q.hp-=d;q.fl=.18;q.mad=B.calm?3:4;sfx('hit');
+ const a=Math.atan2(q.y-(isFinite(ay)?ay:S.py),q.x-(isFinite(ax)?ax:S.px));q.kb=.16;q.kx=Math.cos(a)*6;q.ky=Math.sin(a)*6;q.ch=0;MFX.push({k:'num',x:q.x,y:q.y-1,n:d,c:crit?'#ffd23f':'#fff',t:0,d:.7});
+ if(q.hp<=0){sfx('die');for(let i=0;i<8;i++)G.fx.push({k:'spark',x:q.x,y:q.y-.3,vx:(Math.random()-.5)*4,vy:-Math.random()*3,t:0,d:.45,c:'#e8d8c0'});
+  if(by===myId())bstLoot(q.k,q.sc);else bstSend('bk',{by,k:q.k,sc:q.sc})}}
+function bstHit(q,dmg){let d=Math.max(1,Math.round(dmg*(.85+Math.random()*.3)));const crit=Math.random()<.1;if(crit)d*=2;
+ if(G.bstRole==='peer'){bstSend('bh',{i:q.i,d,c:crit?1:0,by:myId(),ax:+S.px.toFixed(2),ay:+S.py.toFixed(2)});q.fl=.18;sfx('hit');MFX.push({k:'num',x:q.x,y:q.y-1,n:d,c:crit?'#ffd23f':'#fff',t:0,d:.7});return}
+ bstDamage(q,d,crit,myId(),S.px,S.py)}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||S.map!=='hoang')return f();const it=selItem(),W=it&&WEAP[it.id];if(!W)return f();
  if(G.atk>0)return;G.atk=W.cd;G.swing=.28;sfx('cut');const[dx,dy]=DIRV[S.dir],hx=S.px+dx*.85,hy=S.py-.4+dy*.75;let hit=0;
  for(const q of G.bst)if(q.hp>0&&Math.hypot(q.x-hx,q.y-.3-hy)<1.15){bstHit(q,W.dmg+skLv('mine')*.5);hit=1}

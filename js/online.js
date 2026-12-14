@@ -48,6 +48,10 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('broadcast',{event:'p'},({payload:q})=>{if(!q||!q.id)return;const P=NET.peers[q.id]||(NET.peers[q.id]={x:q.x,y:q.y,walk:0});Object.assign(P,{n:q.n,tx:q.x,ty:q.y,dir:q.d,mv:q.m,map:q.map,seen:performance.now(),h:q.h,v:q.v});if(q.w&&!P.wOn)P.sw=.28;P.wOn=q.w;if(q.l)P.look=q.l;if(P.map!=='hoang')P.x=q.x,P.y=q.y})
  .on('broadcast',{event:'h'},({payload:q})=>{if(typeof pvpGot==='function')pvpGot(q)})
  .on('broadcast',{event:'k'},({payload:q})=>{if(typeof pvpKo==='function')pvpKo(q)})
+ .on('broadcast',{event:'b'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('b',q)})
+ .on('broadcast',{event:'bh'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bh',q)})
+ .on('broadcast',{event:'bk'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bk',q)})
+ .on('broadcast',{event:'bhu'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bhu',q)})
  .on('broadcast',{event:'c'},({payload:q})=>{if(!q||!q.t)return;const t=String(q.t).slice(0,80),n=String(q.n||'?').slice(0,24);NET.chat.push([n,t]);if(NET.chat.length>30)NET.chat.shift();const P=NET.peers[q.id];if(P){P.say=t;P.sayT=6}toast(n+': '+t);if(PN==='chat')ui.draw()})
  .on('presence',{event:'sync'},()=>{NET.online=Object.keys(NET.ch.presenceState()).length})
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}
