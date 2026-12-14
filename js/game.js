@@ -25,7 +25,7 @@ const hasSave=()=>!!localStorage.getItem(SAVE_KEY);
 const curMap=()=>G.maps[S.map];
 
 // ---------- túi đồ ----------
-function addItem(id,n=1){const tool=ITEMS[id]&&ITEMS[id].t==='tool';
+function addItem(id,n=1){if(!ITEMS[id]){console.warn('addItem: không có món',id);return false}const tool=ITEMS[id]&&ITEMS[id].t==='tool';
  if(!tool)for(const s of S.inv)if(s&&s.id===id&&s.n<99){const a=Math.min(n,99-s.n);s.n+=a;n-=a;if(!n)return true}
  while(n>0){const i=S.inv.indexOf(null);if(i<0){toast('Túi đầy!');return false}const a=tool?1:Math.min(99,n);S.inv[i]={id,n:a};n-=a}return true}
 function countItem(id){return S.inv.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0)}

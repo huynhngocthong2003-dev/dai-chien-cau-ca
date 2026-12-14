@@ -9,14 +9,14 @@ async function choLoad(){if(!choOK())return;CHO.busy=1;try{
   const b=await NET.sb.from('vq_market').select('*').eq('seller',NET.user.id).order('created_at',{ascending:false}).limit(16);if(b.error)return choErr(b.error);
   CHO.list=(a.data||[]).filter(r=>ITEMS[r.item]);CHO.mine=(b.data||[]).filter(r=>ITEMS[r.item]);CHO.err='';CHO.off=0;await choCollect()}catch(e){choErr(e)}finally{CHO.busy=0;if(PN==='cho')ui.draw()}}
 async function choCollect(){if(!choOK()||CHO.off)return;const{data,error}=await NET.sb.rpc('vq_collect');if(error){if(choMissing(error))choErr(error);return}
- for(const r of data||[]){S.gold+=r.price;S.earn=(S.earn||0)+r.price;toast((r.buyer_name||'Ai đó')+' mua '+r.n+' '+(ITEMS[r.item]?ITEMS[r.item].n:r.item)+': +'+r.price+'đ','lv');sfx('coin')}if(data&&data.length)save()}
+ for(const r of data||[]){S.gold+=r.price;S.earn=(S.earn||0)+r.price;toast((r.buyer_name?vqName(r.buyer_name):'Ai đó')+' mua '+r.n+' '+(ITEMS[r.item]?ITEMS[r.item].n:r.item)+': +'+r.price+'đ','lv');sfx('coin')}if(data&&data.length)save()}
 async function statPush(){if(!choOK()||CHO.off)return;const row={uid:NET.user.id,name:(NET.name||'').slice(0,24),earn:Math.max(0,Math.min(1e9,Math.round(S.earn||0))),hunt:Math.min(1e6,S.st.hunt||0),nhang:Math.min(4,(S.end&&S.end.nhang)||0),days:Math.min(1e5,S.days||0)};
  const{error}=await NET.sb.from('vq_stats').upsert([row]);if(error&&choMissing(error))choErr(error)}
 async function topLoad(col){if(!choOK())return;await statPush();const{data,error}=await NET.sb.from('vq_stats').select('uid,name,earn,hunt,nhang,days').order(col,{ascending:false}).limit(8);if(error)return choErr(error);CHO.top[col]=data||[];CHO.err='';if(PN==='xh')ui.draw()}
 // ngủ dậy / vào mạng: nhận tiền bán, cập nhật bảng xếp hạng
 {const f=sleep;sleep=function(...a){const r=f.apply(this,a);if(choOK())choCollect().then(statPush).catch(()=>{});return r}}
 
-const choRow=(r,btn)=>`<div class="rc">${img(r.item)}<div><b>${esc(ITEMS[r.item].n)}${r.n>1?' ×'+r.n:''}</b><small>${btn==='buy'?'Của '+esc(r.seller_name||'?'):r.buyer?'Đã bán cho '+esc(r.buyer_name||'?')+(r.paid?'':' · chờ nhận tiền'):'Đang bày'}</small></div>${
+const choRow=(r,btn)=>`<div class="rc">${img(r.item)}<div><b>${esc(ITEMS[r.item].n)}${r.n>1?' ×'+r.n:''}</b><small>${btn==='buy'?'Của '+esc(vqName(r.seller_name)):r.buyer?'Đã bán cho '+esc(vqName(r.buyer_name))+(r.paid?'':' · chờ nhận tiền'):'Đang bày'}</small></div>${
  btn==='buy'?`<button class="sb" data-cbuy="${r.id}" ${S.gold>=r.price?'':'disabled'}>${fmt(r.price)}đ</button>`:r.buyer?`<span class="dim">${fmt(r.price)}đ</span>`:`<button class="sb alt" data-cdel="${r.id}">Dẹp · ${fmt(r.price)}đ</button>`}</div>`;
 PANELS.cho=()=>{const tabs=`<div class="tabs">${['Mua','Bán','Của tôi'].map((t,i)=>`<button class="${PNtab===i?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>`;
  if(!choOK())return['Chợ làng',tabs+'<p class="dim">Đăng nhập ở nút Mạng để vào chợ.</p>'];
@@ -33,7 +33,7 @@ PANELS.xh=()=>{const C=[['earn','Giàu nhất','đ'],['hunt','Thợ săn',' con'
  const tabs=`<div class="tabs">${C.map((t,i)=>`<button class="${PNtab===i?'on':''}" data-tab="${i}">${t[1]}</button>`).join('')}</div>`;
  if(!choOK())return['Bảng xếp hạng',tabs+'<p class="dim">Đăng nhập ở nút Mạng để xem.</p>'];
  const L=CHO.top[c[0]];if(!L&&!CHO.busy){CHO.busy=1;topLoad(c[0]).finally(()=>{CHO.busy=0})}
- const rows=(L||[]).map((r,i)=>`<div class="rc"><b class="rk">${i+1}</b><div><b>${esc(r.name||'?')}${r.uid===NET.user.id?' (bạn)':''}</b><small>${r.nhang?r.nhang+' nén nhang · ':''}ngày thứ ${(r.days||0)+1} ở làng</small></div><b>${fmt(r[c[0]])}${c[2]}</b></div>`).join('');
+ const rows=(L||[]).map((r,i)=>`<div class="rc"><b class="rk">${i+1}</b><div><b>${esc(vqName(r.name))}${r.uid===NET.user.id?' (bạn)':''}</b><small>${r.nhang?r.nhang+' nén nhang · ':''}ngày thứ ${(r.days||0)+1} ở làng</small></div><b>${fmt(r[c[0]])}${c[2]}</b></div>`).join('');
  return['Bảng xếp hạng',tabs+(CHO.err?`<p class="nmsg">${esc(CHO.err)}</p>`:'')+`<div class="cols ck">${rows||'<p class="dim">'+(L?'Chưa có ai.':'Đang tải...')+'</p>'}</div>`,1]};
 {const f=PANELS.net;PANELS.net=()=>{const r=f();if(NET.user)r[1]+=`<div class="row c"><button class="sb" data-open="cho">Chợ làng</button><button class="sb alt" data-open="xh">Bảng xếp hạng</button></div>`;return r}}
 $('#pn').addEventListener('click',async e=>{const t=e.target.closest('button,[data-csel]');if(!t)return;const d=t.dataset;

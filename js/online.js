@@ -45,7 +45,7 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('postgres_changes',{event:'*',schema:'public',table:'vq_edits'},p=>{const r=p.new;if(!r||r.x==null)return;const C=WC.get((r.x>>4)+','+(r.y>>4));if(!C||!C.ld)return;
    const i=(r.y&15)*16+(r.x&15);if(C.snap&&C.snap[i]===JSON.stringify(r.d))return;netApply(C,r)})
  .on('postgres_changes',{event:'*',schema:'public',table:'vq_claims'},p=>{if(p.eventType==='DELETE'){const o=p.old||{};if(o.ck)delete NET.claims[o.ck]}else if(p.new&&p.new.ck)NET.claims[p.new.ck]=p.new})
- .on('broadcast',{event:'p'},({payload:q})=>{if(!q||!q.id)return;const P=NET.peers[q.id]||(NET.peers[q.id]={x:q.x,y:q.y,walk:0});Object.assign(P,{n:q.n,tx:q.x,ty:q.y,dir:q.d,mv:q.m,map:q.map,seen:performance.now(),h:q.h,v:q.v,pt:q.pt});if(q.w&&!P.wOn)P.sw=.28;P.wOn=q.w;if(q.l)P.look=q.l;if(P.map!=='hoang')P.x=q.x,P.y=q.y})
+ .on('broadcast',{event:'p'},({payload:q})=>{if(!q||!q.id)return;const P=NET.peers[q.id]||(NET.peers[q.id]={x:q.x,y:q.y,walk:0});Object.assign(P,{n:vqName(q.n),tx:q.x,ty:q.y,dir:q.d,mv:q.m,map:q.map,seen:performance.now(),h:q.h,v:q.v,pt:q.pt});if(q.w&&!P.wOn)P.sw=.28;P.wOn=q.w;if(q.l)P.look=q.l;if(P.map!=='hoang')P.x=q.x,P.y=q.y})
  .on('broadcast',{event:'h'},({payload:q})=>{if(typeof pvpGot==='function')pvpGot(q)})
  .on('broadcast',{event:'k'},({payload:q})=>{if(typeof pvpKo==='function')pvpKo(q)})
  .on('broadcast',{event:'b'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('b',q)})
@@ -54,13 +54,13 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('broadcast',{event:'bhu'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bhu',q)})
  .on('broadcast',{event:'g'},({payload:q})=>{if(typeof giftMsg==='function')giftMsg('g',q)})
  .on('broadcast',{event:'gr'},({payload:q})=>{if(typeof giftMsg==='function')giftMsg('gr',q)})
- .on('broadcast',{event:'c'},({payload:q})=>{if(!q||!q.t)return;const t=String(q.t).slice(0,80),n=String(q.n||'?').slice(0,24);NET.chat.push([n,t]);if(NET.chat.length>30)NET.chat.shift();const P=NET.peers[q.id];if(P){P.say=t;P.sayT=6}toast(n+': '+t);if(PN==='chat')ui.draw()})
+ .on('broadcast',{event:'c'},({payload:q})=>{if(!q||!q.t||vqMuted(q.id))return;const t=vqClean(String(q.t).slice(0,80)),n=vqClean(String(q.n||'?').slice(0,24));NET.chat.push([n,t,q.id]);if(NET.chat.length>30)NET.chat.shift();const P=NET.peers[q.id];if(P){P.say=t;P.sayT=6}toast(n+': '+t);if(PN==='chat')ui.draw()})
  .on('presence',{event:'sync'},()=>{NET.online=Object.keys(NET.ch.presenceState()).length})
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}
 function netPos(force){if(!NET.ch||!NET.on)return;const hi=selItem(),hid=hi&&ITEMS[hi.id]&&['tool','weapon'].includes(ITEMS[hi.id].t)?hi.id:0,sw=G.swing>0?1:0;const s=[S.map,S.px.toFixed(2),S.py.toFixed(2),S.dir,G.moving,hid,sw,S.pvp?1:0,typeof PE!=='undefined'&&S.pet?PE.x.toFixed(1)+PE.y.toFixed(1):0].join('|');const now=performance.now();
  if(!force&&(s===NET.lastPos&&now-NET.hbT<2500||now-NET.posT<120))return;const hb=force||now-NET.hbT>2500;NET.lastPos=s;NET.posT=now;if(hb)NET.hbT=now;
  NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,v:S.pvp?1:0,pt:typeof PE!=='undefined'&&S.pet&&PE.map==='hoang'?[+PE.x.toFixed(1),+PE.y.toFixed(1),S.pet.k,PE.f]:0,map:S.map==='hoang'?'hoang':'nha',l:hb?S.look:undefined}})}
-function netSay(t){t=String(t||'').trim().slice(0,80);if(!t||!NET.ch)return;NET.ch.send({type:'broadcast',event:'c',payload:{id:NET.user.id,n:NET.name,t}});NET.chat.push([NET.name,t]);if(NET.chat.length>30)NET.chat.shift();G.mySay=t;G.mySayT=6}
+function netSay(t){t=vqClean(String(t||'').trim().slice(0,80));if(!t||!NET.ch)return;NET.ch.send({type:'broadcast',event:'c',payload:{id:NET.user.id,n:NET.name,t}});NET.chat.push([NET.name,t]);if(NET.chat.length>30)NET.chat.shift();G.mySay=t;G.mySayT=6}
 
 // ---- vòng cập nhật: gửi/nhận, nội suy người chơi khác, cây lớn theo giờ thật
 let netT=0,netCT=0;
@@ -111,8 +111,8 @@ PANELS.net=()=>{if(!NET.sb&&!NET.loadFail){netLoad().then(sb=>{if(!sb)NET.loadFa
  return['Chơi mạng',`<p>Xin chào <b>${esc(NET.name)}</b>.${NET.on?` Đang ở Thế giới chung · ${Math.max(1,NET.online)} người trực tuyến.`:''}</p>${m}
   <p class="dim">Thế giới chung là Miền Hoang dùng chung: ai đào, xây, trồng gì người khác đều thấy. Cắm <b>Cờ giữ đất</b> (Bảng thiết kế · Khối xây) để giữ một khối 16×16, người khác không phá được. Vườn nhà và làng vẫn là của riêng bạn.</p>
   <div class="row c">${NET.on?'<button class="sb" data-nau="leave">Rời Thế giới chung</button>':'<button class="sb" data-nau="enter">Vào Thế giới chung</button>'}<button class="sb alt" data-nau="out">Đăng xuất</button></div>`]};
-PANELS.chat=()=>['Trò chuyện',`<div class="chl">${NET.chat.slice(-7).map(([n,t])=>`<div><b>${esc(n)}:</b> ${esc(t)}</div>`).join('')||'<div class="dim">Chưa có ai nói gì. Chào mọi người đi!</div>'}</div>
- <div class="row"><input id="chi" maxlength="80" placeholder="Nhập lời nhắn..." autocomplete="off"><button class="sb" data-csend>Gửi</button></div>`];
+PANELS.chat=()=>['Trò chuyện',`<div class="chl">${NET.chat.slice(-7).map(([n,t,id])=>`<div><b${id?` class="chn" data-chmute="${esc(id)}"`:''}>${esc(n)}:</b> ${esc(t)}</div>`).join('')||'<div class="dim">Chưa có ai nói gì. Chào mọi người đi!</div>'}</div>
+ <div class="row"><input id="chi" maxlength="80" placeholder="Nhập lời nhắn..." autocomplete="off"><button class="sb" data-csend>Gửi</button>${(S.mute||[]).length?`<button class="sb alt" data-unmute>Bỏ chặn (${S.mute.length})</button>`:''}</div>`];
 new MutationObserver(()=>{const i=document.getElementById('chi');if(i&&!i.dataset.ok){i.dataset.ok=1;setTimeout(()=>i.focus(),50);i.addEventListener('keydown',e=>{if(e.key==='Enter'){netSay(i.value);ui.close()}if(e.key==='Escape')ui.close()})}}).observe($('#pn'),{childList:true,subtree:true});
 $('#pn').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
  if('csend' in t.dataset){const i=document.getElementById('chi');netSay(i&&i.value);ui.close();return}
