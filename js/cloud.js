@@ -21,7 +21,7 @@ async function clPull(){if(!clOK())return;CL.busy=1;try{const{data,error}=await 
  catch(e){clErr(e)}finally{CL.busy=0}}
 // khi vừa đăng nhập trong lúc chơi: so bản lưu
 async function clCheck(){const id=NET.user.id;CL.chk=id;const m=await clMeta();if(m===undefined||CL.chk!==id)return;
- if(m&&(m.days||0)>(S.days||0)){ui.confirm(`Trên mạng có bản lưu đi xa hơn: ${clDate(m)}, ${fmt(m.gold)}đ. Tải về chơi tiếp? (bản trên máy này sẽ bị thay)`,()=>clPull());return}
+ if(m&&(m.days||0)>(S.days||0)){toast('Đang tải tiến trình từ mạng...','lv');setTimeout(clPull,600);return}
  clPush()}
 setInterval(()=>{if(mode==='play'&&clOK()&&CL.chk!==NET.user.id&&!G.pause)clCheck().catch(()=>{})},2000);
 // mỗi sáng thức dậy tự lưu lên
