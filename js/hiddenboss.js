@@ -28,7 +28,7 @@ const HB_SK={
 function hbS(){S.hb=S.hb||{};return S.hb}
 function hbSpawn(id){const H=HBOSS[id],R=REG,sp=R.spawns||[],base=(sp[sp.length-1]&&sp[sp.length-1].t[0])||'goblin';const BF=FOES[R.boss]||FOES.boar;
  const x=clamp(P.x+(Math.random()<.5?-1:1)*rand(420,560),VEND+200,ARENA[0]-200),f=mkFoe(base,x,clamp(P.y+rand(-80,80),TOP,BOT),x);
- f.hb=id;f.elite=1;f.hp=f.max=Math.round(BF.hp*1.6);f.aggro=99;f.hbT=3;f.hbLife=300;G.foes.push(f);G.hbF=f;
+ f.hb=id;f.elite=1;f.hbLv=(BF.lv||S.lv)+5;f.hp=f.max=Math.round(BF.hp*1.6);f.aggro=99;f.hbT=3;f.hbLife=300;G.foes.push(f);G.hbF=f;
  G.shake=16;sfx('ult');ring(f.x,f.y,300,H.col);sparkRise(f.x,f.y,H.col,40);G.slow=.6;
  ui.sys('<span class="enc">▓▓ Ẩn Vương xuất hiện ▓▓</span><br><b style="color:'+H.col+'">'+H.n+'</b>',H.d+' Tuyệt kỹ gây sát thương theo % máu tối đa. Hãy né!','secret')}
 function hbU(dt){if(!G||!P)return;if(G.hbT==null)G.hbT=rand(180,300);
@@ -64,7 +64,7 @@ drawFoe=function(c,f){if(!f.hb&&!f.hbH)return _drawFoeH(c,f);const H=f.hbH||HBOS
  c.save();c.filter=f.hbH?f.hbH.flt:f.hb==='vodanh'?'grayscale(1) brightness(1.7) contrast(1.25)':'grayscale(1) sepia(1) '+({huyet:'hue-rotate(-38deg) saturate(5) brightness(.85)',bang:'hue-rotate(160deg) saturate(2.6) brightness(1.15)',lang:'hue-rotate(225deg) saturate(3) brightness(.9)',tinh:'hue-rotate(5deg) saturate(3.2) brightness(1.1)'}[f.hb]||'');
  const SC=f.hbH?f.hbH.sc||1.15:1;c.translate(f.x,f.y);c.scale(SC,SC);c.translate(-f.x,-f.y);try{_drawFoeH(c,f)}finally{c.restore()}
  if(f.dead)return;const top=f.y-(f.hbH?150:132),w=150,x=f.x-w/2;c.save();c.font='900 17px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#100818';c.fillStyle=f.rage?'#ff6060':H.col;
- const nm='☠ '+H.n+(f.rage?' · CUỒNG BẠO':'');c.strokeText(nm,f.x,top-10);c.fillText(nm,f.x,top-10);
+ const nm='☠ '+H.n+(f.hbLv?' · Lv'+f.hbLv:'')+(f.rage?' · CUỒNG BẠO':'');c.strokeText(nm,f.x,top-10);c.fillText(nm,f.x,top-10);
  c.fillStyle='rgba(16,8,24,.85)';rr(c,x-2,top-2,w+4,12,5);c.fill();c.fillStyle=f.rage?'#ff3030':H.col;rr(c,x,top,w*Math.max(0,f.hp/f.max),8,4);c.fill();c.restore()};
 // ẩn nhãn "Tinh anh" & thanh máu nhỏ cho Ẩn Vương (vẽ riêng ở trên)
 // hố đen
