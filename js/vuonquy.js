@@ -8,8 +8,10 @@ const CQ={
  lanhai:  {days:14,re:7, n:[1,1]},
  thatdiep:{days:16,re:8, n:[1,1]},
  samnl:   {days:28,re:0, n:[2,3]},
- tramhuong:{days:40,re:20,n:[1,1]}};
-for(const k in CQ)if(ITEMS[k])ITEMS[k].d=(ITEMS[k].d||'')+' Trồng được trên đất cuốc trong vườn ('+CQ[k].days+' ngày).';
+ tramhuong:{days:40,re:20,n:[1,1]},
+ // cây rừng thường
+ lalot:{days:4,re:3,n:[1,2]},sim:{days:7,re:4,n:[2,3]},gunggio:{days:6,re:0,n:[2,3]},rausang:{days:5,re:3,n:[1,2]},namhuong:{days:6,re:4,n:[1,2]},hoamua:{days:4,re:3,n:[1,1]}};
+for(const k in CQ)if(ITEMS[k])ITEMS[k].d=((ITEMS[k].d||'')+' Trồng được trên đất cuốc trong vườn ('+CQ[k].days+' ngày).').trim();
 const cqSt=o=>o.ripe?2:o.d<CQ[o.q].days/3?0:1;
 const cqV=o=>o.q+'|'+cqSt(o);
 const cqMaps=()=>['farm','kinh'].map(id=>G.maps[id]).filter(Boolean);
