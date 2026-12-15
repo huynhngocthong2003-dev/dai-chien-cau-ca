@@ -31,5 +31,6 @@ roofTile=function(x,X,Y,c,R){const has=(a,b)=>R.cells.has(a+','+b),cx=c[0],cy=c[
   if(lf){P(-3,3,4,3,'#5e2010');P(-4,1,2,3,'#5e2010');P(-4,1,1,1,'#9a3c22')}if(rt){P(15,3,4,3,'#5e2010');P(18,1,2,3,'#5e2010');P(19,1,1,1,'#9a3c22')}
   const cc=Math.floor((R.mx+R.Mx)/2);if(cx===cc){P(5,1,6,5,'#5e2010');P(6,0,4,2,'#e8b840');P(7,1,2,1,'#fff0a0')}}
  if(top){P(0,0,16,2,'#5e2010');P(0,0,16,1,'#8a3420')}
- if(lf){P(0,0,2,16,'#4a2c18');P(2,0,1,16,'#7a4a24')}if(rt){P(14,0,2,16,'#4a2c18');P(13,0,1,16,'#7a4a24')}
- if(eave){P(0,13,16,5,'#5e2010');P(0,13,16,1,'#a04428');for(let i=1;i<16;i+=4)P(i,17,2,1,'#3a1208');x.fillStyle='rgba(0,0,0,.28)';x.fillRect(X,Y+18,16,3)}};
+ if(lf){P(-3,0,3,16,base);P(-3,0,2,16,'#4a2c18');P(-1,0,1,16,'#7a4a24')}if(rt){P(16,0,3,16,base);P(17,0,2,16,'#4a2c18');P(16,0,1,16,'#7a4a24')}
+ if(eave){const a=lf?-3:0,w=16+(lf?3:0)+(rt?3:0);P(a,16,w,4,front?'#a8442a':base);for(let r=0;r<1;r++){const y=16+r*4;P(a,y+3,w,1,dk);for(let i=a-((cy+r)%2)*2;i<a+w;i+=4){P(i+1,y,2,1,lt);P(i+3,y,1,3,dk)}}
+  P(a,20,w,3,'#5e2010');P(a,20,w,1,'#a04428');for(let i=a+1;i<a+w;i+=4)P(i,22,2,1,'#3a1208');x.fillStyle='rgba(0,0,0,.3)';x.fillRect(X+a,Y+23,w,3);x.fillStyle='rgba(0,0,0,.12)';x.fillRect(X+a,Y+26,w,3)}};

@@ -12,11 +12,12 @@ function lauClean(id,d){const M=LAU_ID.exec(id);if(!M||!d||typeof d!=='object')r
  if(!LAUOK){LAUOK=new Set([...Object.keys(BLKO),...Object.values(PLACE_OBJ),'thangx'])}
  const re=/^\d{1,2},\d{1,2}$/,inner=fp.inner.filter(c=>typeof c==='string'&&re.test(c)),o={};const src=d.o&&typeof d.o==='object'?d.o:{};
  for(const k of Object.keys(src)){if(!re.test(k))continue;const v=src[k];if(!v||typeof v!=='object'||typeof v.k!=='string'||!LAUOK.has(v.k))continue;
-  const q={k:v.k};if(v.fx)q.fx=1;if(v.pl)q.pl=1;if(v.v!=null)q.v=(+v.v||0)|0;
+  const q={k:v.k};if(v.fx)q.fx=1;if(v.ex&&v.k==='cua')q.ex=1;if(v.pl)q.pl=1;if(v.v!=null)q.v=(+v.v||0)|0;
   if(v.k==='rg')q.it=(Array.isArray(v.it)?v.it:new Array(9).fill(null)).slice(0,18).map(s=>s&&typeof s.id==='string'&&ITEMS[s.id]&&s.n>0?{id:s.id,n:Math.min(999,s.n|0)}:null);
   if(v.m&&typeof v.m.id==='string'&&ITEMS[v.m.id])q.m={id:v.m.id,n:Math.max(1,Math.min(99,v.m.n|0)),done:+v.m.done||0};o[k]=q}
  const segs=M[3]?M[3].slice(1).split('/'):[],last=segs.length?segs[segs.length-1].split(',').map(Number):[+M[1],+M[2]];
- return{n:2+segs.length,par:segs.length?id.slice(0,id.lastIndexOf('/')):'hoang',base:'hoang',bx:+M[1],by:+M[2],px:last[0],py:last[1],fp:{w:fp.w|0,h:fp.h|0,inner},o}}
+ const bx=+M[1],by=+M[2],L={n:1+segs.length,par:segs.length?id.slice(0,id.lastIndexOf('/')):'hoang',base:'hoang',bx,by,px:last[0],py:last[1],fp:{w:fp.w|0,h:fp.h|0,inner},o};
+ if(!segs.length){const ex=d.ex|0,ey=d.ey|0;L.ex=Math.abs(ex-bx)<=1&&Math.abs(ey-by)<=1?ex:bx;L.ey=Math.abs(ex-bx)<=1&&Math.abs(ey-by)<=1?ey:by+1}return L}
 function lauSet(id,d){const L=lauClean(id,d);if(!L)return;LAU()[id]=L;LN.snap[id]=JSON.stringify(L);const m=G.maps[id];if(m)m.obj=L.o}
 function lauDrop(id){const L=LAU()[id];delete LAU()[id];delete LN.snap[id];delete G.maps[id];
  if(L&&S.map===id){wGo(L.bx+.5,L.by+1.75,0);toast('Tầng này đã bị dỡ.')}}
@@ -44,7 +45,7 @@ async function lauFetch(){if(!NET.on||!NET.sb||LN.off||LN.busy)return;const c=la
  catch(e){if(lauErr(e)){LN.off=1;console.warn('Chưa có bảng vq_lau: chạy sql/vuonque_lau.sql để đồng bộ lầu.')}}LN.busy=0}
 // ---- gửi thay đổi
 async function lauPush(){if(!NET.on||!NET.sb||!NET.user||LN.off||LN.pushing)return;const rows=[],dels=[];
- for(const id in LAU()){if(!LN.ck.has(lauCk(id)))continue;const s=JSON.stringify(LAU()[id]);if(s!==LN.snap[id]){LN.snap[id]=s;const L=LAU()[id];rows.push({id,ck:lauCk(id),d:{fp:L.fp,o:L.o},by:NET.user.id})}}
+ for(const id in LAU()){if(!LN.ck.has(lauCk(id)))continue;const s=JSON.stringify(LAU()[id]);if(s!==LN.snap[id]){LN.snap[id]=s;const L=LAU()[id];rows.push({id,ck:lauCk(id),d:L.n===1?{fp:L.fp,o:L.o,ex:L.ex,ey:L.ey}:{fp:L.fp,o:L.o},by:NET.user.id})}}
  for(const id in LN.snap)if(!LAU()[id]){dels.push(id);delete LN.snap[id]}
  if(!rows.length&&!dels.length)return;LN.pushing=1;
  try{if(rows.length){const{error}=await NET.sb.from('vq_lau').upsert(rows);if(error)throw error}

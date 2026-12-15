@@ -19,22 +19,61 @@ const LAU=()=>S.lau||(S.lau={});
 const LAUMAX=3;
 // ---- tạo bản đồ một tầng lầu từ dữ liệu đã lưu
 function lauMap(id){const L=LAU()[id];if(!L)return null;const F=L.fp,m=mkMap(id,F.w,F.h);m.indoor=1;m.inner=1;m.lau=1;m.exits=[];m.places={};m.farmable=()=>false;
- m.t.fill('V');for(const c of F.inner){const[a,b]=c.split(',').map(Number);m.set(a,b,'h5')}
+ m.t.fill('V');for(const c of F.inner){const[a,b]=c.split(',').map(Number);m.set(a,b,'h5')}for(const c in L.o)if(L.o[c].ex){const[a,b]=c.split(',').map(Number);m.set(a,b,'h5')}
  m.obj=L.o;G.maps[id]=m;return m}
 const lauGet=id=>G.maps[id]||lauMap(id);
 function lauFree(m,x,y){const c=[[x,y+1],[x-1,y],[x+1,y],[x,y-1]];for(const[a,b]of c)if(!solidAt(m,a,b)&&!m.obj[key(a,b)])return[a+.5,b+.75];return[x+.5,y+1.75]}
-function lauWallsOf(m,R){const all=new Set(R.cells);for(const c0 of R.inner){const[c,d]=c0.split(',').map(Number);for(const p of[-1,1])for(const q of[-1,1]){const kk=(c+p)+','+(d+q),o=m.obj[kk];if(o&&WALLK[o.k])all.add(kk)}}for(const c of R.inner)all.delete(c);return all}
-function lauUp(m,tx,ty){let id,L0;
- if(m.wild){const R=roofScan(m).find(R=>R.inner.has(key(tx,ty)));if(!R){toast('Cầu thang phải ở trong nhà có mái (tường kín, có cửa).');return}
-  id='lau|'+m.id+'|'+tx+','+ty;if(!LAU()[id]){const ws=lauWallsOf(m,R);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of[...ws,...R.inner]){const[a,b]=c.split(',').map(Number);x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b)}
-   const rel=c=>{const[a,b]=c.split(',').map(Number);return(a-x0)+','+(b-y0)};const o={};for(const c of ws){const w=m.obj[c];const k=w&&WALLK[w.k]?w.k:'tgo';o[rel(c)]={k:k==='cua'?'csgo':k,fx:1}}
-   o[(tx-x0)+','+(ty-y0)]={k:'thangx',fx:1};LAU()[id]={n:2,par:m.id,base:m.id,bx:tx,by:ty,px:tx,py:ty,fp:{w:x1-x0+1,h:y1-y0+1,inner:[...R.inner].map(rel)},o}}}
- else if(m.lau){const P=LAU()[m.id];if(!P)return;if(P.n>=LAUMAX){toast('Nhà cao tối đa '+LAUMAX+' tầng.');return}id=m.id+'/'+tx+','+ty;
-  if(!LAU()[id]){const o={};for(const c in P.o){const w=P.o[c];if(w.fx&&WALLK[w.k])o[c]={k:w.k,fx:1}}o[key(tx,ty)]={k:'thangx',fx:1};LAU()[id]={n:P.n+1,par:m.id,base:P.base,bx:P.bx,by:P.by,px:tx,py:ty,fp:P.fp,o}}}
- else return;
+// ---- nhà tự xây: bước qua cửa là vào trong, bên trong rộng gấp 3 mỗi chiều so với bên ngoài
+const NHA_K=3,NHA_MAX=48;
+const lauCellPos=(F,a,b)=>[1+NHA_K*(a-F.ix0)+1,1+NHA_K*(b-F.iy0)+1];
+function nhaLayout(m,R,dx,dy){let ix0=1e9,iy0=1e9,ix1=-1e9,iy1=-1e9;for(const c of R.inner){const[a,b]=c.split(',').map(Number);ix0=Math.min(ix0,a);iy0=Math.min(iy0,b);ix1=Math.max(ix1,a);iy1=Math.max(iy1,b)}
+ const W=NHA_K*(ix1-ix0+1)+2,H=NHA_K*(iy1-iy0+1)+2;if(W>NHA_MAX||H>NHA_MAX)return null;const F={ix0,iy0,ix1,iy1,W,H};
+ const fl=new Set();for(const c of R.inner){const[a,b]=c.split(',').map(Number);for(let u=0;u<NHA_K;u++)for(let v=0;v<NHA_K;v++)fl.add((1+NHA_K*(a-ix0)+u)+','+(1+NHA_K*(b-iy0)+v))}
+ // tường: loại tường nhiều nhất của nhà
+ const cnt={};for(const c of R.cells){if(R.inner.has(c))continue;const o=m.obj[c];if(o&&WALLK[o.k]&&!['cua','kinh','csgo'].includes(o.k))cnt[o.k]=(cnt[o.k]||0)+1}
+ const wk=Object.keys(cnt).sort((p,q)=>cnt[q]-cnt[p])[0]||'tgo',o={};
+ for(const c of fl){const[a,b]=c.split(',').map(Number);for(let p=-1;p<=1;p++)for(let q=-1;q<=1;q++){const kk=(a+p)+','+(b+q);if(!fl.has(kk)&&!o[kk])o[kk]={k:wk,fx:1}}}
+ const mp=(a,b)=>[a<ix0?0:a>ix1?W-1:1+NHA_K*(a-ix0)+1,b<iy0?0:b>iy1?H-1:1+NHA_K*(b-iy0)+1];
+ for(const c of R.cells){if(R.inner.has(c))continue;const w=m.obj[c];if(!w||!(w.k==='kinh'||w.k==='csgo'))continue;const[a,b]=c.split(',').map(Number);const kk=mp(a,b).join(',');if(o[kk])o[kk]={k:w.k,fx:1}}
+ const dk=mp(dx,dy).join(',');o[dk]={k:'cua',fx:1,ex:1};return{F,fp:{w:W,h:H,inner:[...fl]},o,dk}}
+function nhaExitOf(m,R,dx,dy){for(const[p,q]of[[0,1],[0,-1],[-1,0],[1,0]]){const kk=(dx+p)+','+(dy+q);if(!R.cells.has(kk)&&!solidAt(m,dx+p,dy+q))return[dx+p,dy+q]}return[dx,dy+1]}
+// chuyển đồ cũ (đặt thẳng trong nhà, lầu kiểu cũ) vào trong nhà mới
+function nhaMigrate(m,R,F,rootId,root){const moved=[];
+ for(const c of R.inner){const ob=m.obj[c];if(!ob||WALLK[ob.k])continue;const[a,b]=c.split(',').map(Number),[x,y]=lauCellPos(F,a,b);
+  if(ob.k==='thang'){const old='lau|'+m.id+'|'+a+','+b;if(LAU()[old])nhaMoveFloor(old,rootId+'/'+x+','+y,root,F,a,b);}
+  root.o[x+','+y]=ob;delete m.obj[c];moved.push([a,b])}
+ for(const[a,b]of moved)if(typeof chunkDirty==='function')chunkDirty(m,a,b)}
+function nhaMoveFloor(old,nid,root,F,wa,wb){const L=LAU()[old];const dk=Object.keys(L.o).find(c=>L.o[c].k==='thangx');const[t0,u0]=dk?dk.split(',').map(Number):[0,0];
+ const toW=(u,v)=>[wa+u-t0,wb+v-u0],[sx,sy]=lauCellPos(F,wa,wb);const o={};for(const c in root.o){const w=root.o[c];if(w.fx&&WALLK[w.k])o[c]={k:w.k==='cua'?'csgo':w.k,fx:1}}o[sx+','+sy]={k:'thangx',fx:1};
+ const P=LAU()[root.id||'']||root;LAU()[nid]={n:(root.n||1)+1,par:nid.slice(0,nid.lastIndexOf('/')),base:'hoang',bx:root.bx,by:root.by,px:sx,py:sy,fp:root.fp,o};
+ for(const c in L.o){const ob=L.o[c];if(ob.fx)continue;const[u,v]=c.split(',').map(Number),[a,b]=toW(u,v),[x,y]=lauCellPos(F,a,b);if(x<1||y<1||x>=root.fp.w-1||y>=root.fp.h-1)continue;
+  if(ob.k==='thang'){const oc=old+'/'+u+','+v;if(LAU()[oc])nhaMoveFloor2(oc,nid+'/'+x+','+y,LAU()[nid],F,a,b,toW)}o[x+','+y]=ob}
+ delete LAU()[old];delete G.maps[old]}
+function nhaMoveFloor2(old,nid,par,F,a,b,toW){const L=LAU()[old];const o={};for(const c in par.o){const w=par.o[c];if(w.fx&&WALLK[w.k])o[c]={k:w.k,fx:1}}const[sx,sy]=lauCellPos(F,a,b);o[sx+','+sy]={k:'thangx',fx:1};
+ LAU()[nid]={n:par.n+1,par:nid.slice(0,nid.lastIndexOf('/')),base:'hoang',bx:par.bx,by:par.by,px:sx,py:sy,fp:par.fp,o};
+ for(const c in L.o){const ob=L.o[c];if(ob.fx)continue;const[u,v]=c.split(',').map(Number),[wa,wb]=toW(u,v),[x,y]=lauCellPos(F,wa,wb);if(x<1||y<1||x>=par.fp.w-1||y>=par.fp.h-1)continue;o[x+','+y]=ob}
+ delete LAU()[old];delete G.maps[old]}
+function nhaEnter(m,R,dx,dy){const id='lau|'+m.id+'|'+dx+','+dy;
+ if(!LAU()[id]){if(typeof NET!=='undefined'&&NET.on){const c=netOwner(dx,dy);if(c&&c.owner!==NET.user.id){toast('Nhà của '+(c.name||'người khác')+', chủ nhà chưa mở cửa.');return false}}
+  const Lo=nhaLayout(m,R,dx,dy);if(!Lo)return false;const[ex,ey]=nhaExitOf(m,R,dx,dy);const root={n:1,par:m.id,base:m.id,bx:dx,by:dy,px:dx,py:dy,ex,ey,fp:Lo.fp,o:Lo.o};
+  LAU()[id]=root;nhaMigrate(m,R,Lo.F,id,root);if(!S.st.nhatrong){S.st.nhatrong=1;toast('Nhà mình! Trong nhà rộng rãi, đặt đồ thoải mái.','lv')}}
+ const M=lauGet(id),dk=Object.keys(M.obj).find(c=>M.obj[c].ex);const[a,b]=dk?dk.split(',').map(Number):[1,M.h-1];
+ let ax=a,ay=b,dir=1;for(const[p,q,d]of[[0,-1,1],[0,1,0],[1,0,3],[-1,0,2]]){if(M.get(a+p,b+q)==='h5'){ax=a+p;ay=b+q;dir=d;break}}
+ goMap(id,ax+.5,ay+.75);S.dir=dir;G.lauT=.8;sfx('pick');return true}
+function nhaLeave(){const L=LAU()[S.map];if(!L)return;const ex=L.ex!=null?L.ex:L.bx,ey=L.ey!=null?L.ey:L.by+1;wGo(ex+.5,ey+.75,ey>L.by?0:ey<L.by?1:ex<L.bx?2:3);G.lauT=.8;sfx('pick')}
+{const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S)return;G.lauT=Math.max(0,(G.lauT||0)-dt);if(G.lauT)return;const m=curMap();if(!m)return;
+ const cx=Math.floor(S.px),cy=Math.floor(S.py-.2),o=m.obj[cx+','+cy];
+ if(m.wild&&o&&o.k==='cua'&&G.moving){const[p,q]=DIRV[S.dir];const R=roofScan(m).find(R=>R.cells.has(cx+','+cy)&&R.inner.has((cx+p)+','+(cy+q)));if(!R)return;
+  if(typeof LN!=='undefined'&&NET.on&&!LN.off){const ck=(cx>>4)+','+(cy>>4);if(!LN.ck.has(ck)){G.lauT=.4;lauFetch();return}}
+  if(!nhaEnter(m,R,cx,cy))G.lauT=2}
+ else if(m.lau&&o&&o.ex)nhaLeave()}}
+function lauUp(m,tx,ty){let id;
+ if(!m.lau){toast('Cầu thang đặt trong nhà mới lên lầu được.');return}
+ const P=LAU()[m.id];if(!P)return;if(P.n>=LAUMAX){toast('Nhà cao tối đa '+LAUMAX+' tầng.');return}id=m.id+'/'+tx+','+ty;
+ if(!LAU()[id]){const o={};for(const c in P.o){const w=P.o[c];if(w.fx&&WALLK[w.k])o[c]={k:w.k==='cua'?'csgo':w.k,fx:1}}o[key(tx,ty)]={k:'thangx',fx:1};LAU()[id]={n:P.n+1,par:m.id,base:P.base,bx:P.bx,by:P.by,px:tx,py:ty,fp:P.fp,o}}
  const L=LAU()[id],M=lauGet(id),dk=Object.keys(M.obj).find(c=>M.obj[c].k==='thangx'),[sx,sy]=dk?dk.split(',').map(Number):[1,1],[x,y]=lauFree(M,sx,sy);goMap(id,x,y);S.dir=0;sfx('pick');if(L.n===2&&!S.st.lau){S.st.lau=1;toast('Lên lầu! Đặt đồ, cầu thang, gắn cửa sổ thoải mái.','lv')}}
 function lauDown(){const L=LAU()[S.map];if(!L){S.map='hoang';return}const P=G.maps[L.par]||(L.par.startsWith('lau|')?lauGet(L.par):null);
- if(!P){if(typeof wGo==='function')wGo(L.px+.5,L.py+1.75,0);return}const[x,y]=lauFree(P,L.px,L.py);if(P.wild&&typeof wGo==='function'){wGo(x,y,0)}else goMap(L.par,x,y);S.dir=0;sfx('pick')}
+ if(!P){if(typeof wGo==='function')wGo(L.bx+.5,L.by+1.75,0);return}const[x,y]=lauFree(P,L.px,L.py);if(P.wild&&typeof wGo==='function'){wGo(x,y,0)}else goMap(L.par,x,y);S.dir=0;sfx('pick')}
 const lauHasStuff=id=>{const L=LAU()[id];if(!L)return false;if(Object.values(L.o).some(o=>!o.fx))return true;return Object.keys(LAU()).some(k=>k.startsWith(id+'/')&&lauHasStuff(k))};
 
 // ---- chạm cầu thang
@@ -53,7 +92,7 @@ const WINK={cuaso:'kinh',cuasogo:'csgo'};
   if(o.k==='thang'){const id=m.id+'/'+tx+','+ty;if(lauHasStuff(id)){toast('Trên lầu còn đồ, dọn hết đã.');return}delete LAU()[id];delete G.maps[id]}
   delete m.obj[k];if(back)addItem(back,1);sfx('chop');G.swing=.28;return}
  if(PLACE_OBJ[it.id]||I.t==='place'){const b=BLK.find(q=>q.id===it.id);const ok=HOME_OK.includes(it.id)||it.id==='cauthang'||(b&&b.g>=1&&!['leu','cotmoc','cokhu'].includes(b.id));
-  if(!ok||o||m.get(tx,ty)!=='h5'||(Math.floor(S.px)===tx&&Math.floor(S.py-.2)===ty)){toast(ok?'Không đặt được ở đây.':'Món này đặt ngoài trời nha.');return}
+  const up=m.obj[key(tx,ty-1)];if(!ok||o||m.get(tx,ty)!=='h5'||(up&&(up.k==='thang'||up.k==='thangx'))||(Math.floor(S.px)===tx&&Math.floor(S.py-.2)===ty)){toast(ok?'Không đặt được ở đây.':'Món này đặt ngoài trời nha.');return}
   takeItem(it.id,1);const ok2=PLACE_OBJ[it.id]||it.id;m.obj[k]={k:ok2,pl:1,v:Math.random()*5|0};if(ok2==='rg')m.obj[k].it=new Array(9).fill(null);sfx('plant');G.swing=.28;return}
  if(['cuoc','binh','liem'].includes(it.id)||I.t==='seed'){toast('Trên lầu mà.');return}
  return f(it,m,tx,ty,o)}}
@@ -66,10 +105,20 @@ const WINK={cuaso:'kinh',cuasogo:'csgo'};
 setTimeout(()=>{if(typeof NEARK!=='undefined')for(const k of['thang','thangx'])NEARK.add(k)},0);
 
 // ---- nhà có lầu: nhìn từ ngoài cao hơn, có hàng cửa sổ
-function lauFloors(m,R){if(R.fl!=null)return R.fl;let n=1;for(const id in LAU()){const L=LAU()[id];if(L.base===m.id&&R.inner.has(L.bx+','+L.by))n=Math.max(n,L.n)}return R.fl=n}
-{const f=roofTile;roofTile=function(x,X,Y,c,R,sh){const m=curMap();const n=m&&m.wild?lauFloors(m,R):1;if(n<2)return f(x,X,Y,c,R,sh);const H=(n-1)*14;
- if(!R.cells.has(key(c[0],c[1]+1))){const night=hour()>=18||hour()<6;for(let s=0;s<n-1;s++){const y=Y-H+s*14+3;x.fillStyle='#c8a878';x.fillRect(X,y,16,14);x.fillStyle='#8a5a32';x.fillRect(X,y,16,2);x.fillRect(X,y+12,16,2);
-  if((c[0]+s)%2===0){x.fillStyle='#5a3418';x.fillRect(X+4,y+3,8,8);x.fillStyle=night?'#ffd27a':'#9ad8f0';x.fillRect(X+5,y+4,6,6);x.fillStyle='#5a3418';x.fillRect(X+7,y+4,2,6)}else{x.fillStyle='#6e4628';x.fillRect(X+7,y+2,2,10)}}}
+function lauFloors(m,R){if(R.fl!=null)return R.fl;let n=1;R.flo={};let ix0=1e9;for(const c of R.inner)ix0=Math.min(ix0,+c.split(',')[0]);R.ix0=ix0;
+ for(const id in LAU()){const L=LAU()[id];if(L.base!==m.id)continue;const k=L.bx+','+L.by;if(R.cells.has(k)||R.inner.has(k)){n=Math.max(n,L.n);if(!R.flo[L.n])R.flo[L.n]=L}}return R.fl=n}
+const LAU_SH=20;
+function lauWinAt(L,cx,ix0){if(!L||!L.fp)return null;const h=L.fp.h-1;for(let u=0;u<NHA_K;u++){const o=L.o[(1+NHA_K*(cx-ix0)+u)+','+h];if(o&&(o.k==='kinh'||o.k==='csgo'))return o.k}return 0}
+{const f=roofTile;roofTile=function(x,X,Y,c,R,sh){const m=curMap();const n=m&&m.wild?lauFloors(m,R):1;if(n<2)return f(x,X,Y,c,R,sh);const H=(n-1)*LAU_SH;
+ const has=(a,b)=>R.cells.has(a+','+b);
+ if(!has(c[0],c[1]+1)){const night=hour()>=18||hour()<6,lf=!has(c[0]-1,c[1]),rt=!has(c[0]+1,c[1]);
+  for(let s=0;s<n-1;s++){const lv=n-s,y=Y+4-H+s*LAU_SH,P=(a,b,w,h,cl)=>{x.fillStyle=cl;x.fillRect(X+a,y+b,w,h)};
+   P(0,0,16,LAU_SH,'#e6d6b4');for(let i=0;i<6;i++)P((i*7+c[0]*3)%15,2+(i*5)%14,1,1,'#d4c094');
+   P(0,LAU_SH-4,16,4,'#6e4628');P(0,LAU_SH-4,16,1,'#a87240');P(0,LAU_SH-1,16,1,'#3a2214');x.fillStyle='rgba(0,0,0,.18)';x.fillRect(X,y+LAU_SH,16,2);
+   if(lf){P(0,0,3,LAU_SH-4,'#8a5a32');P(2,0,1,LAU_SH-4,'#6e4628')}if(rt){P(13,0,3,LAU_SH-4,'#8a5a32');P(13,0,1,LAU_SH-4,'#6e4628')}
+   let w=lauWinAt(R.flo[lv],c[0],R.ix0);if(w===null)w=(c[0]+s)%2?0:'kinh';
+   if(w){P(4,3,8,10,'#5a3418');P(5,4,6,8,night?'#ffd27a':'#8ac8e8');if(!night)P(5,4,6,3,'#c0e8ff');P(7,4,2,8,'#5a3418');P(5,7,6,1,'#5a3418');P(3,13,10,2,'#a87240');
+    if(w==='csgo'){P(1,3,3,10,'#6e8a4a');P(12,3,3,10,'#6e8a4a');P(1,6,3,1,'#4e6a32');P(12,6,3,1,'#4e6a32');P(1,10,3,1,'#4e6a32');P(12,10,3,1,'#4e6a32')}}}}
  return f(x,X,Y-H,c,R,sh)}}
 
 // ---- hình vẽ: cửa sổ gỗ, cầu thang, đuốc, ô trống quanh lầu
