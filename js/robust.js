@@ -30,3 +30,14 @@ function rbFix(){if(!S)return;if(!Array.isArray(S.inv))S.inv=new Array(30).fill(
  T.onclick=e=>{const b=e.target.closest('[data-new]');if(b&&hasSave()&&!b.dataset.sure){b.dataset.sure=1;try{localStorage.setItem(BAK_KEY,localStorage.getItem(SAVE_KEY))}catch(x){}b.textContent='Bấm lần nữa: xoá ván cũ';b.classList.remove('alt');return}
   return h.call(T,e)};return r}}
 if(mode==='title')showTitle();
+// ---- TỰ LƯU: không chỉ lúc đi ngủ. Lưu mỗi 30 giây, khi thoát/ẩn app, khi đổi bản đồ.
+const AS={t:0,cl:0};
+function autoSave(why){if(mode!=='play'||!S)return;try{save();AS.t=performance.now()}catch(e){}
+ // có đăng nhập: gửi lên mạng khi thoát/ẩn app (tối đa 2 phút một lần)
+ if(why==='hide'&&typeof clOK==='function'&&clOK()&&performance.now()-AS.cl>120000){AS.cl=performance.now();clPush().catch(()=>{})}}
+setInterval(()=>{if(!document.hidden)autoSave('time')},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSave('hide')});
+addEventListener('pagehide',()=>autoSave('hide'));addEventListener('beforeunload',()=>autoSave('hide'));
+{const f=goMap;goMap=function(...a){const r=f.apply(this,a);setTimeout(()=>autoSave('map'),0);return r}}
+// trình duyệt chặn bộ nhớ (ví dụ mở trong khung nhúng): báo để người chơi biết
+if(window.VQ_MEM){const f=showTitle;showTitle=function(...a){const r=f.apply(this,a);const T=$('#title');if(!T.querySelector('.memw'))T.insertAdjacentHTML('beforeend','<div class="memw">Trình duyệt này không cho lưu ván trên máy. Hãy mở game bằng trình duyệt (Safari/Chrome), hoặc đăng nhập ở nút Mạng để lưu lên mạng.</div>');return r};if(mode==='title')showTitle()}
