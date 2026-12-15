@@ -32,7 +32,7 @@ function lauUp(m,tx,ty){let id,L0;
  else if(m.lau){const P=LAU()[m.id];if(!P)return;if(P.n>=LAUMAX){toast('Nhà cao tối đa '+LAUMAX+' tầng.');return}id=m.id+'/'+tx+','+ty;
   if(!LAU()[id]){const o={};for(const c in P.o){const w=P.o[c];if(w.fx&&WALLK[w.k])o[c]={k:w.k,fx:1}}o[key(tx,ty)]={k:'thangx',fx:1};LAU()[id]={n:P.n+1,par:m.id,base:P.base,bx:P.bx,by:P.by,px:tx,py:ty,fp:P.fp,o}}}
  else return;
- const L=LAU()[id],M=lauGet(id),[x,y]=lauFree(M,L.px,L.py);goMap(id,x,y);S.dir=0;sfx('pick');if(L.n===2&&!S.st.lau){S.st.lau=1;toast('Lên lầu! Đặt đồ, cầu thang, gắn cửa sổ thoải mái.','lv')}}
+ const L=LAU()[id],M=lauGet(id),dk=Object.keys(M.obj).find(c=>M.obj[c].k==='thangx'),[sx,sy]=dk?dk.split(',').map(Number):[1,1],[x,y]=lauFree(M,sx,sy);goMap(id,x,y);S.dir=0;sfx('pick');if(L.n===2&&!S.st.lau){S.st.lau=1;toast('Lên lầu! Đặt đồ, cầu thang, gắn cửa sổ thoải mái.','lv')}}
 function lauDown(){const L=LAU()[S.map];if(!L){S.map='hoang';return}const P=G.maps[L.par]||(L.par.startsWith('lau|')?lauGet(L.par):null);
  if(!P){if(typeof wGo==='function')wGo(L.px+.5,L.py+1.75,0);return}const[x,y]=lauFree(P,L.px,L.py);if(P.wild&&typeof wGo==='function'){wGo(x,y,0)}else goMap(L.par,x,y);S.dir=0;sfx('pick')}
 const lauHasStuff=id=>{const L=LAU()[id];if(!L)return false;if(Object.values(L.o).some(o=>!o.fx))return true;return Object.keys(LAU()).some(k=>k.startsWith(id+'/')&&lauHasStuff(k))};
@@ -68,7 +68,7 @@ setTimeout(()=>{if(typeof NEARK!=='undefined')for(const k of['thang','thangx'])N
 // ---- nhà có lầu: nhìn từ ngoài cao hơn, có hàng cửa sổ
 function lauFloors(m,R){if(R.fl!=null)return R.fl;let n=1;for(const id in LAU()){const L=LAU()[id];if(L.base===m.id&&R.inner.has(L.bx+','+L.by))n=Math.max(n,L.n)}return R.fl=n}
 {const f=roofTile;roofTile=function(x,X,Y,c,R,sh){const m=curMap();const n=m&&m.wild?lauFloors(m,R):1;if(n<2)return f(x,X,Y,c,R,sh);const H=(n-1)*14;
- if(!R.cells.has(key(c[0],c[1]+1))){const night=hour()>=18||hour()<6;for(let s=0;s<n-1;s++){const y=Y+16-H+s*14+2;x.fillStyle='#c8a878';x.fillRect(X,y,16,14);x.fillStyle='#8a5a32';x.fillRect(X,y,16,2);x.fillRect(X,y+12,16,2);
+ if(!R.cells.has(key(c[0],c[1]+1))){const night=hour()>=18||hour()<6;for(let s=0;s<n-1;s++){const y=Y-H+s*14+3;x.fillStyle='#c8a878';x.fillRect(X,y,16,14);x.fillStyle='#8a5a32';x.fillRect(X,y,16,2);x.fillRect(X,y+12,16,2);
   if((c[0]+s)%2===0){x.fillStyle='#5a3418';x.fillRect(X+4,y+3,8,8);x.fillStyle=night?'#ffd27a':'#9ad8f0';x.fillRect(X+5,y+4,6,6);x.fillStyle='#5a3418';x.fillRect(X+7,y+4,2,6)}else{x.fillStyle='#6e4628';x.fillRect(X+7,y+2,2,10)}}}
  return f(x,X,Y-H,c,R,sh)}}
 

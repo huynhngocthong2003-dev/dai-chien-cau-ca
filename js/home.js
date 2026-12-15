@@ -75,7 +75,7 @@ function roofScan(m){const v=G.cam||[0,0],vw=cv.width/K,vh=cv.height/K,x0=Math.f
    for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+p,Y=b+q,kk=key(X,Y);const w=wall(X,Y);if(w){if(!ws.has(kk)){ws.add(kk);nw++;if(w==='cua')door++}continue}
     const t=m.get(X,Y);if(t==='W'||t==='T'||t==='k0'||t==='j0'){ok=false;continue}if(!seen.has(kk)){seen.add(kk);st.push([X,Y])}}}
   if(!ok||!door||nw<6||reg.length<2)continue;
-  const cells=new Set(reg.map(([a,b])=>key(a,b)));for(const w of ws)cells.add(w);let mx=1e9,Mx=-1e9,my=1e9,My=-1e9;for(const c of cells){const[a,b]=c.split(',').map(Number);mx=Math.min(mx,a);Mx=Math.max(Mx,a);my=Math.min(my,b);My=Math.max(My,b)}
+  const cells=new Set(reg.map(([a,b])=>key(a,b)));for(const w of ws)cells.add(w);for(const[a,b]of reg)for(const p of[-1,1])for(const q of[-1,1]){const kk=key(a+p,b+q);if(wall(a+p,b+q))cells.add(kk)}let mx=1e9,Mx=-1e9,my=1e9,My=-1e9;for(const c of cells){const[a,b]=c.split(',').map(Number);mx=Math.min(mx,a);Mx=Math.max(Mx,a);my=Math.min(my,b);My=Math.max(My,b)}
   out.push({cells,inner:new Set(reg.map(([a,b])=>key(a,b))),mx,Mx,my,My,id:mx+','+my})}
  return out}
 function roofTile(x,X,Y,c,R,shade2){const top=!R.cells.has(key(c[0],c[1]-1)),bot=!R.cells.has(key(c[0],c[1]+1)),lf=!R.cells.has(key(c[0]-1,c[1])),rt=!R.cells.has(key(c[0]+1,c[1]));

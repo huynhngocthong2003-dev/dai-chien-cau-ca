@@ -45,7 +45,7 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('postgres_changes',{event:'*',schema:'public',table:'vq_edits'},p=>{const r=p.new;if(!r||r.x==null)return;const C=WC.get((r.x>>4)+','+(r.y>>4));if(!C||!C.ld)return;
    const i=(r.y&15)*16+(r.x&15);if(C.snap&&C.snap[i]===JSON.stringify(r.d))return;netApply(C,r)})
  .on('postgres_changes',{event:'*',schema:'public',table:'vq_claims'},p=>{if(p.eventType==='DELETE'){const o=p.old||{};if(o.ck)delete NET.claims[o.ck]}else if(p.new&&p.new.ck)NET.claims[p.new.ck]=p.new})
- .on('broadcast',{event:'p'},({payload:q})=>{if(!q||!q.id)return;const P=NET.peers[q.id]||(NET.peers[q.id]={x:q.x,y:q.y,walk:0});Object.assign(P,{n:vqName(q.n),tx:q.x,ty:q.y,dir:q.d,mv:q.m,map:q.map,seen:performance.now(),h:q.h,v:q.v,pt:q.pt});if(q.w&&!P.wOn)P.sw=.28;P.wOn=q.w;if(q.l)P.look=q.l;if(P.map!=='hoang')P.x=q.x,P.y=q.y})
+ .on('broadcast',{event:'p'},({payload:q})=>{if(!q||!q.id)return;const P=NET.peers[q.id]||(NET.peers[q.id]={x:q.x,y:q.y,walk:0});Object.assign(P,{n:vqName(q.n),tx:q.x,ty:q.y,dir:q.d,mv:q.m,map:q.map,seen:performance.now(),h:q.h,v:q.v,pt:q.pt});if(q.w&&!P.wOn)P.sw=.28;P.wOn=q.w;if(q.l)P.look=q.l;if(P.map==='nha')P.x=q.x,P.y=q.y})
  .on('broadcast',{event:'h'},({payload:q})=>{if(typeof pvpGot==='function')pvpGot(q)})
  .on('broadcast',{event:'k'},({payload:q})=>{if(typeof pvpKo==='function')pvpKo(q)})
  .on('broadcast',{event:'b'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('b',q)})
@@ -59,7 +59,7 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}
 function netPos(force){if(!NET.ch||!NET.on)return;const hi=selItem(),hid=hi&&ITEMS[hi.id]&&['tool','weapon'].includes(ITEMS[hi.id].t)?hi.id:0,sw=G.swing>0?1:0;const s=[S.map,S.px.toFixed(2),S.py.toFixed(2),S.dir,G.moving,hid,sw,S.pvp?1:0,typeof PE!=='undefined'&&S.pet?PE.x.toFixed(1)+PE.y.toFixed(1):0].join('|');const now=performance.now();
  if(!force&&(s===NET.lastPos&&now-NET.hbT<2500||now-NET.posT<120))return;const hb=force||now-NET.hbT>2500;NET.lastPos=s;NET.posT=now;if(hb)NET.hbT=now;
- NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,v:S.pvp?1:0,pt:typeof PE!=='undefined'&&S.pet&&PE.map==='hoang'?[+PE.x.toFixed(1),+PE.y.toFixed(1),S.pet.k,PE.f]:0,map:S.map==='hoang'?'hoang':'nha',l:hb?S.look:undefined}})}
+ NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,v:S.pvp?1:0,pt:typeof PE!=='undefined'&&S.pet&&PE.map==='hoang'?[+PE.x.toFixed(1),+PE.y.toFixed(1),S.pet.k,PE.f]:0,map:S.map==='hoang'?'hoang':S.map.startsWith('lau|')?S.map:'nha',l:hb?S.look:undefined}})}
 function netSay(t){t=vqClean(String(t||'').trim().slice(0,80));if(!t||!NET.ch)return;NET.ch.send({type:'broadcast',event:'c',payload:{id:NET.user.id,n:NET.name,t}});NET.chat.push([NET.name,t]);if(NET.chat.length>30)NET.chat.shift();G.mySay=t;G.mySayT=6}
 
 // ---- vòng cập nhật: gửi/nhận, nội suy người chơi khác, cây lớn theo giờ thật
