@@ -30,3 +30,9 @@ function nearObj(){const m=curMap();if(!m||!m.inner)return null;const[fx,fy]=fro
    const ddx=fx+.5-S.px,ddy=fy+.5-(S.py-.2);S.dir=Math.abs(ddx)>Math.abs(ddy)?(ddx<0?2:3):(ddy<0?1:0)}}
  return f.apply(this,a)}}
 {const f=abKey;abKey=function(){const k=f();if(k==='hand'||k==='talk'||k==='door'||G.dlgNext||PN)return k;try{if(nearObj())return 'hand'}catch(e){}return k}}
+// ngắm tự động: cầm vũ khí, bấm nút tay → quay về phía con quái/thú gần nhất (trong ~2 ô)
+function aimNear(){if(G.fish||G.pause||G.place||G.atk>0)return;const it=selItem();if(!it||!WEAP[it.id])return;
+ const L=S.map==='hang'?G.mon:S.map==='hoang'?G.bst:null;if(!L||!L.length)return;let b=null,bd=2.1;
+ for(const q of L){if(!q||q.hp<=0)continue;const d=Math.hypot(q.x-S.px,q.y-S.py);if(d<bd){bd=d;b=q}}if(!b)return;
+ const dx=b.x-S.px,dy=b.y-.3-(S.py-.4);S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}
+{const f=act;act=function(){try{aimNear()}catch(e){}return f()}}
