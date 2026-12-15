@@ -29,7 +29,7 @@ function frLeave(){const F=S.frIn||{x:7,y:7};S.frIn=null;goMap('farm',F.x+.5,F.y
 
 {const f=useSpot;useSpot=function(sp){
  if(sp.k==='vuaco'&&G.frUse){toast('Vựa cỏ: '+(S.coop.hay||0)+'/240 bó. Cắt cỏ bằng liềm là tự đổ vào.');sfx('pick');return}
- if(S.map==='farm'&&FROOM[sp.k]&&!G.frUse)return frEnter(sp);return f(sp)}}
+ if(S.map==='farm'&&FROOM[sp.k]&&!G.frUse&&!(sp.k==='coop'&&!S.coop.ok))return frEnter(sp);return f(sp)}}
 // đi thẳng vào cửa là vào nhà; bước ra mép dưới là ra vườn
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S)return;G.frT=Math.max(0,(G.frT||0)-dt);
  if(S.map==='farm'&&G.moving&&S.dir===1&&!G.frT&&!G.place){const sp=G.maps.farm.spots.find(s=>FROOM[s.k]&&Math.floor(S.px)===s.x&&S.py<s.y+.42&&S.py>s.y);if(sp){G.frT=1.2;useSpot(sp)}}
