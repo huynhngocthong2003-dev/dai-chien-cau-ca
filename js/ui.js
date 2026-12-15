@@ -161,7 +161,7 @@ function newForm(){const T=$('#title');T.innerHTML=`<div class="tb wood form"><h
  T.onclick=e=>{const t=e.target;if(t.dataset.lk!=null){tLook=+t.dataset.lk;newForm();return}if(t.dataset.pc){tPace=t.dataset.pc;const v=$('#nm').value;newForm();$('#nm').value=v;return}
   if('back' in t.dataset)return showTitle();if('go' in t.dataset){newGame($('#nm').value.trim()||'Bạn',LOOKS[tLook],tPace);startPlay(1)}}}
 function startPlay(fresh){$('#title').hidden=true;$('#hud').hidden=false;mode='play';buildTiles(S.season);buildHud();bindTouch();G.pause=0;ui.fadeMap();
- if(fresh)ui.letter(['Cháu thương,','Khi cháu đọc thư này thì bà đã đi xa rồi. Khu vườn ở Làng Sen Hạ giờ là của cháu.','Bà biết cháu mệt mỏi ở thành phố. Nếu có ngày muốn nghỉ, hãy về đây.','Đất không vội. Cây không vội. Cháu cũng đừng vội nha.','Bà để lại ít hạt rau muống và mấy món đồ nghề. Giếng nước ngay cạnh nhà.','Thương cháu, Bà ngoại.'],()=>toast('Cuốc đất → gieo hạt → tưới → vào nhà ngủ. Mở Sổ tay để xem gợi ý.'))}
+ if(fresh)ui.letter(['Cháu thương,','Khi cháu đọc thư này thì bà đã đi xa rồi. Khu vườn ở Làng Sen Hạ giờ là của cháu.','Bà biết cháu mệt mỏi ở thành phố. Nếu có ngày muốn nghỉ, hãy về đây.','Đất không vội. Cây không vội. Cháu cũng đừng vội nha.','Bà để lại ít hạt rau muống và mấy món đồ nghề. Giếng nước ngay cạnh nhà.','Thương cháu, Bà ngoại.'])}
 
 // ---- vòng lặp
 let last=performance.now(),hudT=0;

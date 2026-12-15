@@ -47,7 +47,8 @@ function tickTime(dt){if(G.pause||G.fish&&G.fish.phase==='reel')return;tickAcc+=
 function passOut(){toast('Bạn ngủ gục ngoài đường...');let lost=0;if(S.pace!=='thong'){lost=Math.min(300,Math.floor(S.gold*.1));S.gold-=lost}sleep(1,lost)}
 
 // ---------- hành động ----------
-function frontTile(){const[dx,dy]=DIRV[S.dir];return[Math.floor(S.px+dx*.85),Math.floor(S.py-.25+dy*.85)]}
+// ô trước mặt = ô đang đứng (theo chân) + 1 bước theo hướng nhìn; không bao giờ là ô dưới chân
+function frontTile(){const[dx,dy]=DIRV[S.dir];return[Math.floor(S.px)+dx,Math.floor(S.py-.1)+dy]}
 function areaTiles(tx,ty,lv){if(!lv)return[[tx,ty]];const[dx,dy]=DIRV[S.dir];const L=[];if(lv===1){for(let i=0;i<3;i++)L.push([tx+dx*i,ty+dy*i]);return L}
  for(let i=0;i<3;i++)for(let j=-1;j<=1;j++)L.push(dx?[tx+dx*i,ty+j]:[tx+j,ty+dy*i]);return L}
 
