@@ -45,7 +45,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
   else if(k===6){const c=d[2];drawChicken(ctx,c.x*16,c.y*16,c.f,c.w,c.c.age>=3)}}
  drawBuildOverlay(ctx,m);
  // dây câu
- if(G.fish){const F=G.fish,hx=G.rodTip?G.rodTip[0]:S.px*16+(S.dir===2?-10:S.dir===3?10:4),hy=G.rodTip?G.rodTip[1]:S.py*16-22;const bx=F.x*16,by=F.y*16+(F.phase==='bite'?Math.sin(G.t*30)*2+2:Math.sin(G.t*3));
+ if(G.fish){const F=G.fish,hx=G.rodTip?G.rodTip[0]:S.px*16+(S.dir===2?-10:S.dir===3?10:4),hy=G.rodTip?G.rodTip[1]:S.py*16-22;const bx=F.x*16,by=F.y*16+(F.phase==='bite'?Math.sin(G.t*30)*2+3:(F.dip||0)+Math.sin(G.t*3));
   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx,hy);ctx.quadraticCurveTo((hx+bx)/2,Math.max(hy,by)+6,bx,by);ctx.stroke();ctx.fillStyle='#e33';ctx.fillRect(bx-1.5,by-2,3,2);ctx.fillStyle='#fff';ctx.fillRect(bx-1.5,by,3,1.5)}
  // hiệu ứng
  for(const f of G.fx){const a=1-f.t/f.d;if(f.k==='spark'||f.k==='drop'){ctx.globalAlpha=a;ctx.fillStyle=f.k==='drop'?'#8fd0ff':f.c;ctx.fillRect(f.x*16-1,f.y*16-1,2,2)}
