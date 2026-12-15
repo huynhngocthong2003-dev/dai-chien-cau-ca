@@ -52,5 +52,5 @@ const DISH_BY={muc:'mucnuong',ghe:'ghehap',cathu:'chaca',catra:'catrakho',canuc:
  for(const k of all)keep[k]=DISH[k];const show=all.slice(pg*9,pg*9+9);for(const k of all)if(!show.includes(k))delete DISH[k];let r;try{r=f()}finally{for(const k of all)if(!DISH[k])DISH[k]=keep[k]}
  const order={};all.forEach((k,i)=>order[k]=i);// giữ đúng thứ tự cũ
  const tmp=Object.entries(DISH).sort((a,b)=>(order[a[0]]??999)-(order[b[0]]??999));for(const[k]of tmp)delete DISH[k];for(const[k,v]of tmp)DISH[k]=v;
- if(np>1)r[1]=r[1].replace('<p class="dim hint">',`<div class="row c"><button class="sb" data-bpg="-1"${pg?'':' disabled'}>‹</button><span class="dim">Trang ${pg+1}/${np}</span><button class="sb" data-bpg="1"${pg<np-1?'':' disabled'}>›</button></div><p class="dim hint">`);return r}}
+ if(np>1)r[1]=r[1].replace(/<p class="dim hint">[^<]*<\/p>/,`<div class="row c" style="margin-top:2px"><button class="sb" data-bpg="-1"${pg?'':' disabled'} style="padding:1px 10px">‹</button><span class="dim">Trang ${pg+1}/${np} · công thức mới đến qua thư và khi câu được hải sản</span><button class="sb" data-bpg="1"${pg<np-1?'':' disabled'} style="padding:1px 10px">›</button></div>`);return r}}
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('[data-bpg]');if(!t||t.disabled||PN!=='bep')return;G.bepPg=Math.max(0,(G.bepPg||0)+ +t.dataset.bpg);ui.draw()});
