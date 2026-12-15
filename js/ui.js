@@ -135,10 +135,10 @@ function inputVec(){let x=0,y=0;if(KEYS.a||KEYS.arrowleft)x--;if(KEYS.d||KEYS.ar
  if(x||y){GOTO=null;return[x,y]}
  if(GOTO){const dx=GOTO[0]-S.px,dy=GOTO[1]-S.py,l=Math.hypot(dx,dy);GOTO[2]=(GOTO[2]||0)+1/60;if(l<.15||GOTO[2]>6){const g=GOTO;GOTO=null;if(g[3])act();return[0,0]}return[dx,dy]}return[0,0]}
 // chạm/nhấp vào bản đồ: gần thì làm, xa thì đi tới
-cv.addEventListener('pointerdown',e=>{if(mode!=='play'||G.pause)return;if(G.fish){act();return}const wx=(e.clientX*DPR/K+G.cam[0])/16,wy=(e.clientY*DPR/K+G.cam[1])/16;
+cv.addEventListener('pointerdown',e=>{if(mode!=='play'||G.pause||e.pointerType!=='mouse')return;if(G.fish){act();return}const wx=(e.clientX*DPR/K+G.cam[0])/16,wy=(e.clientY*DPR/K+G.cam[1])/16;
  const tx=Math.floor(wx),ty=Math.floor(wy);const dx=tx+.5-S.px,dy=ty+.6-S.py;
  if(Math.abs(dx)<1.6&&Math.abs(dy)<1.8){S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);act();return}
- if(e.pointerType==='mouse')GOTO=[wx,wy+.3,0,0]});// điện thoại: chỉ đi bằng nút di chuyển
+ GOTO=[wx,wy+.3,0,0]});// điện thoại: chạm bản đồ không làm gì, chỉ dùng nút di chuyển + nút tay
 const joy=()=>$('#joy');
 let TB=0;function bindTouch(){if(TB)return;TB=1;const J=joy(),knob=J.querySelector('i');let id=null,ox=0,oy=0;
  J.addEventListener('pointerdown',e=>{id=e.pointerId;J.setPointerCapture(id);const r=J.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2;mv(e)});
