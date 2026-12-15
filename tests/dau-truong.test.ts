@@ -19,10 +19,11 @@ describe("Đấu Trường Quả Cầu Anime – bản web", () => {
     expect(m.icons.length).toBeGreaterThan(0);
     for (const i of m.icons) expect(() => readFileSync(pub + "dau-truong/" + i.src.replace(/^\.\//, ""))).not.toThrow();
   });
-  it("trang gốc là trang chọn game: có link /dau-truong/ và /cong-hung-dong/", () => {
+  it("trang gốc là trang chọn game: có link /dau-truong/, /cong-hung-dong/ và /vuon-que/", () => {
     const h = read("index.html");
     expect(h).toContain('href="./dau-truong/"');
     expect(h).toContain('href="./cong-hung-dong/"');
+    expect(h).toContain('href="./vuon-que/"');
   });
   it("trang game có 2 chế độ chính: Đấu Trường và Đại Chiến Pha Lê", () => {
     const h = read("dau-truong/index.html");

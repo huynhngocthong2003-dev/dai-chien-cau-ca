@@ -1,5 +1,11 @@
 # Changelog
 
+## Thêm Vườn Quê vào trang chọn game (/vuon-que/)
+- Trang gốc có thêm thẻ **Vườn Quê** bên cạnh Đấu Trường và Cổng Hừng Đông.
+- Workflow `Deploy web game` lấy nhánh `vuon-que` (game tĩnh, không cần build) đặt vào `/vuon-que/`, bỏ thư mục `sql/` và tài liệu nội bộ khỏi bản đăng.
+- Nhánh `vuon-que` có workflow gọi lại `Deploy web game` mỗi khi được cập nhật (giống Cổng Hừng Đông).
+- Test trang gốc kiểm tra thêm link `/vuon-que/`.
+
 ## Trang gốc chọn game: Đấu Trường + Cổng Hừng Đông cùng một trang GitHub Pages
 - Trước đó trang Pages bị chuyển sang đăng thẳng nhánh `cong-hung-dong` nên `/dau-truong/` báo 404.
 - Workflow `Deploy web game` giờ build cả hai: Đấu Trường ở `/dau-truong/`, Cổng Hừng Đông (lấy từ nhánh `cong-hung-dong`, không cần build) ở `/cong-hung-dong/`.

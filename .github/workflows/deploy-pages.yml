@@ -63,6 +63,18 @@ jobs:
           rm -rf .git .github supabase
           test -f index.html && test -f js/game.js
           echo "OK: Cong Hung Dong tai /cong-hung-dong/"
+      # Vườn Quê (/vuon-que/): game nông trại tĩnh, mã nguồn ở nhánh vuon-que (không cần build).
+      # Nhánh đó có quy trình gọi lại workflow này mỗi khi được cập nhật.
+      - uses: actions/checkout@v4
+        with:
+          ref: vuon-que
+          path: apps/game-client/dist/vuon-que
+      - name: "Vuon Que: don ban build"
+        run: |
+          cd apps/game-client/dist/vuon-que
+          rm -rf .git .github sql PHAT_HANH.md
+          test -f index.html && test -f js/game.js && test -f manifest.json && test -f sw.js
+          echo "OK: Vuon Que tai /vuon-que/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/game-client/dist
