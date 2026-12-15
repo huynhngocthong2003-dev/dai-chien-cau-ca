@@ -1,7 +1,7 @@
 'use strict';
 // ================= SẠP CÂY GIỐNG BÀ LÀI =================
 // Sạp nhỏ ở góc đông bắc làng, mở 6:00–18:00. Bán cây giống rừng thường (mua bao nhiêu cũng được)
-// và mỗi ngày hai loại cây giống quý, mỗi loại một cây. Cây giống trồng y như cây hái ở rừng.
+// và mỗi ngày hai loại cây giống quý, mỗi loại một cây. Thẻ thứ hai bán hạt rau củ đúng mùa. Cây giống trồng y như cây hái ở rừng.
 const HG_COM=['lalot','sim','gunggio','rausang','namhuong','hoamua'];
 const HG_RARE=['linhchi','lanhai','thatdiep','samnl','tramhuong'];
 const HG_N={lalot:'Cây giống lá lốt',sim:'Cây giống sim',gunggio:'Củ giống gừng gió',rausang:'Cây giống rau sắng',namhuong:'Phôi nấm hương',hoamua:'Cây giống hoa mua',
@@ -46,7 +46,11 @@ function hgSold(){if(!S.hg||S.hg.d!==hgDay())S.hg={d:hgDay(),b:[]};return S.hg.b
 PANELS.hatgiong=()=>{const sold=hgSold();
  const row=(b,rare)=>{const id='g_'+b,p=hgP(b),out=rare&&sold.includes(b);
   return`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}</b><small>${rare?(out?'Hết hàng hôm nay':'Hàng quý, còn 1'):CQ[b].days+' ngày'+(CQ[b].re?' · hái lại':'')}</small></div><span>${img('coin','sm')}${fmt(p)}</span>${out?'<button class="sb" disabled>Hết</button>':`<button class="sb" data-hgb="${b}" data-n="1"${S.gold<p?' disabled':''}>Mua</button>`}${rare?'':`<button class="sb" data-hgb="${b}" data-n="5"${S.gold<p*5?' disabled':''}>×5</button>`}</div>`};
- return['Sạp cây giống Bà Lài','<div class="cols">'+HG_COM.map(b=>row(b,0)).join('')+hgRare().map(b=>row(b,1)).join('')+'</div>',1]};
+ const tabs=`<div class="tabs">${['Cây rừng','Rau củ mùa này'].map((t,i)=>`<button class="${i===PNtab?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>`;
+ if(PNtab===1){const sd=Object.keys(CROPS).filter(k=>CROPS[k].s.includes(S.season)&&ITEMS['h_'+k]);
+  const r2=k=>{const id='h_'+k,C=CROPS[k],p=C.seed;return`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}</b><small>${C.days} ngày${C.regrow?' · ra trái lại':''}</small></div><span>${img('coin','sm')}${fmt(p)}</span><button class="sb" data-buy="${id}" data-p="${p}" data-n="1"${S.gold<p?' disabled':''}>Mua</button><button class="sb" data-buy="${id}" data-p="${p}" data-n="5"${S.gold<p*5?' disabled':''}>×5</button></div>`};
+  return['Sạp cây giống Bà Lài',tabs+'<div class="cols">'+sd.map(r2).join('')+'</div>',1]}
+ return['Sạp cây giống Bà Lài',tabs+'<div class="cols">'+HG_COM.map(b=>row(b,0)).join('')+hgRare().map(b=>row(b,1)).join('')+'</div>',1]};
 $('#pn').addEventListener('click',e=>{if(PN!=='hatgiong')return;const t=e.target.closest('[data-hgb]');if(!t||t.disabled)return;const b=t.dataset.hgb,n=+t.dataset.n||1;
  const rare=HG_RARE.includes(b);if(rare&&(!hgRare().includes(b)||hgSold().includes(b)))return;if(!rare&&!HG_COM.includes(b))return;
  const p=hgP(b)*n;if(S.gold<p){toast('Không đủ tiền.');sfx('no');return}if(!addItem('g_'+b,n)){toast('Túi đầy rồi.');return}
