@@ -57,7 +57,12 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  if(S.weather==='mua'&&!m.indoor){ctx.strokeStyle='rgba(180,210,255,.55)';ctx.lineWidth=1.2*DPR;ctx.beginPath();for(let i=0;i<120;i++){const x=(i*97+G.t*260*(1+i%3*.2))%(cv.width+100)-50,y=(i*173+G.t*900)%(cv.height+60)-30;ctx.moveTo(x,y);ctx.lineTo(x-4*DPR,y+12*DPR)}ctx.stroke();ctx.fillStyle='rgba(40,60,90,.18)';ctx.fillRect(0,0,cv.width,cv.height)}
  if(S.weather==='tuyet'&&!m.indoor){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<90;i++){const x=(i*131+Math.sin(G.t+i)*30+G.t*20)%cv.width,y=(i*71+G.t*60*(1+i%3*.3))%cv.height;ctx.fillRect(x,y,2*DPR,2*DPR)}}
  const h=hour();let dark=m.cave?0:h<6.5?.35:h<17.5?0:h<21?(h-17.5)/3.5*.55:.55;if(m.inner)dark*=.35;
- if(dark>0){ctx.fillStyle=`rgba(20,24,70,${dark})`;ctx.fillRect(0,0,cv.width,cv.height);
+ if(dark>0){const LL=typeof lightList==='function'?lightList(m):[];
+  if(LL.length){const oc=G.dkc||(G.dkc=document.createElement('canvas'));if(oc.width!==cv.width||oc.height!==cv.height){oc.width=cv.width;oc.height=cv.height}const o=oc.getContext('2d');o.globalCompositeOperation='copy';o.fillStyle=`rgba(20,24,70,${dark})`;o.fillRect(0,0,oc.width,oc.height);o.globalCompositeOperation='destination-out';
+   for(const l of LL){const X=(l.x-G.cam[0])*K,Y=(l.y-G.cam[1])*K,R=l.r*K,g=o.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,'rgba(0,0,0,.92)');g.addColorStop(.55,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=g;o.fillRect(X-R,Y-R,2*R,2*R)}
+   o.globalCompositeOperation='source-over';ctx.drawImage(oc,0,0);ctx.globalCompositeOperation='lighter';
+   for(const l of LL){const X=(l.x-G.cam[0])*K,Y=(l.y-G.cam[1])*K,R=l.r*K*.8,g=ctx.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(255,160,70,${dark*(l.w?.5:.45)})`);g.addColorStop(1,'rgba(255,160,70,0)');ctx.fillStyle=g;ctx.fillRect(X-R,Y-R,2*R,2*R)}ctx.globalCompositeOperation='source-over'}
+  else{ctx.fillStyle=`rgba(20,24,70,${dark})`;ctx.fillRect(0,0,cv.width,cv.height)}
   // ánh đèn cửa sổ khi tối
   ctx.globalCompositeOperation='lighter';for(const b of m.bld){const D=BLDDEF[b.k];for(const wx of D.win||[]){const X=((b.x+wx)*16+8-G.cam[0])*K,Y=((b.y)*16+16-G.cam[1])*K;const g=ctx.createRadialGradient(X,Y,0,X,Y,18*K);g.addColorStop(0,`rgba(255,190,90,${dark*.6})`);g.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=g;ctx.fillRect(X-18*K,Y-18*K,36*K,36*K)}}ctx.globalCompositeOperation='source-over'}
  if(G.fish&&G.fish.phase==='reel')drawReel()}
