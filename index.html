@@ -58,7 +58,7 @@ h4{margin:8px 0 4px;font-size:14px;color:#5a2e10;display:flex;align-items:center
 .hs.on{background:#fff0c0;border-color:#e83a1a;box-shadow:0 0 0 2px #ffcc33}
 .hs b{position:absolute;right:2px;bottom:0;font-size:12px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .hs em{position:absolute;left:2px;top:-1px;font-size:10px;font-style:normal;color:#7a4a24}
-#joy{position:absolute;left:18px;bottom:20px;width:130px;height:130px;border-radius:50%;background:#3a1e0c44;border:3px solid #f2d9a488;display:none;touch-action:none}
+#joy{position:absolute;left:calc(env(safe-area-inset-left,0px) + 56px);bottom:34px;width:130px;height:130px;border-radius:50%;background:#3a1e0c44;border:3px solid #f2d9a488;display:none;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#f2d9a4;border:3px solid #3a1e0c;box-shadow:inset 0 -5px 0 #c4823e}
 #actb{position:absolute;right:52px;bottom:26px;width:84px;height:84px;border-radius:50%;background:#e6a850;border:3px solid #3a1e0c;box-shadow:inset 0 -6px 0 #b8742c,0 3px 0 #1a0c04;display:none;place-items:center;touch-action:none}
 #actb .pi{width:44px;height:44px}
@@ -66,7 +66,7 @@ h4{margin:8px 0 4px;font-size:14px;color:#5a2e10;display:flex;align-items:center
  #hot{left:auto;right:150px;transform:none;bottom:8px}}
 @media (pointer:coarse) and (max-width:900px){.hs{width:38px;height:38px}.hs .pi{width:26px;height:26px}#hot{gap:2px;padding:6px;right:146px}}
 @media (max-height:430px){#clock{padding:6px 10px;min-width:140px}#clock .hr{font-size:15px}.wb{width:40px;height:40px}#en{height:120px}#enf{max-height:81px}
- #joy{width:110px;height:110px}#actb{width:70px;height:70px;bottom:18px}}
+ #joy{width:110px;height:110px;left:calc(env(safe-area-inset-left,0px) + 40px);bottom:28px}#actb{width:70px;height:70px;bottom:18px}}
 
 /* bảng */
 #pn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(94vw,520px);max-height:94vh;display:flex;flex-direction:column;padding:10px}

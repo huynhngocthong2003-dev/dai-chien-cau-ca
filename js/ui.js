@@ -138,7 +138,7 @@ function inputVec(){let x=0,y=0;if(KEYS.a||KEYS.arrowleft)x--;if(KEYS.d||KEYS.ar
 cv.addEventListener('pointerdown',e=>{if(mode!=='play'||G.pause)return;if(G.fish){act();return}const wx=(e.clientX*DPR/K+G.cam[0])/16,wy=(e.clientY*DPR/K+G.cam[1])/16;
  const tx=Math.floor(wx),ty=Math.floor(wy);const dx=tx+.5-S.px,dy=ty+.6-S.py;
  if(Math.abs(dx)<1.6&&Math.abs(dy)<1.8){S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);act();return}
- GOTO=[wx,wy+.3,0,0]});
+ if(e.pointerType==='mouse')GOTO=[wx,wy+.3,0,0]});// điện thoại: chỉ đi bằng nút di chuyển
 const joy=()=>$('#joy');
 let TB=0;function bindTouch(){if(TB)return;TB=1;const J=joy(),knob=J.querySelector('i');let id=null,ox=0,oy=0;
  J.addEventListener('pointerdown',e=>{id=e.pointerId;J.setPointerCapture(id);const r=J.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2;mv(e)});
