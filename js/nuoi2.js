@@ -54,8 +54,12 @@ function p2U(dt){if(!S||!S.pens||!G.maps.farm)return;const night=penTime(),onFar
 // ---------- vẽ ----------
 function p2Draw(x,k,g){const a=g.a,baby=a.age<K2[k].adult,s=baby?.65:1,sp=bstSprite(K2[k].spr,g.w?((g.w*7|0)%2):0);const swim=k==='vit'&&g.sw;
  x.save();x.translate(g.x*16|0,g.y*16|0);if(!swim){x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(0,0,6*s,2*s,0,0,7);x.fill()}
- x.scale(g.f*s,s);if(swim){x.beginPath();x.rect(-sp.width,-sp.height-4,sp.width*2,sp.height+1);x.clip()}x.drawImage(sp,-sp.width/2,-sp.height+(swim?3:1));x.restore();
- if(swim){x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;x.beginPath();x.ellipse(g.x*16,g.y*16-1,6*s+Math.sin(G.t*3)*1,1.6,0,0,7);x.stroke()}
+ x.scale(g.f*s,s);
+ // vòng nước ôm sát thân vịt ở mặt nước: nửa sau vẽ trước, nửa trước vẽ sau con vịt
+ const rw=sp.width/2+1.5+Math.sin(G.t*3+g.x)*.6,ry=2.2,cx=-1,wy=-3;
+ const ring=(a0,a1,al)=>{x.strokeStyle='rgba(255,255,255,'+al+')';x.lineWidth=1/s;x.beginPath();x.ellipse(cx,wy,rw,ry,0,a0,a1);x.stroke()};
+ if(swim){x.fillStyle='rgba(20,60,110,.28)';x.beginPath();x.ellipse(cx,wy,rw-.5,ry-.4,0,0,7);x.fill();ring(Math.PI,Math.PI*2,.45);x.save();x.beginPath();x.rect(-sp.width,-sp.height-4,sp.width*2,sp.height+1);x.clip()}
+ x.drawImage(sp,-sp.width/2,-sp.height+(swim?3:1));if(swim){x.restore();ring(0,Math.PI,.7)}x.restore();
  if(a.prod){const bx=g.x*16,by=g.y*16-16*s-Math.abs(Math.sin(G.t*3))*2;x.fillStyle='#2a1a10';x.fillRect(bx-6,by-7,12,10);x.fillStyle='#fff8e8';x.fillRect(bx-5,by-6,10,8);drawIcon(x,a.prod,bx-4,by-6,8)}
  else if(!a.pet&&Math.hypot(g.x-S.px,g.y-S.py)<2.5)drawHeart(x,g.x*16-3,g.y*16-15*s,6)}
 function pondRect(){const A=p2Area('vit');if(!A)return null;return[A[0]+.6,A[1]+.4,A[2]-A[0]-1.2,A[3]-A[1]-.6]}
