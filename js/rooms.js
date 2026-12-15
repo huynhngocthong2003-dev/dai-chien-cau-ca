@@ -26,9 +26,8 @@ function leaveRoom(){const L=G.maps.lang,id=curMap().room;const sp=L.spots.find(
 
 const baseSpot=useSpot;
 {const f=useSpot;useSpot=function(sp){if(S.map!=='lang')return f(sp);const id=roomOfSpot(sp);if(!id)return f(sp);const R=roomDef(id),h=hour();
- if(id==='shop'||id==='smith'){if(h<R.open[0]||h>=R.open[1])return f(sp);return enterRoom(id,sp)}
+ if(id==='shop'||id==='smith')return enterRoom(id,sp);
  if(id==='dinh')return enterRoom(id,sp);
- const own=roomOwner(id),n=own&&G.npc[own];if(!n||n.map&&!n.rm||npcPlace(own)!==id||h<R.open[0]||h>=R.open[1]){toast('Cửa khóa. Chủ nhà đi vắng hoặc đã ngủ.');return}
  return enterRoom(id,sp)}}
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S)return;G.doorT=Math.max(0,(G.doorT||0)-dt);
  if(S.map==='lang'&&G.moving&&S.dir===1&&!G.doorT){const sp=G.maps.lang.spots.find(s=>roomOfSpot(s)&&Math.floor(S.px)===s.x&&S.py<s.y+.42);if(sp){G.doorT=1.2;useSpot(sp)}}
