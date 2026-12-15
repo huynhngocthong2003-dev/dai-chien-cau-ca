@@ -46,12 +46,15 @@ let tmT=0;{const f=update;update=function(dt){f(dt);if(!zzOn()||mode!=='play'||!
 const KX={trom:{n:'Kẻ trộm',hp:16,sp:3.1,L:{skin:'#d8a070',hair:'#141414',shirt:'#2a2a38',pants:'#16161e',hat:1}},
  condo:{n:'Côn đồ',hp:34,sp:2.5,dmg:8,L:{skin:'#c88a58',hair:'#3a2418',shirt:'#8a2a2a',pants:'#26262a'}}};
 G.kx=[];let kxT=0,kxMap='';
-const kxNight=()=>S&&S.min>=20*60;
+// độ khó tăng theo số ngày đã sống ở vườn: mỗi 7 ngày lên một bậc (chơi thong thả thì tăng chậm hơn nửa)
+const kxLv=()=>{if(!S)return 0;const l=Math.min(12,Math.floor(S.days/7));return S.pace==='thong'?l>>1:l};
+const kxNight=()=>S&&S.min>=20*60-Math.min(60,kxLv()*10);
 const KX_LIGHT=['den','duoc','denlong','longden'];
 function kxLit(m,x,y,r){for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const o=m.obj[key(x+a,y+b)];if(o&&KX_LIGHT.includes(o.k))return true}return false}
 function kxSpawn(m){for(let t=0;t<14;t++){const a=Math.random()*6.283,d=11+Math.random()*4,x=S.px+Math.cos(a)*d,y=S.py+Math.sin(a)*d;
   if(x<1||y<1||(!m.wild&&(x>m.w-2||y>m.h-2)))continue;if(blocked(m,x,y)||m.get(Math.floor(x),Math.floor(y))==='W')continue;if(kxLit(m,Math.floor(x),Math.floor(y),5))continue;
-  const k=S.days>=4&&Math.random()<.4?'condo':'trom';const K=KX[k];G.kx.push({k,x,y,hp:K.hp,t:0,dir:0,walk:0,st:'come',cd:0,loot:[],gold:0,fl:0,life:0});return}}
+  const lv=kxLv(),r=Math.random();const k=KX.matna&&S.bm&&S.bm.mn&&lv>=2&&r<Math.min(.35,.08+lv*.03)?'matna':S.days>=4&&r<Math.min(.7,.4+lv*.03)?'condo':'trom';const K=KX[k],hp=Math.round(K.hp*(1+lv*.12));
+  G.kx.push({k,x,y,hp,mx:hp,sp:K.sp+Math.min(.5,lv*.04),t:0,dir:0,walk:0,st:'come',cd:0,loot:[],gold:0,fl:0,life:0});return}}
 function kxSteal(q){const L=S.inv.map((s,i)=>[s,i]).filter(([s,i])=>s&&ITEMS[s.id]&&!['tool','special','weapon'].includes(ITEMS[s.id].t)&&i!==S.sel);
  if(L.length){const[s]=L[Math.random()*L.length|0];const n=Math.min(s.n,1+(Math.random()*4|0));takeItem(s.id,n);q.loot.push([s.id,n]);toast(KX[q.k].n+' giật mất '+n+' '+ITEMS[s.id].n+'! Đuổi theo đánh để lấy lại.');}
  else{const g=Math.min(150,Math.floor(S.gold*.05));if(g<=0)return false;S.gold-=g;q.gold=g;toast('Kẻ trộm móc túi mất '+g+'đ! Đuổi theo đánh để lấy lại.')}
@@ -63,14 +66,14 @@ function kxMove(q,m,tx,ty,sp,dt){const dx=tx-q.x,dy=ty-q.y,l=Math.hypot(dx,dy)||
 {const f=update;update=function(dt){f(dt);if(!S||mode!=='play')return;const m=curMap();if(!m)return;
  if(kxMap!==S.map){kxMap=S.map;G.kx=[]}
  const ok=['farm','lang','hoang'].includes(S.map)&&!G.zz;if(!ok||G.pause){return}
- kxT-=dt;if(kxT<=0){kxT=1;if(kxNight()&&S.days>=1&&G.kx.length<(S.map==='hoang'?3:2)&&Math.random()<(S.pace==='thong'?1/70:1/40))kxSpawn(m)}
+ kxT-=dt;if(kxT<=0){kxT=1;if(kxNight()&&S.days>=1&&G.kx.length<(S.map==='hoang'?3:2)+Math.floor(kxLv()/3)&&Math.random()<(S.pace==='thong'?1/70:1/40)*(1+kxLv()*.25))kxSpawn(m)}
  for(const q of G.kx){const K=KX[q.k];q.t+=dt;q.life+=dt;if(q.fl>0)q.fl-=dt;if(q.cd>0)q.cd-=dt;if(q.kb>0){q.kb-=dt;const nx=q.x+q.kx2*dt,ny=q.y+q.ky2*dt;if(!blocked(m,nx,ny)){q.x=nx;q.y=ny}continue}
   const d=Math.hypot(S.px-q.x,S.py-q.y);
   if(!kxNight()&&q.st!=='flee'){q.st='flee';q.life=0}
-  if(q.st==='flee'){kxMove(q,m,q.x+(q.x-S.px),q.y+(q.y-S.py),K.sp*1.15,dt);if(d>17||q.life>12)q.gone=1;continue}
+  if(q.st==='flee'){kxMove(q,m,q.x+(q.x-S.px),q.y+(q.y-S.py),(q.sp||K.sp)*1.15,dt);if(d>17||q.life>12)q.gone=1;continue}
   if(d>22){q.gone=1;continue}
-  kxMove(q,m,S.px,S.py,K.sp,dt);
-  if(d<.75&&q.cd<=0&&S.hp>0){if(q.k==='trom'){if(!kxSteal(q)){q.st='flee'}}else{q.cd=1.3;if(typeof hurt==='function')hurt(K.dmg+(Math.random()*4|0),q)}}}
+  kxMove(q,m,S.px,S.py,q.sp||K.sp,dt);
+  if(d<.75&&q.cd<=0&&S.hp>0){if(q.k==='trom'){if(!kxSteal(q)){q.st='flee'}}else{q.cd=1.3;if(typeof hurt==='function')hurt(Math.round(K.dmg*(1+kxLv()*.1))+(Math.random()*4|0),q)}}}
  G.kx=G.kx.filter(q=>!q.gone&&q.hp>0)}}
 // đánh trả
 const KX_TOOL={cuoc:4,riu:5,xeng:4,liem:3};
@@ -78,7 +81,8 @@ function kxHit(q,dmg){q.hp-=dmg;q.fl=.18;sfx('hit');const a=Math.atan2(q.y-S.py,
  if(typeof MFX!=='undefined')MFX.push({k:'num',x:q.x,y:q.y-1.6,n:dmg,c:'#fff',t:0,d:.7});
  if(q.k==='trom'&&q.st!=='flee'){q.st='flee';q.life=0}
  if(q.hp<=0){sfx('die');let back=0;for(const[id,n]of q.loot)if(addItem(id,n))back+=n;if(q.gold){S.gold+=q.gold}
-  if(q.k==='condo'){const g=30+(Math.random()*50|0);S.gold+=g;toast('Đánh đuổi côn đồ! Nhặt được '+g+'đ.','lv')}
+  if(KX[q.k].win){KX[q.k].win(q)}
+  else if(q.k==='condo'){const g=30+(Math.random()*50|0);S.gold+=g;toast('Đánh đuổi côn đồ! Nhặt được '+g+'đ.','lv')}
   else toast(back||q.gold?'Bắt được kẻ trộm, lấy lại đồ!':'Đuổi được kẻ trộm!','lv');S.st.kx=(S.st.kx||0)+1;gainXp('forage',10)}}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||!G.kx.length)return f();const it=selItem();const W=it&&typeof WEAP!=='undefined'&&WEAP[it.id];const td=it&&KX_TOOL[it.id];if(!W&&!td)return f();
  const[dx,dy]=DIRV[S.dir],hx=S.px+dx*.85,hy=S.py-.4+dy*.75;const tg=G.kx.filter(q=>q.hp>0&&Math.hypot(q.x-hx,q.y-.4-hy)<1.2);if(!tg.length)return f();
@@ -92,12 +96,13 @@ function kxHit(q,dmg){q.hp-=dmg;q.fl=.18;sfx('hit');const a=Math.atan2(q.y-S.py,
  if(q.k==='trom'&&q.dir!==1){x.fillStyle='#0a0a0e';x.fillRect(X-5,Y-21,10,3)}// khăn bịt mặt
  if(q.k==='condo'){x.fillStyle='#e8402a';x.fillRect(X-5,Y-26,10,2)}// băng đỏ trên trán
  if(q.loot.length||q.gold){x.fillStyle='#8a6a3a';x.fillRect(X+3,Y-14,6,6);x.fillStyle='#c8a060';x.fillRect(X+4,Y-13,4,2)}// bao tải đồ
- if(q.hp<KX[q.k].hp){x.fillStyle='#200';x.fillRect(X-7,Y-31,14,2);x.fillStyle='#e84a3a';x.fillRect(X-7,Y-31,14*q.hp/KX[q.k].hp,2)}
+ const mx=q.mx||KX[q.k].hp;if(q.hp<mx){x.fillStyle='#200';x.fillRect(X-7,Y-31,14,2);x.fillStyle='#e84a3a';x.fillRect(X-7,Y-31,14*q.hp/mx,2)}
+ if(KX[q.k].draw)KX[q.k].draw(x,X,Y,q);
  if(typeof netTag==='function')netTag(x,X,Y-33,K.n,'')}])}}}
 // ---- trộm vườn ban đêm khi bạn ngủ
 {const f=sleep;sleep=function(passed,lost){const d0=S&&S.days;const r=f(passed,lost);try{const F=G.maps.farm;if(!S||!F||S.days<2||S.days===d0)return r;
- if(Math.random()>(S.pace==='thong'?.15:.3))return r;const ripe=Object.keys(F.obj).filter(k=>{const o=F.obj[k];if(!o||o.k!=='crop'||!o.c||!o.c.ripe)return false;const[x,y]=k.split(',').map(Number);return!kxLit(F,x,y,6)});
+ if(Math.random()>Math.min(.7,(S.pace==='thong'?.15:.3)+kxLv()*.04))return r;const ripe=Object.keys(F.obj).filter(k=>{const o=F.obj[k];if(!o||o.k!=='crop'||!o.c||!o.c.ripe)return false;const[x,y]=k.split(',').map(Number);return!kxLit(F,x,y,6)});
  if(!ripe.length)return r;if(S.pet){if(S.summary)S.summary.notes.push('Đêm qua chó sủa đuổi kẻ trộm khỏi vườn.');return r}
- const n=Math.min(ripe.length,1+(Math.random()*3|0));const names=[];for(let i=0;i<n;i++){const k=ripe.splice(Math.random()*ripe.length|0,1)[0];names.push(CROPS[F.obj[k].c.k].n);delete F.obj[k]}
+ const n=Math.min(ripe.length,1+(Math.random()*(3+kxLv()/2)|0));const names=[];for(let i=0;i<n;i++){const k=ripe.splice(Math.random()*ripe.length|0,1)[0];names.push(CROPS[F.obj[k].c.k].n);delete F.obj[k]}
  if(S.summary)S.summary.notes.push('Đêm qua kẻ trộm hái trộm '+n+' cây ('+[...new Set(names)].join(', ')+'). Đặt đèn gần ruộng hoặc nuôi chó để giữ vườn.')}catch(e){console.warn(e)}return r}}
 GOALS.push({k:'kx',n:'Đánh đuổi một kẻ xấu ban đêm',t:s=>s.st&&s.st.kx>=1});
