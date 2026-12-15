@@ -1,7 +1,7 @@
 'use strict';
 // ================= ĐỘ BỀN ĐỒ NGHỀ =================
 // Mỗi lần dùng tốn sức là mòn 1. Hết độ bền thì hỏng, không dùng được.
-// Sửa ở Lò rèn Chú Ba (tab Sửa đồ) bằng tiền, hoặc tự mài bằng Đá mài. Rèn lên đồng/bạc: được cái mới, bền hơn nhiều.
+// Sửa ở Lò rèn Chú Ba (tab Sửa đồ) bằng tiền, hoặc tự mài bằng Đá mài. Rèn lên đồng/bạc/thép: được cái mới, bền hơn nhiều.
 const DUR_T=['cuoc','riu','binh','cau','liem','xeng'];
 const DUR_N={cuoc:'Cuốc',riu:'Rìu',binh:'Bình tưới',cau:'Cần câu',liem:'Liềm',xeng:'Xẻng'};
 const DUR_MAX=[160,340,700],DUR_GIA=[1,2,3];
@@ -33,7 +33,7 @@ function durCost(id){return Math.ceil(durW(id)*DUR_GIA[durLv(id)])}
   if(!has){const g=DUR_MOI[id];return`<div class="sr">${img(id)}<div><b>${DUR_N[id]}</b><small>Mất rồi? Mua cái mới</small></div><span>${img('coin','sm')}${fmt(g)}</span><button class="sb" data-dmoi="${id}" ${S.gold>=g?'':'disabled'}>Mua</button></div>`}
   const L=durLeft(id),c=durCost(id),p=L/mx;
   return`<div class="sr">${img(id)}<div><b>${DUR_N[id]}${DUR_MAT[id]?' '+DUR_MAT[id][durLv(id)]:''}</b><small class="${p<.2?'bad':''}">Độ bền ${L}/${mx}${L<=0?' · hỏng':''}</small></div><span>${img('coin','sm')}${fmt(c)}</span><button class="sb" data-dsua="${id}" ${c>0&&S.gold>=c?'':'disabled'}>Sửa</button></div>`}).join('');
- return['Lò rèn Chú Ba',bar+`<div class="cols">${rows}</div><p class="dim">Rèn lên đồng, bạc (tab Công cụ) là có cái mới, bền gấp đôi.</p>`,1]}}
+ return['Lò rèn Chú Ba',bar+`<div class="cols">${rows}</div><p class="dim">Rèn lên đồng, bạc, thép (tab Công cụ) là có cái mới, bền gấp đôi.</p>`,1]}}
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.dsua){const id=d.dsua,c=durCost(id);if(c<=0||S.gold<c)return;S.gold-=c;S.wear[id]=0;sfx('coin');toast('Chú Ba sửa xong '+DUR_N[id]+', bền như mới.','lv');ui.draw()}
  if(d.dmoi){const id=d.dmoi,g=DUR_MOI[id];if(S.gold<g||countItem(id)>0)return;if(!addItem(id,1))return;S.gold-=g;S.wear=S.wear||{};S.wear[id]=0;sfx('coin');toast('Đã mua '+DUR_N[id]+' mới.','lv');ui.draw()}});

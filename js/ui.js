@@ -111,7 +111,7 @@ $('#pn').addEventListener('click',e=>{const t=e.target.closest('button,[data-s],
  if('fix' in d){takeItem('go',30);S.gold-=300;S.coop.ok=1;G.maps.farm.bld=G.maps.farm.bld.map(b=>b.k==='chuongHu'?{...b,k:'chuong'}:b);toast('Chuồng gà đã sửa xong! Mua gà con ở tạp hóa Bà Tư (mục Chăn nuôi).','lv');sfx('lv');ui.draw();return}
  if('hay' in d){const n=countItem('co');takeItem('co',n);S.coop.hay+=n;ui.draw();return}
  if(d.give){const[bk,id]=d.give.split(':');const B=BUNDLES.find(b=>b.k===bk);const have=S.bund.have[bk]=S.bund.have[bk]||[];if(have.includes(id)||!countItem(id))return;takeItem(id,1);have.push(id);sfx('pick');
-  if(B.need.every(n=>have.includes(n))&&!S.bund.done.includes(bk)){S.bund.done.push(bk);const[r,n]=B.rew;if(r==='gold')S.gold+=n;else if(r==='rod')S.tools.cau=2;else addItem(r,n);toast(B.n+' đã đủ! Nhận '+B.rn,'lv');sfx('lv');
+  if(B.need.every(n=>have.includes(n))&&!S.bund.done.includes(bk)){S.bund.done.push(bk);const[r,n]=B.rew;if(r==='gold')S.gold+=n;else if(r==='rod')S.tools.cau=Math.max(2,S.tools.cau);else addItem(r,n);toast(B.n+' đã đủ! Nhận '+B.rn,'lv');sfx('lv');
    if(S.bund.done.length===4)setTimeout(()=>ui.say('cudo',['Đình làng sáng đèn trở lại rồi!','Cả làng sẽ nhớ ơn cháu. Bà ngoại cháu ở trên kia chắc vui lắm.'],'happy',1),300)}ui.draw();return}
  if(d.pace){S.pace=d.pace;ui.draw();return}
  if('mute' in d){MUTE=!MUTE;localStorage.setItem('vq_mute',MUTE?'1':'0');ui.draw();return}
