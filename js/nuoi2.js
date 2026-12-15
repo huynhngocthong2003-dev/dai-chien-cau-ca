@@ -85,21 +85,21 @@ setTimeout(()=>{if(typeof abKey==='function'){const f=abKey;abKey=function(){if(
 // ---------- mỗi sáng ----------
 {const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S.pens){const sum=S.summary;let eggs=0,fur=0;
  for(const k in K2){const T=K2[k];for(const x of S.pens[k]){x.age++;x.love=Math.max(0,Math.min(1000,(x.love||0)+(x.pet?5:-8)));x.pet=0;
-  if(x.age>=T.adult&&!x.prod&&S.days%T.every===0&&p2B(k)){x.prod=T.p;if(k==='vit')eggs++;else fur++}}}
- if(sum){if(eggs)sum.notes.push('Vịt đẻ '+eggs+' trứng.');if(fur)sum.notes.push('Thỏ ra '+fur+' túm lông.');if(PN==='summary')ui.draw()}p2Init();save()}}catch(e){console.warn(e)}return r}}
+  if(x.age>=T.adult&&!x.prod&&S.days%T.every===0&&p2B(k)){x.prod=typeof T.p==='function'?T.p():T.p;if(k==='vit')eggs++;else if(k==='tho')fur++;else if(T.note){T.cnt=(T.cnt||0)+1}}}}
+ if(sum){if(eggs)sum.notes.push('Vịt đẻ '+eggs+' trứng.');if(fur)sum.notes.push('Thỏ ra '+fur+' túm lông.');for(const k in K2){const T=K2[k];if(T.cnt){sum.notes.push(T.note(T.cnt));T.cnt=0}}if(PN==='summary')ui.draw()}p2Init();save()}}catch(e){console.warn(e)}return r}}
 
 // ---------- bảng xem đàn ----------
 const P2IMG={};function p2Img(k,baby){const id=k+baby;if(P2IMG[id])return P2IMG[id];const sp=bstSprite(K2[k].spr,0);const[c,x]=mkCv(32,32);const s=Math.min(28/sp.width,28/sp.height)*(baby?.7:1);
  x.drawImage(sp,(32-sp.width*s)/2,32-sp.height*s,sp.width*s,sp.height*s);return P2IMG[id]=c.toDataURL()}
-function p2Panel(k){const T=K2[k],L=S.pens[k].map(a=>{const baby=a.age<T.adult;return`<div class="sr"><img class="pi" src="${p2Img(k,baby?1:0)}"><div><b>${esc(a.n)}</b><small>${baby?'Con nhỏ · lớn sau '+(T.adult-a.age)+' ngày':a.prod?'Có '+ITEMS[a.prod].n.toLowerCase()+', chạm để lấy':k==='vit'?'Đẻ trứng mỗi sáng':'Cho lông 2 ngày một lần'}${a.pet?' · đã vuốt ve':''}</small></div><span>${Array.from({length:5},(_,j)=>img((a.love||0)>=j*200+100?'heart':'heart0','xs')).join('')}</span></div>`}).join('')
-  ||`<p class="dim">Chưa có con nào. Mua ${k==='vit'?'vịt con':'thỏ con'} ở tạp hóa Bà Tư, hoặc cầm Lồng tre bắt ${k==='vit'?'vịt trời':'thỏ rừng'} ở Miền Hoang.</p>`;
+function p2Panel(k){const T=K2[k],L=S.pens[k].map(a=>{const baby=a.age<T.adult;return`<div class="sr"><img class="pi" src="${p2Img(k,baby?1:0)}"><div><b>${esc(a.n)}</b><small>${baby?'Con nhỏ · lớn sau '+(T.adult-a.age)+' ngày':a.prod?'Có '+ITEMS[a.prod].n.toLowerCase()+', chạm để lấy':T.pd||(k==='vit'?'Đẻ trứng mỗi sáng':'Cho lông 2 ngày một lần')}${a.pet?' · đã vuốt ve':''}</small></div><span>${Array.from({length:5},(_,j)=>img((a.love||0)>=j*200+100?'heart':'heart0','xs')).join('')}</span></div>`}).join('')
+  ||`<p class="dim">${T.how||`Chưa có con nào. Mua ${k==='vit'?'vịt con':'thỏ con'} ở tạp hóa Bà Tư, hoặc cầm Lồng tre bắt ${k==='vit'?'vịt trời':'thỏ rừng'} ở Miền Hoang.`}</p>`;
  return[FRNAME[k]+' ('+S.pens[k].length+'/'+T.cap+')',`<div class="cols">${L}</div><p class="dim">Vuốt ve mỗi ngày cho thương bạn. Tối và trời mưa chúng tự về chuồng.</p>`,1]}
 PANELS.vit=()=>p2Panel('vit');PANELS.tho=()=>p2Panel('tho');
-{const f=useSpot;useSpot=function(sp){if((sp.k==='vit'||sp.k==='tho')&&G.frUse)return ui.open(sp.k);return f(sp)}}
+{const f=useSpot;useSpot=function(sp){if(K2[sp.k]&&G.frUse)return ui.open(sp.k);return f(sp)}}
 
 // ---------- mua ở tạp hóa ----------
 {const f=PANELS.shop;PANELS.shop=()=>{const r=f();if(PNtab!==2)return r;let rows='',miss=[];
- for(const k in K2){const T=K2[k];if(p2B(k))rows+=`<div class="sr">${img(T.baby)}<div><b>${ITEMS[T.baby].n}</b><small>Về chuồng (${S.pens[k].length}/${T.cap})</small></div><span>${img('coin','sm')}${fmt(T.buy)}</span><button class="sb" data-buyp2="${k}">Mua</button></div>`;else miss.push(FRNAME[k])}
+ for(const k in K2){const T=K2[k];if(!T.buy)continue;if(p2B(k))rows+=`<div class="sr">${img(T.baby)}<div><b>${ITEMS[T.baby].n}</b><small>Về chuồng (${S.pens[k].length}/${T.cap})</small></div><span>${img('coin','sm')}${fmt(T.buy)}</span><button class="sb" data-buyp2="${k}">Mua</button></div>`;else miss.push(FRNAME[k])}
  r[1]=r[1].replace(/(<div class="cols">[\s\S]*?)(<\/div><p|<\/div>$)/,(all,a,b)=>a+rows+b);
  if(miss.length)r[1]=r[1].replace(/Xây Chuồng bò dê thì (có thể mua |có )bê, dê con\./,'Xây Chuồng bò dê, '+miss.join(', ')+' thì có thêm con giống.');return r}}
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('[data-buyp2]');if(!t)return;const k=t.dataset.buyp2,T=K2[k];
