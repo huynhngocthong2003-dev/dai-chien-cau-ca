@@ -64,7 +64,7 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}
 function netPos(force){if(!NET.ch||!NET.on)return;const hi=selItem(),hid=hi&&ITEMS[hi.id]&&['tool','weapon'].includes(ITEMS[hi.id].t)?hi.id:0,sw=G.swing>0?1:0;const s=[S.map,S.px.toFixed(2),S.py.toFixed(2),S.dir,G.moving,hid,sw,S.pvp?1:0,typeof PE!=='undefined'&&S.pet?PE.x.toFixed(1)+PE.y.toFixed(1):0].join('|');const now=performance.now();
  if(!force&&(s===NET.lastPos&&now-NET.hbT<2500||now-NET.posT<120))return;const hb=force||now-NET.hbT>2500;NET.lastPos=s;NET.posT=now;if(hb)NET.hbT=now;
- NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,v:S.pvp?1:0,pt:typeof PE!=='undefined'&&S.pet&&PE.map==='hoang'?[+PE.x.toFixed(1),+PE.y.toFixed(1),S.pet.k,PE.f]:0,map:S.map==='hoang'?'hoang':S.map.startsWith('lau|')?S.map:'nha',l:hb?S.look:undefined}})}
+ NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,v:S.pvp?1:0,pt:typeof PE!=='undefined'&&S.pet&&PE.map==='hoang'?[+PE.x.toFixed(1),+PE.y.toFixed(1),S.pet.k,PE.f]:0,map:S.map==='hoang'||S.map==='lang'||/^r_/.test(S.map)?S.map:S.map.startsWith('lau|')?S.map:'nha',l:hb?S.look:undefined}})}
 function netSay(t){t=vqClean(String(t||'').trim().slice(0,80));if(!t||!NET.ch)return;NET.ch.send({type:'broadcast',event:'c',payload:{id:NET.user.id,n:NET.name,t}});NET.chat.push([NET.name,t]);if(NET.chat.length>30)NET.chat.shift();G.mySay=t;G.mySayT=6}
 
 // ---- vòng cập nhật: gửi/nhận, nội suy người chơi khác, cây lớn theo giờ thật
@@ -91,6 +91,9 @@ async function netClaim(m,tx,ty){const ck=(tx>>4)+','+(ty>>4);if(NET.claims[ck])
 function netUnclaim(m,tx,ty,o){if(!NET.on||!m.wild){return true}const ck=(tx>>4)+','+(ty>>4),c=NET.claims[ck];if(c&&c.owner!==NET.user.id){toast('Không phải cờ của bạn.');return false}
  NET.sb.from('vq_claims').delete().eq('ck',ck).then(()=>{delete NET.claims[ck]});toast('Đã bỏ giữ khối đất này.');return true}
 
+// ---- vẽ người chơi khác trong làng và trong các nhà của làng (làng giống nhau với mọi người)
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!NET.on||!(m.id==='lang'||m.room))return;for(const id in NET.peers){const P=NET.peers[id];if(P.map!==m.id)continue;D.push([P.y,9,x=>{peerDraw(P);netTag(x,P.x*16,P.y*16-30,P.n||'?',P.sayT>0?P.say:'')}])}
+ if(G.mySayT>0)D.push([S.py+.01,9,x=>netTag(x,S.px*16,S.py*16-30,'',G.mySay)])}}
 // ---- vẽ: người chơi khác, tên, lời nói, ranh giới đất có chủ
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!NET.on||!m.wild)return;
  for(const id in NET.peers){const P=NET.peers[id];if(P.map!=='hoang'||Math.abs(P.x-S.px)>20||Math.abs(P.y-S.py)>14)continue;D.push([P.y,9,x=>{peerDraw(P);netTag(x,P.x*16,P.y*16-30,P.n||'?',P.sayT>0?P.say:'')}])}

@@ -24,7 +24,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  const it=selItem();if(!G.fish&&it&&!G.pause){const[tx,ty]=frontTile();const L=['cuoc','binh'].includes(it.id)?areaTiles(tx,ty,S.tools[it.id]):[[tx,ty]];ctx.strokeStyle='rgba(255,240,170,.85)';ctx.lineWidth=1;for(const[a,b]of L)ctx.strokeRect(a*16+.5,b*16+.5,15,15)}
  // vật thể cần xếp lớp theo chiều sâu
  const D=[];
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const tt=m.get(x,y);if(tt==='T'||tt==='A')D.push([y+1,1,x,y,tt]);const dc=m.deco[key(x,y)];if(dc)D.push([y+.85,7,x,y,dc]);const o=m.obj[key(x,y)];if(o)D.push([y+(o.k==='weed'||o.k==='crop'||o.f||o.k==='egg'||o.k==='eggbig'?.5:.9),2,x,y,o])}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const tt=m.get(x,y);if(tt==='T'||tt==='A')D.push([y+1,1,x,y,tt]);const dc=m.deco[key(x,y)];if(dc)D.push([y+.85,7,x,y,dc]);const o=m.obj[key(x,y)];if(o)D.push([y+(o.k==='muong'?-.6:o.k==='weed'||o.k==='crop'||o.f||o.k==='egg'||o.k==='eggbig'?.5:.9),2,x,y,o])}
  for(const b of m.bld)D.push([b.y+b.h,3,b]);
  if(m.sites)for(const b of m.sites)D.push([b.y+BP[b.k].h+(BP[b.k].house?.1:-.05),8,b]);
  D.push([S.py,4]);

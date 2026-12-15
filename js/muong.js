@@ -1,0 +1,72 @@
+'use strict';
+// ================= MƯƠNG DẪN NƯỚC & ĐẤT KHÔ =================
+// Xẻng đào mương. Mương nối (4 hướng) với sông, ao, biển hoặc mương có nước thì có nước chảy tới.
+// Đất cạnh mương có nước (8 ô quanh) tự ướt mỗi sáng và ngay khi nước tới. Bình tưới múc được ở mương.
+// Đất khô: cây không lớn; hạt mới gieo khô 2 đêm liền thì chết.
+ITEMS.xeng={n:'Xẻng',t:'tool',price:0,d:'Đào mương dẫn nước. Đào từ mép sông, ao ra ruộng.'};
+TOOLKIND.xeng='chop';
+const MUONG_T=['G','D','Q','R','S','P','O'];
+const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+// gom mương + đất của một bản đồ (Miền Hoang: gom từ các khối đã nạp)
+function irrView(m){if(!m)return null;
+ if(m.wild){const obj={},soil={};const src=typeof NET!=='undefined'&&NET.on?[...WC.values()]:Object.values((S.wild&&S.wild.ch)||{}).concat([...WC.values()]);
+  for(const C of src){if(!C)continue;for(const k in C.o)if(C.o[k]&&C.o[k].k==='muong')obj[k]=C.o[k];for(const k in C.s)soil[k]=C.s[k];for(const k in C.o)if(C.o[k]&&C.o[k].k==='crop')obj[k]=obj[k]||C.o[k]}
+  return{obj,soil,water:(x,y)=>m.get(x,y)==='W'}}
+ return{obj:m.obj,soil:m.soil,water:(x,y)=>isWater(m,x,y)}}
+// mương nào có nước: lan từ mương sát nước
+function irrWet(V){const W=new Set(),q=[];for(const k in V.obj){if(V.obj[k].k!=='muong')continue;const[x,y]=k.split(',').map(Number);if(N4.some(([a,b])=>V.water(x+a,y+b))){W.add(k);q.push([x,y])}}
+ while(q.length){const[x,y]=q.pop();for(const[a,b]of N4){const k=(x+a)+','+(y+b);if(!W.has(k)&&V.obj[k]&&V.obj[k].k==='muong'){W.add(k);q.push([x+a,y+b])}}}return W}
+function irrSoak(V,W){let n=0;for(const k of W){const[x,y]=k.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const s=V.soil[(x+a)+','+(y+b)];if(s&&!s.wet){s.wet=1;n++}}}return n}
+function irrMap(m){const V=irrView(m);if(!V)return new Set();const W=irrWet(V);irrSoak(V,W);return W}
+// bản đồ đang đứng: tính lại mỗi giây để vẽ nước chảy và làm ướt đất
+const IRR={id:'',w:new Set(),t:0};
+function irrNow(){const m=S&&curMap();if(!m||!(m.id==='farm'||m.wild||m.id==='kinh')){IRR.id='';IRR.w=new Set();return}IRR.w=irrMap(m);IRR.id=m.id}
+{const f=update;update=function(dt){f(dt);if(!S||mode!=='play')return;IRR.t-=dt;if(IRR.t<=0){IRR.t=1;irrNow()}}}
+// ---- đào / lấp
+function muongOk(m,x,y){const k=key(x,y);return MUONG_T.includes(m.get(x,y))&&!m.obj[k]&&!m.soil[k]&&!m.solidB.has(k)&&!m.spots.some(s=>s.x===x&&s.y===y)&&!(Math.floor(S.px)===x&&Math.floor(S.py-.1)===y)}
+{const f=useItem;useItem=function(it,m,tx,ty,o){if(!it||it.id!=='xeng')return f(it,m,tx,ty,o);G.swing=.28;
+ if(!(m.id==='farm'||m.wild||m.id==='kinh')){toast('Chỉ đào mương ở vườn nhà hoặc Miền Hoang.');sfx('no');return}
+ if(m.wild&&typeof NET!=='undefined'&&NET.on&&typeof netBlocked==='function'&&netBlocked(tx,ty))return;
+ const k=key(tx,ty);
+ if(o&&o.k==='muong'){if(!useEnergy(2))return;delete m.obj[k];sfx('hoe');pop(tx,ty,'#9c6a3c');irrDirty(m,tx,ty);irrNow();toast('Đã lấp mương.');return}
+ if(o&&o.k==='weed'){delete m.obj[k];pop(tx,ty,'#6cc048');return}
+ if(!muongOk(m,tx,ty)){toast(m.soil[k]?'Đất đã cuốc, không đào mương được.':'Không đào được chỗ này.');sfx('no');return}
+ if(!useEnergy(4))return;delete m.deco[k];m.obj[k]={k:'muong',pl:1};sfx('hoe');pop(tx,ty,'#7a5434');S.st.muong=(S.st.muong||0)+1;irrDirty(m,tx,ty);irrNow();
+ const wet=IRR.w.has(k);toast(wet?'Nước đã chảy tới. Đất quanh mương sẽ luôn ướt.':'Mương chưa nối với nước. Đào tiếp tới sông, ao.');sfx(wet?'water':'ui')}}
+function irrDirty(m,x,y){if(m.wild&&typeof wDirty==='function')wDirty(wChunk(x>>4,y>>4))}
+// bình tưới múc ở mương có nước
+{const f=useItem;useItem=function(it,m,tx,ty,o){if(it&&it.id==='binh'&&o&&o.k==='muong'){if(IRR.w.has(key(tx,ty))){G.swing=.28;S.water=WATER_CAP[S.tools.binh];toast('Đã đổ đầy bình ('+S.water+')');sfx('water')}else{toast('Mương này chưa có nước.');sfx('no')}return}return f(it,m,tx,ty,o)}}
+// ---- qua đêm: mương tưới trước khi cây lớn; hạt khô 2 đêm thì chết
+function dryCheck(V,label){let dead=0;for(const k in V.obj){const o=V.obj[k];if(o.k!=='crop'||!o.c||o.c.ripe)continue;const s=V.soil[k],C=CROPS[o.c.k];if(!C)continue;
+ if(s&&s.wet){o.c.dry=0;continue}o.c.dry=(o.c.dry||0)+1;if(o.c.dry>=2&&o.c.d<C.days/3){delete V.obj[k];dead++}}return dead}
+{const f=sleep;sleep=function(...a){let dead=0;try{if(S){const ms=[G.maps.farm,G.maps.kinh].filter(Boolean);
+  for(const m of ms){irrMap(m);dead+=dryCheck({obj:m.obj,soil:m.soil})}
+  if(S.wild&&!(typeof NET!=='undefined'&&NET.on)&&G.maps.hoang){const V=irrView(G.maps.hoang);irrSoak(V,irrWet(V));
+   for(const ck in S.wild.ch){const C=S.wild.ch[ck];dead+=dryCheck({obj:C.o,soil:C.s})}}}}catch(e){console.warn(e)}
+ const r=f.apply(this,a);
+ try{for(const m of[G.maps.farm,G.maps.kinh,G.maps.hoang].filter(Boolean))irrMap(m);irrNow();
+  if(dead&&S.summary)S.summary.notes.push(dead+' hạt mới gieo bị khô chết. Tưới nước hoặc đào mương dẫn nước vào ruộng.')}catch(e){console.warn(e)}return r}}
+// ---- cho xẻng
+['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(S&&r!==false&&!S.xeng){const has=S.inv.some(s=>s&&s.id==='xeng');
+ if(has||addItem('xeng',1)){S.xeng=1;if(fn==='loadGame')setTimeout(()=>toast('Chú Ba gửi bạn cái Xẻng để đào mương dẫn nước.','lv'),1500)}}return r}});
+GOALS.push({k:'muong',n:'Đào mương dẫn nước tới ruộng',t:s=>s.st&&s.st.muong>=3});
+// ---- vẽ
+{const f=objSprite;objSprite=function(k,v=0){if(k!=='muong')return f(k,v);const id='muong|0';if(OBJC[id])return OBJC[id];const[c]=mkCv(1,1);return OBJC[id]={c,ox:0,oy:0}}}
+{const f=drawObj;drawObj=function(x,k,X,Y,t,v){if(k!=='muong')return f(x,k,X,Y,t,v);const m=curMap();if(!m)return;const tx=X/16|0,ty=Y/16|0;
+ const is=(a,b)=>{const o=m.obj[key(a,b)];return o&&o.k==='muong'||m.get(a,b)==='W'};const wet=IRR.id===m.id&&IRR.w.has(key(tx,ty));
+ const L=is(tx-1,ty),R=is(tx+1,ty),U=is(tx,ty-1),D=is(tx,ty+1);
+ const bank='#6e4424',dirt='#8a5a32',bed=wet?'#3a78b8':'#5a3a20',hi=wet?'#7ab8e8':'#704a2a';
+ // bờ đất
+ x.fillStyle=dirt;x.fillRect(X+3,Y+3,10,10);if(L)x.fillRect(X,Y+3,3,10);if(R)x.fillRect(X+13,Y+3,3,10);if(U)x.fillRect(X+3,Y,10,3);if(D)x.fillRect(X+3,Y+13,10,3);
+ // lòng mương
+ x.fillStyle=bank;x.fillRect(X+4,Y+4,8,8);if(L)x.fillRect(X,Y+4,4,8);if(R)x.fillRect(X+12,Y+4,4,8);if(U)x.fillRect(X+4,Y,8,4);if(D)x.fillRect(X+4,Y+12,8,4);
+ x.fillStyle=bed;x.fillRect(X+5,Y+5,6,6);if(L)x.fillRect(X,Y+5,5,6);if(R)x.fillRect(X+11,Y+5,5,6);if(U)x.fillRect(X+5,Y,6,5);if(D)x.fillRect(X+5,Y+11,6,5);
+ // gợn nước
+ if(wet){x.fillStyle=hi;const s=(t*6|0)%6;if(L||R){x.fillRect(X+((s*3)%14),Y+7,2,1);x.fillRect(X+((s*3+7)%14),Y+9,2,1)}if(U||D){x.fillRect(X+7,Y+((s*3)%14),1,2);x.fillRect(X+9,Y+((s*3+7)%14),1,2)}if(!(L||R||U||D))x.fillRect(X+7,Y+7,2,1)}
+ else{x.fillStyle='#4a2e18';x.fillRect(X+6,Y+8,2,1);x.fillRect(X+9,Y+6,1,1)}}}
+{const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(k!=='xeng')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);const p=(a,b,w,h,c)=>P(x,a,b,w,h,c);
+ // cán gỗ chéo + lưỡi xẻng
+ for(let i=0;i<8;i++){p(3+i,12-i,2,2,'#8a5a32');p(3+i,12-i,1,1,'#b07a44')}p(2,12,3,3,'#6e4424');p(1,14,4,1,'#6e4424');
+ p(10,1,5,6,'#8a96a2');p(11,1,4,5,'#b8c4ce');p(14,1,1,6,'#5a6672');p(10,6,4,2,'#5a6672');p(11,2,1,3,'#e4ecf2');x.restore()}}
+// Cách chơi: thêm dòng
+if(typeof HOW!=='undefined')HOW.splice(2,1,['xeng','Đào mương từ sông, ao ra ruộng: đất quanh mương tự ướt. Hạt gieo khô 2 đêm sẽ chết.']);
