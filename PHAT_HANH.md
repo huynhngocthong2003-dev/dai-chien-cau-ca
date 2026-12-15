@@ -18,8 +18,8 @@ Game chỉ dùng **khóa công khai** (publishable). Không bao giờ đưa khó
 
 Supabase → Authentication → URL Configuration:
 
-- **Site URL**: địa chỉ trang game khi phát hành (ví dụ `https://<tên>.github.io/vuon-que/`).
-- **Redirect URLs**: thêm đúng địa chỉ đó.
+- **Site URL**: địa chỉ trang chọn game (ví dụ `https://<tên>.github.io/dai-chien-cau-ca/`).
+- **Redirect URLs**: thêm địa chỉ game, ví dụ `https://<tên>.github.io/dai-chien-cau-ca/vuon-que/`, và các game khác nếu cần.
 
 Link xác nhận đăng ký và link **Quên mật khẩu** sẽ mở lại game ở địa chỉ này. Game tự hiện ô "Đặt mật khẩu mới".
 
@@ -27,15 +27,13 @@ Nếu muốn người chơi không phải xác nhận email: Authentication → 
 
 ## 3. Đưa game lên mạng
 
-Game là trang tĩnh (HTML + JS), không cần máy chủ riêng. Chép các file sau lên bất kỳ nơi nào phục vụ trang tĩnh qua https (GitHub Pages, Netlify, Cloudflare Pages…):
+Game được đăng tự động trên trang chọn game của repo (GitHub Pages), tại đường dẫn `/vuon-que/`:
 
-```
-index.html  manifest.json  sw.js  icons/  js/
-```
+- Workflow `Deploy web game` ở nhánh `main` lấy nhánh `vuon-que` đặt vào `/vuon-que/`, bỏ thư mục `sql/` và file này.
+- Mỗi lần đẩy code lên nhánh `vuon-que`, workflow `.github/workflows/redeploy.yml` tự gọi đăng lại cả trang.
+- Cần 1 lần: Settings → Pages → Source: **GitHub Actions** (đã bật cho Đấu Trường và Cổng Hừng Đông).
 
-Thư mục `sql/` và file này không cần chép.
-
-Khi mở trực tiếp qua https:
+Khi mở qua https:
 
 - Người chơi có thể **thêm vào màn hình chính** (biểu tượng mầm cây, mở toàn màn hình, xoay ngang).
 - Game **chơi được khi mất mạng** nhờ `sw.js`. Phần chơi chung cần mạng.
