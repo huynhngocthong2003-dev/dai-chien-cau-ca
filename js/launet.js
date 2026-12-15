@@ -14,6 +14,7 @@ function lauClean(id,d){const M=LAU_ID.exec(id);if(!M||!d||typeof d!=='object')r
  for(const k of Object.keys(src)){if(!re.test(k))continue;const v=src[k];if(!v||typeof v!=='object'||typeof v.k!=='string'||!LAUOK.has(v.k))continue;
   const q={k:v.k};if(v.fx)q.fx=1;if(v.ex&&v.k==='cua')q.ex=1;if(v.pl)q.pl=1;if(v.v!=null)q.v=(+v.v||0)|0;
   if(v.k==='rg')q.it=(Array.isArray(v.it)?v.it:new Array(9).fill(null)).slice(0,18).map(s=>s&&typeof s.id==='string'&&ITEMS[s.id]&&s.n>0?{id:s.id,n:Math.min(999,s.n|0)}:null);
+  if(v.k==='beca'&&Array.isArray(v.f))q.f=v.f.filter(x=>typeof x==='string'&&FISH[x]).slice(0,4);
   if(v.m&&typeof v.m.id==='string'&&ITEMS[v.m.id])q.m={id:v.m.id,n:Math.max(1,Math.min(99,v.m.n|0)),done:+v.m.done||0};o[k]=q}
  const segs=M[3]?M[3].slice(1).split('/'):[],last=segs.length?segs[segs.length-1].split(',').map(Number):[+M[1],+M[2]];
  const bx=+M[1],by=+M[2],L={n:1+segs.length,par:segs.length?id.slice(0,id.lastIndexOf('/')):'hoang',base:'hoang',bx,by,px:last[0],py:last[1],fp:{w:fp.w|0,h:fp.h|0,inner},o};
