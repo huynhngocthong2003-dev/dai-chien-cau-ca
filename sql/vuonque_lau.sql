@@ -47,3 +47,8 @@ create trigger vq_lau_touch before insert or update on public.vq_lau for each ro
 do $$ begin
   begin alter publication supabase_realtime add table public.vq_lau; exception when duplicate_object then null; end;
 end $$;
+
+-- quyền cho người đã đăng nhập (dự án không tự cấp quyền bảng mới); RLS ở trên vẫn quyết định ai sửa được gì
+grant select, insert, update, delete on public.vq_lau to authenticated;
+revoke all on public.vq_lau from anon;
+notify pgrst, 'reload schema';

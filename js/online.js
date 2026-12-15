@@ -13,7 +13,7 @@ try{if(localStorage.getItem('vq_auth'))netLoad().then(sb=>sb&&sb.auth.getSession
 
 // ---- vào / rời thế giới chung (giữ riêng Miền Hoang của bạn khi chơi một mình)
 function netSwapWorld(on){if(on){S.wildSolo=S.wild;S.wild=S.wildNet||{seed:NET_SEED,ch:{},seen:{},way:[],found:0,far:0,tents:[],intro:1};S.wild.seed=NET_SEED;S.wild.ch={};S.netIn=1}
- else{S.wildNet=S.wild;S.wildNet.ch={};S.wild=S.wildSolo||S.wild;delete S.wildSolo;S.netIn=0}NET.on=on?1:0;WC.clear();NET.dirty.clear();NET.want.clear();G.maps.hoang=mkWild()}
+ else{S.wildNet=S.wild;S.wildNet.ch={};S.wild=S.wildSolo||S.wild;delete S.wildSolo;S.netIn=0}NET.on=on?1:0;NET.noperm=0;WC.clear();NET.dirty.clear();NET.want.clear();G.maps.hoang=mkWild()}
 async function netEnter(){if(!NET.user){toast('Đăng nhập trước đã.');return}if(NET.on)return;netSwapWorld(1);netSub();ui.close();wGo(WO+.5,WO+2.3,0);toast('Vào Thế giới chung. Cẩn thận: ai cũng thấy bạn!','lv')}
 function netLeave(){if(!NET.on)return;const inW=S.map==='hoang';netSwapWorld(0);if(NET.ch){NET.sb.removeChannel(NET.ch);NET.ch=null}NET.peers={};if(inW){goMap('farm',19,28.4);S.dir=1}toast('Đã rời Thế giới chung.')}
 ['loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(S&&r!==false&&S.netIn){S.wildNet=S.wild;S.wildNet.ch={};S.wild=S.wildSolo||S.wild;delete S.wildSolo;S.netIn=0;WC.clear();G.maps.hoang=mkWild();if(S.map==='hoang'){S.map='farm';S.px=19;S.py=28.4}}return r}});
@@ -28,14 +28,19 @@ function netApply(C,r){const i=(r.y&15)*16+(r.x&15),k=r.x+','+r.y,d=r.d||{};
  if(d.t!=null){C.t[i]=d.t;C.tm[i]=d.t}else{delete C.tm[i];C.t[i]=C.base?C.base[i]:C.t[i]}
  if(d.o!=null){C.o[k]=d.o;delete C.d[k]}else delete C.o[k];if(d.s!=null)C.s[k]=d.s;else delete C.s[k];if(d.t!=null)delete C.d[k];
  if(C.snap)C.snap[i]=netState(C,i)}
-async function netFetch(){if(!NET.on||!NET.sb||!NET.want.size||NET.fetching)return;const keys=[...NET.want].slice(0,6);NET.fetching=1;
+// đi tới đâu tải tới đó: vùng gần nhân vật tải trước
+const netNear=()=>{const px=Math.floor(S.px)>>4,py=Math.floor(S.py)>>4;return k=>{const[a,b]=k.split(',').map(Number);return Math.max(Math.abs(a-px),Math.abs(b-py))}};
+const netPerm=e=>/42501|permission denied/i.test((e&&((e.code||'')+' '+(e.message||'')))||'');
+function netLocal(keys){for(const k of keys){NET.want.delete(k);const C=WC.get(k);if(C&&!C.ld){C.snap=new Array(256);for(let i=0;i<256;i++)C.snap[i]=netState(C,i);C.ld=1}}}
+async function netFetch(){if(!NET.on||!NET.sb||!NET.want.size||NET.fetching)return;const dist=netNear();const keys=[...NET.want].sort((a,b)=>dist(a)-dist(b)).slice(0,6);
+ if(NET.noperm)return netLocal(keys);NET.fetching=1;
  try{const[a,b]=await Promise.all([NET.sb.from('vq_edits').select('x,y,d').in('ck',keys).limit(5000),NET.sb.from('vq_claims').select('ck,owner,name').in('ck',keys)]);
   if(a.error||b.error)throw a.error||b.error;for(const k of keys)NET.want.delete(k);
   for(const c of b.data||[])NET.claims[c.ck]=c;for(const k of keys){if(!NET.claims[k])delete NET.claims[k]}
   const by={};for(const r of a.data||[]){const ck=(r.x>>4)+','+(r.y>>4);(by[ck]=by[ck]||[]).push(r)}
   for(const k of keys){const C=WC.get(k);if(!C)continue;for(const r of by[k]||[])netApply(C,r);C.snap=new Array(256);for(let i=0;i<256;i++)C.snap[i]=netState(C,i);C.ld=1}}
- catch(e){NET.err=(e&&e.message)||'lỗi mạng'}NET.fetching=0}
-async function netPush(){if(!NET.on||!NET.sb||!NET.user||!NET.dirty.size||NET.pushing)return;const rows=[],mine=NET.user.id;
+ catch(e){NET.err=(e&&e.message)||'lỗi mạng';if(netPerm(e)){NET.noperm=1;netLocal(keys);toast('Máy chủ chưa mở quyền: đất sửa tạm giữ trên máy này.')}}NET.fetching=0}
+async function netPush(){if(!NET.on||!NET.sb||!NET.user||!NET.dirty.size||NET.pushing||NET.noperm)return;const rows=[],mine=NET.user.id;
  for(const ck of NET.dirty){const C=WC.get(ck);if(!C||!C.ld||!C.snap)continue;NET.dirty.delete(ck);for(let i=0;i<256;i++){const s=netState(C,i);if(s!==C.snap[i]){C.snap[i]=s;rows.push({x:C.cx*16+(i&15),y:C.cy*16+(i>>4),ck,d:JSON.parse(s),by:mine})}}}
  if(!rows.length)return;NET.pushing=1;try{const{error}=await NET.sb.from('vq_edits').upsert(rows);if(error){toast('Máy chủ từ chối: đất này có chủ.');for(const r of rows){const C=WC.get(r.ck);if(C){C.ld=0;NET.want.add(r.ck)}}}}catch(e){toast('Mất mạng, sẽ thử lại.');for(const r of rows)NET.dirty.add(r.ck)}NET.pushing=0}
 
@@ -64,7 +69,7 @@ function netSay(t){t=vqClean(String(t||'').trim().slice(0,80));if(!t||!NET.ch)re
 
 // ---- vòng cập nhật: gửi/nhận, nội suy người chơi khác, cây lớn theo giờ thật
 let netT=0,netCT=0;
-{const f=update;update=function(dt){f(dt);if(!NET.on||mode!=='play')return;netT+=dt;netCT+=dt;if(netT>.35){netT=0;netFetch();netPush()}netPos(0);
+{const f=update;update=function(dt){f(dt);if(!NET.on||mode!=='play')return;netT+=dt;netCT+=dt;if(netT>.35){netT=0;if(S.map==='hoang'){const cx=Math.floor(S.px)>>4,cy=Math.floor(S.py)>>4;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)wChunk(cx+a,cy+b)}netFetch();netPush()}netPos(0);
  const now=performance.now();for(const id in NET.peers){const P=NET.peers[id];if(now-P.seen>8000){delete NET.peers[id];continue}const dx=P.tx-P.x,dy=P.ty-P.y,l=Math.hypot(dx,dy);
   if(l>6){P.x=P.tx;P.y=P.ty}else if(l>.01){const sp=Math.min(l,6*dt);P.x+=dx/l*sp;P.y+=dy/l*sp}P.walk=P.mv||l>.05?(P.walk||0)+dt:0;if(P.sayT>0)P.sayT-=dt;if(P.sw>0)P.sw-=dt}if(G.mySayT>0)G.mySayT-=dt;
  if(netCT>3){netCT=0;const t=Date.now(),px=Math.floor(S.px)>>4,py=Math.floor(S.py)>>4;for(const C of WC.values()){if(!C.ld||Math.abs(C.cx-px)>3||Math.abs(C.cy-py)>3)continue;
@@ -74,7 +79,7 @@ let netT=0,netCT=0;
 
 // ---- đất có chủ
 const netOwner=(x,y)=>NET.claims[(x>>4)+','+(y>>4)];
-function netBlocked(x,y){if(!NET.on||S.map!=='hoang')return false;const C=WC.get((x>>4)+','+(y>>4));if(!C||!C.ld){toast('Đang tải vùng đất này...');return true}
+function netBlocked(x,y){if(!NET.on||S.map!=='hoang')return false;const C=WC.get((x>>4)+','+(y>>4));if(!C||!C.ld){const k=(x>>4)+','+(y>>4);if(!C)wChunk(x>>4,y>>4);NET.want.add(k);netFetch();toast('Đang tải vùng đất này...');return true}
  const c=netOwner(x,y);if(c&&c.owner!==NET.user.id){toast('Đất của '+(c.name||'người khác')+', không đụng được.');return true}return false}
 {const f=useItem;useItem=function(it,m,tx,ty,o){if(m&&m.wild&&NET.on){if(netBlocked(tx,ty))return;if(it.id==='cokhu')return netClaim(m,tx,ty)}return f(it,m,tx,ty,o)}}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||!NET.on||S.map!=='hoang')return f();const[tx,ty]=frontTile(),o=curMap().obj[key(tx,ty)];
