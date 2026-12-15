@@ -13,7 +13,7 @@ const HD=[
  {t:'Mở Sổ tay ở góc trên: việc nên làm, lịch mùa, người trong làng.',hb:'book',ok:b=>b.book},
  {t:'Muốn bán, bỏ đồ vào Thùng gỗ cạnh nhà. Tiền về vào sáng hôm sau.',go:()=>S.map==='farm'&&hdSp(curMap(),'crate'),ok:b=>b.crate,skip:1},
  {t:'Theo đường đất sang phải vào Làng Sen Hạ, chào Bà Tư ở tiệm tạp hóa (mở 8 giờ).',go:()=>{const m=curMap();if(S.map==='farm')return{x:m.exits[0].x0,y:14.5,edge:1};const n=G.npc.batu;if(!n)return null;const nm=n.map||'lang';if(S.map===nm)return n.hid?null:{x:n.x-.5,y:n.y-1.3};if(S.map==='lang')return hdSp(m,'shop');return null},ok:()=>S.rel.batu&&S.rel.batu.met},
- {t:'Tối về nhà, lên giường ngủ. Ngủ dậy là sang ngày mới và game tự lưu.',go:()=>{const m=curMap();if(S.map==='lang')return{x:0,y:14.5,edge:1};if(S.map==='farm'){const d=typeof homeDoor==='function'&&homeDoor();return d||hdSp(m,'bed')}if(m&&m.home)return hdSp(m,'bed')||null;return null},ok:b=>S.days>b.days}];
+ {t:'Từ 18:00 về nhà lên giường ngủ để sang ngày mới, game tự lưu. Ban đêm coi chừng kẻ trộm.',go:()=>{const m=curMap();if(S.map==='lang')return{x:0,y:14.5,edge:1};if(S.map==='farm'){const d=typeof homeDoor==='function'&&homeDoor();return d||hdSp(m,'bed')}if(m&&m.home)return hdSp(m,'bed')||null;return null},ok:b=>S.days>b.days}];
 function hdBase(){const H=S.hd;H.base={walk:0,till:S.st.till||0,plant:S.st.plant||0,water:S.st.water||0,w0:S.water,days:S.days,book:0,crate:0};H.lp=[S.px,S.py,S.map]}
 function hdStart(){S.hd={b:0};hdBase()}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(S&&r!==false){if(fn==='newGame')hdStart();else if(!S.hd)S.hd={done:1};else if(!S.hd.done&&!S.hd.base)hdBase()}return r}});
