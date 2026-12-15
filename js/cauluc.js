@@ -14,7 +14,7 @@ const cauPow=t=>{const q=(t*1.25)%2;return q<1?q:2-q};
  if(wx===null){G.fish=null;toast('Mồi rơi lên bờ rồi!');return}
  if(!useEnergy(4)){G.fish=null;return}const bait=countItem('moi')>0;if(bait)takeItem('moi',1);sfx('cast');
  const far=Math.abs(wx-F.tx)+Math.abs(wy-F.ty);
- G.fish={phase:'wait',t:0,wait:(1.5+Math.random()*3.5)*(bait?.5:1)*(S.tools.cau>=2?.8:1)*(1-.4*p),x:wx+.5,y:wy+.5,far:p};
+ G.fish={phase:'wait',t:0,wait:(1.5+Math.random()*3.5)*(bait?.5:1)*(S.tools.cau>=2?.8:1)*(1-.4*p),x:wx+.5,y:wy+.5,far:+(p*Math.min(1,(far+1)/(d+1))).toFixed(3)};
  if(p>.9)toast('Quăng xa! Cá to hay ở chỗ nước sâu.');else if(far===0&&p<.25)toast('Quăng gần quá...')}}
 // quăng xa: thêm một lần chọn, lấy con khó hơn
 {const f=pickFish;pickFish=function(){const a=f();const F=G.fish;if(!F||!F.far||Math.random()>F.far*.6)return a;const b=f();const D=k=>FISH[k]?(FISH[k].rare?9:FISH[k].d||0):-1;return D(b)>D(a)?b:a}}
