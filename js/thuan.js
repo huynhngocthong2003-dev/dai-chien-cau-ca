@@ -114,11 +114,18 @@ function thAct(){const it=selItem();if(!it)return false;
 {const f=act;act=function(){if(G.fish||G.pause||G.place)return f();try{if(thAct())return}catch(e){console.warn(e)}return f()}}
 
 // thú hiền thấy người cầm đúng món ăn thì đứng lại, từ từ lại gần
-{const f=update;update=function(dt){if(mode==='play'&&!G.pause&&S&&S.map==='hoang'&&G.bstRole!=='peer'){const it=selItem();
-  for(const q of G.bst){const T=TM[q.k];q.lure=T&&it&&T.food(it.id)&&!(q.mad>0)&&Math.hypot(q.x-S.px,q.y-S.py)<6?1:0}}f(dt)}}
+// Chơi chung: máy chủ khu nhận vị trí + món trên tay của người khác (gửi qua kênh 'bh' sẵn có), nên thú cũng đi tới họ.
+G.lur={};let LUT=0;
+const luFood=id=>!!id&&Object.values(TM).some(T=>T.food(id));
+{const f=bstNetMsg;bstNetMsg=function(ev,q){if(ev==='bh'&&q&&q.lu){if(G.bstRole!=='host'||S.map!=='hoang')return;const x=+q.x,y=+q.y;
+  if(typeof q.by==='string'&&isFinite(x)&&isFinite(y)&&ITEMS[q.f]&&Math.hypot(x-S.px,y-S.py)<45)G.lur[q.by]={x,y,f:q.f,t:performance.now()};return}return f(ev,q)}}
+{const f=update;update=function(dt){if(mode==='play'&&!G.pause&&S&&S.map==='hoang'){const it=selItem(),fid=it&&it.id,now=performance.now();
+  if(G.bstRole==='peer'){LUT-=dt;if(LUT<=0&&luFood(fid)){LUT=.4;bstSend('bh',{lu:1,by:myId(),x:+S.px.toFixed(2),y:+S.py.toFixed(2),f:fid})}}
+  const C=[];if(fid)C.push({x:S.px,y:S.py,f:fid});if(G.bstRole==='host')for(const id in G.lur){const L=G.lur[id];if(now-L.t>1200)delete G.lur[id];else C.push(L)}
+  for(const q of G.bst){const T=TM[q.k];q.lure=0;if(!T||q.mad>0)continue;let bd=6;for(const c of C)if(T.food(c.f)){const d=Math.hypot(q.x-c.x,q.y-c.y);if(d<bd){bd=d;q.lure=1;q.lx=c.x;q.ly=c.y}}}}f(dt)}}
 const BM0=bstMove;bstMove=function(m,q,vx,vy,dt){return q.lure?0:BM0(m,q,vx,vy,dt)};
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S||S.map!=='hoang'||G.bstRole==='peer')return;const m=curMap();
- for(const q of G.bst){if(!q.lure||q.hp<=0||q.kb>0)continue;const dx=S.px-q.x,dy=S.py-.2-q.y,d=Math.hypot(dx,dy)||1;q.f=dx<0?-1:1;q.mv=d>1.3?BM0(m,q,dx/d*1.1,dy/d*1.1,dt):0;if(dx)q.f=dx<0?-1:1}}}
+ for(const q of G.bst){if(!q.lure||q.hp<=0||q.kb>0)continue;const dx=q.lx-q.x,dy=q.ly-.2-q.y,d=Math.hypot(dx,dy)||1;q.mv=d>1.3?BM0(m,q,dx/d*1.1,dy/d*1.1,dt):0;if(Math.abs(dx)>.05)q.f=dx<0?-1:1}}}
 // gấu con đi theo gấu mẹ
 {const f=bstSpawn;bstSpawn=function(m,cx,cy){const n0=G.bst.length;f(m,cx,cy);const g=G.bst.slice(n0).find(o=>o.k==='gau');
  if(g&&Math.random()<.6){const x=g.x+1.3,y=g.y+.6;if(!blocked(m,x,y))G.bst.push(bstNew('gauc',x,y,1))}}}
