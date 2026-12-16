@@ -6,16 +6,16 @@
 //  Chuông lon báo động: có kẻ lạ tới gần là reo, kẻ trộm hay giật mình bỏ chạy.
 // Ban đêm lúc ngủ: ruộng gần bẫy ít bị trộm, phá; bẫy hay chuông gần cửa nhà giữ nhà khỏi bị cạy.
 Object.assign(ITEMS,{
- baychong:{n:'Bẫy chông tre',t:'place',price:20,d:'Đặt trong vườn. Kẻ xấu giẫm lên bị đâm, đi chậm hẳn.'},
- baykep:{n:'Bẫy kẹp sắt',t:'place',price:80,d:'Đặt trong vườn. Kẹp chặt kẻ xấu vài giây. Sập rồi tới bấm nút để giương lại.'},
+ baychong:{n:'Bẫy chông tre',t:'place',price:20,d:'Đặt ở vườn hoặc Miền Hoang. Kẻ xấu giẫm lên bị đâm, đi chậm hẳn.'},
+ baykep:{n:'Bẫy kẹp sắt',t:'place',price:80,d:'Đặt ở vườn hoặc Miền Hoang. Kẹp chặt kẻ xấu vài giây. Sập rồi tới bấm nút để giương lại.'},
  chuongbao:{n:'Chuông lon báo động',t:'place',price:15,d:'Đặt gần nhà, gần ruộng. Có kẻ lạ là reo, kẻ trộm hay bỏ chạy.'}});
 const BAY_K=['baychong','baykep','chuongbao'];
 BP_ITEM.push({id:'baychong',n:'Bẫy chông tre',out:1,need:{go:8},gold:0},{id:'chuongbao',n:'Chuông lon báo động',out:1,need:{go:3,da:4},gold:0},{id:'baykep',n:'Bẫy kẹp sắt',out:1,need:{thoidong:1,go:4},gold:50});
 
 // ---- bẫy hoạt động khi kẻ xấu tới
 let bayL=[],bayT=0;
-function bayScan(m){bayL=[];for(const k in m.obj){const o=m.obj[k];if(o&&BAY_K.includes(o.k)){const[x,y]=k.split(',').map(Number);bayL.push([x,y,o])}}}
-{const f=update;update=function(dt){f(dt);if(!S||mode!=='play'||G.pause||S.map!=='farm'||!G.kx)return;const m=curMap();bayT-=dt;if(bayT<=0){bayT=.5;bayScan(m)}
+function bayScan(m){bayL=[];if(m.wild){const X=Math.floor(S.px),Y=Math.floor(S.py);for(let y=Y-16;y<=Y+16;y++)for(let x=X-20;x<=X+20;x++){const o=m.obj[key(x,y)];if(o&&BAY_K.includes(o.k))bayL.push([x,y,o])}return}for(const k in m.obj){const o=m.obj[k];if(o&&BAY_K.includes(o.k)){const[x,y]=k.split(',').map(Number);bayL.push([x,y,o])}}}
+{const f=update;update=function(dt){f(dt);if(!S||mode!=='play'||G.pause||(S.map!=='farm'&&S.map!=='hoang')||!G.kx)return;const m=curMap();bayT-=dt;if(bayT<=0){bayT=.5;bayScan(m)}
  for(const q of G.kx){if(q.hp<=0)continue;
   if(q.stuck>0){q.stuck-=dt;q.x=q.sx;q.y=q.sy;if(q.stuck<=0)q.stuck=0}
   if(q.slow>0){q.slow-=dt;if(q.slow<=0){q.sp=q.sp0;q.slow=0}}
@@ -26,15 +26,15 @@ function bayScan(m){bayL=[];for(const k in m.obj){const o=m.obj[k];if(o&&BAY_K.i
      if(q.k==='trom'&&q.st!=='flee'&&Math.random()<.6){q.st='flee';q.life=0}}continue}
    if(x!==tx||y!==ty)continue;
    if(o.k==='baychong'&&!(q.ct>0)){q.ct=1.6;kxHit(q,Math.max(3,Math.round(5*(1+kxLv()*.1))));if(!(q.slow>0)){q.sp0=q.sp||KX[q.k].sp;q.sp=q.sp0*.4}q.slow=3;toast(KX[q.k].n+' giẫm phải chông tre!')}
-   if(o.k==='baykep'&&!o.v&&!(q.stuck>0)){o.v=1;kxHit(q,Math.max(6,Math.round(10*(1+kxLv()*.1))));q.kb=0;q.sx=q.x;q.sy=q.y;q.stuck=KX[q.k].boss?2.5:4.5;sfx('hit');toast(KX[q.k].n+' dính bẫy kẹp! Lại đánh ngay!','lv')}}}
+   if(o.k==='baykep'&&!o.v&&!(q.stuck>0)){o.v=1;if(m.wild)chunkDirty(m,x,y);kxHit(q,Math.max(6,Math.round(10*(1+kxLv()*.1))));q.kb=0;q.sx=q.x;q.sy=q.y;q.stuck=KX[q.k].boss?2.5:4.5;sfx('hit');toast(KX[q.k].n+' dính bẫy kẹp! Lại đánh ngay!','lv')}}}
  for(const[,,o]of bayL)if(o.rt>0)o.rt-=dt}}
 KX.sautheo.boss=1;
 // giương lại bẫy kẹp, nhặt bẫy lên
-{const f=act;act=function(){if(G.fish||G.pause||G.place||S.map!=='farm')return f();const m=curMap(),[tx,ty]=frontTile(),k=key(tx,ty),o=m.obj[k];
+{const f=act;act=function(){if(G.fish||G.pause||G.place||(S.map!=='farm'&&S.map!=='hoang'))return f();const m=curMap(),[tx,ty]=frontTile(),k=key(tx,ty),o=m.obj[k];
  if(!o||!BAY_K.includes(o.k))return f();const it=selItem();
  if(it&&(it.id==='binh'||KX_TOOL[it.id]||typeof WEAP!=='undefined'&&WEAP[it.id])&&G.kx&&G.kx.length)return f();
- if(o.k==='baykep'&&o.v){o.v=0;sfx('hoe');toast('Đã giương lại bẫy kẹp.');return}
- delete m.obj[k];addItem(o.k,1);sfx('pick');toast('Đã nhặt lại '+ITEMS[o.k].n.toLowerCase()+'.');bayT=0}}
+ if(m.wild&&typeof netBlocked==='function'&&netBlocked(tx,ty))return;if(o.k==='baykep'&&o.v){o.v=0;chunkDirty(m,tx,ty);sfx('hoe');toast('Đã giương lại bẫy kẹp.');return}
+ delete m.obj[k];addItem(o.k,1);chunkDirty(m,tx,ty);sfx('pick');toast('Đã nhặt lại '+ITEMS[o.k].n.toLowerCase()+'.');bayT=0}}
 
 // ---- ban đêm khi ngủ: bẫy giữ vườn, giữ nhà
 {const f=sleep;sleep=function(...a){const d0=S&&S.days,F=G.maps.farm;let tr=[];
