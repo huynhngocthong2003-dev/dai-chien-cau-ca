@@ -31,3 +31,5 @@ document.addEventListener('focusout',()=>setTimeout(fixScroll,60));
 window.addEventListener('orientationchange',()=>setTimeout(fixScroll,300));
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))fixScroll()})}
 setInterval(()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))fixScroll()},1000);
+// ---- chặn lưu khi đang tải bản lưu từ mạng về (robust.js thay save nên khóa phải nằm sau nó)
+{const f=save;save=function(...a){if(typeof CL_LOCK!=='undefined'&&CL_LOCK)return;return f.apply(this,a)}}

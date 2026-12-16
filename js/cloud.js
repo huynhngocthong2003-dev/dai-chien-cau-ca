@@ -2,6 +2,8 @@
 // ================= LƯU GAME LÊN MẠNG (cần chạy sql/vuonque_luu.sql) =================
 // Mỗi tài khoản một bản lưu. Tự gửi lên mỗi sáng thức dậy; khi đăng nhập ở máy khác, nếu bản trên mạng đi xa hơn thì hỏi có tải về không.
 const CL={meta:null,chk:'',busy:0,off:0,msg:'',t:0};
+// sau khi ghi bản tải về thì chặn mọi lần lưu (lưu khi thoát trang từng ghi đè lại bản cũ, gây tải lại liên tục)
+let CL_LOCK=0;// khóa lưu: xem sualoi.js
 const clOK=()=>NET.sb&&NET.user&&!CL.off;
 const clDate=r=>SEASONS[r.season]+' · Ngày '+r.day+' · Năm '+r.year;
 function clErr(e){if(choMissing(e)){CL.off=1;CL.msg='Chưa mở lưu mạng: chủ game cần chạy file sql/vuonque_luu.sql trong Supabase.'}else CL.msg='Lỗi mạng, thử lại sau.';if(PN==='net')ui.draw()}
@@ -17,11 +19,12 @@ async function clPush(force){if(!clOK()||CL.busy)return false;CL.busy=1;try{
  catch(e){clErr(e);return false}finally{CL.busy=0;if(PN==='net')ui.draw()}}
 async function clPull(){if(!clOK())return;CL.busy=1;try{const{data,error}=await NET.sb.from('vq_save').select('data').eq('uid',NET.user.id).limit(1);if(error)return clErr(error);
   const d=data&&data[0]&&data[0].data;if(!d||!d.v){toast('Chưa có bản lưu trên mạng.');return}
-  if(NET.on)netLeave();localStorage.setItem(SAVE_KEY,JSON.stringify(d));sessionStorage.setItem('vq_cont','1');location.reload()}
+  if(NET.on)netLeave();CL_LOCK=1;localStorage.setItem(SAVE_KEY,JSON.stringify(d));sessionStorage.setItem('vq_cont','1');sessionStorage.setItem('vq_pullT',Date.now());location.reload()}
  catch(e){clErr(e)}finally{CL.busy=0}}
 // khi vừa đăng nhập trong lúc chơi: so bản lưu
 async function clCheck(){const id=NET.user.id;CL.chk=id;const m=await clMeta();if(m===undefined||CL.chk!==id)return;
- if(m&&(m.days||0)>(S.days||0)){toast('Đang tải tiến trình từ mạng...','lv');setTimeout(clPull,600);return}
+ if(m&&(m.days||0)>(S.days||0)){if(Date.now()-(+sessionStorage.getItem('vq_pullT')||0)<60000){toast('Bản trên mạng đi xa hơn. Vào Mạng để tải về nếu muốn.');return}
+  toast('Đang tải tiến trình từ mạng...','lv');setTimeout(clPull,600);return}
  clPush()}
 setInterval(()=>{if(mode==='play'&&clOK()&&CL.chk!==NET.user.id&&!G.pause)clCheck().catch(()=>{})},2000);
 // mỗi sáng thức dậy tự lưu lên
