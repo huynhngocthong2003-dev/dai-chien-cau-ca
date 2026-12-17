@@ -10,9 +10,11 @@ ITEMS.rua.d='Vũ khí đầu tiên. Mất thì nhờ Chú Ba rèn lại ở lò 
 
 // ---- 2) cách nung quặng
 const HOW_ORE='Nung ra thỏi: làm Lò nung (Bảng thiết kế, Đồ đặt), cầm 5 quặng + 1 than đá chạm lò.';
-for(const k of['quangdong','quangsat','quangvang'])ITEMS[k].d=HOW_ORE;
+for(const k of['quangdong','quangsat','quangvang','quangbac','quangbk'])ITEMS[k].d=HOW_ORE;
+ITEMS.quangbac.d='Từ tầng 15 Hang Đá. '+HOW_ORE;ITEMS.quangbk.d='Chỉ có ở tầng 35 trở xuống, sâu càng nhiều. '+HOW_ORE;
 ITEMS.than.d='Đốt lò nung: mỗi lần nung 5 quặng cần 1 than. Có trong đá quặng, thùng gỗ ở Hang Đá.';
-for(const[k,u]of[['thoidong','nâng cấp đồ nghề, rèn Kiếm đồng'],['thoisat','nâng cấp đồ nghề, rèn Kiếm thép'],['thoivang','rèn Kiếm ngọc bích']])if(ITEMS[k])ITEMS[k].d=ITEMS[k].d||'Đem tới lò rèn Chú Ba để '+u+'.';
+for(const[k,u]of[['thoidong','nâng cấp đồ nghề, rèn Kiếm đồng'],['thoisat','nâng cấp đồ nghề, rèn Kiếm thép'],['thoivang','rèn Kiếm ngọc bích'],['thoibk','rèn Kiếm bạch kim (thêm 1 kim cương)']])if(ITEMS[k])ITEMS[k].d=ITEMS[k].d||'Đem tới lò rèn Chú Ba để '+u+'.';
+ITEMS.thoibac.d='Kim loại quý, bán được giá. Ai trong làng cũng thích.';
 ITEMS.lonung.d=ITEMS.lonung.d||'Đặt trong vườn. Cầm 5 quặng, có 1 than đá, chạm lò để nung ra thỏi. Lấy rìu để dời lò.';
 // túi đồ: hiện thêm dòng cách dùng
 {const f=PANELS.bag;PANELS.bag=()=>{const r=f();const it=PNsel>=0&&S.inv[PNsel],I=it&&ITEMS[it.id];

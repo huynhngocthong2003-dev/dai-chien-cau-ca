@@ -9,7 +9,7 @@ BP_ITEM.push({id:'deren',n:'Đe rèn',out:1,need:{da:20,go:10,thoidong:2},gold:0
 ITEMS.lonung.d='Đặt ở vườn hoặc Miền Hoang. Cầm 5 quặng, có 1 than đá, chạm lò để nung ra thỏi. Lấy rìu để dời lò.';
 // tự rèn: vật liệu như ở lò rèn Chú Ba, thêm than, không mất tiền công
 const tuNeed=F=>Object.assign({},F.need,F.id==='rua'?{}:{than:2});
-PANELS.deren=()=>{const rows=FORGE.map(F=>{const N=tuNeed(F),has=countItem(F.id)>0,can=!has&&Object.entries(N).every(([i,n])=>countItem(i)>=n);
+PANELS.deren=()=>{const rows=forgeList().map(F=>{const N=tuNeed(F),has=countItem(F.id)>0,can=!has&&Object.entries(N).every(([i,n])=>countItem(i)>=n);
  return`<div class="sr">${img(F.id)}<div><b>${esc(ITEMS[F.id].n)}</b><small>Sát thương ${WEAP[F.id].dmg}</small><div>${needHTML(N)}</div></div><button class="sb" data-turen="${F.id}" ${can?'':'disabled'}>${has?'Đã có':'Rèn'}</button></div>`}).join('');
  return['Đe rèn',`<div class="cols">${rows}</div>`,1]};
 $('#pn').addEventListener('click',e=>{if(PN!=='deren')return;const t=e.target.closest('[data-turen]');if(!t||t.disabled)return;const F=FORGE.find(q=>q.id===t.dataset.turen);if(!F||countItem(F.id))return;
@@ -17,7 +17,7 @@ $('#pn').addEventListener('click',e=>{if(PN!=='deren')return;const t=e.target.cl
  for(const[i,n]of Object.entries(N))takeItem(i,n);addItem(F.id,1);S.st.turen=(S.st.turen||0)+1;sfx('lv');toast('Tự tay rèn xong '+ITEMS[F.id].n+'!','lv');if(typeof save==='function')save();ui.draw()});
 
 // ---- lò nung ở Miền Hoang: tính giờ thật để ai xem cũng như nhau
-const RC_MS={quangdong:126000,quangsat:210000,quangvang:294000};// ~3, 5, 7 giờ trong game
+const RC_MS={quangdong:126000,quangsat:210000,quangvang:294000,quangbac:252000,quangbk:378000};// ~3, 5, 7 giờ trong game
 const rcMine=o=>!o.by||!(typeof NET!=='undefined'&&NET.on&&NET.user)||o.by===NET.user.id;
 function rcFurnace(m,o,tx,ty){const it=selItem();
  if(o.m){if(!rcMine(o)){toast('Lò của '+(o.bn||'người khác')+'.');return}

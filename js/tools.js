@@ -17,7 +17,7 @@ function heldSprite(id){const lv=['cuoc','riu','binh','cau'].includes(id)?tlv(id
  else if(id==='binh'){const C=lv===0?['#2a5a80','#3e7ab0','#6aa8d8','#bfe4ff']:M;p(5,10,10,9,C[1]);p(6,11,2,7,C[2]);p(14,10,1,9,C[0]);p(5,9,10,1,C[2]);p(5,18,10,1,C[0]);p(8,5,7,2,C[0]);p(8,5,2,5,C[0]);p(13,5,2,5,C[0]);p(8,5,7,1,C[2]);pxl(x,4,12,0,8,C[1],2);p(0,5,3,3,C[2]);p(0,5,3,1,C[3]);g=[11,11]}
  else if(id==='cau'){for(let y=1;y<22;y++)p(12,y,1,1,y%5===0?'#8a6a2a':y<8?'#d8b870':'#c8a050');p(11,15,1,7,'#a8803a');p(13,15,2,3,'#4a4a52');p(14,16,1,1,'#9a9aa4');p(12,0,1,1,'#e8e8e8');g=[12,21]}
  else if(id==='rua'){p(11,16,2,6,WD[1]);p(11,16,1,6,WD[2]);p(9,15,6,1,'#2a1e14');const B=MET[0];p(10,5,4,10,B[2]);p(9,8,1,7,B[2]);p(9,8,1,7,B[3]);p(13,5,1,10,B[1]);p(11,3,3,2,B[2]);p(12,2,2,1,B[3]);p(11,10,1,3,B[1])}
- else if(WEAP[id]){const pal={kiemdong:['#6a3418','#b8682e','#f0a060','#ffe0b8'],kiemsat:MET[2],kiemngoc:['#145a40','#2e9a6e','#78e0b0','#e0fff4']}[id]||MET[0];
+ else if(WEAP[id]){const pal={kiemdong:['#6a3418','#b8682e','#f0a060','#ffe0b8'],kiemsat:MET[2],kiemngoc:['#145a40','#2e9a6e','#78e0b0','#e0fff4'],kiembk:['#3a6a70','#7ad8c8','#c8fff4','#ffffff']}[id]||MET[0];
   p(11,16,2,5,'#4a2a1a');p(11,17,2,1,'#8a5a3a');p(11,19,2,1,'#8a5a3a');p(11,21,2,1,'#d8a838');p(8,15,8,1,'#d8a838');p(8,14,1,2,'#a87820');p(15,14,1,2,'#a87820');
   p(11,3,2,12,pal[1]);p(11,3,1,12,pal[2]);p(11,4,1,9,pal[3]);p(12,3,1,12,pal[0]);p(11,2,2,1,pal[2]);p(11,1,1,1,pal[3]);if(id==='kiemngoc'){x.globalAlpha=.35;p(10,2,4,13,'#9affd0');x.globalAlpha=1}}
  else{drawIcon(x,id,4,6,16);g=[12,20]}

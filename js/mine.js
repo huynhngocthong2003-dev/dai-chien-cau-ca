@@ -5,10 +5,11 @@
 // ---------- dữ liệu ----------
 SKILLS.mine='Khai mỏ';
 Object.assign(SOLID_OBJ,{rock:1,ore:1,gem:1,barrel:1,ruong:1,nhu:1,lonung:1});
-const WEAP={rua:{dmg:6,cd:.36},kiemdong:{dmg:13,cd:.32},kiemsat:{dmg:22,cd:.3},kiemngoc:{dmg:36,cd:.26}};
+const WEAP={rua:{dmg:6,cd:.36},kiemdong:{dmg:13,cd:.32},kiemsat:{dmg:22,cd:.3},kiemngoc:{dmg:36,cd:.26},kiembk:{dmg:50,cd:.24}};
 Object.assign(ITEMS,{
- rua:{n:'Dao rựa cũ',t:'weapon'},kiemdong:{n:'Kiếm đồng',t:'weapon'},kiemsat:{n:'Kiếm thép',t:'weapon'},kiemngoc:{n:'Kiếm ngọc bích',t:'weapon'},
+ rua:{n:'Dao rựa cũ',t:'weapon'},kiemdong:{n:'Kiếm đồng',t:'weapon'},kiemsat:{n:'Kiếm thép',t:'weapon'},kiemngoc:{n:'Kiếm ngọc bích',t:'weapon'},kiembk:{n:'Kiếm bạch kim',t:'weapon'},
  quangdong:{n:'Quặng đồng',t:'res',price:5},quangsat:{n:'Quặng sắt',t:'res',price:10},quangvang:{n:'Quặng vàng',t:'res',price:25},than:{n:'Than đá',t:'res',price:15},
+ quangbac:{n:'Quặng bạc',t:'res',price:16},quangbk:{n:'Quặng bạch kim',t:'res',price:45},thoibac:{n:'Thỏi bạc',t:'res',price:150},thoibk:{n:'Thỏi bạch kim',t:'res',price:450},
  thoidong:{n:'Thỏi đồng',t:'res',price:60},thoisat:{n:'Thỏi sắt',t:'res',price:120},thoivang:{n:'Thỏi vàng',t:'res',price:250},
  thachanh:{n:'Thạch anh',t:'gem',price:50},ngoclam:{n:'Ngọc lam',t:'gem',price:130},hongngoc:{n:'Hồng ngọc',t:'gem',price:260},kimcuong:{n:'Kim cương',t:'gem',price:750},
  nhot:{n:'Nhựa nhớt',t:'loot',price:5},canhdoi:{n:'Cánh dơi',t:'loot',price:15},vobo:{n:'Vỏ bọ giáp',t:'loot',price:30},lantinh:{n:'Lân tinh',t:'loot',price:60},
@@ -19,15 +20,22 @@ RECIPES.push({id:'thuoc',n:'Cao lá hồi máu ×2',out:['thuoc',2],need:{nhot:4
 // nâng cấp công cụ bây giờ cần thỏi kim loại
 UPG.binh[0].need={thoidong:5};UPG.binh[1].need={thoisat:5};UPG.cuoc[0].need={thoidong:5};UPG.cuoc[1].need={thoisat:5};
 UPG.riu[0].need={thoidong:5};UPG.riu[1].need={thoisat:5};UPG.cau[1].need={go:40,thoisat:3};
-const FORGE=[{id:'kiemdong',need:{thoidong:8},gold:1500},{id:'kiemsat',need:{thoisat:8},gold:4000},{id:'kiemngoc',need:{thoivang:8,ngoclam:1},gold:9000}];
-const SMELT={quangdong:'thoidong',quangsat:'thoisat',quangvang:'thoivang'};
+const FORGE=[{id:'kiemdong',need:{thoidong:8},gold:1500},{id:'kiemsat',need:{thoisat:8},gold:4000},{id:'kiemngoc',need:{thoivang:8,ngoclam:1},gold:9000},{id:'kiembk',need:{thoibk:6,kimcuong:1},gold:15000}];
+const SMELT={quangdong:'thoidong',quangsat:'thoisat',quangvang:'thoivang',quangbac:'thoibac',quangbk:'thoibk'};
+// quặng theo thứ tự cục quặng trong hang (o.v): đồng, sắt, vàng, bạc, bạch kim
+const ORE_ID=['quangdong','quangsat','quangvang','quangbac','quangbk'];
+const SMELT_MIN={quangdong:180,quangsat:300,quangvang:420,quangbac:360,quangbk:540};
+// càng xuống sâu càng ra kim loại quý: trọng số mỗi loại quặng theo tầng
+function oreW(fl){return[Math.max(0,1-fl/32)*10,fl<5?0:8*Math.max(.1,1-Math.abs(fl-18)/20),fl<24?0:5*Math.min(1,(fl-23)/14),fl<15?0:6*Math.max(.25,1-Math.abs(fl-32)/24),fl<35?0:1.2+(fl-35)*.2]}
+function pickOre(fl,r){const w=oreW(fl);let q=(r||Math.random)()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((q-=w[i])<0)return i}return 0}
 const MON={nhot:{n:'Nhớt Bùn',hp:14,dmg:5,sp:1.5,xp:4,drop:[['nhot',.6],['than',.12]]},
  doi:{n:'Dơi Hang',hp:10,dmg:6,sp:2.3,fly:1,xp:5,drop:[['canhdoi',.45],['than',.05]]},
  bo:{n:'Bọ Giáp Đá',hp:34,dmg:9,sp:1.1,def:3,xp:9,drop:[['vobo',.5],['than',.3]]},
  ma:{n:'Ma Trơi',hp:42,dmg:13,sp:1.4,ghost:1,xp:14,drop:[['lantinh',.55]]}};
-const CHEST={5:[['thoidong',5]],10:[['kiemdong',1]],15:[['thoisat',5]],20:[['kiemsat',1]],25:[['thoivang',5]],30:[['kiemngoc',1]],35:[['kimcuong',1]],40:[['ngocsen',1],['thoivang',10]]};
+const MINE_MAX=60;
+const CHEST={5:[['thoidong',5]],10:[['kiemdong',1]],15:[['thoisat',5]],20:[['kiemsat',1]],25:[['thoivang',5]],30:[['kiemngoc',1]],35:[['kimcuong',1]],40:[['ngocsen',1],['thoivang',10]],45:[['thoibac',5]],50:[['thoibk',3]],55:[['kimcuong',2]],60:[['kiembk',1],['thoibk',5]]};
 GOALS.push({k:'hang',n:'Xuống tầng 5 Hang Đá',t:s=>s.mine&&s.mine.max>=5},{k:'nung',n:'Nung một thỏi đồng',t:s=>s.st.smelt>0},{k:'hang20',n:'Xuống tầng 20 Hang Đá',t:s=>s.mine&&s.mine.max>=20});
-NPCS.chuba.love.push('thoivang');NPCS.chuba.like.push('thoidong','quangsat');NPCS.utmay.love.push('ngoclam');NPCS.batu.like.push('thachanh');NPCS.cudo.love.push('hongngoc');NPCS.anhkhoa.like.push('than');
+NPCS.chuba.love.push('thoivang','thoibk');NPCS.batu.love=NPCS.batu.love||[];NPCS.batu.love.push('thoibac');NPCS.chuba.like.push('thoidong','quangsat');NPCS.utmay.love.push('ngoclam');NPCS.batu.like.push('thachanh');NPCS.cudo.love.push('hongngoc');NPCS.anhkhoa.like.push('than');
 const absMin=()=>S.days*1440+S.min;
 const hmaxCalc=()=>100+5*skLv('mine');
 {const f=emaxCalc;emaxCalc=function(){return f()+3*skLv('mine')}}
@@ -55,7 +63,7 @@ const isWall=t=>t&&(t[0]==='k'||t[0]==='j')&&t.length===2;
 
 // ---------- vật thể trong hang ----------
 const ROCKC=[['#4e4640','#6e645a','#948a7e','#bab0a2'],['#5a3428','#7a4a38','#9a6650','#c08a70'],['#2e3654','#46507a','#6070a0','#8a9ac8']];
-const OREC=[['#e07a3a','#ffb070'],['#c8ccd8','#ffffff'],['#ffcc33','#fff4a0']];
+const OREC=[['#e07a3a','#ffb070'],['#c8ccd8','#ffffff'],['#ffcc33','#fff4a0'],['#eef4ff','#9ab8e8'],['#9ff0e0','#ffffff']];
 const GEMC=[['#f0e8f0','#ffffff'],['#3ac8e0','#bff4ff'],['#e8384a','#ffb0b8'],['#c8f4ff','#ffffff']];
 {const f=objSprite;objSprite=function(k,v=0){const own={rock:1,ore:1,gem:1,barrel:1,ladder:1,ladup:1,ruong:1,nhu:1,namphat:1,lonung:1};if(!own[k])return f(k,v);
  const id=k+'|'+v;if(OBJC[id])return OBJC[id];let H=16;const[c0,x0]=mkCv(16,32);let c=c0,x=x0;const mk=h=>{H=h;[c,x]=mkCv(16,h)};const r=rng(v*31+k.length*7);
@@ -106,27 +114,27 @@ function genHang(fl){const t=mineTier(fl),rest=fl%5===0,W=rest?16:28,H=rest?12:2
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m.get(x,y)[0]==='k'&&m.get(x,y+1)===F&&y<H-1)m.set(x,y,'j'+t);
  m.set(sx,sy,F);m.obj[key(sx,sy)]={k:'ladup'};m.start=[sx,sy+1];
  const far=(x,y)=>Math.abs(x-sx)+Math.abs(y-sy)>3;
- if(rest){const cx=W>>1,cy=H>>1;if(!S.mine.chest.includes(fl))m.obj[key(cx,cy)]={k:'ruong',v:0};if(fl<40)m.obj[key(cx,H-4)]={k:'ladder'};m.ladder=1;
+ if(rest){const cx=W>>1,cy=H>>1;if(!S.mine.chest.includes(fl))m.obj[key(cx,cy)]={k:'ruong',v:0};if(fl<MINE_MAX)m.obj[key(cx,H-4)]={k:'ladder'};m.ladder=1;
   for(const[a,b]of[[3,3],[W-4,3],[3,H-4],[W-4,H-4]])m.deco[key(a,b)]={k:t===2?"namphat":"nhu",v:t};m.mon=[];return m}
  let rocks=0;
  for(let y=2;y<H-1;y++)for(let x=1;x<W-1;x++){if(m.get(x,y)!==F||!far(x,y))continue;const v=r();
   if(v<.36){let o;const q=r();
-   if(q<.11+fl*.003){const ore=t===0?0:t===1?(r()<.4?0:1):(r()<.35?1:2);o={k:'ore',v:ore,hp:2+t}}
-   else if(q<.135){const g=t===0?(r()<.8?0:1):t===1?(r()<.5?1:2):(r()<.12?3:r()<.5?2:1);o={k:'gem',v:g,hp:2+t}}
-   else if(q<.16)o={k:'barrel',hp:1};
+   const oc=Math.min(.25,.11+fl*.003);if(q<oc){const ore=pickOre(fl,r);o={k:'ore',v:ore,hp:2+t+(ore>=3?1:0)}}
+   else if(q<oc+Math.min(.05,.025+fl*.0006)){const g=t===0?(r()<.8?0:1):t===1?(r()<.5?1:2):(r()<.12+Math.max(0,fl-40)*.006?3:r()<.5?2:1);o={k:'gem',v:g,hp:2+t}}
+   else if(q<oc+Math.min(.05,.025+fl*.0006)+.025)o={k:'barrel',hp:1};
    else o={k:'rock',v:t*10+(r()*3|0),hp:1+t};
    m.obj[key(x,y)]=o;if(o.k!=='barrel')rocks++}
   else if(v<.39&&isWall(m.get(x,y-1)))m.deco[key(x,y)]={k:'nhu',v:t};
   else if(v<.41&&(t===2||r()<.3))m.deco[key(x,y)]={k:'namphat',v:0}}
  m.rocks=rocks;m.rocks0=rocks;
  // quái
- const kinds=t===0?(fl<4?['nhot']:['nhot','nhot','doi']):t===1?['nhot','doi','bo','bo']:['bo','ma','doi','ma','nhot'];const n=3+t*2+(r()*3|0);const L=[];
- for(let i=0;i<n*20&&L.length<n;i++){const x=1+r()*(W-2)|0,y=2+r()*(H-3)|0;if(m.get(x,y)!==F||m.obj[key(x,y)]||m.deco[key(x,y)]||Math.abs(x-sx)+Math.abs(y-sy)<7)continue;const k=kinds[r()*kinds.length|0],M=MON[k],sc=1+t*.85+(fl%13)*.04;
-  L.push({k,x:x+.5,y:y+.6,hp:Math.round(M.hp*sc),hp0:Math.round(M.hp*sc),dmg:Math.round(M.dmg*(1+t*.6)),t:r()*2,kb:0,kx:0,ky:0,fl:0,f:1,hop:0,tier:t})}
+ const kinds=t===0?(fl<4?['nhot']:['nhot','nhot','doi']):t===1?['nhot','doi','bo','bo']:['bo','ma','doi','ma','nhot'];const n=3+t*2+(r()*3|0)+Math.floor(fl/10);const L=[];
+ for(let i=0;i<n*20&&L.length<n;i++){const x=1+r()*(W-2)|0,y=2+r()*(H-3)|0;if(m.get(x,y)!==F||m.obj[key(x,y)]||m.deco[key(x,y)]||Math.abs(x-sx)+Math.abs(y-sy)<7)continue;const k=kinds[r()*kinds.length|0],M=MON[k],sc=1+t*.85+(fl%13)*.04+fl*.015+Math.max(0,fl-40)*.06;
+  L.push({k,x:x+.5,y:y+.6,hp:Math.round(M.hp*sc),hp0:Math.round(M.hp*sc),dmg:Math.round(M.dmg*(1+t*.6+fl*.008+Math.max(0,fl-40)*.03)),t:r()*2,kb:0,kx:0,ky:0,fl:0,f:1,hop:0,tier:t})}
  m.mon=L;return m}
 let MFX=[];G.mon=[];G.inv=0;G.atk=0;
 function enterFloor(fl){const m=genHang(fl);G.maps.hang=m;G.mon=m.mon;MFX=[];S.mine.cur=fl;if(fl>S.mine.max)S.mine.max=fl;goMap('hang',m.start[0]+.5,m.start[1]+.85);S.dir=0;sfx('down');
- toast('Hang Đá · Tầng '+fl+(fl%5===0?' · Chỗ nghỉ chân':''),fl%5===0?'lv':'');if(fl===40)toast('Đáy hang! Có gì đó sáng lấp lánh...','lv')}
+ toast('Hang Đá · Tầng '+fl+(fl%5===0?' · Chỗ nghỉ chân':''),fl%5===0?'lv':'');if(fl===40)toast('Có gì đó sáng lấp lánh... Dưới nữa còn Hầm Sâu.','lv');if(fl===41)toast('Hầm Sâu: quặng bạch kim, quái dữ hơn hẳn.','lv');if(fl===MINE_MAX)toast('Đáy Hầm Sâu!','lv')}
 
 // ---------- tương tác trong hang ----------
 function frontObj(m){const[tx,ty]=frontTile();const k=key(tx,ty);if(m.obj[k])return[tx,ty,m.obj[k]];const hx=Math.floor(S.px),hy=Math.floor(S.py-.2);const o=m.obj[key(hx,hy)];return o?[hx,hy,o]:[tx,ty,null]}
@@ -135,7 +143,7 @@ function frontObj(m){const[tx,ty]=frontTile();const k=key(tx,ty);if(m.obj[k])ret
  const it=selItem(),W=it&&WEAP[it.id];
  if(m.id!=='hang')return f();
  const[tx,ty,o]=frontObj(m);
- if(o&&o.k==='ladder'){if(m.floor>=40)return;return enterFloor(m.floor+1)}
+ if(o&&o.k==='ladder'){if(m.floor>=MINE_MAX)return;return enterFloor(m.floor+1)}
  if(o&&o.k==='ladup'){goMap('nui',14.5,7.3);S.dir=0;G.mon=[];return}
  if(o&&o.k==='ruong'&&!o.v)return openChest(m,o);
  if(W)return attack();
@@ -145,9 +153,9 @@ function mineHit(m,tx,ty,o){if(G.atk>0)return;G.atk=.22;G.swing=.28;if(!useEnerg
  o.hp-=1+S.tools.cuoc;pop(tx,ty,ROCKC[m.tier][2]);if(o.hp<=0)breakObj(m,tx,ty,o)}
 function breakObj(m,tx,ty,o){const k=key(tx,ty);delete m.obj[k];const t=m.tier,L=[];
  if(o.k==='rock'){L.push(['da',1+(Math.random()<.25?1:0)]);if(Math.random()<.06+t*.02)L.push(['than',1]);if(Math.random()<.015)L.push([['thachanh','ngoclam','hongngoc'][t],1]);gainXp('mine',2+t)}
- else if(o.k==='ore'){const id=['quangdong','quangsat','quangvang'][o.v];L.push([id,1+(Math.random()<.25+skLv('mine')*.04?1:0)]);if(Math.random()<.1)L.push(['than',1]);gainXp('mine',6+o.v*4)}
+ else if(o.k==='ore'){const id=ORE_ID[o.v]||'quangdong',fl=m.floor||1;L.push([id,1+(Math.random()<.25+skLv('mine')*.04+fl*.006?1:0)+(fl>40&&Math.random()<(fl-40)*.02?1:0)]);if(Math.random()<.1)L.push(['than',1]);gainXp('mine',6+o.v*4)}
  else if(o.k==='gem'){L.push([['thachanh','ngoclam','hongngoc','kimcuong'][o.v],1]);gainXp('mine',10+o.v*5)}
- else if(o.k==='barrel'){const q=Math.random();if(q<.3)L.push(['than',1+(Math.random()*2|0)]);else if(q<.5)L.push(['thuoc',1]);else if(q<.7)L.push([['quangdong','quangsat','quangvang'][t],2]);else if(q<.8)S.gold+=10+t*15;sfx('chop')}
+ else if(o.k==='barrel'){const q=Math.random();if(q<.3)L.push(['than',1+(Math.random()*2|0)]);else if(q<.5)L.push(['thuoc',1]);else if(q<.7)L.push([ORE_ID[pickOre(m.floor||1)],2]);else if(q<.8)S.gold+=10+t*15;sfx('chop')}
  for(const[id,n]of L)if(addItem(id,n))G.fx.push({k:'item',id,x:tx+.5,y:ty+.4,t:0,d:.8});
  if(o.k!=='barrel'){m.rocks--;const p=.025+(m.rocks<m.rocks0*.35?.2:0)+(G.mon.every(q=>q.hp<=0)?.05:0);if(!m.ladder&&(Math.random()<p||m.rocks<=2)){m.obj[k]={k:'ladder'};m.ladder=1;sfx('down');toast('Lộ ra một cái thang xuống!')}}}
 function openChest(m,o){o.v=1;const fl=m.floor;S.mine.chest.push(fl);sfx('lv');for(const[id,n]of CHEST[fl]||[['thachanh',3]]){addItem(id,n);G.fx.push({k:'item',id,x:S.px,y:S.py-1.4,t:0,d:1.3});toast('Mở rương: '+ITEMS[id].n+(n>1?' ×'+n:''),'lv')}
@@ -164,7 +172,7 @@ function hitMon(q,dmg){const M=MON[q.k];let d=Math.max(1,Math.round((dmg+skLv('m
 function hurt(n,from){if(G.inv>0||S.hp<=0)return;S.hp-=n;G.inv=1;G.shake=.2;sfx('hurt');MFX.push({k:'num',x:S.px,y:S.py-2,n,c:'#ff6a6a',t:0,d:.8});
  if(from){const a=Math.atan2(S.py-from.y,S.px-from.x),m=curMap();for(let i=0;i<6;i++){const nx=S.px+Math.cos(a)*.1,ny=S.py+Math.sin(a)*.1;if(!blocked(m,nx,S.py))S.px=nx;if(!blocked(m,S.px,ny))S.py=ny}}
  if(S.hp<=0)faint()}
-function faint(){S.hp=0;G.pause=1;let lost=0;if(S.pace!=='thong'){lost=Math.min(1000,Math.floor(S.gold*.1));S.gold-=lost}const ore=['quangdong','quangsat','quangvang','than'];let gone=0;
+function faint(){S.hp=0;G.pause=1;let lost=0;if(S.pace!=='thong'){lost=Math.min(1000,Math.floor(S.gold*.1));S.gold-=lost}const ore=['quangdong','quangsat','quangvang','quangbac','quangbk','than'];let gone=0;
  for(const id of ore){const n=Math.floor(countItem(id)/2);if(n){takeItem(id,n);gone+=n}}
  setTimeout(()=>{G.pause=0;toast('Bạn ngất trong hang... Anh Khoa đi ngang cõng bạn về.');sleep(1,lost);if(S.summary&&gone){S.summary.notes.push('Rơi mất '+gone+' quặng trong hang.');if(PN==='summary')ui.draw()}},700)}
 
@@ -215,7 +223,7 @@ let DARK=null;
 {const f=render;render=function(){f();const m=curMap();if(!m.cave)return;if(!DARK||DARK.width!==cv.width||DARK.height!==cv.height){DARK=document.createElement('canvas');DARK.width=cv.width;DARK.height=cv.height}
  const d=DARK.getContext('2d');d.globalCompositeOperation='source-over';d.clearRect(0,0,DARK.width,DARK.height);d.fillStyle=['rgba(8,6,4,.72)','rgba(14,4,2,.76)','rgba(2,4,16,.8)'][m.tier];d.fillRect(0,0,DARK.width,DARK.height);d.globalCompositeOperation='destination-out';
  const hole=(wx,wy,r,a)=>{const X=(wx*16-G.cam[0])*K,Y=(wy*16-G.cam[1])*K,R=r*K;if(X<-R||Y<-R||X>DARK.width+R||Y>DARK.height+R)return;const g=d.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.6,`rgba(0,0,0,${a*.7})`);g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.fillRect(X-R,Y-R,R*2,R*2)};
- hole(S.px,S.py-.5,78+skLv('mine')*3,1);for(const k in m.deco)if(m.deco[k].k==='namphat'){const[a,b]=k.split(',').map(Number);hole(a+.5,b+.6,30,.8)}for(const k in m.obj){const o=m.obj[k];if(o.k==='ore'||o.k==='gem'||o.k==='ladder'||o.k==='ladup'){const[a,b]=k.split(',').map(Number);hole(a+.5,b+.5,o.k==='gem'?20:14,.55)}}for(const q of G.mon)if(q.k==='ma'&&q.hp>0)hole(q.x,q.y-.8,26,.7);
+ hole(S.px,S.py-.5,Math.max(48,80-m.floor*.55)+skLv('mine')*3,1);for(const k in m.deco)if(m.deco[k].k==='namphat'){const[a,b]=k.split(',').map(Number);hole(a+.5,b+.6,30,.8)}for(const k in m.obj){const o=m.obj[k];if(o.k==='ore'||o.k==='gem'||o.k==='ladder'||o.k==='ladup'){const[a,b]=k.split(',').map(Number);hole(a+.5,b+.5,o.k==='gem'?20:14,.55)}}for(const q of G.mon)if(q.k==='ma'&&q.hp>0)hole(q.x,q.y-.8,26,.7);
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(DARK,0,0);
  const t='Tầng '+m.floor;ctx.font=`800 ${14*DPR}px 'Be Vietnam Pro',sans-serif`;ctx.textAlign='left';const w=ctx.measureText(t).width;const X=10*DPR,Y=(VH>500?76:60)*DPR;ctx.fillStyle='rgba(42,26,14,.85)';ctx.fillRect(X,Y,w+16*DPR,24*DPR);ctx.fillStyle='#ffe8b0';ctx.fillText(t,X+8*DPR,Y+17*DPR)}}
 
@@ -226,7 +234,7 @@ function furnace(o,tx,ty){const it=selItem();
  if(!it||!SMELT[it.id]){toast('Cầm 5 quặng rồi chạm lò (cần thêm 1 than đá).');return}
  if(countItem(it.id)<5){toast('Cần 5 '+ITEMS[it.id].n.toLowerCase()+' cho một thỏi.');sfx('no');return}
  if(!countItem('than')){toast('Thiếu than đá để đốt lò. Than có trong đá hang và thùng gỗ.');sfx('no');return}
- takeItem(it.id,5);takeItem('than',1);o.m={id:SMELT[it.id],n:1,done:absMin()+(it.id==='quangdong'?180:it.id==='quangsat'?300:420)};o.v=1;S.st.smelt++;sfx('plant');toast('Đã cho quặng vào lò. Chờ vài giờ là có thỏi.')}
+ takeItem(it.id,5);takeItem('than',1);o.m={id:SMELT[it.id],n:1,done:absMin()+(SMELT_MIN[it.id]||420)};o.v=1;S.st.smelt++;sfx('plant');toast('Đã cho quặng vào lò. Chờ vài giờ là có thỏi.')}
 {const f=useItem;useItem=function(it,m,tx,ty,o){const I=ITEMS[it.id];
  if(it.id==='riu'&&o&&o.k==='lonung'){if(o.m){toast('Lò đang nung, chờ xong đã.');return}delete m.obj[key(tx,ty)];addItem('lonung',1);sfx('chop');G.swing=.28;return}
  if(I&&I.t==='heal'){if(S.hp>=S.hmax){toast('Máu đang đầy.');return}takeItem(it.id,1);S.hp=Math.min(S.hmax,S.hp+I.hp);toast('+'+I.hp+' máu');sfx('eat');return}
@@ -237,11 +245,13 @@ function furnace(o,tx,ty){const it=selItem();
 {const f=useSpot;useSpot=function(sp){if(sp.k==='hang')return ui.open('hang');if(sp.k==='dinh'&&countItem('ngocsen')&&!S.mine.sen){takeItem('ngocsen',1);S.mine.sen=1;S.suong++;S.emax=emaxCalc();S.hmax+=20;S.hp=S.hmax;
   return ui.say('cudo',['Trời đất... Ngọc Sen Hạ! Lão tưởng chỉ là chuyện kể.','Viên ngọc này sẽ nằm trên bàn thờ Đình, giữ phước cho cả làng.','Cháu nhận lấy lời chúc của lão: sức khỏe dồi dào, mùa nào cũng được mùa.','(Sức lực tối đa +25, máu tối đa +20)'],'happy',1)}return f(sp)}}
 // ---------- bảng ----------
-PANELS.hang=()=>{const L=[1];for(let f=5;f<=Math.min(40,S.mine.max);f+=5)L.push(f);
+// chỉ hiện kiếm mạnh hơn kiếm tốt nhất đang có (đủ chỗ trên màn hình nhỏ)
+function forgeList(){let best=-1;FORGE.forEach((F,i)=>{if(countItem(F.id)>0)best=i});return FORGE.filter((F,i)=>i>best||(best===FORGE.length-1&&i===best)).slice(0,4)}
+PANELS.hang=()=>{const L=[1];for(let f=5;f<=Math.min(MINE_MAX,S.mine.max);f+=5)L.push(f);
  return['Hang Đá',`<p class="dim">Chọn tầng để xuống bằng thang dây. Mỗi 5 tầng có chỗ nghỉ, tới đó lần sau có thể xuống thẳng. Sâu nhất: tầng ${S.mine.max}.</p><div class="flr">${L.map(f=>`<button class="sb${f===1?' alt':''}" data-floor="${f}">${f===1?'Tầng 1':'Tầng '+f}</button>`).join('')}</div><p class="dim">Máu ${Math.round(S.hp)}/${S.hmax} · ăn đồ ăn để hồi máu và sức.</p>`]};
 {const f=PANELS.smith;PANELS.smith=()=>{const tabs=['Công cụ','Vũ khí'];const tb=`<div class="tabs">${tabs.map((t,i)=>`<button class="${i===PNtab?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>`;
  if(PNtab===0){const r=f();r[1]=tb+r[1];return r}
- const rows=FORGE.map(F=>{const has=countItem(F.id)>0,can=!has&&S.gold>=F.gold&&Object.entries(F.need).every(([i,n])=>countItem(i)>=n);return`<div class="sr">${img(F.id)}<div><b>${esc(ITEMS[F.id].n)}</b><small>Sát thương ${WEAP[F.id].dmg}</small><div>${needHTML(F.need)}</div></div><span>${img('coin','sm')}${fmt(F.gold)}</span><button class="sb" data-forge="${F.id}" ${can?'':'disabled'}>${has?'Đã có':'Rèn'}</button></div>`}).join('');
+ const rows=forgeList().map(F=>{const has=countItem(F.id)>0,can=!has&&S.gold>=F.gold&&Object.entries(F.need).every(([i,n])=>countItem(i)>=n);return`<div class="sr">${img(F.id)}<div><b>${esc(ITEMS[F.id].n)}</b><small>Sát thương ${WEAP[F.id].dmg}</small><div>${needHTML(F.need)}</div></div><span>${img('coin','sm')}${fmt(F.gold)}</span><button class="sb" data-forge="${F.id}" ${can?'':'disabled'}>${has?'Đã có':'Rèn'}</button></div>`}).join('');
  return['Lò rèn Chú Ba',tb+`<div class="cols">${rows}</div><p class="dim">Quặng đem về lò nung (làm ở Bảng thiết kế · Đồ đặt) để ra thỏi.</p>`,1]}}
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.floor){const f=+d.floor;ui.close();enterFloor(f);return}
@@ -256,6 +266,11 @@ $('#pn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   quangdong:p=>{p(3,5,10,9,'#6e645a');p(4,5,6,3,'#948a7e');for(const[a,b]of[[5,8],[9,6],[10,10],[6,11]])p(a,b,2,2,'#e07a3a')},
   quangsat:p=>{p(3,5,10,9,'#6e645a');p(4,5,6,3,'#948a7e');for(const[a,b]of[[5,8],[9,6],[10,10],[6,11]])p(a,b,2,2,'#e8ecf4')},
   quangvang:p=>{p(3,5,10,9,'#6e645a');p(4,5,6,3,'#948a7e');for(const[a,b]of[[5,8],[9,6],[10,10],[6,11]])p(a,b,2,2,'#ffcc33')},
+  quangbac:p=>{p(3,5,10,9,'#5e5866');p(4,5,6,3,'#8a8494');for(const[a,b]of[[5,8],[9,6],[10,10],[6,11]]){p(a,b,2,2,'#eef4ff');p(a,b,1,1,'#9ab8e8')}},
+  quangbk:p=>{p(3,5,10,9,'#3e3a4a');p(4,5,6,3,'#66607a');for(const[a,b]of[[5,8],[9,6],[10,10],[6,11]])p(a,b,2,2,'#9ff0e0');p(9,6,1,1,'#fff');p(6,11,1,1,'#fff')},
+  thoibac:p=>{p(2,7,12,6,'#8e9ab0');p(3,6,10,2,'#eef4ff');p(4,6,5,1,'#fff');p(11,8,2,1,'#c8d8f8')},
+  thoibk:p=>{p(2,7,12,6,'#5aa89a');p(3,6,10,2,'#bff8ec');p(4,6,5,1,'#fff');p(12,3,1,3,'#fff');p(11,4,3,1,'#fff')},
+  kiembk:p=>{p(2,12,3,3,'#2a3a5a');p(2,10,6,1,'#c8f4ff');x.strokeStyle='#7ad8c8';x.lineWidth=2.8;x.beginPath();x.moveTo(5,10);x.lineTo(14,1);x.stroke();x.strokeStyle='#f0fffc';x.lineWidth=.8;x.beginPath();x.moveTo(6,9);x.lineTo(13,2);x.stroke();p(3,10,2,2,'#c8f4ff');p(13,1,1,1,'#fff')},
   than:p=>{p(3,5,10,9,'#1e1e22');p(4,5,6,3,'#3a3a42');p(9,9,2,2,'#5a5a64')},
   thoidong:p=>{p(2,7,12,6,'#a8502a');p(3,6,10,2,'#e08a4a');p(4,6,5,1,'#ffc890')},thoisat:p=>{p(2,7,12,6,'#7a7e8a');p(3,6,10,2,'#c8ccd8');p(4,6,5,1,'#fff')},thoivang:p=>{p(2,7,12,6,'#c8901a');p(3,6,10,2,'#ffd23f');p(4,6,5,1,'#fff4b0')},
   thachanh:p=>{p(6,2,4,12,'#e8e0f0');p(3,6,3,8,'#d8c8e8');p(10,5,3,9,'#d8c8e8');p(7,3,1,8,'#fff')},ngoclam:p=>{p(4,3,8,10,'#2aa8c8');p(6,2,4,1,'#2aa8c8');p(5,4,3,3,'#bff4ff')},
