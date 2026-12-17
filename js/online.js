@@ -118,7 +118,7 @@ PANELS.net=()=>{if(!NET.sb&&!NET.loadFail){netLoad().then(sb=>{if(!sb)NET.loadFa
   <div class="row c"><button class="sb" data-nau="in" ${NET.busy?'disabled':''}>Đăng nhập</button><button class="sb alt" data-nau="up" ${NET.busy?'disabled':''}>Đăng ký</button></div>`];
  const mc=Object.values(NET.claims).filter(c=>c.owner===NET.user.id).length;
  return['Chơi mạng',`<p>Xin chào <b>${esc(NET.name)}</b>.${NET.on?` Đang ở Thế giới chung · ${Math.max(1,NET.online)} người trực tuyến.`:''}</p>${m}
-  <p class="dim">Thế giới chung là Miền Hoang dùng chung: ai đào, xây, trồng gì người khác đều thấy. Cắm <b>Cờ giữ đất</b> (Bảng thiết kế · Khối xây) để giữ một khối 16×16, người khác không phá được. Vườn nhà và làng vẫn là của riêng bạn.</p>
+  <p class="dim">Miền Hoang dùng chung. Cắm <b>Cờ giữ đất</b> để giữ khối 16×16.</p>
   <div class="row c">${NET.on?'<button class="sb" data-nau="leave">Rời Thế giới chung</button>':'<button class="sb" data-nau="enter">Vào Thế giới chung</button>'}<button class="sb alt" data-nau="out">Đăng xuất</button></div>`]};
 PANELS.chat=()=>['Trò chuyện',`<div class="chl">${NET.chat.slice(-7).map(([n,t,id])=>`<div><b${id?` class="chn" data-chmute="${esc(id)}"`:''}>${esc(n)}:</b> ${esc(t)}</div>`).join('')||'<div class="dim">Chưa có ai nói gì. Chào mọi người đi!</div>'}</div>
  <div class="row"><input id="chi" maxlength="80" placeholder="Nhập lời nhắn..." autocomplete="off"><button class="sb" data-csend>Gửi</button>${(S.mute||[]).length?`<button class="sb alt" data-unmute>Bỏ chặn (${S.mute.length})</button>`:''}</div>`];

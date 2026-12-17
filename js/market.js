@@ -35,7 +35,7 @@ PANELS.xh=()=>{const C=[['earn','Giàu nhất','đ'],['hunt','Thợ săn',' con'
  const L=CHO.top[c[0]];if(!L&&!CHO.busy){CHO.busy=1;topLoad(c[0]).finally(()=>{CHO.busy=0})}
  const rows=(L||[]).map((r,i)=>`<div class="rc"><b class="rk">${i+1}</b><div><b>${esc(vqName(r.name))}${r.uid===NET.user.id?' (bạn)':''}</b><small>${r.nhang?r.nhang+' nén nhang · ':''}ngày thứ ${(r.days||0)+1} ở làng</small></div><b>${fmt(r[c[0]])}${c[2]}</b></div>`).join('');
  return['Bảng xếp hạng',tabs+(CHO.err?`<p class="nmsg">${esc(CHO.err)}</p>`:'')+`<div class="cols ck">${rows||'<p class="dim">'+(L?'Chưa có ai.':'Đang tải...')+'</p>'}</div>`,1]};
-{const f=PANELS.net;PANELS.net=()=>{const r=f();if(NET.user)r[1]+=`<div class="row c"><button class="sb" data-open="cho">Chợ làng</button><button class="sb alt" data-open="xh">Bảng xếp hạng</button></div>`;return r}}
+{const f=PANELS.net;PANELS.net=()=>{const r=f();if(NET.user)r[1]+=`<div class="row c"><button class="sb" data-open="cho">Chợ làng</button><button class="sb alt" data-open="xh">Xếp hạng</button></div>`;return r}}
 $('#pn').addEventListener('click',async e=>{const t=e.target.closest('button,[data-csel]');if(!t)return;const d=t.dataset;
  if(d.open){CHO.t=0;CHO.top={};ui.open(d.open);return}
  if(PN==='xh'&&d.tab!=null){setTimeout(()=>{const c=['earn','hunt','days'][PNtab];if(!CHO.top[c])topLoad(c)},0);return}

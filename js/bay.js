@@ -48,8 +48,9 @@ KX.sautheo.boss=1;
    const g=40+(Math.random()*(60+lv*20)|0);S.gold+=g;S.st.baytom=(S.st.baytom||0)+1;if(notes)notes.push('Đêm qua bẫy kẹp tóm được một tên trộm. Nó giãy ra bỏ chạy, rơi lại '+g+'đ. Nhớ giương lại bẫy.')}
   // trộm cạy cửa nhà
   const door=typeof homeDoor==='function'&&homeDoor();
-  if(door&&lv>=2&&Math.random()<Math.min(.35,.05+lv*.03)){const safe=tr.some(([x,y,k])=>(k==='chuongbao'||k==='baykep')&&Math.hypot(x-door.x,y-door.y)<6);
-   if(safe){if(notes)notes.push('Nửa đêm chuông lon ngoài cửa reo inh ỏi. Kẻ trộm định cạy cửa nhà, hoảng hồn bỏ chạy.')}
+  if(door&&lv>=2&&Math.random()<Math.min(.35,.05+lv*.03)){const dog=typeof ptGuard==='function'&&ptGuard(),safe=dog||tr.some(([x,y,k])=>(k==='chuongbao'||k==='baykep')&&Math.hypot(x-door.x,y-door.y)<6);
+   if(dog){if(notes)notes.push('Nửa đêm '+S.pet.n+' sủa vang trước cửa. Kẻ trộm định cạy cửa nhà, hoảng hồn bỏ chạy.')}
+   else if(safe){if(notes)notes.push('Nửa đêm chuông lon ngoài cửa reo inh ỏi. Kẻ trộm định cạy cửa nhà, hoảng hồn bỏ chạy.')}
    else{const g=Math.min(500+lv*100,Math.floor(S.gold*.08));if(g>0){S.gold-=g;if(notes)notes.push('Đêm qua trộm cạy cửa nhà, lấy mất '+g+'đ. Đặt chuông lon hoặc bẫy kẹp gần cửa nhà để giữ nhà.')}}}}catch(e){console.warn(e)}return r}}
 
 // ---- hình

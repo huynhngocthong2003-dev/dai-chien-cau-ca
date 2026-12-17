@@ -9,7 +9,19 @@ const ptHearts=()=>S.pet?Math.floor(S.pet.love/100):0;
 function ptGet(k){S.pet={k,n:PETK[k].n,love:k==='soi'?100:200,d:-1,fd:-1};PE.map='';toast((k==='soi'?'Sói Xám':'Chó Mực')+' sẽ đi theo bạn!','lv');sfx('lv')}
 
 // ---- di chuyển theo người chơi, giúp cắn thú
-function ptU(dt){if(!S.pet||mode!=='play')return;const m=curMap();if(!m)return;const here=S.map!=='hang';
+// ---- ở nhà: quanh quẩn trước cửa, giữ nhà ban đêm
+function ptSpot(){const f=G.maps.farm,d=typeof homeDoor==='function'&&homeDoor();let x=d?d.x+2.2:8.5,y=d?d.y+1.6:9.2;
+ if(f&&blocked(f,x,y))for(let r=1;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(!blocked(f,x+dx,y+dy)){return[x+dx,y+dy]}return[x,y]}
+const ptGuard=()=>!!(S&&S.pet&&S.pet.home);
+function ptHome(dt){const f=G.maps.farm;if(!f)return;PE.t+=dt;if(PE.map!=='farm'){const[x,y]=ptSpot();PE.map='farm';PE.x=x;PE.y=y;PE.tg=null;PE.hx=x;PE.hy=y;PE.wt=0}
+ if(S.map!=='farm')return;PE.wt=(PE.wt||0)-dt;const pd=Math.hypot(S.px-PE.x,S.py-PE.y);
+ if(pd<3.5){PE.gx=S.px+(S.px<PE.x?1.1:-1.1);PE.gy=S.py+.2}else if(PE.wt<=0||PE.gx==null){PE.wt=3+Math.random()*4;PE.gx=PE.hx+(Math.random()*5-2.5);PE.gy=PE.hy+(Math.random()*3-1)}
+ const dx=PE.gx-PE.x,dy=PE.gy-PE.y,l=Math.hypot(dx,dy);
+ if(l>.4&&!(pd<1.3)){const s=Math.min(l,(pd<3.5?3.2:1.6)*dt),nx=PE.x+dx/l*s,ny=PE.y+dy/l*s;let mv=0;if(!blocked(f,nx,PE.y)){PE.x=nx;mv=1}if(!blocked(f,PE.x,ny)){PE.y=ny;mv=1}
+  if(!mv)PE.wt=0,PE.gx=null;PE.walk+=dt;PE.sit=0;if(Math.abs(dx)>.05)PE.f=dx<0?-1:1}else{PE.walk=0;PE.sit+=dt;if(pd<3.5)PE.f=S.px<PE.x?-1:1}}
+function ptToggle(){const P=S.pet;if(P.home){P.home=0;PE.map='';toast(P.n+' mừng quýnh, chạy theo bạn.');sfx('chick')}
+ else{if(S.map!=='farm'){toast('Về vườn nhà rồi mới cho '+P.n+' ở nhà được.');return}P.home=1;PE.map='';toast(P.n+' nằm trước cửa giữ nhà.');sfx('chick')}}
+function ptU(dt){if(!S.pet||mode!=='play')return;if(S.pet.home)return ptHome(dt);const m=curMap();if(!m)return;const here=S.map!=='hang';
  if(!here){PE.map='';return}if(PE.map!==S.map||Math.hypot(PE.x-S.px,PE.y-S.py)>9){PE.map=S.map;PE.x=S.px-.8;PE.y=S.py+.3;PE.tg=null}
  PE.t+=dt;PE.cd-=dt;let gx=S.px+(S.dir===2?1.25:-1.25),gy=S.py+.25,sp=S.pet.k==='soi'?4.4:4;
  if(m.wild&&G.bst){if(PE.tg&&(PE.tg.hp<=0||!G.bst.includes(PE.tg)||Math.hypot(PE.tg.x-S.px,PE.tg.y-S.py)>7))PE.tg=null;
@@ -24,7 +36,7 @@ function ptU(dt){if(!S.pet||mode!=='play')return;const m=curMap();if(!m)return;c
 {const f=act;act=function(){if(G.fish||G.pause||G.place)return f();const it=selItem(),I=it&&ITEMS[it.id];const[dx,dy]=DIRV[S.dir],hx=S.px+dx*.8,hy=S.py-.2+dy*.8;
  if(S.pet&&PE.map===S.map&&Math.hypot(PE.x-hx,PE.y-hy)<1){const P=S.pet;G.fx.push({k:'heart',x:PE.x,y:PE.y-.8,t:0,d:1});sfx('chick');
   if(I&&I.t==='meat'){if(P.fd===S.days){toast(P.n+' no rồi, mai cho ăn tiếp.');return}takeItem(it.id,1);P.fd=S.days;P.love=Math.min(1000,P.love+30);toast(P.n+' ăn ngon lành.');return}
-  if(P.d!==S.days){P.d=S.days;P.love=Math.min(1000,P.love+15);toast(P.n+' vẫy đuôi mừng rỡ · '+ptHearts()+' tim')}else toast(P.n+' dụi đầu vào chân bạn.');return}
+  if(P.d!==S.days){P.d=S.days;P.love=Math.min(1000,P.love+15);toast(P.n+' vẫy đuôi mừng rỡ · '+ptHearts()+' tim');if(!S.petTip){S.petTip=1;setTimeout(()=>toast('Vuốt ve lần nữa để cho '+P.n+(P.home?' đi theo.':' ở nhà giữ vườn.')),1600)}}else ui.confirm(P.home?'Gọi '+P.n+' đi theo bạn?':'Để '+P.n+' ở nhà giữ vườn?',ptToggle);return}
  if(I&&I.t==='meat'&&S.map==='hoang'&&G.bstRole!=='peer'){const q=G.bst.find(q=>q.k==='soi'&&q.hp>0&&Math.hypot(q.x-hx,q.y-.3-hy)<1.2);
   if(q){if(S.pet){toast('Bạn đã có thú nuôi rồi.');return}if(q.hp>q.mx*.35){toast('Sói còn hung lắm, đánh cho nó yếu bớt đã.');return}
    takeItem(it.id,1);if(Math.random()<.5){toast('Sói gầm gừ, giật miếng thịt rồi bỏ chạy.');q.hp=0;return}q.hp=0;G.bst=G.bst.filter(o=>o!==q);ptGet('soi');S.pet.love=100;PE.map=S.map;PE.x=q.x;PE.y=q.y;return}}
