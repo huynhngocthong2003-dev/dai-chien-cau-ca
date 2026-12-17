@@ -30,7 +30,7 @@ const baseSpot=useSpot;
  if(id==='dinh')return enterRoom(id,sp);
  return enterRoom(id,sp)}}
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S)return;G.doorT=Math.max(0,(G.doorT||0)-dt);
- if(S.map==='lang'&&G.moving&&S.dir===1&&!G.doorT){const sp=G.maps.lang.spots.find(s=>roomOfSpot(s)&&Math.floor(S.px)===s.x&&S.py<s.y+.42);if(sp){G.doorT=1.2;useSpot(sp)}}
+ if(S.map==='lang'&&G.moving&&S.dir===1&&!G.doorT){const sp=G.maps.lang.spots.find(s=>roomOfSpot(s)&&Math.floor(S.px)===s.x&&S.py>s.y-.1&&S.py<s.y+.42);if(sp){G.doorT=1.2;useSpot(sp)}}
  else if(S.map.startsWith('r_')&&S.py>curMap().h-.62)leaveRoom()}}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){for(const k in G.maps)if(k.startsWith('r_'))delete G.maps[k];const r=f.apply(this,a);
  if(S&&r!==false&&S.map&&S.map.startsWith('r_')){S.map='lang';S.px=20.5;S.py=14.5}return r}});
