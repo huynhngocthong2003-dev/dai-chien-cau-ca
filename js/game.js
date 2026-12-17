@@ -27,9 +27,11 @@ const curMap=()=>G.maps[S.map];
 // ---------- túi đồ ----------
 function addItem(id,n=1){if(!ITEMS[id]){console.warn('addItem: không có món',id);return false}const tool=ITEMS[id]&&ITEMS[id].t==='tool';
  if(!tool)for(const s of S.inv)if(s&&s.id===id&&s.n<99){const a=Math.min(n,99-s.n);s.n+=a;n-=a;if(!n)return true}
- while(n>0){const i=S.inv.indexOf(null);if(i<0){toast('Túi đầy!');return false}const a=tool?1:Math.min(99,n);S.inv[i]={id,n:a};n-=a}return true}
-function countItem(id){return S.inv.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0)}
-function takeItem(id,n=1){if(countItem(id)<n)return false;for(let i=0;i<S.inv.length&&n>0;i++){const s=S.inv[i];if(s&&s.id===id){const a=Math.min(n,s.n);s.n-=a;n-=a;if(!s.n)S.inv[i]=null}}return true}
+ const B=!tool&&Array.isArray(S.balo)?S.balo:null;
+ if(B&&S.inv.indexOf(null)<0)for(const s of B)if(s&&s.id===id&&s.n<99){const a=Math.min(n,99-s.n);s.n+=a;n-=a;if(!n)return true}
+ while(n>0){let A=S.inv,i=A.indexOf(null);if(i<0&&B){A=B;i=B.indexOf(null)}if(i<0){toast(B?'Túi và balo đầy!':'Túi đầy!');return false}const a=tool?1:Math.min(99,n);A[i]={id,n:a};n-=a}return true}
+function countItem(id){const c=L=>L.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0);return c(S.inv)+(Array.isArray(S.balo)?c(S.balo):0)}
+function takeItem(id,n=1){if(countItem(id)<n)return false;for(const L of[S.inv,S.balo||[]])for(let i=0;i<L.length&&n>0;i++){const s=L[i];if(s&&s.id===id){const a=Math.min(n,s.n);s.n-=a;n-=a;if(!s.n)L[i]=null}}return true}
 const selItem=()=>S.inv[S.sel];
 
 // ---------- kỹ năng & thể lực ----------
