@@ -26,3 +26,25 @@ $('#pn').addEventListener('click',e=>{if(PN==='balo'){const a=e.target.closest('
 {const f=PANELS.bag;PANELS.bag=()=>{const r=f();if(!baloCap())return r;baloFix();const it=PNsel>=0&&S.inv[PNsel];
  if(it&&!(ITEMS[it.id]&&ITEMS[it.id].t==='tool'))r[1]=r[1].replace('<button class="sb alt" data-trash>','<button class="sb" data-tobl>Cất balo</button><button class="sb alt" data-trash>');
  r[1]=r[1].replace(/<div class="inf dim">[^<]*<\/div>/,`<div class="inf dim"><button class="sb" data-baloopen>Balo ${baloUsed()}/${baloCap()}</button><span>Chạm ô để xem, chạm ô khác để đổi chỗ.</span></div>`);return r}}
+// ---- bán thẳng từ balo: Thùng gỗ + Gánh hàng Cô Bảy (thẻ Bán)
+let BV=0,BSEL=-1;
+{const f=ui.open;ui.open=function(k,t){BV=0;BSEL=-1;return f.call(this,k,t)}}
+const baloSellOk=s=>s&&ITEMS[s.id]&&ITEMS[s.id].price>0&&ITEMS[s.id].t!=='tool';
+const bvTabs=()=>`<div class="tabs"><button class="${BV?'':'on'}" data-bv="0">Túi</button><button class="${BV?'on':''}" data-bv="1">Balo ${baloUsed()}/${baloCap()}</button></div>`;
+const bvGrid=(attr,sel)=>`<div class="grid g10">${S.balo.map((s,i)=>`<div class="sl${baloSellOk(s)?'':' off'}${i===sel?' pick':''}" data-${attr}="${i}">${s?img(s.id)+(s.n>1?`<b>${s.n}</b>`:''):''}</div>`).join('')}</div>`;
+const SHIP_T=['crop','fish','forage','animal','junk','artisan'];
+{const f=PANELS.crate;PANELS.crate=()=>{const r=f();r[1]=r[1].replace('<span class="dim">Chưa có gì.</span>','<span class="dim" style="grid-column:1/-1">Chưa có gì.</span>');if(!baloCap())return r;baloFix();const h=r[1],a='<div class="two"><div>',s0=h.indexOf(a)+a.length,s1=h.indexOf('</div><div><h4>Trong thùng');if(s0<a.length||s1<0)return r;
+ const left=BV?bvGrid('bs',-1):h.slice(s0,s1).replace(/<p class="dim">[^<]*<\/p>/,'');
+ r[1]=h.slice(0,s0)+bvTabs()+left+h.slice(s1);r[1]=r[1].replace('Bỏ hết nông sản, cá, trứng, đồ hái','Bỏ hết nông sản, cá, trứng (cả balo)');return r}}
+{const f=PANELS.laibuon;PANELS.laibuon=()=>{const r=f();if(PNtab!==1||!baloCap())return r;baloFix();const h=r[1],a='<div class="two"><div>',s0=h.indexOf(a)+a.length,s1=h.indexOf('</div></div><div>',s0);if(s0<a.length||s1<0)return r;
+ if(!BV){r[1]=h.slice(0,s0)+bvTabs()+h.slice(s0);return r}
+ const s=S.balo[BSEL],ok=baloSellOk(s),p=ok?lbSellP(s.id):0;
+ const info=ok?`<h4>${esc(ITEMS[s.id].n)}</h4><p>Giá ${fmt(p)}đ một món</p><div class="row"><button class="sb" data-lbsb="1">Bán 1</button>${s.n>1?`<button class="sb" data-lbsb="${s.n}">Bán hết · ${fmt(p*s.n)}đ</button>`:''}</div>`:`<p class="dim">Chạm món trong balo muốn bán.</p>`;
+ r[1]=h.slice(0,s0)+bvTabs()+bvGrid('lbbi',BSEL)+`</div><div>${info}</div></div>`;return r}}
+$('#pn').addEventListener('click',e=>{if(!baloCap())return;
+ const v=e.target.closest('[data-bv]');if(v){BV=+v.dataset.bv;BSEL=-1;PNsel=-1;ui.draw();return}
+ const c=e.target.closest('[data-bs]');if(c&&PN==='crate'){const i=+c.dataset.bs,s=S.balo[i];if(!baloSellOk(s))return;const q=S.crate.find(q=>q.id===s.id);if(q)q.n+=s.n;else S.crate.push({id:s.id,n:s.n});S.balo[i]=null;sfx('coin');ui.draw();return}
+ const l=e.target.closest('[data-lbbi]');if(l&&PN==='laibuon'){const i=+l.dataset.lbbi;BSEL=BSEL===i?-1:i;ui.draw();return}
+ const sb=e.target.closest('[data-lbsb]');if(sb&&PN==='laibuon'){const s=S.balo[BSEL];if(!baloSellOk(s))return;const n=Math.min(+sb.dataset.lbsb||1,s.n),g=lbSellP(s.id)*n;
+  s.n-=n;if(!s.n){S.balo[BSEL]=null;BSEL=-1}S.gold+=g;S.earn=(S.earn||0)+g;S.st.lbban=(S.st.lbban||0)+n;sfx('coin');toast('Bán '+n+' '+ITEMS[s.id].n.toLowerCase()+', được '+fmt(g)+'đ.');save();ui.draw();return}
+ const t=e.target.closest('button');if(t&&'shipall' in t.dataset&&PN==='crate'){for(let i=0;i<S.balo.length;i++){const s=S.balo[i];if(s&&ITEMS[s.id]&&SHIP_T.includes(ITEMS[s.id].t)){const q=S.crate.find(q=>q.id===s.id);if(q)q.n+=s.n;else S.crate.push({id:s.id,n:s.n});S.balo[i]=null}}ui.draw()}});
