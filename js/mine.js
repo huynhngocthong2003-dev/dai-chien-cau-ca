@@ -37,7 +37,8 @@ const CHEST={5:[['thoidong',5]],10:[['kiemdong',1]],15:[['thoisat',5]],20:[['kie
 GOALS.push({k:'hang',n:'Xuống tầng 5 Hang Đá',t:s=>s.mine&&s.mine.max>=5},{k:'nung',n:'Nung một thỏi đồng',t:s=>s.st.smelt>0},{k:'hang20',n:'Xuống tầng 20 Hang Đá',t:s=>s.mine&&s.mine.max>=20});
 NPCS.chuba.love.push('thoivang','thoibk');NPCS.batu.love=NPCS.batu.love||[];NPCS.batu.love.push('thoibac');NPCS.chuba.like.push('thoidong','quangsat');NPCS.utmay.love.push('ngoclam');NPCS.batu.like.push('thachanh');NPCS.cudo.love.push('hongngoc');NPCS.anhkhoa.like.push('than');
 const absMin=()=>S.days*1440+S.min;
-const hmaxCalc=()=>100+5*skLv('mine');
+// cộng thêm: Ngọc Sen dâng Đình +20, lần đầu hạ Thần Giữ Mỏ +20 (trước đây cộng thẳng nên mất khi lên cấp/tải lại)
+const hmaxCalc=()=>100+5*skLv('mine')+(S&&S.mine&&S.mine.sen?20:0)+(S&&S.mine&&S.mine.bossK?20:0);
 {const f=emaxCalc;emaxCalc=function(){return f()+3*skLv('mine')}}
 {const f=gainXp;gainXp=function(k,n){const l=skLv(k);f(k,n);if(k==='mine'&&skLv(k)>l){S.hmax=hmaxCalc();S.hp=S.hmax}}}
 
@@ -242,7 +243,7 @@ function furnace(o,tx,ty){const it=selItem();
  if(it.id==='ngocsen'){toast('Viên ngọc ấm và sáng dịu. Đem tới Đình làng dâng lên.');return}
  const e0=S.energy,n0=countItem(it.id);const r=f(it,m,tx,ty,o);if(I&&I.e&&countItem(it.id)<n0&&S.energy>=e0)S.hp=Math.min(S.hmax,S.hp+Math.round(I.e*.8));return r}}
 // tặng ngọc sen cho Đình: Cụ Đồ ban phước
-{const f=useSpot;useSpot=function(sp){if(sp.k==='hang')return ui.open('hang');if(sp.k==='dinh'&&countItem('ngocsen')&&!S.mine.sen){takeItem('ngocsen',1);S.mine.sen=1;S.suong++;S.emax=emaxCalc();S.hmax+=20;S.hp=S.hmax;
+{const f=useSpot;useSpot=function(sp){if(sp.k==='hang')return ui.open('hang');if(sp.k==='dinh'&&countItem('ngocsen')&&!S.mine.sen){takeItem('ngocsen',1);S.mine.sen=1;S.suong++;S.emax=emaxCalc();S.hmax=hmaxCalc();S.hp=S.hmax;
   return ui.say('cudo',['Trời đất... Ngọc Sen Hạ! Lão tưởng chỉ là chuyện kể.','Viên ngọc này sẽ nằm trên bàn thờ Đình, giữ phước cho cả làng.','Cháu nhận lấy lời chúc của lão: sức khỏe dồi dào, mùa nào cũng được mùa.','(Sức lực tối đa +25, máu tối đa +20)'],'happy',1)}return f(sp)}}
 // ---------- bảng ----------
 // chỉ hiện kiếm mạnh hơn kiếm tốt nhất đang có (đủ chỗ trên màn hình nhỏ)

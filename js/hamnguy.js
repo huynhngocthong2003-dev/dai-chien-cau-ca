@@ -6,7 +6,7 @@
 // Chơi thong thả: sát thương giảm một nửa.
 const HN_GAS=20,HN_ROCK=30,HN={rk:[],rt:3,gt:0};
 const hnSoft=()=>S.pace==='thong'?.5:1;
-const hnOn=m=>m&&m.cave&&m.floor%5!==0;
+const hnOn=m=>m&&m.cave&&(m.floor%5!==0||m.boss);
 {const f=genHang;genHang=function(fl){const m=f(fl);m.gas=[];if(fl%5===0||fl<HN_GAS)return m;
  const n=1+Math.floor((fl-HN_GAS)/10)+(Math.random()<.5?1:0),[sx,sy]=m.start;
  for(let i=0,tr=0;i<n&&tr<300;tr++){const x=2+Math.random()*(m.w-4)|0,y=3+Math.random()*(m.h-5)|0;
@@ -21,7 +21,7 @@ const hnInGas=m=>m.gas&&m.gas.some(g=>Math.hypot(S.px-g.x,S.py-.3-g.y)<g.r);
  if(hnInGas(m)){HN.gt+=dt;if(!S.st.hnGas){S.st.hnGas=1;toast('Khí độc! Ra khỏi vùng khói xanh mau.')}
   if(HN.gt>=.5){HN.gt=0;const d=Math.max(1,Math.round((2+fl*.08)*hnSoft()));S.hp-=d;MFX.push({k:'num',x:S.px,y:S.py-2,n:d,c:'#8ae05a',t:0,d:.7});if(S.hp<=0){faint();return}}}else HN.gt=0;
  // đá rơi
- if(fl>=HN_ROCK){HN.rt-=dt;if(HN.rt<=0){HN.rt=Math.max(1.5,6-(fl-HN_ROCK)*.13)*(.7+Math.random()*.6);
+ if(fl>=HN_ROCK&&!m.boss){HN.rt-=dt;if(HN.rt<=0){HN.rt=Math.max(1.5,6-(fl-HN_ROCK)*.13)*(.7+Math.random()*.6);
   for(let k=0;k<12;k++){const x=S.px+(Math.random()-.5)*5,y=S.py+(Math.random()-.5)*4;if(solidAt(m,Math.floor(x),Math.floor(y)))continue;
    HN.rk.push({x,y,t:0,d:1.1});G.shake=Math.max(G.shake||0,.05);if(!S.st.hnRock){S.st.hnRock=1;toast('Trần hang rung... đá rơi! Né khỏi bóng đen.')}break}}}
  for(const r of HN.rk){r.t+=dt;if(r.t>=r.d&&!r.hit){r.hit=1;sfx('rock');G.shake=.15;if(Math.hypot(S.px-r.x,S.py-r.y)<.75)hurt(Math.round((8+fl*.35)*hnSoft()),{x:r.x,y:r.y})}}
