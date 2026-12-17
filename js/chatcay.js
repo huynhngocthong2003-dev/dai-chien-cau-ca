@@ -41,3 +41,9 @@ function ccWood(tx,ty,n){addItem('go',n);G.fx.push({k:'item',id:'go',x:tx+.5,y:t
  if(wild||m.id==='farm')m.obj[k]={k:'stump',hp:2};
  if(!wild)ccStore()[m.id]=Object.assign(ccStore()[m.id]||{},{[k]:[S.days,'t',tree]});else if(typeof chunkDirty==='function')chunkDirty(m,tx,ty);
  if(Math.random()<.4)addItem('caynon',1);gainXp('forage',tree==='A'?10:8);S.st.tree=(S.st.tree||0)+1}}
+// ---- rìu chặt bỏ cây rau củ người chơi trồng, trả lại hạt giống
+{const f=useItem;useItem=function(it,m,tx,ty,o){if(!(it&&it.id==='riu'&&o&&o.k==='crop'&&o.c))return f(it,m,tx,ty,o);
+ if(m.wild&&typeof NET!=='undefined'&&NET.on&&typeof netBlocked==='function'&&netBlocked(tx,ty))return;
+ if(o.c.ripe){toast('Cây chín rồi, thu hoạch đi đã.');sfx('no');return}
+ const sd='h_'+o.c.k;G.swing=.28;if(ITEMS[sd]&&!addItem(sd,1))return;delete m.obj[key(tx,ty)];if(m.wild&&typeof wDirty==='function')wDirty(wChunk(tx>>4,ty>>4));
+ sfx('chop');pop(tx,ty,'#7fd36a');toast(ITEMS[sd]?'Đã chặt bỏ cây, lấy lại '+ITEMS[sd].n.toLowerCase()+'.':'Đã chặt bỏ cây.')}}
