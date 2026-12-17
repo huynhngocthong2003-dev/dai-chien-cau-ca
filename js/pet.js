@@ -19,9 +19,23 @@ function ptHome(dt){const f=G.maps.farm;if(!f)return;PE.t+=dt;if(PE.map!=='farm'
  const dx=PE.gx-PE.x,dy=PE.gy-PE.y,l=Math.hypot(dx,dy);
  if(l>.4&&!(pd<1.3)){const s=Math.min(l,(pd<3.5?3.2:1.6)*dt),nx=PE.x+dx/l*s,ny=PE.y+dy/l*s;let mv=0;if(!blocked(f,nx,PE.y)){PE.x=nx;mv=1}if(!blocked(f,PE.x,ny)){PE.y=ny;mv=1}
   if(!mv)PE.wt=0,PE.gx=null;PE.walk+=dt;PE.sit=0;if(Math.abs(dx)>.05)PE.f=dx<0?-1:1}else{PE.walk=0;PE.sit+=dt;if(pd<3.5)PE.f=S.px<PE.x?-1:1}}
-function ptToggle(){const P=S.pet;if(P.home){P.home=0;PE.map='';toast(P.n+' mừng quýnh, chạy theo bạn.');sfx('chick')}
- else{if(S.map!=='farm'){toast('Về vườn nhà rồi mới cho '+P.n+' ở nhà được.');return}P.home=1;PE.map='';toast(P.n+' nằm trước cửa giữ nhà.');sfx('chick')}}
-function ptU(dt){if(!S.pet||mode!=='play')return;if(S.pet.home)return ptHome(dt);const m=curMap();if(!m)return;const here=S.map!=='hang';
+// ---- lệnh: đi theo / ngồi đây / ở nhà giữ vườn
+function ptCmd(c){const P=S.pet;if(!P)return;const m=curMap();delete P.st;
+ if(c==='home'){P.home=1;PE.map='';toast(S.map==='farm'?P.n+' nằm trước cửa giữ nhà.':P.n+' chạy về nhà giữ vườn.')}
+ else if(c==='stay'){if(S.map==='hang'||!m){toast(P.n+' không vào hang được.');return}P.home=0;
+  if(PE.map!==S.map||Math.hypot(PE.x-S.px,PE.y-S.py)>9){PE.map=S.map;PE.x=S.px+(S.dir===2?1:-1);PE.y=S.py+.3}P.st={map:S.map,x:PE.x,y:PE.y};PE.tg=null;PE.walk=0;toast(P.n+' ngồi yên chờ bạn.')}
+ else{P.home=0;if(PE.map!==S.map)PE.map='';toast(P.n+' mừng quýnh, chạy theo bạn.')}sfx('chick')}
+const ptMode=()=>!S.pet?'':S.pet.home?'home':S.pet.st?'stay':'go';
+PANELS.pet=()=>{const P=S.pet;if(!P)return['Thú nuôi','<p class="dim">Chưa có thú nuôi.</p>'];const md=ptMode(),hs=ptHearts();
+ const B=[['go','Đi theo'],['stay','Ngồi đây'],['home','Ở nhà giữ vườn']].map(([k,n])=>`<button class="sb${md===k?'':' alt'}" data-ptc="${k}">${n}</button>`).join('');
+ return['Thú nuôi',`<p><b>${esc(P.n)}</b> · ${hs} tim${P.fd===S.days?' · đã no':''}</p><div class="row c">${B}</div>`]};
+$('#pn').addEventListener('click',e=>{const t=e.target.closest('[data-ptc]');if(!t||PN!=='pet')return;ptCmd(t.dataset.ptc);ui.close()});
+UIICON.pet=x=>{const s=ptSprite(S&&S.pet?S.pet.k:'cho',0);x.imageSmoothingEnabled=false;x.drawImage(s,(32-s.width*1.5)/2,(32-s.height*1.5)/2+2,s.width*1.5,s.height*1.5)};
+{const f=buildHud;buildHud=function(){f();$('#hbtn').insertAdjacentHTML('beforeend',`<button class="wb" data-o="pet" id="petb" title="Thú nuôi" hidden>${img('pet')}</button>`)}}
+{const f=update;update=function(dt){f(dt);const b=$('#petb');if(b){const h=!(S&&S.pet);if(b.hidden!==h){b.hidden=h;if(!h){delete ICO.pet;b.innerHTML=img('pet')}}}}}
+function ptStay(dt){const P=S.pet,st=P.st;if(S.map!==st.map){if(PE.map!==st.map){PE.map=st.map;PE.x=st.x;PE.y=st.y}return}
+ if(PE.map!==st.map){PE.map=st.map;PE.x=st.x;PE.y=st.y}PE.t+=dt;PE.walk=0;PE.sit+=dt;if(Math.hypot(S.px-PE.x,S.py-PE.y)<4)PE.f=S.px<PE.x?-1:1}
+function ptU(dt){if(!S.pet||mode!=='play')return;if(S.pet.home)return ptHome(dt);if(S.pet.st)return ptStay(dt);const m=curMap();if(!m)return;const here=S.map!=='hang';
  if(!here){PE.map='';return}if(PE.map!==S.map||Math.hypot(PE.x-S.px,PE.y-S.py)>9){PE.map=S.map;PE.x=S.px-.8;PE.y=S.py+.3;PE.tg=null}
  PE.t+=dt;PE.cd-=dt;let gx=S.px+(S.dir===2?1.25:-1.25),gy=S.py+.25,sp=S.pet.k==='soi'?4.4:4;
  if(m.wild&&G.bst){if(PE.tg&&(PE.tg.hp<=0||!G.bst.includes(PE.tg)||Math.hypot(PE.tg.x-S.px,PE.tg.y-S.py)>7))PE.tg=null;
@@ -36,7 +50,7 @@ function ptU(dt){if(!S.pet||mode!=='play')return;if(S.pet.home)return ptHome(dt)
 {const f=act;act=function(){if(G.fish||G.pause||G.place)return f();const it=selItem(),I=it&&ITEMS[it.id];const[dx,dy]=DIRV[S.dir],hx=S.px+dx*.8,hy=S.py-.2+dy*.8;
  if(S.pet&&PE.map===S.map&&Math.hypot(PE.x-hx,PE.y-hy)<1){const P=S.pet;G.fx.push({k:'heart',x:PE.x,y:PE.y-.8,t:0,d:1});sfx('chick');
   if(I&&I.t==='meat'){if(P.fd===S.days){toast(P.n+' no rồi, mai cho ăn tiếp.');return}takeItem(it.id,1);P.fd=S.days;P.love=Math.min(1000,P.love+30);toast(P.n+' ăn ngon lành.');return}
-  if(P.d!==S.days){P.d=S.days;P.love=Math.min(1000,P.love+15);toast(P.n+' vẫy đuôi mừng rỡ · '+ptHearts()+' tim');if(!S.petTip){S.petTip=1;setTimeout(()=>toast('Vuốt ve lần nữa để cho '+P.n+(P.home?' đi theo.':' ở nhà giữ vườn.')),1600)}}else ui.confirm(P.home?'Gọi '+P.n+' đi theo bạn?':'Để '+P.n+' ở nhà giữ vườn?',ptToggle);return}
+  if(P.d!==S.days){P.d=S.days;P.love=Math.min(1000,P.love+15);toast(P.n+' vẫy đuôi mừng rỡ · '+ptHearts()+' tim');if(!S.petTip){S.petTip=1;setTimeout(()=>toast('Nút hình '+P.n+' ở góc trên: cho đi theo, ngồi đây hay ở nhà.'),1600)}}else ui.open('pet');return}
  if(I&&I.t==='meat'&&S.map==='hoang'&&G.bstRole!=='peer'){const q=G.bst.find(q=>q.k==='soi'&&q.hp>0&&Math.hypot(q.x-hx,q.y-.3-hy)<1.2);
   if(q){if(S.pet){toast('Bạn đã có thú nuôi rồi.');return}if(q.hp>q.mx*.35){toast('Sói còn hung lắm, đánh cho nó yếu bớt đã.');return}
    takeItem(it.id,1);if(Math.random()<.5){toast('Sói gầm gừ, giật miếng thịt rồi bỏ chạy.');q.hp=0;return}q.hp=0;G.bst=G.bst.filter(o=>o!==q);ptGet('soi');S.pet.love=100;PE.map=S.map;PE.x=q.x;PE.y=q.y;return}}
