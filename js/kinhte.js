@@ -36,3 +36,34 @@ $('#pn').addEventListener('click',e=>{if(PN!=='shop'||PNtab!==4)return;const c=e
  const v=ITEMS[s.id].price*s.n,id=s.id,n=s.n;ui.confirm(`Bán ${n>1?n+' ':''}${ITEMS[id].n} được ${fmt(v)}đ?`,()=>{const q=S.inv[i];if(!q||q.id!==id||q.n!==n)return;S.inv[i]=null;S.gold+=v;S.st.shipped=(S.st.shipped||0)+1;sfx('coin');toast('+'+fmt(v)+'đ');save();ui.open('shop',4)})});
 {const st=document.createElement('style');st.textContent=`.smt .sr>div{min-width:0}.smt .sr small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smt .sr .sb.alt{padding-left:6px;padding-right:6px}
 #pn .grid.svg{grid-template-columns:repeat(15,minmax(0,1fr))}`;document.head.appendChild(st)}
+// ================= ĐEO TRANG SỨC =================
+// 4 chỗ đeo: nhẫn, tai, tay, cổ. Cầm món trang sức rồi bấm hành động (hoặc chọn trong túi, bấm Đeo) để đeo. Chỉ số cộng khi đang đeo.
+const TS_FX={nhanvang:{slot:'nhan',e:20},bongtai:{slot:'tai',sp:.08},vonghong:{slot:'tay',hp:25},daychuyen:{slot:'co',def:.1,e:10},nhankc:{slot:'nhan',e:30,hp:20,sp:.05}};
+const TS_SLOT={nhan:'Nhẫn',tai:'Tai',tay:'Tay',co:'Cổ'};
+const tsWorn=()=>(S&&S.ts)||{};
+function tsSum(k){let v=0;const W=tsWorn();for(const s in W){const F=TS_FX[W[s]];if(F&&F[k])v+=F[k]}return v}
+function tsFxText(id){const F=TS_FX[id];if(!F)return'';const a=[];if(F.e)a.push('+'+F.e+' sức lực');if(F.hp)a.push('+'+F.hp+' máu');if(F.sp)a.push('chạy nhanh +'+Math.round(F.sp*100)+'%');if(F.def)a.push('bớt '+Math.round(F.def*100)+'% sát thương');return a.join(', ')}
+for(const id in TS_FX)if(ITEMS[id])ITEMS[id].d='Đeo ('+TS_SLOT[TS_FX[id].slot].toLowerCase()+'): '+tsFxText(id)+'.';
+function tsSync(){if(!S)return;S.emax=emaxCalc();const hm=hmaxCalc()+tsSum('hp');if(S.hmax!==hm){S.hmax=hm;if(S.hp>hm)S.hp=hm}if(S.energy>S.emax)S.energy=S.emax}
+{const f=emaxCalc;emaxCalc=function(){return f()+tsSum('e')}}
+function tsWear(id,from){const F=TS_FX[id];if(!F)return false;S.ts=S.ts||{};const old=S.ts[F.slot];if(from!=null){const s=S.inv[from];if(!s||s.id!==id)return false;s.n--;if(s.n<=0)S.inv[from]=null}else if(!takeItem(id,1))return false;
+ S.ts[F.slot]=id;if(old&&!addItem(old,1))S.gold+=ITEMS[old].price;tsSync();sfx('lv');toast('Đã đeo '+ITEMS[id].n.toLowerCase()+': '+tsFxText(id)+'.','lv');return true}
+function tsOff(slot){const W=S.ts||{},id=W[slot];if(!id)return;if(!addItem(id,1)){toast('Túi đầy rồi.');return}delete W[slot];tsSync();sfx('ui');toast('Đã tháo '+ITEMS[id].n.toLowerCase()+'.')}
+// cầm trên tay rồi bấm hành động
+{const f=useItem;useItem=function(it,...a){if(it&&TS_FX[it.id]){tsWear(it.id,S.inv.indexOf(it));return}return f(it,...a)}}
+// chỉ số
+{const f=movePlayer;movePlayer=function(dt){const k=1+tsSum('sp');return f(k!==1?dt*k:dt)}}
+{const f=hurt;hurt=function(n,from){const d=tsSum('def');return f(d?Math.max(1,Math.round(n*(1-d))):n,from)}}
+let tsT=0;{const f=update;update=function(dt){f(dt);if(mode!=='play'||!S)return;tsT-=dt;if(tsT<=0){tsT=1;const hm=hmaxCalc()+tsSum('hp');if(S.hmax!==hm){S.hmax=hm;if(S.hp>hm)S.hp=hm}}}}
+['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);try{tsSync()}catch(e){}return r}});
+// trong túi đồ
+{const f=PANELS.bag;PANELS.bag=()=>{const r=f();const it=PNsel>=0&&S.inv[PNsel];
+ if(it&&TS_FX[it.id]){r[1]=r[1].replace('<button class="sb alt" data-trash>Bỏ</button>','<button class="sb" data-tsdeo>Đeo</button>');return r}
+ const W=tsWorn();if(!it&&Object.keys(W).length){const sl=Object.keys(TS_SLOT).map(s=>W[s]?`<div class="sl" data-tsoff="${s}" title="Tháo">${img(W[s])}</div>`:'').join('');
+  r[1]=r[1].replace(/<div class="inf dim">[\s\S]*?<\/div>/,`<div class="inf tsw"><b>Đang đeo</b>${sl}<small>chạm để tháo</small></div>`)}return r}}
+$('#pn').addEventListener('click',e=>{if(PN!=='bag')return;const a=e.target.closest('[data-tsdeo]'),b=e.target.closest('[data-tsoff]');
+ if(a){const it=PNsel>=0&&S.inv[PNsel];if(it&&TS_FX[it.id]&&tsWear(it.id,PNsel)){PNsel=-1;ui.draw()}e.stopPropagation();return}
+ if(b){tsOff(b.dataset.tsoff);ui.draw();e.stopPropagation()}},true);
+{const st=document.createElement('style');st.textContent=`.inf.tsw{display:flex;align-items:center;gap:6px}.inf.tsw .sl{width:30px;height:30px;flex:none}.inf.tsw small{opacity:.7}`;document.head.appendChild(st)}
+// có đeo trang sức: lấp lánh nhỏ trên người
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!S||m.id!==S.map||!Object.keys(tsWorn()).length)return;D.push([S.py+.01,9,x=>{const k=(G.t*1.3)%3;if(k>.5)return;const X=S.px*16+(Object.keys(tsWorn()).length%2?3:-4),Y=S.py*16-14;x.globalAlpha=1-k*2;x.fillStyle='#fff4b0';x.fillRect(X,Y-1,1,3);x.fillRect(X-1,Y,3,1);x.globalAlpha=1}])}}
