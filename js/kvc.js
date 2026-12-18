@@ -129,3 +129,40 @@ AOD.chuhe=function(x,d,ph){
 UIICON.chuhe=x=>{x.imageSmoothingEnabled=false;drawPerson(x,16,31,{skin:'#f0c8a8',hair:'#2a1a1a',shirt:'#fff',pants:'#e8384a',out:'chuhe'},0,0,0)};
 // tiệm may: bộ chú hề không bán bằng tiền
 {const f=PANELS.aoquan;PANELS.aoquan=()=>{const r=f();r[1]=r[1].replace(/<button class="sb" data-aob="chuhe"[^>]*>[\s\S]*?<\/button>/,'<button class="sb" disabled>150 vé</button>');return r}}
+// ================= ĐUA VỊT TRÊN SÔNG SEN (cược bằng vé, tối đa 5 lượt/ngày) =================
+const VIT={n:5,max:5,bets:[5,10,20],names:['Vàng','Trắng','Xám','Nâu','Đốm'],col:[['#ffd23f','#e8a820'],['#f8f8f0','#c8c8c0'],['#9aa0a8','#6a7078'],['#a8703e','#7a4a24'],['#f8f8f0','#2a2a2a']]};
+const vitLeft=()=>{const K=kvcS();if(K.vd!==S.days){K.vd=S.days;K.vn=0}return VIT.max-K.vn};
+function vitNew(){const w=[5,4,3,2,1].sort(()=>Math.random()-.5),sum=15;
+ return{g:'vit',t:0,score:0,end:0,fx:[],dur:0,pick:-1,bet:VIT.bets[0],run:0,w,odds:w.map(v=>Math.max(1.5,Math.floor(.9*sum/v*2)/2)),x:[0,0,0,0,0],T:[],ph:w.map(()=>Math.random()*6)}}
+function vitStart(){const g=G.kg,K=kvcS();if(g.run||g.pick<0)return;if(vitLeft()<=0){toast('Hôm nay đua đủ '+VIT.max+' lượt rồi.');return}if(K.ve<g.bet){toast('Không đủ vé.');sfx('no');return}
+ K.ve-=g.bet;K.vn++;let r=Math.random()*15,win=0;for(let i=0;i<5;i++){r-=g.w[i];if(r<0){win=i;break}}g.win=win;const Tw=7+Math.random()*.8;
+ g.T=g.w.map((_,i)=>i===win?Tw:Tw*(1.06+Math.random()*.22));g.run=1;g.t=0;sfx('ui');save();ui.draw()}
+function vitTick(dt){const g=G.kg;if(!g.run||g.end)return;g.t+=dt;
+ for(let i=0;i<5;i++){const u=Math.min(1,g.t/g.T[i]);g.x[i]=Math.min(1,u+.06*Math.sin(g.t*1.7+g.ph[i])*u*(1-u)*4)}
+ if(g.t>=g.T[g.win]){g.x[g.win]=1;g.end=1;const K=kvcS(),hit=g.pick===g.win,won=hit?Math.floor(g.bet*g.odds[g.pick]):0;K.ve+=won;K.n++;if(hit){K.vwin=(K.vwin||0)+1;sfx('lv')}else sfx('no');g.res={hit,won};save();setTimeout(()=>{if(PN==='kvc')ui.draw()},500)}}
+function vitDuck(x,X,Y,i,fr){const[c,d]=VIT.col[i];const b=Math.sin(fr)*1;P(x,X-7,Y-4+b,12,7,c);P(x,X-7,Y+2+b,12,1,d);P(x,X+2,Y-9+b,6,6,c);P(x,X+7,Y-6+b,4,2,'#f08a1a');px(x,X+5,Y-7+b,'#1a1a1a');P(x,X-9,Y-3+b,3,3,c);if(i===4){px(x,X-3,Y-2+b,'#2a2a2a');px(x,X,Y-1+b,'#2a2a2a');px(x,X+4,Y-8+b,'#2a2a2a')}
+ P(x,X-6,Y+3+b,10,1,'#ffffff66')}
+function vitDraw(){const c=document.getElementById('kcv');if(!c||!G.kg)return;const x=c.getContext('2d'),W=c.width,H=c.height,g=G.kg;x.imageSmoothingEnabled=false;
+ P(x,0,0,W,H,'#2e6cb4');P(x,0,0,W,8,'#5aa83c');P(x,0,H-6,W,6,'#5aa83c');for(let i=0;i<24;i++)P(x,(i*53+G.t*20)%W,10+(i*29)%(H-20),7,1,'#4a8ad0');
+ const L=(H-16)/5;for(let i=1;i<5;i++)for(let a=0;a<W;a+=12)P(x,a,8+i*L,6,1,'#ffffff44');
+ const fx=W-22;for(let j=0;j<(H-14)/4;j++)P(x,fx+(j%2)*4,8+j*4,4,4,'#fff'),P(x,fx+((j+1)%2)*4,8+j*4,4,4,'#1a1a1a');P(x,26,8,2,H-14,'#ffffffaa');
+ for(let i=0;i<5;i++){const X=30+g.x[i]*(fx-38),Y=8+L*i+L/2+3;vitDuck(x,X,Y,i,G.t*6+i);x.fillStyle=i===g.pick?'#ffd23f':'#ffffffcc';x.font='bold 9px sans-serif';x.textAlign='left';x.fillText(i+1,4,Y);if(i===g.pick){P(x,13,Y-7,2,8,'#ffd23f')}}
+ if(g.end&&g.res){x.fillStyle='#00000099';x.fillRect(W/2-90,H/2-14,180,26);x.fillStyle=g.res.hit?'#ffd23f':'#fff';x.font='bold 13px sans-serif';x.textAlign='center';x.fillText('Vịt '+VIT.names[g.win]+' về nhất!',W/2,H/2+4)}}
+{const f=kgTick;kgTick=function(){if(PN==='kvc'&&G.kg&&G.kg.g==='vit'){vitTick(1/60);vitDraw();G.kgRaf=requestAnimationFrame(kgTick);return}return f()}}
+{const f=kgDraw;kgDraw=function(){if(G.kg&&G.kg.g==='vit')return vitDraw();return f()}}
+{const f=kgTap;kgTap=function(a,b){if(G.kg&&G.kg.g==='vit')return;return f(a,b)}}
+{const f=PANELS.kvc;PANELS.kvc=()=>{const g=G.kg;if(PNtab===0&&g&&g.g==='vit'){const K=kvcS(),left=vitLeft();let foot;
+  if(g.end&&g.res)foot=`<div class="row c"><b>${g.res.hit?'Trúng! +':'Trượt rồi'}</b>${g.res.hit?`<span style="white-space:nowrap">${img('ve','sm')}<b>${g.res.won}</b> vé</span>`:''}<span class="dim">Còn ${left} lượt · ${K.ve} vé</span><button class="sb" data-kvit${left>0?'':' disabled'}>Đua tiếp</button><button class="sb alt" data-kback>Trò khác</button></div>`;
+  else if(g.run)foot=`<div class="row c"><span class="dim">Cược ${g.bet} vé vào vịt ${VIT.names[g.pick]} (×${g.odds[g.pick]})...</span></div>`;
+  else foot=`<div class="row c">${VIT.names.map((n,i)=>`<button class="sb${g.pick===i?'':' alt'}" data-vpick="${i}" style="padding:2px 7px">${i+1}. ${n} ×${g.odds[i]}</button>`).join('')}</div><div class="row c"><span class="dim">Cược</span>${VIT.bets.map(b=>`<button class="sb${g.bet===b?'':' alt'}" data-vbet="${b}" style="padding:2px 8px">${b} vé</button>`).join('')}<button class="sb" data-vrun${g.pick<0||K.ve<g.bet||left<=0?' disabled':''}>Chạy</button><span class="dim" style="white-space:nowrap;display:inline-flex;align-items:center;gap:3px">${img('ve','sm')}${K.ve} · còn ${left} lượt</span></div>`;
+  if(!G.kgRaf)G.kgRaf=requestAnimationFrame(kgTick);setTimeout(vitDraw,0);
+  return['Đua vịt trên sông Sen',`<canvas id="kcv" width="360" height="118" class="fcv" style="touch-action:none"></canvas>${foot}`,1]}
+ const r=f();if(PNtab===0&&!g)r[1]=r[1].replace('</div><p class="dim">Điểm đổi',`<div class="rc"><img src="${iconURL('vit')}" class="pi" alt=""><div><b>Đua vịt trên sông Sen</b><small>Chọn vịt, cược vé. Trúng nhân vé theo tỉ lệ. ${vitLeft()}/${VIT.max} lượt hôm nay</small></div><button class="sb" data-kvit>Đặt cược</button></div></div><p class="dim">Điểm đổi`);return r}}
+UIICON.vit=x=>{x.save();x.scale(2,2);vitDuck(x,8,12,0,0);x.restore()};
+$('#pn').addEventListener('click',e=>{if(PN!=='kvc')return;const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+ if('kvit' in d){G.kg=vitNew();if(G.kgRaf){cancelAnimationFrame(G.kgRaf);G.kgRaf=0}ui.draw();return}
+ const g=G.kg;if(!g||g.g!=='vit'||g.run)return;
+ if(d.vpick!=null){g.pick=+d.vpick;sfx('ui');ui.draw();return}
+ if(d.vbet){g.bet=+d.vbet;sfx('ui');ui.draw();return}
+ if('vrun' in d)vitStart()});
+GOALS.push({k:'vit',n:'Đoán trúng vịt về nhất ở Khu vui chơi',t:s=>s.kvc&&s.kvc.vwin>0});
