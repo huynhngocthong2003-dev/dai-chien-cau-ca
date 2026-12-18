@@ -44,7 +44,7 @@ const tsWorn=()=>(S&&S.ts)||{};
 function tsSum(k){let v=0;const W=tsWorn();for(const s in W){const F=TS_FX[W[s]];if(F&&F[k])v+=F[k]}return v}
 function tsFxText(id){const F=TS_FX[id];if(!F)return'';const a=[];if(F.e)a.push('+'+F.e+' sức lực');if(F.hp)a.push('+'+F.hp+' máu');if(F.sp)a.push('chạy nhanh +'+Math.round(F.sp*100)+'%');if(F.def)a.push('bớt '+Math.round(F.def*100)+'% sát thương');return a.join(', ')}
 for(const id in TS_FX)if(ITEMS[id])ITEMS[id].d='Đeo ('+TS_SLOT[TS_FX[id].slot].toLowerCase()+'): '+tsFxText(id)+'.';
-function tsSync(){if(!S)return;S.emax=emaxCalc();const hm=hmaxCalc()+tsSum('hp');if(S.hmax!==hm){S.hmax=hm;if(S.hp>hm)S.hp=hm}if(S.energy>S.emax)S.energy=S.emax}
+function tsSync(){if(!S)return;if(S.look){const w=Object.values(S.ts||{}).filter(id=>TS_FX[id]);if(w.length)S.look.tsw=w;else delete S.look.tsw}S.emax=emaxCalc();const hm=hmaxCalc()+tsSum('hp');if(S.hmax!==hm){S.hmax=hm;if(S.hp>hm)S.hp=hm}if(S.energy>S.emax)S.energy=S.emax}
 {const f=emaxCalc;emaxCalc=function(){return f()+tsSum('e')}}
 function tsWear(id,from){const F=TS_FX[id];if(!F)return false;S.ts=S.ts||{};const old=S.ts[F.slot];if(from!=null){const s=S.inv[from];if(!s||s.id!==id)return false;s.n--;if(s.n<=0)S.inv[from]=null}else if(!takeItem(id,1))return false;
  S.ts[F.slot]=id;if(old&&!addItem(old,1))S.gold+=ITEMS[old].price;tsSync();sfx('lv');toast('Đã đeo '+ITEMS[id].n.toLowerCase()+': '+tsFxText(id)+'.','lv');return true}
@@ -65,5 +65,19 @@ $('#pn').addEventListener('click',e=>{if(PN!=='bag')return;const a=e.target.clos
  if(a){const it=PNsel>=0&&S.inv[PNsel];if(it&&TS_FX[it.id]&&tsWear(it.id,PNsel)){PNsel=-1;ui.draw()}e.stopPropagation();return}
  if(b){tsOff(b.dataset.tsoff);ui.draw();e.stopPropagation()}},true);
 {const st=document.createElement('style');st.textContent=`.inf.tsw{display:flex;align-items:center;gap:6px}.inf.tsw .sl{width:30px;height:30px;flex:none}.inf.tsw small{opacity:.7}`;document.head.appendChild(st)}
-// có đeo trang sức: lấp lánh nhỏ trên người
-{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!S||m.id!==S.map||!Object.keys(tsWorn()).length)return;D.push([S.py+.01,9,x=>{const k=(G.t*1.3)%3;if(k>.5)return;const X=S.px*16+(Object.keys(tsWorn()).length%2?3:-4),Y=S.py*16-14;x.globalAlpha=1-k*2;x.fillStyle='#fff4b0';x.fillRect(X,Y-1,1,3);x.fillRect(X-1,Y,3,1);x.globalAlpha=1}])}}
+// ---- vẽ trang sức lên người (của mình và của người chơi khác, theo look.tsw)
+const TS_C={vang:['#a87a10','#ffcc33','#fff4b0'],kc:'#c8f4ff',lam:'#3ab8c8',hong:'#e8283a'};
+function tsDrawOn(x,X,Y,L,dir,walk,act){const W=(L.tsw||[]).filter(id=>TS_FX[id]);if(!W.length)return;const pose=act===true?2:+act||0,fr=walk&&(!pose||pose===4)?((walk*7|0)%4):0,bob=fr%2?1:0;
+ const ox=Math.round(X)-10+1,oy=Math.round(Y)-31-bob+1,side=dir>=2,mx=a=>dir===3?17-a:a,p=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(ox+(dir===3?17-a-w+1:a),oy+b,w,h)};
+ const has=id=>W.includes(id),G1=TS_C.vang;
+ // dây chuyền
+ if(has('daychuyen')){if(dir===0){p(5,14,1,1,G1[1]);p(6,15,1,1,G1[1]);p(7,16,4,1,G1[1]);p(11,15,1,1,G1[1]);p(12,14,1,1,G1[1]);p(8,17,2,2,G1[0]);p(8,17,1,1,G1[2])}
+  else if(dir===1){p(5,14,8,1,G1[0])}else{p(6,14,1,1,G1[1]);p(5,15,1,1,G1[1]);p(4,16,2,2,G1[0]);p(4,16,1,1,G1[2])}}
+ // bông tai
+ if(has('bongtai')){if(dir===0||dir===1){p(2,11,1,1,G1[1]);p(2,12,1,2,TS_C.lam);p(15,11,1,1,G1[1]);p(15,12,1,2,TS_C.lam)}else{p(10,11,1,1,G1[1]);p(10,12,1,2,TS_C.lam)}}
+ // vòng tay, nhẫn: ở bàn tay
+ const ring=has('nhankc')?TS_C.kc:has('nhanvang')?G1[1]:null,vong=has('vonghong');
+ if((ring||vong)&&typeof HAND!=='undefined'){const t=side?'side':dir===0?'front':'back';const[hx,hy]=HAND[t][pose]||HAND[t][0];
+  if(dir===1&&pose===0)return;// quay lưng: tay khuất
+  if(vong){p(hx-1,hy-1,3,1,G1[0]);p(hx,hy-1,1,1,TS_C.hong)}if(ring){p(hx+(side?0:1),hy+1,1,1,ring)}}}
+{const f=drawPerson;drawPerson=function(x,X,Y,L,dir,walk,act){f(x,X,Y,L,dir,walk,act);if(L&&L.tsw&&!L.kid)try{tsDrawOn(x,X,Y,L,dir,walk,act)}catch(e){}}}
