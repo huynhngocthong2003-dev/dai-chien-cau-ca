@@ -48,3 +48,19 @@ $('#pn').addEventListener('click',e=>{if(!baloCap())return;
  const sb=e.target.closest('[data-lbsb]');if(sb&&PN==='laibuon'){const s=S.balo[BSEL];if(!baloSellOk(s))return;const n=Math.min(+sb.dataset.lbsb||1,s.n),g=lbSellP(s.id)*n;
   s.n-=n;if(!s.n){S.balo[BSEL]=null;BSEL=-1}S.gold+=g;S.earn=(S.earn||0)+g;S.st.lbban=(S.st.lbban||0)+n;sfx('coin');toast('Bán '+n+' '+ITEMS[s.id].n.toLowerCase()+', được '+fmt(g)+'đ.');save();ui.draw();return}
  const t=e.target.closest('button');if(t&&'shipall' in t.dataset&&PN==='crate'){for(let i=0;i<S.balo.length;i++){const s=S.balo[i];if(s&&ITEMS[s.id]&&SHIP_T.includes(ITEMS[s.id].t)){const q=S.crate.find(q=>q.id===s.id);if(q)q.n+=s.n;else S.crate.push({id:s.id,n:s.n});S.balo[i]=null}}ui.draw()}});
+// ---- chợ người chơi: thẻ Bán có Túi/Balo
+{const f=PANELS.cho;PANELS.cho=()=>{const r=f();if(PNtab!==1||!baloCap()||typeof r[1]!=='string')return r;baloFix();const h=r[1],k=h.indexOf('<div class="rgb">');if(k<0)return r;
+ if(!BV){r[1]=h.slice(0,k)+bvTabs()+h.slice(k);return r}
+ const s=S.balo[BSEL],I=s&&ITEMS[s.id],ok=I&&!['tool','weapon'].includes(I.t);
+ const g=`<div class="rgb">${S.balo.map((q,i)=>`<div class="sl${i===BSEL?' pick':''}${q&&['tool','weapon'].includes(ITEMS[q.id].t)?' off':''}" data-cbs="${i}">${q?img(q.id)+(q.n>1?`<b>${q.n}</b>`:''):''}</div>`).join('')}</div>`;
+ const row=ok?`<div class="row c">${img(s.id)}<b>${esc(I.n)}</b><input id="cqn" type="number" min="1" max="${s.n}" value="${s.n}" style="width:56px"><span class="dim">giá cả lô</span><input id="cpr" type="number" min="1" max="1000000" value="${Math.max(1,Math.round((I.price||1)*s.n*1.1))}" style="width:84px"><button class="sb" data-cbsell>Bày bán</button></div>`:'<p class="dim">Chọn món trong balo để bày bán (tối đa 8 món).</p>';
+ r[1]=h.slice(0,k)+bvTabs()+g+row;return r}}
+$('#pn').addEventListener('click',async e=>{if(PN!=='cho'||PNtab!==1||!baloCap())return;
+ const c=e.target.closest('[data-cbs]');if(c){const i=+c.dataset.cbs;BSEL=BSEL===i?-1:i;ui.draw();return}
+ const t=e.target.closest('[data-cbsell]');if(!t||CHO.busy||!choOK())return;const s=S.balo[BSEL],I=s&&ITEMS[s.id];if(!I||['tool','weapon'].includes(I.t))return;
+ const n=Math.max(1,Math.min(s.n,parseInt($('#cqn').value)||1)),price=Math.max(1,Math.min(1000000,parseInt($('#cpr').value)||1)),id=s.id,at=BSEL;
+ if(CHO.mine.filter(q=>!q.buyer).length>=8){toast('Đang bày đủ 8 món rồi.');return}
+ CHO.busy=1;t.disabled=true;s.n-=n;if(!s.n)S.balo[at]=null;
+ try{const{error}=await NET.sb.from('vq_market').insert([{seller:NET.user.id,seller_name:(NET.name||'').slice(0,24),item:id,n,price}]);
+  if(error){const q=S.balo[at];if(q&&q.id===id)q.n+=n;else if(!q)S.balo[at]={id,n};else addItem(id,n);toast(choMissing(error)?'Chợ chưa mở.':'Không bày được (tối đa 8 món).');if(choMissing(error))choErr(error);return}
+  toast('Đã bày '+I.n+' ×'+n+' giá '+fmt(price)+'đ');sfx('coin');BSEL=-1;CHO.t=0;save()}finally{CHO.busy=0;ui.draw()}});
