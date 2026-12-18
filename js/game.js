@@ -124,7 +124,7 @@ function sleep(passed,lost){const farm=G.maps.farm,sum={sold:[],total:0,notes:[]
  // sang ngày
  S.day++;S.days++;if(S.day>DAYS_PER_SEASON){S.day=1;S.season=(S.season+1)%4;if(S.season===0)S.year++;let dead=0;
   for(const k in farm.obj){const o=farm.obj[k];if(o.k==='crop'&&!CROPS[o.c.k].s.includes(S.season)){delete farm.obj[k];dead++}}
-  for(const m of Object.values(G.maps))for(const k in m.obj)if(m.obj[k].f)delete m.obj[k];
+  for(const m of Object.values(G.maps))for(const k in m.obj)if(m.obj[k].f&&!m.obj[k].f.push)delete m.obj[k];
   sum.notes.push('Sang mùa '+SEASONS[S.season]+'!'+(dead?' '+dead+' cây trái mùa đã héo.':''));buildTiles(S.season)}
  S.weather=S.tomorrow;S.tomorrow=rollWeather();
  // đất: mưa/tuyết thì ướt hết, vòi tưới tưới ô kề

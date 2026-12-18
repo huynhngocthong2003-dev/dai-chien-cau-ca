@@ -120,7 +120,7 @@ const GOALS=[
  {k:'sleep',n:'Đi ngủ để sang ngày mới',t:s=>s.day>1||s.season>0||s.year>1},
  {k:'harvest',n:'Thu hoạch 10 nông sản',t:s=>s.st.harvest>=10},
  {k:'ship',n:'Bán hàng qua thùng gỗ',t:s=>s.st.shipped>=1},
- {k:'meet',n:'Chào cả 5 người trong làng',t:s=>Object.keys(NPCS).every(k=>s.rel[k]&&s.rel[k].met)},
+ {k:'meet',n:'Chào hết mọi người trong làng',t:s=>Object.keys(NPCS).every(k=>s.rel[k]&&s.rel[k].met)},
  {k:'fish',n:'Câu được con cá đầu tiên',t:s=>s.st.fish>=1},
  {k:'gold1',n:'Có 2.000đ',t:s=>s.gold>=2000},
  {k:'coop',n:'Sửa chuồng gà',t:s=>s.coop.ok},
