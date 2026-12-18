@@ -41,7 +41,7 @@ function chunkDirty(m,x,y){if(m.wild)wDirty(wChunk(x>>4,y>>4))}
   m.set(tx,ty,'G');m.obj[k]={k:'stump',hp:2};const n=5+(Math.random()*3|0);addItem('go',n);G.fx.push({k:'item',id:'go',x:tx+.5,y:ty,t:0,d:1});if(Math.random()<.4)addItem('caynon',1);gainXp('forage',8);S.st.tree=(S.st.tree||0)+1;toast('+'+n+' Gỗ');return}
  if(it&&it.id==='cuoc'&&(t==='k0'||t==='j0')){if(G.atk>0)return;G.atk=.25;if(!useEnergy(3))return;sfx('rock');G.swing=.28;G.shake=.08;pop(tx,ty,'#8a7a6a');const need=Math.max(1,4-S.tools.cuoc);HIT[k]=(HIT[k]||0)+1;if(HIT[k]<need)return;delete HIT[k];
   m.set(tx,ty,'R');if(m.get(tx,ty-1)==='k0')m.set(tx,ty-1,'j0');const d=Math.hypot(tx-WO,ty-WO),tier=d<120?0:d<320?1:2,L=[['da',2+(Math.random()*2|0)]];const q=Math.random();
-  if(q<.12)L.push([['quangdong','quangsat','quangvang'][tier],1]);else if(q<.2)L.push(['than',1]);else if(q<.215)L.push([['thachanh','ngoclam','hongngoc'][tier],1]);
+  if(q<.12)L.push([rareCut(['quangdong','quangsat','quangvang'][tier]),1]);else if(q<.2)L.push(['than',1]);else if(q<.215)L.push([['thachanh','ngoclam','hongngoc'][tier],1]);
   for(const[id,n]of L)if(addItem(id,n))G.fx.push({k:'item',id,x:tx+.5,y:ty+.3,t:0,d:.9});gainXp('mine',4+tier*2);return}
  return blkAct(m,f)}}
 // chạm khối: mở rương, ngủ giường, mở/đóng cửa

@@ -83,7 +83,7 @@ function openWChest(m,k,o){const lv=Math.min(3,o.lv||0),r=Math.random,L=[];const
  m.obj[k]={...o,v:1};S.wild.found++;sfx('lv');toast('Mở rương cổ: +'+fmt(gold)+'đ','lv');for(const[id,n]of L){addItem(id,n);toast('Nhận '+ITEMS[id].n+(n>1?' ×'+n:''),'lv')}
  const nm={ruin:'Tàn tích cổ',shrine:'Miếu hoang',camp:'Trại bỏ hoang',grove:'Vườn cổ thụ'}[o.poi]||'Rương cổ';toast('Khám phá: '+nm+' ('+S.wild.found+')')}
 function wBreak(m,tx,ty,o){const k=key(tx,ty);if(G.atk>0)return;G.atk=.22;G.swing=.28;if(!useEnergy(2))return;sfx('rock');o.hp=(o.hp||2)-1-S.tools.cuoc;pop(tx,ty,'#a8a49a');if(o.hp>0)return;delete m.obj[k];const L=[];
- if(o.k==='rock'){L.push(['da',2]);if(Math.random()<.1)L.push(['than',1]);gainXp('mine',3)}else if(o.k==='ore'){L.push([['quangdong','quangsat','quangvang'][o.v],1+(Math.random()<.3?1:0)]);gainXp('mine',6+o.v*4)}else{L.push([['thachanh','ngoclam','hongngoc','kimcuong'][o.v],1]);gainXp('mine',12)}
+ if(o.k==='rock'){L.push(['da',2]);if(Math.random()<.1)L.push(['than',1]);gainXp('mine',3)}else if(o.k==='ore'){L.push([rareCut(['quangdong','quangsat','quangvang'][o.v]),o.v===2?1:1+(Math.random()<.3?1:0)]);gainXp('mine',6+o.v*4)}else{L.push([rareCut(['thachanh','ngoclam','hongngoc','kimcuong'][o.v]),1]);gainXp('mine',12)}
  for(const[id,n]of L)if(addItem(id,n))G.fx.push({k:'item',id,x:tx+.5,y:ty+.4,t:0,d:.8})}
 {const f=act;act=function(){if(G.fish||G.pause||G.place)return f();const m=curMap(),[tx,ty]=frontTile(),k=key(tx,ty),o=m.obj[k],it=selItem();
  if(o&&o.k==='leu'){return ui.confirm('Ngủ lại trong lều? Sáng mai thức dậy ngay tại đây.',()=>{G.tent={map:S.map,x:tx+.5,y:ty+1.85};sleep(0)})}
