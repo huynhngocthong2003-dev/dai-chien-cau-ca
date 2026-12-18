@@ -26,11 +26,12 @@ const lauErr=e=>/vq_lau|42P01|PGRST20[25]|does not exist|schema cache/i.test((e&
 
 // ---- vào / rời thế giới chung: đổi bộ lầu
 {const f=netSwapWorld;netSwapWorld=function(on){for(const k in G.maps)if(k.startsWith('lau|'))delete G.maps[k];
- if(on){if(S.lauSolo===undefined)S.lauSolo=S.lau||{};S.lau={};LN.ck.clear();LN.snap={}}
- else{if(S.lauSolo!==undefined){S.lau=S.lauSolo;delete S.lauSolo}LN.ck.clear();LN.snap={};if(LN.ch&&NET.sb){NET.sb.removeChannel(LN.ch);LN.ch=null}}
+ const own=o=>{const r={};for(const k in o||{})if(!k.startsWith('lau|hoang|'))r[k]=o[k];return r};
+ if(on){if(S.lauSolo===undefined)S.lauSolo=S.lau||{};S.lau=own(S.lauSolo);LN.ck.clear();LN.snap={}}
+ else{if(S.lauSolo!==undefined){const keep=own(S.lau);for(const k in S.lauSolo)if(!k.startsWith('lau|hoang|'))delete S.lauSolo[k];S.lau=Object.assign(S.lauSolo,keep);delete S.lauSolo}LN.ck.clear();LN.snap={};if(LN.ch&&NET.sb){NET.sb.removeChannel(LN.ch);LN.ch=null}}
  return f(on)}}
 {const f=netLeave;netLeave=function(...a){const inL=S&&S.map&&S.map.startsWith('lau|')&&NET.on;const r=f.apply(this,a);if(inL){goMap('farm',19,28.4);S.dir=1}return r}}
-{const f=loadGame;loadGame=function(...a){const r=f.apply(this,a);if(S&&r!==false&&S.lauSolo!==undefined){S.lau=S.lauSolo;delete S.lauSolo;for(const k in G.maps)if(k.startsWith('lau|'))delete G.maps[k];if(S.map&&S.map.startsWith('lau|')){S.map='farm';S.px=19;S.py=28.4}}return r}}
+{const f=loadGame;loadGame=function(...a){const r=f.apply(this,a);if(S&&r!==false&&S.lauSolo!==undefined){const keep={};for(const k in S.lau||{})if(!k.startsWith('lau|hoang|'))keep[k]=S.lau[k];S.lau=Object.assign(S.lauSolo,keep);delete S.lauSolo;for(const k in G.maps)if(k.startsWith('lau|'))delete G.maps[k];if(S.map&&S.map.startsWith('lau|')){S.map='farm';S.px=19;S.py=28.4}}return r}}
 // ---- kênh thời gian thực của lầu
 function lauSub(){if(LN.ch||!NET.sb||LN.off)return;
  LN.ch=NET.sb.channel('vq_lau',{config:{broadcast:{self:false},presence:{key:NET.user.id+'_l'}}}).on('postgres_changes',{event:'*',schema:'public',table:'vq_lau'},p=>{if(!NET.on)return;

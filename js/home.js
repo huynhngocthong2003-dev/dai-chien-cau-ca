@@ -66,12 +66,12 @@ Object.assign(SOLID_OBJ,{banthoba:1,chumnuoc:1});
 // ---------- mái nhà tự lợp cho nhà tự xây ----------
 const WALLK={tgo:1,tgach:1,tuong:1,kinh:1,cua:1};
 const ROOF={list:[],t:0,key:'',fade:{}};
-function roofScan(m){const v=G.cam||[0,0],vw=cv.width/K,vh=cv.height/K,x0=Math.floor(v[0]/16)-2,y0=Math.floor(v[1]/16)-2,x1=Math.ceil((v[0]+vw)/16)+2,y1=Math.ceil((v[1]+vh)/16)+3;
+function roofScan(m){const v=G.cam||[0,0],vw=cv.width/K,vh=cv.height/K,x0=Math.floor(v[0]/16)-10,y0=Math.floor(v[1]/16)-8,x1=Math.ceil((v[0]+vw)/16)+10,y1=Math.ceil((v[1]+vh)/16)+9;
  const seen=new Set(),out=[];const wall=(x,y)=>{const o=m.obj[key(x,y)];return o&&WALLK[o.k]?o.k:null};
  for(let y=y0+1;y<y1;y++)for(let x=x0+1;x<x1;x++){const k=key(x,y);if(seen.has(k)||wall(x,y))continue;
   // loang từ ô này; ra ngoài khung nhìn hoặc quá 160 ô là không kín
   const st=[[x,y]],reg=[],ws=new Set();let ok=true,door=0,nw=0;seen.add(k);
-  while(st.length){const[a,b]=st.pop();reg.push([a,b]);if(reg.length>160||a<=x0||b<=y0||a>=x1||b>=y1){ok=false;continue}
+  while(st.length){const[a,b]=st.pop();reg.push([a,b]);if(reg.length>420||a<=x0||b<=y0||a>=x1||b>=y1){ok=false;continue}
    for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+p,Y=b+q,kk=key(X,Y);const w=wall(X,Y);if(w){if(!ws.has(kk)){ws.add(kk);nw++;if(w==='cua')door++}continue}
     const t=m.get(X,Y);if(t==='W'||t==='T'||t==='k0'||t==='j0'){ok=false;continue}if(!seen.has(kk)){seen.add(kk);st.push([X,Y])}}}
   if(!ok||!door||nw<6||reg.length<2)continue;

@@ -109,7 +109,7 @@ Object.assign(SOLID_OBJ,{vtre:1,tgn:1,hrd:1,tugo:1,ksach:1,dlong:1,chau:1});
 if(typeof WALLK!=='undefined')Object.assign(WALLK,{vtre:1,tgn:1});
 if(typeof HOME_OK!=='undefined')HOME_OK.push('tugo','kesach','thamco','denlong','chaucay');
 G.bkg=G.bkg||0;
-{const f=PANELS.build;PANELS.build=()=>{const r=f();if(PNtab!==4)return r;const grp=['Tường, cửa','Nội thất','Trang trí'];
+{const f=PANELS.build;PANELS.build=()=>{const r=f();if(PNtab!==4)return r;const grp=['Tường, cửa','Thang, nội thất','Trang trí'];
  const L=BLK.filter(b=>b.g===G.bkg).map(b=>{const can=S.gold>=(b.gold||0)&&Object.entries(b.need).every(([id,n])=>countItem(id)>=n);return`<div class="rc">${img(b.id)}<div><b>${esc(b.n)}</b><div>${needHTML(b.need)}${b.gold?`<span class="nd">${img('coin','sm')}${b.gold}</span>`:''}</div></div><button class="sb" data-bpk="${b.id}" ${can?'':'disabled'}>Làm</button></div>`}).join('');
  const sub=`<div class="row bkg">${grp.map((t,i)=>`<button class="sb${i===G.bkg?'':' alt'}" data-bkg="${i}">${t}</button>`).join('')}</div>`;
  r[1]=r[1].replace(/<div class="cols c3 bk">[\s\S]*?<\/div><p class="dim">/,sub+'<div class="cols c3 bk">'+L+'</div><p class="dim">');return r}}
