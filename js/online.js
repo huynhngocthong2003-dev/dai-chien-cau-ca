@@ -60,6 +60,11 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('broadcast',{event:'bhu'},({payload:q})=>{if(typeof bstNetMsg==='function')bstNetMsg('bhu',q)})
  .on('broadcast',{event:'g'},({payload:q})=>{if(typeof giftMsg==='function')giftMsg('g',q)})
  .on('broadcast',{event:'gr'},({payload:q})=>{if(typeof giftMsg==='function')giftMsg('gr',q)})
+ .on('broadcast',{event:'kx'},({payload:q})=>{if(typeof kxNetMsg==='function')kxNetMsg('kx',q)})
+ .on('broadcast',{event:'kxh'},({payload:q})=>{if(typeof kxNetMsg==='function')kxNetMsg('kxh',q)})
+ .on('broadcast',{event:'kxd'},({payload:q})=>{if(typeof kxNetMsg==='function')kxNetMsg('kxd',q)})
+ .on('broadcast',{event:'kxa'},({payload:q})=>{if(typeof kxNetMsg==='function')kxNetMsg('kxa',q)})
+ .on('broadcast',{event:'kxs'},({payload:q})=>{if(typeof kxNetMsg==='function')kxNetMsg('kxs',q)})
  .on('broadcast',{event:'c'},({payload:q})=>{if(!q||!q.t||vqMuted(q.id))return;const t=vqClean(String(q.t).slice(0,80)),n=vqClean(String(q.n||'?').slice(0,24));NET.chat.push([n,t,q.id]);if(NET.chat.length>30)NET.chat.shift();const P=NET.peers[q.id];if(P){P.say=t;P.sayT=6}toast(n+': '+t);if(PN==='chat')ui.draw()})
  .on('presence',{event:'sync'},()=>{NET.online=Object.keys(NET.ch.presenceState()).length})
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}

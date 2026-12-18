@@ -34,7 +34,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
  if(window.extraDraw)extraDraw(D,m);
  D.sort((a,b)=>a[0]-b[0]);
  for(const d of D){const k=d[1];
-  if(k===1){const v=d[4]==='A'?2:hash2(d[2],d[3],3)<.6?0:1;ctx.drawImage(TREES[v],d[2]*16-16,d[3]*16-48)}
+  if(k===1){const v=d[4]==='A'?(S&&S.season===1&&typeof taoBare==='function'&&taoBare(d[2],d[3])?3:2):hash2(d[2],d[3],3)<.6?0:1;ctx.drawImage(TREES[v],d[2]*16-16,d[3]*16-48)}
   else if(k===7){drawObj(ctx,d[4].k,d[2]*16,d[3]*16,G.t,d[4].v%5)}
   else if(k===2){const o=d[4],X=d[2]*16,Y=d[3]*16;if(o.k==='crop')drawCrop(ctx,o.c,X,Y,G.t);else if(o.f&&!o.f.push){const sp=objSprite(o.k);ctx.save();ctx.translate(X+2,Y+3);ctx.scale(.75,.75);ctx.drawImage(sp.c,-1,-1);ctx.restore()}else if(o.k==='fence'){const fz=(a,b)=>{const q=m.obj[key(a,b)];return q&&q.k==='fence'?1:0};const sp=fenceSprite(fz(d[2]-1,d[3])|fz(d[2]+1,d[3])<<1|fz(d[2],d[3]-1)<<2|fz(d[2],d[3]+1)<<3);ctx.drawImage(sp.c,X+sp.ox,Y+sp.oy)}else drawObj(ctx,o.k,X,Y,G.t,o.v)}
   else if(k===3){const b=d[2],sp=bldSprite(b.k,S.season);ctx.drawImage(sp,b.x*16-5,(b.y-BLDDEF[b.k].roof)*16-11)}

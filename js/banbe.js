@@ -75,11 +75,11 @@ function bbPager(n){const np=Math.max(1,Math.ceil(n/4));BB.pg=Math.min(BB.pg,np-
 const bbRow=(n,s,btn)=>`<div class="sr"><div><b>${esc(n)}</b><small>${s}</small></div><div class="row">${btn}</div></div>`;
 PANELS.bb=()=>{const T=['Bạn bè','Lời mời','Tìm bạn'],L=BB.fr||[],inc=L.filter(r=>!r.ok&&!r.out).length;
  const tabs=`<div class="tabs">${T.map((t,i)=>`<button class="${PNtab===i?'on':''}" data-tab="${i}">${t}${i===1&&inc?' ('+inc+')':''}</button>`).join('')}</div>`;
- if(!bbOK())return['Bạn bè',tabs+'<p class="dim">Đăng nhập ở nút Mạng trước.</p>'];
+ if(!bbOK())return['Bạn bè','<p class="dim">Đăng nhập tài khoản để kết bạn, thăm vườn và dịch chuyển tới bạn bè.</p><div class="row c"><button class="sb" data-open="net">Đăng nhập</button></div>'];
  if(!BB.fr&&!BB.busy&&!BB.off)bbLoad();
  const err=BB.err?`<p class="nmsg">${esc(BB.err)}</p>`:'';let b='',R=[];
  if(PNtab===0){R=L.filter(r=>r.ok).sort((p,q)=>!!bbOn(q.id)-!!bbOn(p.id)||p.n.localeCompare(q.n));
-  b=R.slice(BB.pg*4,BB.pg*4+4).map(r=>bbRow(r.n,bbOn(r.id)?'Đang chơi':'Vắng',`<button class="sb" data-bvis="${esc(r.id)}">Thăm</button><button class="sb alt" data-bdel="${esc(r.id)}">Bỏ</button>`)).join('')
+  b=R.slice(BB.pg*4,BB.pg*4+4).map(r=>bbRow(r.n,bbOn(r.id)?bbWhere(r.id):'Vắng',`${bbOn(r.id)?`<button class="sb" data-btele="${esc(r.id)}">Tới</button>`:''}<button class="sb${bbOn(r.id)?' alt':''}" data-bvis="${esc(r.id)}">Thăm</button><button class="sb alt" data-bdel="${esc(r.id)}">Bỏ</button>`)).join('')
    ||`<p class="dim">${BB.fr?'Chưa có bạn. Vào Tìm bạn để kết bạn.':'Đang tải...'}</p>`}
  else if(PNtab===1){R=L.filter(r=>!r.ok).sort((p,q)=>p.out-q.out);
   b=R.slice(BB.pg*4,BB.pg*4+4).map(r=>r.out?bbRow(r.n,'Chờ bạn ấy nhận',`<button class="sb alt" data-bdel="${esc(r.id)}">Hủy</button>`)
@@ -95,6 +95,7 @@ $('#pn').addEventListener('click',async e=>{if(PN!=='bb')return;const t=e.target
  if(d.bpg){BB.pg=Math.max(0,BB.pg+(+d.bpg));ui.draw();return}
  if('bfind' in d){const i=$('#bbq');bbSearch(i?i.value:'');return}
  if(!me||BB.busy)return;
+ if(d.btele){const r=(BB.fr||[]).find(q=>q.id===d.btele);if(r)bbTele(r.id,r.n);return}
  if(d.bvis){const r=(BB.fr||[]).find(q=>q.id===d.bvis);if(r)bbVisit(r.id,r.n);return}
  if(d.badd){if((BB.fr||[]).filter(r=>r.out&&!r.ok).length>=20){toast('Đang chờ 20 lời mời rồi.');return}BB.busy=1;t.disabled=true;
   try{const{error}=await NET.sb.from('vq_friend').insert([{a:me,b:d.badd,a_name:(NET.name||'').slice(0,24),b_name:String(d.bn||'').slice(0,24)}]);
@@ -109,3 +110,21 @@ $('#pn').addEventListener('keydown',e=>{if(PN==='bb'&&e.target.id==='bbq'&&e.key
 // nút trong bảng Chơi mạng
 {const f=PANELS.net;PANELS.net=()=>{const r=f();if(NET.user){const bt='<button class="sb" data-open="bb">Bạn bè</button>',k='<button class="sb" data-open="cho">';r[1]=r[1].includes(k)?r[1].replace(k,bt+k):r[1]+'<div class="row c">'+bt+'</div>'}return r}}
 {const f=ui.open;ui.open=function(k,...a){if(k==='bb'){BB.err='';if(performance.now()-BB.t>20000)setTimeout(bbLoad,0);bbPush()}return f.call(this,k,...a)}}
+
+// ---- dịch chuyển tới bạn bè đang chơi
+const BB_MAPN={hoang:'Miền Hoang',lang:'Làng',nha:'Ở nhà'};
+function bbWhere(id){const P=NET.peers[id];if(!P)return'Vắng';const m=P.map||'';return'Đang ở '+(BB_MAPN[m]||(/^r_/.test(m)?'trong nhà làng':m.startsWith('lau|')?'nhà riêng':'Vườn'))}
+function bbTele(id,n){const P=NET.on&&NET.peers[id];if(!P){toast(n+' đang vắng.');return}if(BB.own){toast('Về vườn mình trước đã.');return}
+ if(G.zz||G.fish){toast('Đang bận, chưa đi được.');return}const mp=P.map||'';
+ if(mp==='nha'||!mp){ui.confirm(n+' đang ở vườn nhà. Sang thăm vườn?',()=>bbVisit(id,n));return}
+ ui.close();const x=P.x+.7,y=P.y+.2;
+ if(mp==='hoang'){if(typeof wGo==='function')wGo(x,y,P.dir|0)}
+ else if(/^r_/.test(mp)){if(typeof roomMap==='function')roomMap(mp.slice(2));if(!G.maps[mp]){toast('Chỗ này chưa tới được.');return}goMap(mp,x,y)}
+ else if(mp==='lang'||mp.startsWith('lau|')){goMap(mp,x,y)}
+ else{toast('Chỗ này chưa tới được.');return}
+ setTimeout(()=>{const m=curMap();if(m&&typeof ketFree==='function'){const q=ketFree(m,S.px,S.py);if(q){S.px=q[0];S.py=q[1]}}if(typeof netPos==='function')netPos(1)},60);
+ sfx('down');toast('Đã tới chỗ '+n+'.')}
+// ---- nút Bạn bè trên thanh trên cùng
+UIICON.banbe=x=>{P(x,5,10,10,10,'#f0c8a0');P(x,5,8,10,4,'#4a2a18');P(x,7,14,2,2,'#2a1a10');P(x,11,14,2,2,'#2a1a10');P(x,3,21,14,8,'#4a9ae8');
+ P(x,17,8,10,10,'#e8b888');P(x,17,6,10,4,'#a8502a');P(x,19,12,2,2,'#2a1a10');P(x,23,12,2,2,'#2a1a10');P(x,15,19,14,10,'#e8504a');P(x,13,23,6,3,'#f0c8a0')};
+{const f=buildHud;buildHud=function(){f();const h=$('#hbtn');if(h&&!h.querySelector('[data-o="bb"]')){const n=h.querySelector('[data-o="chat"]');const html=`<button class="wb" data-o="bb" title="Bạn bè">${img('banbe')}</button>`;if(n)n.insertAdjacentHTML('afterend',html);else h.insertAdjacentHTML('beforeend',html)}}}

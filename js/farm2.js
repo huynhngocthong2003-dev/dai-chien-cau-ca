@@ -185,7 +185,7 @@ PANELS.upsite=()=>{const t=G.upId==='coop'?S.coop:S.bld.find(q=>q.id===G.upId),k
 // tạp hóa: theo mùa · trái mùa (nhà kính) · chăn nuôi
 PANELS.shop=()=>{const tabs=['Hạt theo mùa','Hạt trái mùa','Chăn nuôi'];const hasK=S.bld.some(q=>q.k==='nhakinh'&&q.st==='done'),hasB=!!barnB();
  const row=(id,p,sub,one,attr='buy')=>`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}</b><small>${sub||''}</small></div><span>${img('coin','sm')}${fmt(p)}</span><button class="sb" data-${attr}="${id}" data-p="${p}" data-n="1">Mua</button>${one?'':`<button class="sb" data-${attr}="${id}" data-p="${p}" data-n="5">×5</button>`}</div>`;
- const seed=k=>CROPS[k].days+' ngày'+(CROPS[k].regrow?' · ra trái lại':'');let b='';
+ const seed=k=>CROPS[k].days+' ngày · '+cropLan(k);let b='';
  if(PNtab===0)b='<div class="cols">'+Object.keys(CROPS).filter(k=>CROPS[k].s.includes(S.season)).map(k=>row('h_'+k,CROPS[k].seed,seed(k))).join('')+row('moi',10,'Cá cắn nhanh gấp đôi')+row('phan',15,'Cây có thể lớn nhanh hơn')+'</div>';
  else if(PNtab===1)b=hasK?'<div class="cols">'+Object.keys(CROPS).filter(k=>!CROPS[k].s.includes(S.season)&&!CROPS[k].fest).map(k=>row('h_'+k,Math.round(CROPS[k].seed*1.5),seed(k)+' · chỉ trồng trong nhà kính')).join('')+'</div>':'<p class="dim">Xây Nhà kính trong vườn thì Bà Tư mới nhập hạt trái mùa về bán.</p>';
  else{b='<div class="cols">'+row('co',50,'Cho gà, bò, dê ăn')+(S.coop.ok?row('gacon',300,'Về chuồng ('+S.coop.ch.length+'/'+coopCap()+')',1):'')+(countItem('xo')?'':row('xo',500,'Dùng để vắt sữa',1))+

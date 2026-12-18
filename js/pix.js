@@ -49,10 +49,10 @@ function buildTiles(season){if(season===ART_SEASON)return;ART_SEASON=season;TILE
  tile('till',(x,r)=>soil(x,r,['#9a6a40','#84562e','#b88a5a','#6e4424']),2);
  tile('wet',(x,r)=>soil(x,r,['#5e3c24','#4c2e1a','#7a5434','#3a2212']),2);
  tile('fert',(x,r)=>{for(let i=0;i<7;i++){const a=r()*12+2|0,b=r()*12+2|0;px(x,a,b,'#e8dcb4');px(x,a+1,b,'#c8b888')}},1);
- TREES=[0,1,2].map(v=>mkTree(v,season));OBJC={};CROPC={}}
+ TREES=[0,1,2].map(v=>mkTree(v,season));TREES[3]=mkTree(2,season,1);OBJC={};CROPC={}}
 
 // ---- cây lớn (48×64): 0 tán tròn, 1 cây thông, 2 cây ăn trái
-function mkTree(v,season){const[c,x]=mkCv(46,62);const r=rng(900+v*31+season*7);const L=LEAF[season],sn=season===3;
+function mkTree(v,season,nf){const[c,x]=mkCv(46,62);const r=rng(900+v*31+season*7);const L=LEAF[season],sn=season===3;
  const bark=['#3e2414','#5e3a20','#7e5230','#a06c40'];
  for(let y=34;y<60;y++){const w=y>55?6+(y-55)*2:6;for(let i=0;i<w;i++){const t=i/w;px(x,23-(w>>1)+i,y,bark[t<.2?0:t<.5?1:t<.75?2:(y%5?2:3)])}}
  for(let i=0;i<5;i++){const y=38+r()*16|0;px(x,22+(r()*3|0),y,bark[0])}
@@ -69,7 +69,7 @@ function mkTree(v,season){const[c,x]=mkCv(46,62);const r=rng(900+v*31+season*7);
  cl.sort((a,b)=>a[1]-b[1]);ball(x,23,24,19,17,[L[0],L[0],L[0],L[1]]);
  for(const[cx,cy,rad]of cl){ball(x,cx,cy+1,rad+1,rad,[L[0],L[0],L[0],L[0]]);ball(x,cx,cy,rad,rad-1,L)}
  for(let i=0;i<40;i++){const X=4+r()*38|0,Y=4+r()*36|0;const d=x.getImageData(X,Y,1,1).data;if(d[3]&&d[1]>60&&r()<.5)px(x,X,Y,L[3])}
- if(v===2&&season<2){// trái chín đỏ (xuân: hoa trắng)
+ if(v===2&&season<2&&!nf){// trái chín đỏ (xuân: hoa trắng)
   for(let i=0;i<9;i++){const a=r()*6.283,d=.35+r()*.55,X=23+Math.cos(a)*d*16|0,Y=24+Math.sin(a)*d*13|0;
    if(season===0){P(x,X,Y,2,2,'#fff4f8');px(x,X+1,Y+1,'#ff9ac0')}else{ball(x,X,Y,2,2,['#8a1414','#c8281e','#f0483a','#ffc0a8']);px(x,X,Y-3,'#5a3a1e')}}}
  if(v===0&&season===1)for(let i=0;i<4;i++){const X=10+r()*26|0,Y=10+r()*22|0;P(x,X,Y,2,2,'#ffe066')}
@@ -98,7 +98,7 @@ function objSprite(k,v=0){const id=k+'|'+v;if(OBJC[id])return OBJC[id];const s=A
  case 'egg':{mk(16);ball(x,8,11,3,4,['#c8bca8','#e8e0d0','#faf6ee','#ffffff']);break}
  case 'eggbig':{mk(16);ball(x,8,10,4,5,['#b08858','#d4aa78','#ecc898','#fff0d8']);break}
  case 'bush':{mk(22);const cols=s===2?LEAF[2]:L;ball(x,8,B(7),7,6,[cols[0],cols[0],cols[1],cols[1]],r);for(let i=0;i<7;i++)ball(x,3+r()*10|0,B(3)+r()*7|0,3+(r()*2|0),3,cols,r);
-  if(s===1&&v%2)for(let i=0;i<5;i++){const X=3+r()*10|0,Y=B(3)+r()*8|0;P(x,X,Y,2,2,'#e8384a');px(x,X,Y,'#ffb0b0')}if(sn)for(let i=0;i<5;i++)P(x,2+r()*11|0,B(1)+r()*4|0,3,1,'#f4f8fc');break}
+  if(s===1&&v%2)for(let i=0;i<5;i++){r();r()}/* quả dâu rừng vẽ riêng ở daurung.js */if(sn)for(let i=0;i<5;i++)P(x,2+r()*11|0,B(1)+r()*4|0,3,1,'#f4f8fc');break}
  case 'hoa':{mk(16);if(sn){P(x,4,13,8,2,'#c6d4e2');break}const pal=[['#ff5a6a','#ffb0b8'],['#ffd23f','#fff4b0'],['#9a6ae8','#d8c0ff'],['#ffffff','#ffe8f0'],['#ff8a3a','#ffd0a0']];
   for(let i=0;i<4;i++){const X=2+i*3+(r()*2|0),Y=5+(r()*6|0),[a,b]=pal[(v+i)%5];P(x,X,Y+2,1,15-Y-2,'#3c8a32');if(i%2)px(x,X+1,Y+5,'#5fb33e');if(s===2){px(x,X,Y+1,'#c8401e');continue}px(x,X,Y,a);px(x,X-1,Y+1,a);px(x,X+1,Y+1,a);px(x,X,Y+2,a);px(x,X,Y+1,'#ffe066');px(x,X-1,Y,b)}break}
  case 'huongduong':{mk(32);if(sn){P(x,7,20,2,12,'#8a7a5a');break}P(x,7,10,2,22,'#3c8a32');P(x,7,10,1,22,'#5fb33e');P(x,2,20,5,3,'#4c9e36');P(x,9,16,5,3,'#4c9e36');px(x,2,20,'#86cc4a');

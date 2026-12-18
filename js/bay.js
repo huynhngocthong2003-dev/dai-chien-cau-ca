@@ -15,7 +15,7 @@ BP_ITEM.push({id:'baychong',n:'Bẫy chông tre',out:1,need:{go:8},gold:0},{id:'
 // ---- bẫy hoạt động khi kẻ xấu tới
 let bayL=[],bayT=0;
 function bayScan(m){bayL=[];if(m.wild){const X=Math.floor(S.px),Y=Math.floor(S.py);for(let y=Y-16;y<=Y+16;y++)for(let x=X-20;x<=X+20;x++){const o=m.obj[key(x,y)];if(o&&BAY_K.includes(o.k))bayL.push([x,y,o])}return}for(const k in m.obj){const o=m.obj[k];if(o&&BAY_K.includes(o.k)){const[x,y]=k.split(',').map(Number);bayL.push([x,y,o])}}}
-{const f=update;update=function(dt){f(dt);if(!S||mode!=='play'||G.pause||(S.map!=='farm'&&S.map!=='hoang')||!G.kx)return;const m=curMap();bayT-=dt;if(bayT<=0){bayT=.5;bayScan(m)}
+{const f=update;update=function(dt){f(dt);if(!S||mode!=='play'||G.pause||(S.map!=='farm'&&S.map!=='hoang')||!G.kx||G.kxRole==='peer')return;const m=curMap();bayT-=dt;if(bayT<=0){bayT=.5;bayScan(m)}
  for(const q of G.kx){if(q.hp<=0)continue;
   if(q.stuck>0){q.stuck-=dt;q.x=q.sx;q.y=q.sy;if(q.stuck<=0)q.stuck=0}
   if(q.slow>0){q.slow-=dt;if(q.slow<=0){q.sp=q.sp0;q.slow=0}}

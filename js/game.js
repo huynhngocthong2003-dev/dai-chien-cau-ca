@@ -150,7 +150,7 @@ function rollWeather(){const r=Math.random();if(S.season===3)return r<.25?'tuyet
 
 function spawnForage(m,n){const L=FORAGE[S?S.season:0];let tries=0;while(n>0&&tries++<200){const x=2+Math.random()*(m.w-4)|0,y=2+Math.random()*(m.h-4)|0;const k=key(x,y);
  if(m.get(x,y)!=='G'||m.obj[k]||m.deco[k]||m.soil[k]||m.solidB.has(k)||m.spots.some(s=>s.x===x&&s.y===y))continue;if(m.id==='farm'&&m.farmable(x,y)&&x>12&&y>9&&Math.random()<.6)continue;
- let id=L[Math.random()*L.length|0];if(id==='ocbuou'&&m.id==='lang'&&y<20)continue;if(id==='hoasen'&&m.id==='farm'&&Math.abs(y-22)>6)continue;m.obj[k]={k:id,f:1};n--}}
+ let id=L[Math.random()*L.length|0];if(id==='ocbuou'&&m.id==='lang'&&y<20)continue;if(id==='hoasen')continue;/* sen chỉ mọc dưới nước (sen.js) */m.obj[k]={k:id,f:1};n--}}
 
 // ---------- câu cá ----------
 function castLine(m,tx,ty){let wx=null,wy=null;const[dx,dy]=DIRV[S.dir];for(let i=0;i<3;i++){const x=tx+dx*i,y=ty+dy*i;if(isWater(m,x,y)){wx=x;wy=y;break}}
