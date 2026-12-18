@@ -13,7 +13,7 @@ function abKey(){if(G.dlgNext)return 'talk';if(G.fish)return 'cau';if(PN||mode!=
  const it=selItem();
  if(sp&&!(sp.k==='well'&&it&&it.id==='binh'))return DOORSP.has(sp.k)?'door':'hand';
  const o=m.obj[key(tx,ty)];
- if(o&&(o.k==='egg'||o.k==='eggbig'||o.f||o.k==='crop'&&o.c&&o.c.ripe))return 'hand';
+ if(o&&(o.k==='egg'||o.k==='eggbig'||o.f&&!o.f.push||o.k==='crop'&&o.c&&o.c.ripe))return 'hand';
  if(o&&['rg','giuong','leu','ban','bep','bepcui','humuoi','banthoba','chumnuoc','quaygo','kehang','deban','lorenlua','banthodinh','trongdinh','baogao','giadc','bay','cotmoc'].includes(o.k))return 'hand';
  if(it&&ITEMS[it.id])return it.id;return 'hand'}
 setInterval(()=>{const b=document.getElementById('actb');if(!b||b.offsetParent===null)return;let k='hand';try{k=abKey()}catch(e){}

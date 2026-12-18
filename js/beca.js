@@ -30,9 +30,9 @@ $('#pn').addEventListener('click',e=>{if(PN!=='beca')return;const o=becaObj();if
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(k!=='beca')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);const p=(a,b,w,h,c)=>P(x,a,b,w,h,c);p(1,2,14,10,'#a8d8f0');p(2,4,12,7,'#4a9ad8');p(2,9,12,2,'#e0d098');p(5,6,4,2,'#f08a2a');p(4,6,1,2,'#f08a2a');p(1,12,14,3,'#7a4a24');x.restore()}}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);const[cx,cy]=G.cam,vw=cv.width/K,vh=cv.height/K;
  for(let y=Math.floor(cy/16)-1;y<=Math.ceil((cy+vh)/16)+2;y++)for(let x=Math.floor(cx/16)-1;x<=Math.ceil((cx+vw)/16)+1;x++){const o=m.obj[key(x,y)];if(!o||o.k!=='beca'||!o.f||!o.f.length)continue;
-  D.push([y+.95,9,c=>{c.save();c.beginPath();c.rect(x*16+1,y*16+3,14,9);c.clip();o.f.forEach((k,i)=>{const t=G.t*(.4+i*.13)+i*2,X=x*16+8+Math.sin(t)*4,Y=y*16+5+i*1.8+Math.sin(t*1.7)*.8,dir=Math.cos(t)>0?-1:1;
+  D.push([y+.95,9,c=>{c.save();c.beginPath();c.rect(x*16+1,y*16-4,14,9);c.clip();o.f.forEach((k,i)=>{const t=G.t*(.4+i*.13)+i*2,X=x*16+8+Math.sin(t)*4,Y=y*16-2+i*1.8+Math.sin(t*1.7)*.8,dir=Math.cos(t)>0?-1:1;
    c.save();c.translate(X,Y);c.scale(dir,1);c.imageSmoothingEnabled=false;c.drawImage(fishArt(k),-4,-4,8,8);c.restore()});c.restore();
-   if(Math.sin(G.t*2+x)>.7){c.fillStyle='rgba(255,255,255,.8)';c.fillRect(x*16+11,y*16+4+((G.t*6)%6),1,1)}}])}}}
+   if(Math.sin(G.t*2+x)>.7){c.fillStyle='rgba(255,255,255,.8)';c.fillRect(x*16+11,y*16+3-((G.t*6)%7),1,1)}}])}}}
 
 // ---------- món hải sản ----------
 Object.assign(DISH,{

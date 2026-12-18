@@ -122,7 +122,10 @@ function extraDraw(D,m){if(m.id!=='farm')return;
  for(const b of S.bld){if(b.st!=='done')continue;
   if(b.k==='losay'&&b.m&&b.m.n){D.push([b.y+2.1,9,x=>{const X=b.x*16+10,Y=b.y*16-10;if(!b.m.done){x.fillStyle='rgba(230,230,230,.55)';for(let i=0;i<3;i++){const t=(G.t*.6+i/3)%1;x.globalAlpha=.6*(1-t);x.beginPath();x.arc(X+Math.sin(t*6+i)*3,Y-t*16,2+t*3,0,7);x.fill()}x.globalAlpha=1}
    else bubble(x,b.x*16+16,b.y*16+4,'say_'+b.m.id)}])}
-  if(b.k==='aoca'&&b.p&&b.p.f){D.push([b.y+.2,9,x=>{const n=Math.min(6,b.p.n);x.fillStyle='rgba(10,30,60,.45)';for(let i=0;i<n;i++){const a=G.t*(.4+i*.07)+i*1.7,X=b.x*16+24+Math.cos(a)*13,Y=b.y*16+24+Math.sin(a*1.3)*9;x.save();x.translate(X,Y);x.rotate(a+1.57);x.fillRect(-1.5,-3,3,6);x.fillRect(-1,3,2,2);x.restore()}
+  if(b.k==='aoca'&&b.p&&b.p.f){D.push([b.y+3.02,9,x=>{const n=Math.min(6,b.p.n),fa=fishArt(b.p.f);x.save();x.beginPath();x.rect(b.x*16+5,b.y*16+4,38,38);x.clip();x.imageSmoothingEnabled=false;
+    for(let i=0;i<n;i++){const s=.4+i*.07,a=G.t*s+i*1.7,X=b.x*16+24+Math.cos(a)*13,Y=b.y*16+24+Math.sin(a*1.3)*9,dx=-Math.sin(a),dy=1.3*Math.cos(a*1.3)*.7;
+     x.fillStyle='rgba(10,30,60,.25)';x.fillRect(X-4,Y+3,8,2);x.save();x.translate(X,Y);x.scale(dx>0?-1:1,1);x.rotate(Math.max(-.5,Math.min(.5,(dx>0?-1:1)*dy/Math.max(.3,Math.abs(dx))*.5)));x.globalAlpha=.9;x.drawImage(fa,-5,-5,10,10);x.restore()}
+    x.globalAlpha=1;const rp=(G.t*.7)%1,rx=b.x*16+24+Math.cos(G.t*.4)*13,ry=b.y*16+24+Math.sin(G.t*.4*1.3)*9;x.lineWidth=1;x.strokeStyle='rgba(255,255,255,'+(.5*(1-rp))+')';x.beginPath();x.ellipse(rx,ry-2,2+rp*6,1+rp*3,0,0,7);x.stroke();x.restore();
    if(b.p.prod)bubble(x,b.x*16+24,b.y*16+4,b.p.prod)}])}}
  const ups=S.bld.filter(b=>b.upg).map(b=>({b,B:BP[b.k],u:b.upg}));if(S.coop.upg){const c=m.bld.find(q=>q.k==='chuong'||q.k==='chuong2');if(c)ups.push({b:c,B:{w:5,h:2},u:S.coop.upg})}
  for(const{b,B,u}of ups)D.push([b.y+B.h+.15,9,x=>{const s=siteSprite(B.w,B.h,S.season,1);x.drawImage(s,b.x*16-1,b.y*16-23);if(u.st==='build')drawPerson(x,(b.x+B.w-.4)*16,(b.y+B.h+.6)*16,WORKER,1,0,(G.t*3.5|0)%2);

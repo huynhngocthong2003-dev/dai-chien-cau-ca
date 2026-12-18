@@ -67,7 +67,7 @@ function act(){if(G.fish)return fishPress();if(G.pause)return;
  const o=m.obj[key(tx,ty)];
  // 4. trứng, đồ hái lượm, nông sản chín: tay không cũng nhặt được
  if(o&&(o.k==='egg'||o.k==='eggbig')){if(addItem(o.k==='egg'?'trung':'trunglon')){delete m.obj[key(tx,ty)];pop(tx,ty,'#fff4dc');sfx('pick')}return}
- if(o&&o.f){if(addItem(o.k)){delete m.obj[key(tx,ty)];gainXp('forage',7);pop(tx,ty,'#9be07a');sfx('pick')}return}
+ if(o&&o.f&&!o.f.push){if(addItem(o.k)){delete m.obj[key(tx,ty)];gainXp('forage',7);pop(tx,ty,'#9be07a');sfx('pick')}return}
  if(o&&o.k==='crop'&&o.c.ripe)return harvest(m,tx,ty,o);
  if(!it)return;useItem(it,m,tx,ty,o)}
 
