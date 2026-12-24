@@ -48,7 +48,7 @@ function hudU(){const it=S.inv,k=[S.day,S.season,S.year,timeStr(),S.weather,S.go
  const p=S.energy/S.emax;$('#enf').style.height=(p*100)+'%';$('#enf').style.background=p>.5?'#5ad85a':p>.2?'#f0c030':'#e84a3a';
  document.querySelectorAll('.hs').forEach((el,i)=>{const s=it[i];el.classList.toggle('on',i===S.sel);el.querySelector('img').src=s?iconURL(s.id):'data:,';el.querySelector('img').style.visibility=s?'visible':'hidden';el.querySelector('b').textContent=s?(s.id==='binh'?S.water:s.n>1?s.n:''):''})}
 function toastU(){const box=$('#toasts');const k=G.toast.map(t=>t.s).join('|');if(box.dataset.k!==k){box.dataset.k=k;box.innerHTML=G.toast.map(t=>`<div class="ts ${t.k}">${esc(t.s)}</div>`).join('')}
- [...box.children].forEach((el,i)=>{const t=G.toast[i];if(t)el.style.opacity=Math.min(1,(3.2-t.t)*2)})}
+ [...box.children].forEach((el,i)=>{const t=G.toast[i];if(t)el.style.opacity=Math.min(1,(2.6-t.t)*2.5)})}
 
 // ---- bảng
 let PN=null,PNtab=0,PNsel=-1;

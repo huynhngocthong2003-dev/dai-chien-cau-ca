@@ -30,7 +30,7 @@ const hdEl=document.createElement('div');hdEl.id='hdq';hdEl.className='wood';hdE
 .hs.hdl,.wb.hdl,#actb.hdl{animation:hdp 1s infinite}
 @keyframes hdp{0%,100%{box-shadow:0 0 0 2px #ffcc33}50%{box-shadow:0 0 0 5px #ffe680,0 0 12px #fff2a0}}
 @media (max-height:430px){#hdq{font-size:12px;top:6px}}
-body.hdon #toasts{top:84px}`;document.head.appendChild(st)}
+`;document.head.appendChild(st)}
 function hdCard(){if(!hdOn()){hdEl.hidden=true;hdHl(null);return}const H=S.hd,s=HD[H.b];
  hdEl.innerHTML=`<div class="h"><span>Hướng dẫn ${H.b+1}/${HD.length}</span><i><b style="width:${H.b/HD.length*100}%"></b></i>${s.skip?'<button class="sb" data-hdn>Tiếp</button>':''}<button class="sb alt" data-hdx>Bỏ qua</button></div>${esc(s.t)}`;hdPos()}
 // đặt thẻ vào khoảng trống giữa nút góc trái và đồng hồ

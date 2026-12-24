@@ -206,11 +206,11 @@ function petChicken(k){if(k.c.pet){toast(k.c.n+' đang vui rồi.');return}k.c.p
 function update(dt){G.t+=dt;if(G.swing>0)G.swing-=dt;if(G.shake>0)G.shake-=dt;
  if(!G.pause){tickTime(dt);movePlayer(dt);npcU(dt);if(S.map==='farm')chkU(dt);fishU(dt)}
  for(const f of G.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=6*dt}}G.fx=G.fx.filter(f=>f.t<f.d);
- for(const t of G.toast)t.t+=dt;G.toast=G.toast.filter(t=>t.t<3.2)}
+ for(const t of G.toast)t.t+=dt;G.toast=G.toast.filter(t=>t.t<2.6)}
 function movePlayer(dt){if(G.fish){G.moving=0;return}const v=inputVec();G.moving=0;if(!v[0]&&!v[1]){G.walk=0;return}
  const l=Math.hypot(v[0],v[1]),sp=(S.energy<10?2.6:4.4)*dt,dx=v[0]/l*sp,dy=v[1]/l*sp;const m=curMap();
  if(Math.abs(v[0])>Math.abs(v[1]))S.dir=v[0]<0?2:3;else S.dir=v[1]<0?1:0;
  if(!blocked(m,S.px+dx,S.py))S.px+=dx;if(!blocked(m,S.px,S.py+dy))S.py+=dy;G.moving=1;G.walk+=dt;
  for(const e of m.exits||[]){if(Math.floor(S.px)===e.x0||(e.x0===0&&S.px<.4)||(e.x0===m.w-1&&S.px>m.w-.6)){if(S.py>=e.y0&&S.py<e.y1+1){const ny=S.py;S.map=e.to;S.px=e.tx+.5;S.py=ny;ui.fadeMap();initNpcs();break}}}}
 
-function toast(s,k){G.toast.push({s,k:k||'',t:0});if(G.toast.length>4)G.toast.shift()}
+function toast(s,k){const o=G.toast.find(t=>t.s===s);if(o){o.t=0;return}G.toast.push({s,k:k||'',t:0});if(G.toast.length>2)G.toast.shift()}
