@@ -6,11 +6,11 @@ Object.assign(ITEMS,{daurung:{n:'Dâu rừng',t:'forage',price:30,e:12}});
 GOALS.push({k:'daurung',n:'Hái 10 chùm dâu rừng',t:s=>s.st&&s.st.dau>=10});
 const DAU_DAYS=3;
 const dauBush=d=>d&&d.k==='bush'&&((d.v||0)%5)%2===1;
-const dauReady=(k,d)=>S.season===1&&dauBush(d)&&!(S.dau&&S.dau[S.map+'|'+k]>S.days-DAU_DAYS);
+const dauReady=(k,d)=>S.season===1&&dauBush(d)&&!(S.dauR&&S.dauR[S.map+'|'+k]>S.days-DAU_DAYS);
 {const f=act;act=function(){if(G.fish||G.pause||G.place||G.zz)return f();const m=curMap();if(!m)return f();const[tx,ty]=frontTile(),k=key(tx,ty),d=m.deco[k],it=selItem();
  if(!dauBush(d)||S.season!==1)return f();const tool=it&&ITEMS[it.id]&&['tool','weapon'].includes(ITEMS[it.id].t);if(tool)return f();
  if(!dauReady(k,d)){toast('Bụi này mới hái, '+DAU_DAYS+' ngày sau quả mới chín lại.');return}
- const n=1+(Math.random()<.35?1:0);if(!addItem('daurung',n))return;S.dau=S.dau||{};S.dau[S.map+'|'+k]=S.days;S.st.dau=(S.st.dau||0)+1;
+ const n=1+(Math.random()<.35?1:0);if(!addItem('daurung',n))return;S.dauR=S.dauR||{};S.dauR[S.map+'|'+k]=S.days;S.st.dau=(S.st.dau||0)+1;
  G.swing=.25;sfx('pick');pop(tx,ty,'#e8384a');if(typeof gainXp==='function')gainXp('forage',4);G.fx.push({k:'item',id:'daurung',x:tx+.5,y:ty+.4,t:0,d:.8});
  if(!S.dauTip){S.dauTip=1;toast('Hái được dâu rừng. Bụi này '+DAU_DAYS+' ngày sau lại có quả.')}}}
 // quả trên bụi: vẽ đè lên hình bụi cây khi còn quả
@@ -21,7 +21,7 @@ const dauReady=(k,d)=>S.season===1&&dauBush(d)&&!(S.dau&&S.dau[S.map+'|'+k]>S.da
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(k!=='daurung')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);const p=(a,b,w,h,c)=>P(x,a,b,w,h,c);
  p(6,1,4,2,'#3f8a2e');p(7,0,2,4,'#2a6a20');for(const[a,b]of[[3,5],[8,4],[5,9],[10,9]]){p(a,b,4,4,'#c8203a');p(a+1,b-1,2,1,'#c8203a');p(a,b,1,1,'#ff8aa0');p(a+2,b+2,1,1,'#ffd0a0')}x.restore()}}
 // dọn dấu hái cũ, dọn sen nằm trên cỏ
-{const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S&&S.dau)for(const k in S.dau)if(S.dau[k]<S.days-DAU_DAYS)delete S.dau[k]}catch(e){}return r}}
+{const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S&&S.dauR)for(const k in S.dauR)if(S.dauR[k]<S.days-DAU_DAYS)delete S.dauR[k]}catch(e){}return r}}
 function dauSenLand(){try{for(const id in G.maps){const m=G.maps[id];if(!m||m.wild||!m.obj)continue;for(const k in m.obj){const o=m.obj[k];if(o&&o.k==='hoasen'&&o.f&&!o.f.push)delete m.obj[k]}}}catch(e){}}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);dauSenLand();return r}});
 // ================= TÁO MÈO: quả trên cây lớn =================
@@ -38,3 +38,7 @@ function taoBare(x,y){if(!S||S.season!==1)return true;const t=S.tao&&S.tao[S.map
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(k!=='taomeo')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);const p=(a,b,w,h,c)=>P(x,a,b,w,h,c);
  p(7,1,1,3,'#5a3a1a');p(8,2,3,2,'#3f8a2e');p(3,5,10,9,'#a8182a');p(4,4,8,11,'#a8182a');p(4,5,8,8,'#d8283a');p(5,6,2,2,'#ff8a9a');p(6,13,4,1,'#7a1020');x.restore()}}
 {const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S&&S.tao)for(const k in S.tao)if(S.tao[k]<S.days-TAO_DAYS)delete S.tao[k]}catch(e){}return r}}
+// bản lưu cũ: lịch hái dâu từng nằm chung tên S.dau với cơn đau bụng (cầu cá tra) khiến nhân vật đau bụng mãi, mất sức
+function dauFix(){if(S&&S.dau&&typeof S.dau==='object'&&typeof S.dau.left!=='number'){S.dauR=Object.assign(S.dauR||{},S.dau);S.dau=null}}
+['loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);try{if(r!==false)dauFix()}catch(e){}return r}});
+{const f=update;update=function(dt){try{dauFix()}catch(e){}return f(dt)}}
