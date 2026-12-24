@@ -14,11 +14,11 @@ for(const k of[...Object.keys(WEAP),...Object.keys(BOWS),'dua_phep']){const I=IT
 // gỗ lim khi chặt cây lớn
 {const f=ccWood;ccWood=function(tx,ty,n){f(tx,ty,n);const m=curMap(),p=m&&m.wild?.14:.05;if(Math.random()<p&&addItem('golim',1)){G.fx.push({k:'item',id:'golim',x:tx+.5,y:ty-.4,t:0,d:1.2});toast('Được 1 Gỗ lim!','lv')}}}
 // thẻ Nâng cấp ở lò rèn
-{const f=PANELS.smith;PANELS.smith=()=>{const tb=t=>`<div class="tabs">${['Công cụ','Vũ khí','Nâng cấp'].map((x,i)=>`<button class="${i===t?'on':''}" data-tab="${i}">${x}</button>`).join('')}</div>`;
- if(PNtab!==2){const r=f();r[1]=r[1].replace(/<div class="tabs">[\s\S]*?<\/div>/,tb(PNtab));return r}
+{const f=PANELS.smith;PANELS.smith=()=>{const tb=t=>`<div class="tabs">${['Công cụ','Vũ khí','Sửa đồ','Nâng cấp'].map((x,i)=>`<button class="${i===t?'on':''}" data-tab="${i}">${x}</button>`).join('')}</div>`;
+ if(PNtab!==3){const r=f();r[1]=r[1].replace(/<div class="tabs">[\s\S]*?<\/div>/,tb(PNtab));return r}
  const own=[...Object.keys(WEAP),...Object.keys(BOWS)].filter(k=>countItem(k)>0);
  const rows=own.map(k=>{const l=wLv(k),U=WUPC[l];return`<div class="sr">${img(k)}<div><b>${esc(ITEMS[k].n)}</b><small>Sát thương ${(WEAP[k]||BOWS[k]).dmg}${U?' · lên +'+(l+1)+': '+wupNeed(l):' · tối đa'}</small></div><button class="sb" data-wup="${k}" ${U&&wupCan(l)?'':'disabled'}>${U?'Nâng':'Tối đa'}</button></div>`}).join('')||'<p class="dim">Mang kiếm hoặc cung trong túi tới đây để nâng cấp.</p>';
- return['Lò rèn Chú Ba',tb(2)+rows,1]}}
+ return['Lò rèn Chú Ba',tb(3)+rows,1]}}
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('[data-wup]');if(!t||t.disabled)return;wupDo(t.dataset.wup)});
 {const st=document.createElement('style');st.textContent='#pn small .g{color:#2e8a2a;font-weight:700}#pn small .r{color:#b8301a}#pn .wn{white-space:nowrap}#pn .wn img,#pn .wn canvas{vertical-align:-3px;margin-right:2px}';document.head.appendChild(st)}
 // biểu tượng: gỗ lim, đũa phép
