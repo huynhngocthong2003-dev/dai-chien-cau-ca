@@ -2,7 +2,7 @@
 // ================= BÓNG ĐÊM: quái canh rừng quanh Nhà Phép =================
 // Đêm xuống (19h–5h), một khối bóng đen lảng vảng trong rừng quanh nhà Bà Lam, thấy người là lao tới đánh rất đau.
 // Dao kiếm, mũi tên chém xuyên qua nó như chém khói: chỉ phép thuật mới làm nó bị thương. Trảng cỏ quanh nhà có kết giới, nó không vào được.
-ITEMS.tinhbong={n:'Tinh thể bóng đêm',t:'gem',price:1500,d:'Rơi ra khi hạ Bóng Đêm quanh Nhà Phép. Rất hiếm, bán được giá cao.'};
+ITEMS.tinhbong={n:'Tinh thể bóng đêm',t:'gem',price:3500,d:'Rơi ra khi hạ Bóng Đêm quanh Nhà Phép. Rất hiếm, bán được giá cao.'};
 const BD={hp:360,dmg:24,sp:2.6,r0:8,r1:17,see:7};
 G.bong=null;
 const bdIn=(x,y)=>{const d=Math.hypot(x-MAGE.x-.5,(y-MAGE.y)*1.15);return d>=BD.r0&&d<=BD.r1};

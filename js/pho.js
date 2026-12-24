@@ -103,7 +103,7 @@ const phoDay=()=>(S.year||1)*1000+S.season*100+S.day;
 function phoShop(k){if(k==='san'){ui.open('cho');return}if(k==='cafe'){ui.open('phocafe');return}G.phoK=k;ui.open('phoshop')}
 const GEMS=['thachanh','ngoclam','hongngoc','kimcuong','tinhbong'].filter(k=>ITEMS[k]);
 const CHO_LON=[['golim',260],['thoibk',650],['thoivang',320],['thoibac',220],['muiten',60,20],['phan',40,10],['caogung',260]].filter(([k])=>ITEMS[k]);
-const BVAL={golim:260,thoisat:120,thoivang:320,thachanh:216,ngoclam:576,thoibk:650,dathu:80};
+const BVAL={golim:260,thoisat:120,thoivang:320,thoibk:650,dathu:80};for(const g of['thachanh','ngoclam','hongngoc','kimcuong'])if(ITEMS[g])BVAL[g]=ITEMS[g].price*2;
 function buonOffers(){const d=phoDay(),r=rng(d*13+7);const IN=Object.keys(ITEMS).filter(k=>{const I=ITEMS[k];return I.price>=20&&I.price<=400&&['crop','fish','animal','artisan','forage'].includes(I.t)});
  const OUT=[['golim',1],['thoisat',3],['thoivang',2],['thachanh',1],['ngoclam',1],['thoibk',1],['dathu',2]].filter(([k])=>ITEMS[k]);const L=[];
  for(let i=0;i<4&&IN.length;i++){const a=IN[r()*IN.length|0],o=OUT[r()*OUT.length|0],val=(BVAL[o[0]]||ITEMS[o[0]].price)*o[1]*1.25,n=Math.max(3,Math.min(60,Math.round(val/ITEMS[a].price)));L.push({i,a,n,o:o[0],on:o[1]})}return L}
@@ -111,8 +111,8 @@ function anList(){const d=phoDay(),r=rng(d*7+3);const L=Object.keys(ITEMS).filte
 const bankS=()=>(S.bank=S.bank||{g:0,d:-1});
 PANELS.phoshop=()=>{const k=G.phoK,T=PNtab||0,tabs=(L)=>`<div class="tabs">${L.map((t,i)=>`<button class="${i===T?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>`;
  const row=(id,sub,btn,dis,data)=>`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}</b><small>${sub}</small></div><button class="sb" ${data} ${dis?'disabled':''}>${btn}</button></div>`;
- if(k==='vang'){if(T===0)return[PHO_NAME.vang,tabs(['Mua đá','Bán đá'])+GEMS.filter(g=>g!=='tinhbong').map(g=>{const p=Math.round(ITEMS[g].price*1.8);return row(g,'Có '+countItem(g),fmt(p)+'đ',S.gold<p,`data-pb="${g}" data-p="${p}"`)}).join(''),1];
-  return[PHO_NAME.vang,tabs(['Mua đá','Bán đá'])+GEMS.map(g=>{const p=Math.round(ITEMS[g].price*1.3);return row(g,'Có '+countItem(g)+' · thu giá cao hơn thùng hàng',fmt(p)+'đ',!countItem(g),`data-ps="${g}" data-p="${p}"`)}).join(''),1]}
+ if(k==='vang'){if(T===0)return[PHO_NAME.vang,tabs(['Mua đá','Bán đá'])+GEMS.filter(g=>g!=='tinhbong').map(g=>{const p=Math.round(ITEMS[g].price*2);return row(g,'Có '+countItem(g),fmt(p)+'đ',S.gold<p,`data-pb="${g}" data-p="${p}"`)}).join(''),1];
+  return[PHO_NAME.vang,tabs(['Mua đá','Bán đá'])+GEMS.map(g=>{const p=Math.round(ITEMS[g].price*1.4);return row(g,'Có '+countItem(g)+' · thu giá cao hơn thùng hàng',fmt(p)+'đ',!countItem(g),`data-ps="${g}" data-p="${p}"`)}).join(''),1]}
  if(k==='cho')return[PHO_NAME.cho,tabs(['Kim loại, gỗ','Đồ dùng'])+CHO_LON.filter((q,i)=>T?i>=4:i<4).map(([id,p,n])=>row(id,(n?'×'+n+' · ':'')+'Có '+countItem(id),fmt(p)+'đ',S.gold<p,`data-pb="${id}" data-p="${p}" data-n="${n||1}"`)).join(''),1];
  if(k==='buon'){const O=buonOffers(),done=(S.buon&&S.buon.d===phoDay())?S.buon.L:[];return['Thương hội',`<p class="dim">Đổi hàng mỗi ngày một khác. Mỗi mối đổi một lần.</p>`+O.map(o=>{const ok=countItem(o.a)>=o.n&&!done.includes(o.i);
    return`<div class="sr">${img(o.a)}<div><b>${o.n} ${esc(ITEMS[o.a].n)} → ${o.on} ${esc(ITEMS[o.o].n)}</b><small>Có ${countItem(o.a)}/${o.n}</small></div>${img(o.o)}<button class="sb" data-pd="${o.i}" ${ok?'':'disabled'}>${done.includes(o.i)?'Đã đổi':'Đổi'}</button></div>`}).join(''),1]}

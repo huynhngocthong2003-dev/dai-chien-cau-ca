@@ -11,7 +11,7 @@ Object.assign(ITEMS,{
  quangdong:{n:'Quặng đồng',t:'res',price:5},quangsat:{n:'Quặng sắt',t:'res',price:10},quangvang:{n:'Quặng vàng',t:'res',price:25},than:{n:'Than đá',t:'res',price:15},
  quangbac:{n:'Quặng bạc',t:'res',price:16},quangbk:{n:'Quặng bạch kim',t:'res',price:45},thoibac:{n:'Thỏi bạc',t:'res',price:150},thoibk:{n:'Thỏi bạch kim',t:'res',price:450},
  thoidong:{n:'Thỏi đồng',t:'res',price:60},thoisat:{n:'Thỏi sắt',t:'res',price:120},thoivang:{n:'Thỏi vàng',t:'res',price:250},
- thachanh:{n:'Thạch anh',t:'gem',price:120},ngoclam:{n:'Ngọc lam',t:'gem',price:320},hongngoc:{n:'Hồng ngọc',t:'gem',price:650},kimcuong:{n:'Kim cương',t:'gem',price:1800},
+ thachanh:{n:'Thạch anh',t:'gem',price:300},ngoclam:{n:'Ngọc lam',t:'gem',price:800},hongngoc:{n:'Hồng ngọc',t:'gem',price:1600},kimcuong:{n:'Kim cương',t:'gem',price:4500},
  nhot:{n:'Nhựa nhớt',t:'loot',price:5},canhdoi:{n:'Cánh dơi',t:'loot',price:15},vobo:{n:'Vỏ bọ giáp',t:'loot',price:30},lantinh:{n:'Lân tinh',t:'loot',price:60},
  thuoc:{n:'Cao lá hồi máu',t:'heal',price:40,hp:60},lonung:{n:'Lò nung',t:'place',price:50},ngocsen:{n:'Ngọc Sen Hạ',t:'special',price:0}});
 PLACE_OBJ.lonung='lonung';

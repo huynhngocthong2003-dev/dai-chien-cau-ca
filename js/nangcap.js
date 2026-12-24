@@ -28,4 +28,4 @@ $('#pn').addEventListener('click',e=>{const t=e.target.closest('[data-wup]');if(
   const E=S&&S.ng&&S.ng.el&&ELS[S.ng.el]||{c:'#b48aff',c2:'#fff'};x.fillStyle=E.c;x.beginPath();x.arc(12.5,3.5,2.4,0,7);x.fill();x.fillStyle=E.c2;x.fillRect(12,3,1,1)}
  x.restore()}}
 // trang sức có đá quý: giá theo giá đá mới
-{const D={thachanh:70,ngoclam:190,hongngoc:390,kimcuong:1050};if(typeof TS!=='undefined')for(const t of TS){const add=Object.entries(t.need).reduce((a,[i,n])=>a+(D[i]||0)*n,0);if(add){t.price+=Math.round(add*1.2);if(ITEMS[t.id])ITEMS[t.id].price=t.price}}}
+{const D={thachanh:250,ngoclam:670,hongngoc:1340,kimcuong:3750};if(typeof TS!=='undefined')for(const t of TS){const add=Object.entries(t.need).reduce((a,[i,n])=>a+(D[i]||0)*n,0);if(add){t.price+=Math.round(add*1.2);if(ITEMS[t.id])ITEMS[t.id].price=t.price}}}
