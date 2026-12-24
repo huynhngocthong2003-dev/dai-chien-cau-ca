@@ -76,7 +76,7 @@ function mfDraw(x,q){const X=q.x*16,Y=q.y*16;x.save();if(q.fl>0)x.filter='bright
   x.font='bold 7px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('Nhà '+MF.nha+'%',X,Y-6)}])}catch(e){}}}
 
 // ================= NGÀY 150: NGƯỜI NGOÀI HÀNH TINH TRỘM BÒ =================
-// Đêm ngày 150 (rồi cứ 40 ngày), đĩa bay lơ lửng trên chuồng bò, chiếu tia hút bò lên. Bắn tên, dùng phép hoặc chém vào bóng đĩa bay để đuổi.
+// Đêm ngày 150 (rồi cứ 40 ngày), đĩa bay lơ lửng trên chuồng bò, chiếu tia hút bò lên. Chỉ thợ săn (cung) hoặc pháp sư (phép) mới bắn được.
 // Vắng nhà hay không cản kịp: mất tối đa 2 con bò (không có bò thì bắt dê). Đuổi được thì nhặt Mảnh kim loại lạ, bán rất đắt.
 ITEMS.kimloaila={n:'Mảnh kim loại lạ',t:'gem',price:6000,d:'Rơi ra từ đĩa bay. Không ai biết là gì, nhưng tiệm vàng trả giá rất cao.'};
 const UF_DAY=150,UF_EVERY=40,UF_H=21;
@@ -92,7 +92,7 @@ function ufEnd(win){const U=ufS();if(win){addItem('kimloaila',1);const g=1000+U.
  else if(UF.took){const msg='Đêm qua người ngoài hành tinh bắt mất '+UF.took+' con vật trong chuồng.';toast(msg);if(S.summary)S.summary.notes.push(msg)}
  U.done=S.days;U.n++;U.next=S.days+1+UF_EVERY;UF.on=0;UF.tg=null;save()}
 {const f=update;update=function(dt){f(dt);try{if(mode!=='play'||!S||!G.maps||!G.maps.farm)return;const U=ufS(),h=hour();
- if(ufToday()&&U.warn!==S.days&&h>=6&&!G.pause){U.warn=S.days;toast('Đêm nay trên trời có ánh sáng lạ. Bà con đồn người ngoài hành tinh đi bắt bò. Canh chuồng nha!','lv')}
+ if(ufToday()&&U.warn!==S.days&&h>=6&&!G.pause){U.warn=S.days;toast('Đêm nay trên trời có ánh sáng lạ. Bà con đồn người ngoài hành tinh đi bắt bò. '+(S.nghe?'Mang cung hoặc đũa phép ra canh chuồng!':'Chỉ thợ săn hoặc pháp sư mới bắn được nó.'),'lv')}
  if(!UF.on&&ufToday()&&U.done!==S.days&&h>=UF_H&&h<24)ufStart();
  if(UF.on&&h>=2&&h<6)ufEnd(0);
  if(UF.on&&!G.pause)ufTick(dt)}catch(e){console.error(e)}}}
@@ -110,7 +110,7 @@ const UFT={ufo:1,get x(){return UF.x},get y(){return UF.y+3.2},get hp(){return U
 {const f=ngTargets;ngTargets=function(){const L=f();return UF.on&&S.map==='farm'&&UF.hp>0?[...L,UFT]:L}}
 {const f=ngHit;ngHit=function(q,dmg){if(q&&q.ufo){ufHit(dmg);if(S.nghe&&typeof ngXp==='function')ngXp(2);return}return f(q,dmg)}}
 {const f=act;act=function(){if(!UF.on||S.map!=='farm'||G.pause||G.fish||G.place)return f();const it=selItem(),W=it&&WEAP[it.id];if(!W)return f();if(G.atk>0)return;
- G.atk=W.cd;G.swing=.28;sfx('cut');const[dx,dy]=DIRV[S.dir],hx=S.px+dx*.85,hy=S.py-.4+dy*.75;MFX.push({k:'slash',x:hx,y:hy,dir:S.dir,t:0,d:.16});if(Math.hypot(UF.x-hx,UF.y+3.2-hy)<1.6)ufHit(W.dmg*.7);else if(MF.on)return}}
+ G.atk=W.cd;G.swing=.28;sfx('cut');const[dx,dy]=DIRV[S.dir],hx=S.px+dx*.85,hy=S.py-.4+dy*.75;MFX.push({k:'slash',x:hx,y:hy,dir:S.dir,t:0,d:.16});if(Math.hypot(UF.x-hx,UF.y+3.2-hy)<2.2&&!(G.ufTip>G.t)){G.ufTip=G.t+4;toast(S.nghe?'Đĩa bay ở trên cao, dùng cung hoặc phép để bắn.':'Đĩa bay ở trên cao, chém không tới. Phải là thợ săn hoặc pháp sư mới bắn được.')}}}
 {const f=sleep;sleep=function(...a){if(UF.on)ufEnd(0);return f.apply(this,a)}}
 function ufDraw(x){const X=UF.x*16,Y=UF.y*16,t=UF.t,g=UF.tg;x.save();
  const gp=g&&ufPos(g);if(g&&Math.hypot(UF.x-gp[0],UF.y+3.2-gp[1])<.3&&UF.stun<=0){x.globalAlpha=.28+Math.sin(t*8)*.08;const gr=x.createLinearGradient(0,Y,0,gp[1]*16);gr.addColorStop(0,'#c8ffd8');gr.addColorStop(1,'rgba(160,255,190,.2)');x.fillStyle=gr;x.beginPath();x.moveTo(X-8,Y+4);x.lineTo(X+8,Y+4);x.lineTo(X+20,gp[1]*16+2);x.lineTo(X-20,gp[1]*16+2);x.fill()}
