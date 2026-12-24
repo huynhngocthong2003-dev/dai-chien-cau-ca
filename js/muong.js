@@ -1,7 +1,7 @@
 'use strict';
 // ================= MƯƠNG DẪN NƯỚC & ĐẤT KHÔ =================
 // Xẻng đào mương. Mương nối (4 hướng) với sông, ao, biển hoặc mương có nước thì có nước chảy tới.
-// Đất cạnh mương có nước (8 ô quanh) tự ướt mỗi sáng và ngay khi nước tới. Bình tưới múc được ở mương.
+// Đất trong phạm vi 2 ô quanh mương có nước tự ướt mỗi sáng và ngay khi nước tới. Bình tưới múc được ở mương.
 // Đất khô: cây không lớn; hạt mới gieo khô 2 đêm liền thì chết.
 ITEMS.xeng={n:'Xẻng',t:'tool',price:0,d:'Đào mương dẫn nước từ mép sông, ao ra ruộng. Xúc vào ô đất đã cuốc để lấp lại thành đất thường.'};
 TOOLKIND.xeng='chop';
@@ -34,7 +34,8 @@ function kinhSrc(x,y){if(x===12&&y===2)return true;for(const s of kinhOn()){cons
 // mương nào có nước: lan từ mương sát nước
 function irrWet(V){const W=new Set(),q=[];for(const k in V.obj){if(V.obj[k].k!=='muong')continue;const[x,y]=k.split(',').map(Number);if(N4.some(([a,b])=>V.water(x+a,y+b))){W.add(k);q.push([x,y])}}
  while(q.length){const[x,y]=q.pop();for(const[a,b]of N4){const k=(x+a)+','+(y+b);if(!W.has(k)&&V.obj[k]&&V.obj[k].k==='muong'){W.add(k);q.push([x+a,y+b])}}}return W}
-function irrSoak(V,W){let n=0;for(const k of W){const[x,y]=k.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const s=V.soil[(x+a)+','+(y+b)];if(s&&!s.wet){s.wet=1;n++}}}return n}
+const IRR_R=2;// tầm tưới của mương: 2 ô mỗi phía (vùng 5×5)
+function irrSoak(V,W){let n=0;for(const k of W){const[x,y]=k.split(',').map(Number);for(let a=-IRR_R;a<=IRR_R;a++)for(let b=-IRR_R;b<=IRR_R;b++){const s=V.soil[(x+a)+','+(y+b)];if(s&&!s.wet){s.wet=1;n++}}}return n}
 function irrMap(m){const V=irrView(m);if(!V)return new Set();const W=irrWet(V);irrSoak(V,W);return W}
 // bản đồ đang đứng: tính lại mỗi giây để vẽ nước chảy và làm ướt đất
 const IRR={id:'',w:new Set(),t:0};
@@ -54,7 +55,7 @@ function muongOk(m,x,y){const k=key(x,y);return MUONG_T.includes(m.get(x,y))&&!m
  if(o&&o.k==='weed'){delete m.obj[k];pop(tx,ty,'#6cc048');return}
  if(!muongOk(m,tx,ty)){toast('Không đào được chỗ này.');sfx('no');return}
  if(!useEnergy(4))return;delete m.deco[k];m.obj[k]={k:'muong',pl:1};sfx('hoe');pop(tx,ty,'#7a5434');S.st.muong=(S.st.muong||0)+1;irrDirty(m,tx,ty);irrNow();
- const wet=IRR.w.has(k);toast(wet?'Nước đã chảy tới. Đất quanh mương sẽ luôn ướt.':'Mương chưa nối với nước. Đào tiếp tới sông, ao.');sfx(wet?'water':'ui')}}
+ const wet=IRR.w.has(k);toast(wet?'Nước đã chảy tới. Đất trong 2 ô quanh mương sẽ luôn ướt.':'Mương chưa nối với nước. Đào tiếp tới sông, ao.');sfx(wet?'water':'ui')}}
 function irrDirty(m,x,y){if(m.wild&&typeof wDirty==='function')wDirty(wChunk(x>>4,y>>4))}
 // bình tưới múc ở mương có nước
 {const f=useItem;useItem=function(it,m,tx,ty,o){if(it&&it.id==='binh'&&o&&o.k==='muong'){if(IRR.w.has(key(tx,ty))){G.swing=.28;S.water=WATER_CAP[S.tools.binh];toast('Đã đổ đầy bình ('+S.water+')');sfx('water')}else{toast('Mương này chưa có nước.');sfx('no')}return}return f(it,m,tx,ty,o)}}
@@ -91,4 +92,4 @@ GOALS.push({k:'muong',n:'Đào mương dẫn nước tới ruộng',t:s=>s.st&&s
  for(let i=0;i<8;i++){p(3+i,12-i,2,2,'#8a5a32');p(3+i,12-i,1,1,'#b07a44')}p(2,12,3,3,'#6e4424');p(1,14,4,1,'#6e4424');
  p(10,1,5,6,'#8a96a2');p(11,1,4,5,'#b8c4ce');p(14,1,1,6,'#5a6672');p(10,6,4,2,'#5a6672');p(11,2,1,3,'#e4ecf2');x.restore()}}
 // Cách chơi: thêm dòng
-if(typeof HOW!=='undefined')HOW.splice(2,1,['xeng','Đào mương từ sông, ao ra ruộng: đất quanh mương tự ướt. Nhà kính: đào sát giếng, hoặc dẫn mương ngoài vườn chạm tường nhà kính. Hạt gieo khô 2 đêm sẽ chết.']);
+if(typeof HOW!=='undefined')HOW.splice(2,1,['xeng','Đào mương từ sông, ao ra ruộng: đất trong 2 ô quanh mương tự ướt. Nhà kính: đào sát giếng, hoặc dẫn mương ngoài vườn chạm tường nhà kính. Hạt gieo khô 2 đêm sẽ chết.']);
