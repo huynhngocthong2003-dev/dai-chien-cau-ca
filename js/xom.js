@@ -46,7 +46,8 @@ function xomSnap(){const F=G.maps.farm,L=[];
  L.sort((a,b)=>(b[1].bug?1:0)-(a[1].bug?1:0)||h(a[0])-h(b[0]));
  const crops=L.slice(0,8).map(([k,o])=>{const s=F.soil[k];return[k,o.c.k,o.c.d|0,o.c.ripe?1:0,s&&s.wet?1:0,o.bug?1:0]});
  let cau=0;for(const k in F.obj)if(F.obj[k].k==='cauca'){cau=1;break}
- return{look:S.look,crops,cau,nv:(S.days|0)+1}}
+ return{look:S.look,crops,cau,nv:(S.days|0)+1,gi:xBeds()}}
+function xBeds(){let n=0;for(const k in S.md||{}){const O=S.md[k]&&S.md[k].obj;if(O)for(const q in O)if(O[q]&&O[q].k==='giuong')n++}return Math.min(20,n)}
 async function xomPush(){if(!xomOK())return;XM.pushT=performance.now();
  const{error}=await NET.sb.from('vq_nha').upsert([{uid:NET.user.id,name:(NET.name||S.name||'').slice(0,24),d:xomSnap(),updated_at:new Date().toISOString()}]);if(error)xomErr(error)}
 // lời giúp của khách: tưới vườn, bắt sâu
@@ -66,7 +67,7 @@ async function xomLoad(){if(!xomOK()||XM.busy)return;XM.busy=1;
   XM.caught=new Set();XM.gave=new Set();for(const r of g.data||[]){if(r.kind==='bo')XM.caught.add(r.owner+'|'+r.k);else XM.gave.add(r.owner)}
   const me=NET.user.id,mine=(data||[]).find(r=>r.uid===me),oth=(data||[]).filter(r=>r.uid!==me&&!(typeof vqMuted==='function'&&vqMuted(r.uid))).slice(0,7);
   XM.lots=[mine||{uid:me,name:NET.name,d:xomSnap(),updated_at:new Date().toISOString()}].concat(oth).map(r=>{const d=r.d&&typeof r.d==='object'?r.d:{};
-   return{uid:r.uid,n:vqName(r.name||'?'),look:xLook(d.look),cau:!!d.cau,nv:+d.nv||1,upd:Date.parse(r.updated_at)||0,
+   return{uid:r.uid,n:vqName(r.name||'?'),look:xLook(d.look),cau:!!d.cau,nv:+d.nv||1,gi:Math.max(0,Math.min(20,d.gi|0)),upd:Date.parse(r.updated_at)||0,
     crops:(Array.isArray(d.crops)?d.crops:[]).slice(0,8).filter(c=>Array.isArray(c)&&typeof c[0]==='string'&&/^\d{1,3},\d{1,3}$/.test(c[0])&&CROPS[c[1]])}});
   XM.loaded=1;XM.err='';xomFill()}catch(e){}finally{XM.busy=0;XM.t=performance.now()}}
 // dựng lô đất theo dữ liệu
@@ -117,8 +118,13 @@ PANELS.xnha=()=>{const i=XM.sel,H=XM.lots[i];
  const me=NET.user&&H.uid===NET.user.id,bug=H.crops.filter(c=>c[5]&&!XM.caught.has(H.uid+'|'+c[0])).length,dry=H.crops.filter(c=>!c[4]).length;
  const info=`<p class="dim">${me?'Nhà bạn':xAgo(H.upd)} · ngày thứ ${H.nv} ở làng · vườn ${H.crops.length} luống${bug?' · '+bug+' con sâu':''}${dry?' · '+dry+' luống khô':''}${H.cau?' · có cầu cá tra':''}</p>`;
  if(me)return['Nhà '+H.n,info+`<p class="dim">Hàng bạn bày ở Chợ làng hiện ở đây cho hàng xóm ghé mua.</p><div class="row c"><button class="sb" data-open="cho">Chợ làng</button></div>`];
+ const fr=typeof BB!=='undefined'&&(BB.fr||[]).some(r=>r.id===H.uid&&r.ok),hh=hour(),dem=hh>=18||hh<2,ke=fr&&dem&&H.gi>=2;
+ const keRow=`<div class="row c"><button class="sb alt" data-xke ${ke?'':'disabled'}>Ngủ ké</button><span class="dim">${!fr?'Chỉ ngủ ké được nhà bạn bè.':H.gi<2?'Nhà có '+H.gi+' giường, không dư chỗ.':!dem?'Từ 18:00 mới xin ngủ ké được.':'Nhà có '+H.gi+' giường, còn chỗ cho bạn.'}</span></div>`;
  const L=XM.shop[i];const rows=(L||[]).slice(0,6).map(r=>`<div class="rc">${img(r.item)}<div><b>${esc(ITEMS[r.item].n)}${r.n>1?' ×'+r.n:''}</b><small>${fmt(r.price)}đ</small></div><button class="sb" data-xbuy="${r.id}" ${S.gold<r.price?'disabled':''}>Mua</button></div>`).join('');
- return['Nhà '+H.n,info+`<div class="cols ck">${rows||'<p class="dim">'+(L?H.n+' chưa bày món nào.':'Đang xem hàng...')+'</p>'}</div>`,1]};
+ return['Nhà '+H.n,info+keRow+`<div class="cols ck">${rows||'<p class="dim">'+(L?H.n+' chưa bày món nào.':'Đang xem hàng...')+'</p>'}</div>`,1]};
+$('#pn').addEventListener('click',e=>{if(PN!=='xnha'||!e.target.closest('[data-xke]'))return;const H=XM.lots[XM.sel];if(!H)return;const sp=G.maps.xom&&G.maps.xom.spots.find(q=>q.k==='xnha'&&q.lot===XM.sel);
+ G.keNha={n:H.n,x:sp?sp.x+.5:31,y:sp?sp.y+.8:22};ui.close();toast('Bạn ngủ ké nhà '+H.n+'.');sfx('ui');sleep(0)});
+{const f=sleep;sleep=function(...a){const k=G.keNha;G.keNha=null;const r=f.apply(this,a);if(k){try{ensureXom();S.map='xom';S.px=k.x;S.py=k.y;S.dir=0;if(S.summary)S.summary.notes.push('Ngủ ké nhà '+k.n+', sáng dậy ở Xóm Mới.')}catch(e){}}return r}}
 $('#pn').addEventListener('click',async e=>{if(PN!=='xnha')return;const t=e.target.closest('[data-xbuy]');if(!t||XM.busy)return;const i=XM.sel,L=XM.shop[i]||[],r=L.find(q=>String(q.id)===t.dataset.xbuy);if(!r||S.gold<r.price)return;
  if(!S.inv.some(s=>!s||s.id===r.item)){toast('Túi đầy rồi.');return}
  XM.busy=1;t.disabled=true;try{const{error}=await NET.sb.rpc('vq_buy',{p_id:r.id,p_name:(NET.name||'').slice(0,24)});
