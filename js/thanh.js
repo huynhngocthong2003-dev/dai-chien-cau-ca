@@ -32,7 +32,7 @@ let khMin=null,khHurtT=0,khWarn=0;
 // ---- uống: giếng, mặt nước
 {const f=useSpot;useSpot=function(sp){if(sp&&sp.k==='well'){const it=selItem();if(!(it&&it.id==='binh'))return khDrink(100,'Múc gàu nước giếng uống, mát lạnh.')||f(sp)}return f.apply(this,arguments)}}
 {const f=act;act=function(){try{if(mode==='play'&&S&&!G.pause&&!G.fish){const it=selItem(),m=curMap(),[tx,ty]=frontTile();
- if(!(it&&(it.id==='binh'||it.id==='cau'))&&m&&typeof isWater==='function'&&isWater(m,tx,ty)&&khS()<95){khDrink(60,'Vốc nước uống cho đỡ khát.');return}}}catch(e){}return f()}}
+ if(!(it&&['binh','cau','chainhua','binhloc'].includes(it.id))&&m&&typeof isWater==='function'&&isWater(m,tx,ty)&&khS()<95){if(typeof nuocRaw==='function')nuocRaw();else khDrink(60,'Vốc nước uống cho đỡ khát.');return}}}catch(e){}return f()}}
 // ---- đi chậm khi khát khô; chạy nhanh
 function runGo(){if(mode!=='play'||!S||G.pause)return;if(G.runT>0)return;if(G.runCd>0){toast('Còn mệt, chờ '+Math.ceil(G.runCd)+' giây nữa.');return}if(S.energy<1){toast('Hết sức chạy rồi.');return}
  S.energy=Math.max(0,S.energy-1);S.khat=Math.max(0,khS()-.5);G.runT=RUN_T;sfx('ui')}
