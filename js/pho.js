@@ -69,7 +69,7 @@ PANELS.benxe=()=>{const inPho=S.map==='pho',open=xeOpen(),v=countItem('vexe');
   <div class="row c"><button class="sb" data-xe ${open&&v?'':'disabled'}>${v?(inPho?'Lên xe về làng':'Lên xe lên phố'):'Cần mua vé trước'}</button></div>`]};
 $('#pn').addEventListener('click',e=>{if(PN!=='benxe')return;const vb=e.target.closest('[data-vx]');if(vb&&!vb.disabled){const n=+vb.dataset.vx,g=n===10?XE_GIA*9:XE_GIA*n;if(S.gold<g)return;if(!addItem('vexe',n)){toast('Túi đầy rồi.');return}S.gold-=g;sfx('coin');toast('Đã mua '+n+' vé xe buýt.');save();ui.draw();return}
  const t=e.target.closest('[data-xe]');if(!t||t.disabled)return;if(!countItem('vexe')||!xeOpen())return;
- takeItem('vexe',1);toast('Xé một vé, lên xe buýt.');S.min+=60;ui.close();sfx('down');if(S.map==='pho'){const[x,y]=BX();goMap('lang',x+1.5,y+2.8);S.dir=0}else{ensurePho();const sp=G.maps.pho.spots.find(s=>s.shop==='benxe');goMap('pho',sp.x+.5,sp.y+.8);S.dir=0;if(!S.phoSeen){S.phoSeen=1;toast('Khám phá: Thành phố Phú An','lv');sfx('lv')}}});
+ takeItem('vexe',1);S.min+=60;ui.close();sfx('down');const up=S.map!=='pho';busRide(up,()=>{if(!up){const[x,y]=BX();goMap('lang',x+1.5,y+2.8);S.dir=0}else{ensurePho();const sp=G.maps.pho.spots.find(s=>s.shop==='benxe');goMap('pho',sp.x+.5,sp.y+.8);S.dir=0;if(!S.phoSeen){S.phoSeen=1;toast('Khám phá: Thành phố Phú An','lv');sfx('lv')}}ui.fadeMap()})});
 {const f=useSpot;useSpot=function(sp){if(sp&&sp.k==='benxe')return ui.open('benxe');if(sp&&sp.k==='pho'){if(sp.shop==='benxe')return ui.open('benxe');return phoShop(sp.shop)}return f.apply(this,arguments)}}
 
 // ---- người đi phố: mỗi người một nghề
