@@ -1,6 +1,6 @@
 'use strict';
 // ================= THÀNH PHỐ PHÚ AN =================
-// Đón xe khách ở Bến xe đầu làng (6h–22h) lên phố. Phố rộng, đông người, mỗi người một nghề.
+// Mua vé xe buýt ở Bến xe đầu làng, lên xe (6h–22h) thì xé một vé để lên phố. Phố rộng, đông người, mỗi người một nghề.
 // Tiệm vàng (mua bán đá quý giá tốt), Chợ Lớn (đồ cao cấp), Thương hội (đổi nông sản lấy vật liệu, đổi mỗi ngày),
 // Nhà hàng, Quán cà phê, Ngân hàng (gửi tiền lấy lãi), Sàn giao dịch (chợ người chơi), Tiệm xe đạp & giáp.
 const PHO_W=74,PHO_H=46,XE_GIA=30,XE_H=[6,22];
@@ -62,11 +62,14 @@ const BX=()=>[LX(2),LY(11)];
 {const f=genLang;genLang=function(){const m=f();const[x,y]=BX();for(let yy=y;yy<y+3;yy++)for(let xx=x;xx<x+3;xx++){delete m.deco[key(xx,yy)];if(m.get(xx,yy)!=='P'&&m.get(xx,yy)!=='D')m.set(xx,yy,'G')}
  addB(m,'benxe',x,y,'benxe');return m}}
 const xeOpen=()=>{const h=hour();return h>=XE_H[0]&&h<XE_H[1]};
-PANELS.benxe=()=>{const inPho=S.map==='pho',open=xeOpen();
- return['Bến xe',`<p>${open?(inPho?'Xe về Làng Sen Hạ':'Xe lên Thành phố Phú An')+` chạy suốt ngày, mất chừng 1 giờ. Vé ${XE_GIA}đ.`:'Xe chạy từ 6 giờ sáng tới 10 giờ tối. Giờ này hết xe rồi.'}</p>
-  <div class="row c"><button class="sb" data-xe ${open&&S.gold>=XE_GIA?'':'disabled'}>${inPho?'Về làng':'Lên phố'} ${XE_GIA}đ</button></div>`]};
-$('#pn').addEventListener('click',e=>{if(PN!=='benxe')return;const t=e.target.closest('[data-xe]');if(!t||t.disabled)return;if(S.gold<XE_GIA||!xeOpen())return;
- S.gold-=XE_GIA;S.min+=60;ui.close();sfx('down');if(S.map==='pho'){const[x,y]=BX();goMap('lang',x+1.5,y+2.8);S.dir=0}else{ensurePho();const sp=G.maps.pho.spots.find(s=>s.shop==='benxe');goMap('pho',sp.x+.5,sp.y+.8);S.dir=0;if(!S.phoSeen){S.phoSeen=1;toast('Khám phá: Thành phố Phú An','lv');sfx('lv')}}});
+ITEMS.vexe={n:'Vé xe buýt',t:'special',price:0,d:'Mỗi lần lên xe buýt (làng ↔ thành phố) xé một vé. Mua ở Bến xe.'};
+PANELS.benxe=()=>{const inPho=S.map==='pho',open=xeOpen(),v=countItem('vexe');
+ return['Bến xe buýt',`<div class="sr">${img('vexe')}<div><b>Vé xe buýt</b><small>Đang có ${v} vé</small></div><button class="sb alt" data-vx="1" ${S.gold<XE_GIA?'disabled':''}>1 vé ${XE_GIA}đ</button><button class="sb alt" data-vx="10" ${S.gold<XE_GIA*9?'disabled':''}>10 vé ${fmt(XE_GIA*9)}đ</button></div>
+  <p class="dim">${open?(inPho?'Xe về Làng Sen Hạ':'Xe lên Thành phố Phú An')+', mất chừng 1 giờ.':'Xe buýt chạy từ 6 giờ sáng tới 10 giờ tối. Giờ này hết xe rồi.'}</p>
+  <div class="row c"><button class="sb" data-xe ${open&&v?'':'disabled'}>${v?(inPho?'Lên xe về làng':'Lên xe lên phố'):'Cần mua vé trước'}</button></div>`]};
+$('#pn').addEventListener('click',e=>{if(PN!=='benxe')return;const vb=e.target.closest('[data-vx]');if(vb&&!vb.disabled){const n=+vb.dataset.vx,g=n===10?XE_GIA*9:XE_GIA*n;if(S.gold<g)return;if(!addItem('vexe',n)){toast('Túi đầy rồi.');return}S.gold-=g;sfx('coin');toast('Đã mua '+n+' vé xe buýt.');save();ui.draw();return}
+ const t=e.target.closest('[data-xe]');if(!t||t.disabled)return;if(!countItem('vexe')||!xeOpen())return;
+ takeItem('vexe',1);toast('Xé một vé, lên xe buýt.');S.min+=60;ui.close();sfx('down');if(S.map==='pho'){const[x,y]=BX();goMap('lang',x+1.5,y+2.8);S.dir=0}else{ensurePho();const sp=G.maps.pho.spots.find(s=>s.shop==='benxe');goMap('pho',sp.x+.5,sp.y+.8);S.dir=0;if(!S.phoSeen){S.phoSeen=1;toast('Khám phá: Thành phố Phú An','lv');sfx('lv')}}});
 {const f=useSpot;useSpot=function(sp){if(sp&&sp.k==='benxe')return ui.open('benxe');if(sp&&sp.k==='pho'){if(sp.shop==='benxe')return ui.open('benxe');return phoShop(sp.shop)}return f.apply(this,arguments)}}
 
 // ---- người đi phố: mỗi người một nghề
@@ -114,7 +117,7 @@ PANELS.phoshop=()=>{const k=G.phoK,T=PNtab||0,tabs=(L)=>`<div class="tabs">${L.m
  if(k==='buon'){const O=buonOffers(),done=(S.buon&&S.buon.d===phoDay())?S.buon.L:[];return['Thương hội',`<p class="dim">Đổi hàng mỗi ngày một khác. Mỗi mối đổi một lần.</p>`+O.map(o=>{const ok=countItem(o.a)>=o.n&&!done.includes(o.i);
    return`<div class="sr">${img(o.a)}<div><b>${o.n} ${esc(ITEMS[o.a].n)} → ${o.on} ${esc(ITEMS[o.o].n)}</b><small>Có ${countItem(o.a)}/${o.n}</small></div>${img(o.o)}<button class="sb" data-pd="${o.i}" ${ok?'':'disabled'}>${done.includes(o.i)?'Đã đổi':'Đổi'}</button></div>`}).join(''),1]}
  if(k==='an')return[PHO_NAME.an,`<p class="dim">Món ngon đổi theo ngày.</p>`+anList().map(id=>{const p=Math.round(ITEMS[id].price*1.6);return row(id,'+'+ITEMS[id].e+' sức',fmt(p)+'đ',S.gold<p,`data-pb="${id}" data-p="${p}"`)}).join(''),1];
- if(k==='bank'){const B=bankS();return[PHO_NAME.bank,`<p>Tiền gửi: <b>${fmt(B.g)}đ</b>. Lãi 1% mỗi đêm (tối đa 500đ một đêm).</p><div class="row c">${[100,1000,'all'].map(v=>`<button class="sb" data-bk="in" data-v="${v}" ${S.gold<(v==='all'?1:v)?'disabled':''}>Gửi ${v==='all'?'hết':fmt(v)}</button>`).join('')}</div>
+ if(k==='bank'){const B=bankS();return[PHO_NAME.bank,`<p>Tiền gửi: <b>${fmt(B.g)}đ</b> · lãi đêm nay: <b class="g">+${fmt(Math.min(500,Math.floor(B.g*.01)))}đ</b></p><p class="dim">Lãi 1% mỗi đêm, tối đa 500đ. Đã nhận lãi tổng cộng ${fmt(B.lai||0)}đ.</p><div class="row c">${[100,1000,'all'].map(v=>`<button class="sb" data-bk="in" data-v="${v}" ${S.gold<(v==='all'?1:v)?'disabled':''}>Gửi ${v==='all'?'hết':fmt(v)}</button>`).join('')}</div>
   <div class="row c">${[100,1000,'all'].map(v=>`<button class="sb alt" data-bk="out" data-v="${v}" ${B.g<(v==='all'?1:v)?'disabled':''}>Rút ${v==='all'?'hết':fmt(v)}</button>`).join('')}</div>`]}
  if(k==='xe')return[PHO_NAME.xe,row('xedap','Đi nhanh hơn 25% · '+(countItem('xedap')?'Đã có':'5.000đ'),countItem('xedap')?'Đã có':'5.000đ',countItem('xedap')||S.gold<5000,'data-pb="xedap" data-p="5000"')+row('giapthep','Bớt thêm 25% sát thương · '+(countItem('giapthep')?'Đã có':'2.400đ'),countItem('giapthep')?'Đã có':'2.400đ',countItem('giapthep')||S.gold<2400,'data-pb="giapthep" data-p="2400"')];
  return['Thành phố','']};
@@ -125,11 +128,12 @@ $('#pn').addEventListener('click',e=>{if(PN!=='phoshop'&&PN!=='phocafe')return;c
  if(d.pd!=null){const o=buonOffers().find(q=>q.i===+d.pd);S.buon=S.buon&&S.buon.d===phoDay()?S.buon:{d:phoDay(),L:[]};if(!o||S.buon.L.includes(o.i)||countItem(o.a)<o.n)return;if(!addItem(o.o,o.on)){toast('Túi đầy rồi.');return}takeItem(o.a,o.n);S.buon.L.push(o.i);sfx('coin');toast('Đổi xong!');save();ui.draw();return}
  if(d.bk){const B=bankS(),v=d.v==='all'?(d.bk==='in'?S.gold:B.g):+d.v;if(d.bk==='in'){if(S.gold<v||v<=0)return;S.gold-=v;B.g+=v}else{if(B.g<v||v<=0)return;B.g-=v;S.gold+=v}sfx('coin');save();ui.draw();return}
  if('cf' in d){if(S.cafeD===S.days||S.gold<40)return;S.gold-=40;S.cafeD=S.days;S.energy=Math.min(S.emax,S.energy+40);sfx('eat');toast('Thơm quá! +40 sức');save();ui.draw()}});
-{const f=sleep;sleep=function(...a){const d0=S.days,r=f.apply(this,a);try{if(S.days!==d0&&S.bank&&S.bank.g>0){const l=Math.min(500,Math.floor(S.bank.g*.01));if(l>0){S.bank.g+=l;if(S.summary)S.summary.notes.push('Ngân hàng Phú An trả lãi '+fmt(l)+'đ.')}}}catch(e){}return r}}
+{const f=sleep;sleep=function(...a){const d0=S.days,r=f.apply(this,a);try{if(S.days!==d0&&S.bank&&S.bank.g>0){const l=Math.min(500,Math.floor(S.bank.g*.01));if(l>0){S.bank.g+=l;S.bank.lai=(S.bank.lai||0)+l;setTimeout(()=>toast('Ngân hàng Phú An trả lãi +'+fmt(l)+'đ vào tài khoản.','lv'),1500);if(S.summary)S.summary.notes.push('Ngân hàng Phú An trả lãi '+fmt(l)+'đ.')}}}catch(e){}return r}}
 // ngủ quên ngoài phố: về nhà như thường (sleep của game lo); thoát phố khi ngất
 // ---- biểu tượng
-{const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(!['xedap','giapthep','vecafe'].includes(k))return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);
+{const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(!['xedap','giapthep','vecafe','vexe'].includes(k))return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);
  if(k==='xedap'){x.strokeStyle='#2a2a30';x.lineWidth=1.4;for(const cx of[4,12]){x.beginPath();x.arc(cx,11,3,0,7);x.stroke()}x.strokeStyle='#c8382a';x.lineWidth=1.2;x.beginPath();x.moveTo(4,11);x.lineTo(7,6);x.lineTo(11,6);x.lineTo(12,11);x.moveTo(7,6);x.lineTo(8,11);x.lineTo(11,6);x.stroke();P(x,6,4,3,1,'#2a2a30');P(x,10,4,1,2,'#2a2a30')}
  else if(k==='giapthep'){P(x,3,3,10,11,'#6e747e');P(x,4,4,8,9,'#a8aeb8');P(x,3,3,3,4,'#4a5058');P(x,10,3,3,4,'#4a5058');P(x,7,5,2,7,'#e4e8ee');P(x,5,12,6,2,'#4a5058')}
+ else if(k==='vexe'){P(x,1,4,14,9,'#f4e8c0');P(x,1,4,14,2,'#3a7ab0');P(x,3,8,6,1,'#5a4a3a');P(x,3,10,4,1,'#5a4a3a');for(let i=5;i<13;i+=2)px(x,11,i,'#c8b890');P(x,12,8,2,3,'#d8402a')}
  else{P(x,5,3,6,11,'#e8e0d0');P(x,6,6,4,7,'#8a5a2c');P(x,6,4,4,2,'#f4f0e8');P(x,8,1,1,4,'#2a9a5a')}
  x.restore()}}
