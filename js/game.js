@@ -65,6 +65,8 @@ function act(){if(G.fish)return fishPress();if(G.pause)return;
  const it=selItem();
  if(sp&&!(sp.k==='well'&&it&&it.id==='binh'))return useSpot(sp);
  const o=m.obj[key(tx,ty)];
+ // cuốc, bình tưới đã nâng cấp: làm cả vùng, đồ trên ô trước mặt không chặn các ô phía sau
+ if(it&&(it.id==='cuoc'||it.id==='binh')&&S.tools[it.id]>0&&!(o&&o.k==='crop'&&o.c.ripe&&it.id==='cuoc'))return useItem(it,m,tx,ty,o);
  // 4. trứng, đồ hái lượm, nông sản chín: tay không cũng nhặt được
  if(o&&(o.k==='egg'||o.k==='eggbig')){if(addItem(o.k==='egg'?'trung':'trunglon')){delete m.obj[key(tx,ty)];pop(tx,ty,'#fff4dc');sfx('pick')}return}
  if(o&&o.f&&!o.f.push){if(addItem(o.k)){delete m.obj[key(tx,ty)];gainXp('forage',7);pop(tx,ty,'#9be07a');sfx('pick')}return}
