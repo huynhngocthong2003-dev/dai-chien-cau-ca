@@ -1,7 +1,7 @@
 'use strict';
 // ================= NGHỀ: THỢ SĂN HOẶC PHÁP SƯ (chọn một, không đổi được) =================
 // Thợ săn: theo Anh Khoa (nói chuyện với anh ở làng). Cung tên bắn xa, lên cấp thì mở cung tốt hơn, bắn đôi, tên xuyên.
-// Pháp sư: tìm Nhà Phép của Bà Lam trong rừng già phía tây cổng Miền Hoang (có lối mòn dẫn tới). Chọn 1 trong 6 nguyên tố, học phép từ cơ bản tới cao cấp.
+// Pháp sư: tìm Nhà Phép của Bà Lam sâu trong rừng già phía tây cổng Miền Hoang (có lối mòn), chỉ gặp bà từ 19h tới 5h sáng. Chọn 1 trong 6 nguyên tố, học phép từ cơ bản tới cao cấp.
 // Đã theo nghề nào thì người thầy bên kia không dạy nữa.
 const NG_XP=[0,40,100,180,280,400,550,730,940,1200];
 const ngLv=()=>{const x=(S.ng&&S.ng.xp)||0;let l=1;while(l<10&&x>=NG_XP[l])l++;return l};
@@ -26,12 +26,13 @@ const spOf=id=>{const m=/^phep_([a-z]+)_(\d)$/.exec(id||'');return m?[m[1],+m[2]
 const ngMpMax=()=>40+ngLv()*8;
 
 // ---- nhà phép trong rừng già (Miền Hoang, cố định)
-const MAGE={x:WO-38,y:WO-8};
+const MAGE={x:WO-62,y:WO-10};
+const mgOpen=()=>{const h=hour();return h>=19||h<5};
 const mgClear=(x,y)=>Math.hypot(x-MAGE.x,(y-MAGE.y)*1.2)<7;
-const mgForest=(x,y)=>Math.hypot(x-MAGE.x,(y-MAGE.y)*1.15)+(vnoise(x/5,y/5,5151)-.5)*4<15;
+const mgForest=(x,y)=>Math.hypot(x-MAGE.x,(y-MAGE.y)*1.15)+(vnoise(x/5,y/5,5151)-.5)*5<24;
 // lối mòn từ cổng sang nhà phép (luôn đi được, kể cả qua suối)
 const mgPath=(x,y)=>{if(x<MAGE.x||x>WO-3)return 0;const t=(x-MAGE.x)/(WO-3-MAGE.x),cy=Math.round(MAGE.y+3+(WO-MAGE.y-3)*t*t);return y===cy||y===cy+1};
-{const f=wInfo;wInfo=function(x,y){const r=f(x,y);if(mgClear(x,y)){if(x>=MAGE.x&&x<=MAGE.x+1&&y>MAGE.y+1)return['D',1];return['G',1]}if(mgPath(x,y))return['D',r[1]===1||mgForest(x,y)?1:r[1]];if(mgForest(x,y))return[hash2(x,y,5152)<.22?'T':'G',1];return r}}
+{const f=wInfo;wInfo=function(x,y){const r=f(x,y);if(mgClear(x,y)){if(x>=MAGE.x&&x<=MAGE.x+1&&y>MAGE.y+1)return['D',1];return['G',1]}if(mgPath(x,y))return['D',r[1]===1||mgForest(x,y)?1:r[1]];if(mgForest(x,y))return[hash2(x,y,5152)<.3?'T':'G',1];return r}}
 {const f=wObjs;wObjs=function(C){f(C);for(let j=0;j<16;j++)for(let i=0;i<16;i++){const x=C.cx*16+i,y=C.cy*16+j;if(mgClear(x,y)||mgPath(x,y))delete C.o[x+','+y]}}}
 {const f=wDeco;wDeco=function(C){f(C);for(let j=0;j<16;j++)for(let i=0;i<16;i++){const x=C.cx*16+i,y=C.cy*16+j,k=x+','+y;if((mgClear(x,y)||mgPath(x,y))&&C.d[k]&&SOLID_OBJ[C.d[k].k])delete C.d[k]}}}
 {const f=mkWild;mkWild=function(){const m=f();for(let y=MAGE.y-3;y<=MAGE.y-1;y++)for(let x=MAGE.x-2;x<=MAGE.x+2;x++)m.solidB.add(key(x,y));m.spots.push({x:MAGE.x,y:MAGE.y,k:'nhaphep'});return m}}
@@ -44,12 +45,12 @@ function drawMageHut(x){const X=(MAGE.x-2)*16,Y=(MAGE.y-3)*16,t=G.t;
  for(let i=0;i<6;i++){const a=(i*47)%60;px(x,X+14+a,Y+4-(i%3)*5,'#ffe88a')}
  // cửa, cửa sổ sáng
  P(x,X+32,Y+28,16,20,'#2a1a3a');P(x,X+34,Y+30,12,18,'#3a2a5a');px(x,X+44,Y+38,'#ffd23f');
- const g=.6+Math.sin(t*2)*.25;x.globalAlpha=g;P(x,X+10,Y+24,12,10,'#9ae8ff');P(x,X+58,Y+24,12,10,'#d8a0ff');x.globalAlpha=1;P(x,X+15,Y+24,2,10,'#3a2a1a');P(x,X+63,Y+24,2,10,'#3a2a1a');
+ const g=mgOpen()?.6+Math.sin(t*2)*.25:.12;x.globalAlpha=g;P(x,X+10,Y+24,12,10,'#9ae8ff');P(x,X+58,Y+24,12,10,'#d8a0ff');x.globalAlpha=1;P(x,X+15,Y+24,2,10,'#3a2a1a');P(x,X+63,Y+24,2,10,'#3a2a1a');
  // pha lê trên nóc
  const b=Math.sin(t*1.6)*2;x.fillStyle='#b48aff';x.beginPath();x.moveTo(X+40,Y-34+b);x.lineTo(X+45,Y-26+b);x.lineTo(X+40,Y-18+b);x.lineTo(X+35,Y-26+b);x.fill();x.globalAlpha=.25;x.fillStyle='#d8c0ff';x.beginPath();x.arc(X+40,Y-26+b,10,0,7);x.fill();x.globalAlpha=1;
  // vạc thuốc
  P(x,X-16,Y+38,12,9,'#2a2a30');P(x,X-18,Y+37,16,2,'#4a4a52');x.globalAlpha=.7;P(x,X-14,Y+35-((t*8|0)%4),8,3,'#7aff9a');x.globalAlpha=1}
-{const f=extraDraw;extraDraw=function(D,m){f(D,m);try{if(m.wild&&Math.abs(S.px-MAGE.x)<30&&Math.abs(S.py-MAGE.y)<24){D.push([MAGE.y-.5,9,drawMageHut]);D.push([MAGE.y+.8,9,x=>drawPerson(x,(MAGE.x+3.2)*16,(MAGE.y+.8)*16,BL.look,0,0,0)])}
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);try{if(m.wild&&Math.abs(S.px-MAGE.x)<30&&Math.abs(S.py-MAGE.y)<24){D.push([MAGE.y-.5,9,drawMageHut]);if(mgOpen())D.push([MAGE.y+.8,9,x=>drawPerson(x,(MAGE.x+3.2)*16,(MAGE.y+.8)*16,BL.look,0,0,0)])}
  for(const p of NGP)if(p.m===m.id)D.push([p.y+.1,9,x=>ngDrawP(x,p)])}catch(e){}}}
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||!S||S.map!=='hoang')return;if(!S.mgSeen&&Math.hypot(S.px-MAGE.x,S.py-MAGE.y)<8){S.mgSeen=1;toast('Khám phá: Nhà Phép của Bà Lam','lv');sfx('lv')}}}
 {const f=PANELS.wtravel;PANELS.wtravel=()=>{const r=f();if(S.mgSeen)r[1]=r[1].replace('<button class="sb alt" data-wt="gate">','<button class="sb alt" data-wt="mg">Nhà Phép</button><button class="sb alt" data-wt="gate">');return r}}
@@ -57,8 +58,8 @@ $('#pn').addEventListener('click',e=>{const t=e.target.closest('[data-wt="mg"]')
 function mgNear(){return S.map==='hoang'&&Math.hypot(S.px-MAGE.x-3.2,S.py-MAGE.y-.8)<1.4}
 
 // ---- gặp thầy
-{const f=useSpot;useSpot=function(sp){if(sp&&sp.k==='nhaphep'){G.ngAt='phap';ui.open('nghe');return}return f.apply(this,arguments)}}
-{const f=act;act=function(){if(G.fish||G.pause||G.place||mode!=='play')return f();if(mgNear()){G.ngAt='phap';ui.open('nghe');return}
+{const f=useSpot;useSpot=function(sp){if(sp&&sp.k==='nhaphep'){if(!mgOpen()){toast('Cửa đóng im lìm. Nghe nói bà phù thủy chỉ tiếp khách khi trời tối.');return}G.ngAt='phap';ui.open('nghe');return}return f.apply(this,arguments)}}
+{const f=act;act=function(){if(G.fish||G.pause||G.place||mode!=='play')return f();if(mgNear()&&mgOpen()){G.ngAt='phap';ui.open('nghe');return}
  const it=selItem(),[fx,fy]=frontTile(),m=curMap();if(it&&(BOWS[it.id]||spOf(it.id))&&(npcNear(fx+.5,fy+.6)||m.spots.some(s=>s.x===fx&&s.y===fy)))return f();
  if(it&&BOWS[it.id])return ngShoot(it.id);const sp=it&&spOf(it.id);if(sp)return ngCast(sp[0],sp[1]);return f()}}
 {const f=talkNpc;talkNpc=function(n){const it=selItem(),R=n&&S.rel[n.k],I=it&&ITEMS[it.id],gift=I&&!['tool','place','special','chick'].includes(I.t)&&R&&R.gift!==S.days,met=R&&R.met;const r=f.apply(this,arguments);
@@ -69,7 +70,7 @@ function mgNear(){return S.map==='hoang'&&Math.hypot(S.px-MAGE.x-3.2,S.py-MAGE.y
 const ngBar=()=>{const l=ngLv(),x=ngS().xp,a=NG_XP[l-1],b=NG_XP[l]||x;return`<div class="ngb"><i style="width:${l>=10?100:Math.round((x-a)/(b-a)*100)}%"></i></div>`};
 PANELS.nghe=()=>{const at=G.ngAt,N=ngS(),l=ngLv();
  if(S.nghe&&S.nghe!==at)return[at==='san'?'Anh Khoa':'Bà Lam',`<p>${at==='san'?'Em theo nghề phép rồi, anh không dạy săn được nữa. Đi đường mình chọn cho tới nơi nha.':'Con đã cầm cung theo nghề săn. Phép thuật không chung đường với cung tên được đâu.'}</p>`];
- if(!S.nghe&&at==='san')return['Học nghề Thợ săn',`<p>Anh Khoa: Muốn theo anh đi săn không? Anh cho cây cung gỗ và 20 mũi tên. Học phí 200đ.</p><p class="dim">Theo nghề săn thì không học phép được nữa. Nghe đồn theo lối mòn phía tây cổng Miền Hoang, trong rừng già có bà phù thủy dạy phép.</p><div class="row c"><button class="sb" data-ngpick="san" ${S.gold<200?'disabled':''}>Theo nghề săn 200đ</button></div>`];
+ if(!S.nghe&&at==='san')return['Học nghề Thợ săn',`<p>Anh Khoa: Muốn theo anh đi săn không? Anh cho cây cung gỗ và 20 mũi tên. Học phí 200đ.</p><p class="dim">Theo nghề săn thì không học phép được nữa. Nghe đồn sâu trong rừng già phía tây cổng Miền Hoang có bà phù thủy dạy phép, mà chỉ gặp được bà lúc trời tối.</p><div class="row c"><button class="sb" data-ngpick="san" ${S.gold<200?'disabled':''}>Theo nghề săn 200đ</button></div>`];
  if(!S.nghe&&at==='phap')return['Nhà Phép',`<p>Bà Lam: Chọn một nguyên tố làm gốc. Chọn rồi thì theo nó cả đời. Học phí 200đ.</p><div class="ngel">${Object.keys(ELS).map(e=>`<button class="sb alt" data-ngel="${e}" style="border-color:${ELS[e].c}" ${S.gold<200?'disabled':''}><b style="color:${ELS[e].c}">${ELS[e].n}</b><small>${SPN[e][0]}, ${SPN[e][1].toLowerCase()}</small></button>`).join('')}</div>`,1];
  const head=`<div class="ngh"><b>${S.nghe==='san'?'Thợ săn':'Pháp sư '+ELS[N.el].n} · cấp ${l}</b>${ngBar()}${S.nghe==='phap'?`<small>Phép lực ${Math.floor(N.mp)}/${ngMpMax()}</small>`:''}</div>`;
  if(S.nghe==='san'){const rows=Object.keys(BOWS).filter(k=>k!=='cung_go').map(k=>{const B=BOWS[k],has=countItem(k)>0,ok=!has&&l>=B.lv&&S.gold>=B.gold&&Object.entries(B.need).every(([i,n])=>countItem(i)>=n);
