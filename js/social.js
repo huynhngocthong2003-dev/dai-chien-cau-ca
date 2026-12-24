@@ -60,7 +60,7 @@ function spouseSet(){socInit();const k=S.soc.spouse;if(!k||!G.npc[k])return;cons
  const nx=n.x+dx/l*Math.min(sp,l),ny=n.y+dy/l*Math.min(sp,l);if(blocked(m,nx,ny)){n.goal=null;n.wt=1;n.walk=0;return}n.x=nx;n.y=ny;n.walk+=dt;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}}
 
 // ---- bảng tin làng
-const BOARD=[29,12];
+const BOARD=LP([29,12]);
 {const f=genLang;genLang=function(){const m=f();m.solidB.add(key(BOARD[0],BOARD[1]));return m}}
 function reqPool(){const L=[];for(const k in CROPS)if(CROPS[k].s.includes(S.season)&&!CROPS[k].fest)L.push(k);
  for(const k in FISH)if(FISH[k].s.includes(S.season)&&!FISH[k].rare&&!FISH[k].rain)L.push(k);L.push('trung','go','da');if(S.season!==3)L.push('rauma','mang');return L}

@@ -1,7 +1,7 @@
 'use strict';
 // ================= KHU VUI CHƠI (làng, phía nam đường lớn) =================
 // Lều hội chợ + vòng đu quay. 3 trò: Ném vòng cổ chai, Đập chuột đồng, Bắn bóng bay. Chơi được vé, đổi quà.
-const KVC={x:23,y:19,w:6,wh:[29,19],cost:30,open:[8,22]};
+const KVC={x:LX(23),y:LY(19),w:6,wh:LP([29,19]),cost:30,open:[8,22]};
 const kvcOpen=()=>hour()>=KVC.open[0]&&hour()<KVC.open[1];
 const KG_LIST=[
  {k:'vong',n:'Ném vòng cổ chai',d:'Canh chai chạy tới dấu rồi ném. Chai vàng 3 điểm.',ve:s=>s},

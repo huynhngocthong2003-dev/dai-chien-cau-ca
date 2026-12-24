@@ -10,8 +10,8 @@ function xomErr(e){if(typeof choMissing==='function'&&choMissing(e)){XM.off=1;XM
 const xDay=()=>new Date().toISOString().slice(0,10);
 
 // ---- đường lên xóm trong làng
-{const f=genLang;genLang=function(){const m=f();rect(m,30,0,31,10,'D');for(let y=0;y<=10;y++)for(const x of[30,31]){delete m.deco[key(x,y)]}
- for(const[x,y]of[[29,5],[32,4]])if(m.get(x,y)==='A')m.set(x,y,'G');return m}}
+{const f=genLang;genLang=function(){const m=f();rect(m,LX(30),0,LX(31),10,'D');for(let y=0;y<=10;y++)for(const x of[LX(30),LX(31)]){delete m.deco[key(x,y)]}
+ for(const[x,y]of[[29,5],[32,4]].map(LP))if(m.get(x,y)==='A')m.set(x,y,'G');return m}}
 function genXom(){const m=mkMap('xom',44,25),r=rng(512);
  rect(m,0,0,43,1,'T');rect(m,0,0,1,24,'T');rect(m,42,0,43,24,'T');rect(m,0,24,43,24,'T');
  rect(m,2,11,41,12,'D');rect(m,30,12,31,24,'D');
@@ -21,7 +21,7 @@ function genXom(){const m=mkMap('xom',44,25),r=rng(512);
  for(const x of[6,15,24,36])deco(m,x,10,'den');for(const x of[9,18,28,40])deco(m,x,13,'den');
  XLOT.forEach(([x,y])=>{deco(m,x+4,y+1,'hoa',x+y);deco(m,x+7,y+2,'bush',x*y);deco(m,x+4,y+7,'hoa',x);deco(m,x+6,y+8,'hoa',y)});
  return m}
-function ensureXom(){if(!G.maps)return;if(!G.maps.xom){G.maps.xom=genXom();xomFill()}const L=G.maps.lang;if(L)for(let y=0;y<=10;y++)for(const x of[30,31]){const k=key(x,y);if(L.obj[k]&&L.obj[k].k!=='crop')delete L.obj[k]}}
+function ensureXom(){if(!G.maps)return;if(!G.maps.xom){G.maps.xom=genXom();xomFill()}const L=G.maps.lang;if(L)for(let y=0;y<=10;y++)for(const x of[LX(30),LX(31)]){const k=key(x,y);if(L.obj[k]&&L.obj[k].k!=='crop')delete L.obj[k]}}
 if(typeof CAU_MAPS!=='undefined')CAU_MAPS.push('xom');
 if(typeof BB_MAPN!=='undefined')BB_MAPN.xom='Xóm Mới';
 
@@ -82,9 +82,9 @@ async function xomGive(i,kind,k){const H=XM.lots[i];if(!H||!xomOK()||H.uid===NET
 
 // ---- đi lại làng <-> xóm, đồng bộ định kỳ
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||!S||G.pause)return;try{
- if(S.map==='lang'&&S.py<.6&&S.px>=30&&S.px<32){ensureXom();goMap('xom',S.px,23.9);S.dir=1;XM.t=0;
+ if(S.map==='lang'&&S.py<.6&&S.px>=LX(30)&&S.px<LX(30)+2){ensureXom();goMap('xom',S.px-LX(30)+30,23.9);S.dir=1;XM.t=0;
   if(!NET.user)toast('Đăng nhập ở nút Mạng để thấy nhà hàng xóm.');else if(XM.off)toast(XM.err)}
- else if(S.map==='xom'&&S.py>24.4&&S.px>=30&&S.px<32){goMap('lang',S.px,.9);S.dir=0}
+ else if(S.map==='xom'&&S.py>24.4&&S.px>=30&&S.px<32){goMap('lang',S.px-30+LX(30),.9);S.dir=0}
  if(S.map==='xom'){ensureXom();if(xomOK()&&performance.now()-XM.t>60000)xomLoad()}
  else if(xomOK()&&performance.now()-XM.pushT>180000&&!document.hidden){XM.pushT=performance.now();xomHelps().then(xomPush).catch(()=>{})}}catch(e){}}}
 ['loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(r!==false){XM.lots=[];XM.pushT=0;if(G.maps)delete G.maps.xom;ensureXom()}return r}});
@@ -133,10 +133,15 @@ function xLabel(x,t,cx,Y,bg){x.save();x.font='bold 5px sans-serif';x.textAlign='
  x.fillStyle='#2a1a10';x.fillRect(X-1,Y-1,w+2,9);x.fillStyle=bg||'#f4e4b8';x.fillRect(X,Y,w,7);x.fillStyle='#2a1a10';x.fillText(t,X+3,Y+5.5);x.restore()}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);try{
  if(m.id==='farm'||m.id==='xom')for(const k in m.obj){const o=m.obj[k];if(o&&o.bug&&o.k==='crop'){const[x0,y0]=k.split(',').map(Number);D.push([y0+.95,9,x=>drawBug(x,x0,y0)])}}
- if(m.id==='lang')D.push([2.9,9,x=>{const X=29*16+4,Y=2*16;x.fillStyle='#6a4424';x.fillRect(X+3,Y+4,2,12);x.fillStyle='#8a5a2c';x.fillRect(X-8,Y-2,26,9);x.fillStyle='#5a3a1c';x.fillRect(X-8,Y+6,26,1);
+ if(m.id==='lang')D.push([2.9,9,x=>{const X=LX(29)*16+4,Y=2*16;x.fillStyle='#6a4424';x.fillRect(X+3,Y+4,2,12);x.fillStyle='#8a5a2c';x.fillRect(X-8,Y-2,26,9);x.fillStyle='#5a3a1c';x.fillRect(X-8,Y+6,26,1);
   x.save();x.font='bold 5px sans-serif';x.textAlign='center';x.fillStyle='#fff0c8';x.fillText('Xóm Mới',X+5,Y+4.5);x.restore()}]);
  if(m.id==='xom')XLOT.forEach(([lx,ly],i)=>{const H=XM.lots[i];
   if(!H){D.push([ly+3.2,9,x=>{const X=(lx+1)*16+8,Y=(ly+3)*16+2;x.fillStyle='#6a4424';x.fillRect(X+2,Y+3,2,10);x.fillStyle='#a87a44';x.fillRect(X-8,Y-2,22,8);
    x.save();x.font='bold 4px sans-serif';x.textAlign='center';x.fillStyle='#2a1a10';x.fillText('Đất trống',X+3,Y+3.5);x.restore()}]);return}
   const me=NET.user&&H.uid===NET.user.id;D.push([ly+3.95,9,x=>xLabel(x,me?'Nhà bạn':H.n,(lx+2)*16,(ly-2)*16+8,me?'#cfe8b0':null)]);
   if(!me&&Date.now()-H.upd<360000)D.push([ly+3.9,9,x=>{drawPerson(x,(lx+2.6)*16,(ly+3.8)*16,H.look,0,0,0)}])})}catch(e){}}}
+// ---- bản lưu cũ (làng nhỏ 44x30): dời đồ trong làng và chỗ đứng sang làng rộng
+{const f=loadGame;loadGame=function(...a){const r=f.apply(this,a);try{if(r!==false&&S&&S.langV!==2){S.langV=2;const L=G.maps.lang;
+ for(const src of[L.obj,L.soil]){const ks=Object.keys(src),tmp={};for(const k of ks){const[x,y]=k.split(',').map(Number);tmp[key(LX(x),LY(y))]=src[k];delete src[k]}
+  for(const k in tmp){const[x,y]=k.split(',').map(Number);if(!solidAt(L,x,y)&&L.get(x,y)!=='D'&&L.get(x,y)!=='P')src[k]=tmp[k]}}
+ if(S.map==='lang'){S.px=LX(Math.floor(S.px))+(S.px%1);S.py=LY(Math.floor(S.py))+(S.py%1);if(blocked(L,S.px,S.py)){S.px=2.5;S.py=14.6}}save()}}catch(e){console.warn(e)}return r}}

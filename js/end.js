@@ -34,7 +34,7 @@ const LETTER2={1:['Cháu thương,','Nếu cháu đọc được thư này, ngh�
 PANELS.ket=()=>{const E=evalFarm();const nh=Array.from({length:4},(_,i)=>`<i class="nh${i<S.end.nhang?' on':''}"></i>`).join('');
  return['Bàn thờ Đình',`<div class="nhr">${nh}</div><p class="c"><b>${S.end.nhang} nén nhang sáng</b></p><div class="cols ev2">${E.L.map(([t,a,b])=>`<div class="gl${a?'':' no'}">${img(a?'star':'lock','sm')}${esc(t)}</div>`).join('')}</div><p class="dim hint">${S.end.nhang>=4?'Vườn Quê trọn vẹn. Cảm ơn bạn đã về làng. Khu vườn vẫn ở đây, chơi tiếp bao lâu cũng được.':'Làm thêm rồi gặp Cụ Đồ ở Đình để thắp thêm nhang (mỗi ngày một lần).'}</p>`,1]};
 // lư hương trước Đình
-{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id!=='lang'||!S.end||!S.end.nhang)return;const X=27*16+4,Y=8*16+8;D.push([8.9,9,x=>{P(x,X,Y,8,6,'#8a6a2a');P(x,X-1,Y,10,2,'#c8a040');P(x,X+1,Y+6,2,2,'#5a4a1a');P(x,X+5,Y+6,2,2,'#5a4a1a');
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id!=='lang'||!S.end||!S.end.nhang)return;const X=LX(27)*16+4,Y=8*16+8;D.push([8.9,9,x=>{P(x,X,Y,8,6,'#8a6a2a');P(x,X-1,Y,10,2,'#c8a040');P(x,X+1,Y+6,2,2,'#5a4a1a');P(x,X+5,Y+6,2,2,'#5a4a1a');
  for(let i=0;i<S.end.nhang;i++){const sx=X+1+i*2;P(x,sx,Y-7,1,7,'#a8302a');P(x,sx,Y-8,1,1,'#ff8a3a');const t=(G.t*.5+i*.27)%1;x.globalAlpha=.5*(1-t);P(x,sx+Math.round(Math.sin(t*6+i)*2),Y-10-t*14|0,1,2,'#e8e8e8');x.globalAlpha=1}}])}}
 // tượng sen vàng
 {const f=objSprite;objSprite=function(k,v=0){if(k!=='tuongsen')return f(k,v);if(OBJC.tuongsen)return OBJC.tuongsen;const[c,x]=mkCv(16,26);

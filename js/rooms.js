@@ -22,7 +22,7 @@ function roomOfSpot(sp){if(sp.k==='shop')return'shop';if(sp.k==='smith')return's
 function roomMap(id){const k='r_'+id;if(!G.maps[k])G.maps[k]=genRoom(id);return G.maps[k]}
 function roomOwner(id){for(const k in NPCS)if(NPCS[k].sched.some(s=>s[1]===id))return k;return null}
 function enterRoom(id,sp){const R=roomDef(id);roomMap(id);G.roomFrom=[sp.x,sp.y];goMap('r_'+id,R.door+1,R.h-1.35);S.dir=1;sfx('pick')}
-function leaveRoom(){const L=G.maps.lang,id=curMap().room;const sp=L.spots.find(s=>roomOfSpot(s)===id);goMap('lang',(sp?sp.x:20)+.5,(sp?sp.y:14)+.75);S.dir=0;initNpcs()}
+function leaveRoom(){const L=G.maps.lang,id=curMap().room;const sp=L.spots.find(s=>roomOfSpot(s)===id);goMap('lang',(sp?sp.x:LX(20))+.5,(sp?sp.y:14)+.75);S.dir=0;initNpcs()}
 
 const baseSpot=useSpot;
 {const f=useSpot;useSpot=function(sp){if(S.map!=='lang')return f(sp);const id=roomOfSpot(sp);if(!id)return f(sp);const R=roomDef(id),h=hour();
@@ -33,7 +33,7 @@ const baseSpot=useSpot;
  if(S.map==='lang'&&G.moving&&S.dir===1&&!G.doorT){const sp=G.maps.lang.spots.find(s=>roomOfSpot(s)&&Math.floor(S.px)===s.x&&S.py>s.y-.1&&S.py<s.y+.42);if(sp){G.doorT=1.2;useSpot(sp)}}
  else if(S.map.startsWith('r_')&&S.py>curMap().h-.62)leaveRoom()}}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){for(const k in G.maps)if(k.startsWith('r_'))delete G.maps[k];const r=f.apply(this,a);
- if(S&&r!==false&&S.map&&S.map.startsWith('r_')){S.map='lang';S.px=20.5;S.py=14.5}return r}});
+ if(S&&r!==false&&S.map&&S.map.startsWith('r_')){S.map='lang';S.px=LX(20)+.5;S.py=14.5}return r}});
 
 // người làng vào trong nhà khi đã tới nơi
 {const f=npcU;npcU=function(dt){for(const k in G.npc){const n=G.npc[k];if(n.rm){delete n.map;n.x=n.lx;n.y=n.ly;n.hid=n.lh;n.rm=null}}

@@ -18,12 +18,12 @@ const hgBase=id=>id&&id.startsWith('g_')&&CQ[id.slice(2)]?id.slice(2):null;
  toast('Đã trồng '+ITEMS[b].n.toLowerCase()+'. Tưới mỗi ngày, '+CQ[b].days+' ngày nữa là hái được.')}}
 
 // ---- sạp ở làng
-const HG_ST=[[37,5],[38,5],[39,5]];
+const HG_ST=[[37,5],[38,5],[39,5]].map(LP);
 const HG_NV={skin:'#e0b090',hair:'#9a9a9a',shirt:'#4a7a3a',pants:'#2a2a2a',long:1,bun:1};
 {const f=genLang;genLang=function(){const m=f();for(const[a,b]of HG_ST){m.solidB.add(key(a,b));delete m.deco[key(a,b)];delete m.deco[key(a,b+1)];m.spots.push({x:a,y:b,k:'hatgiong'})}return m}}
 const hgOpen=()=>hour()>=6&&hour()<18;
 {const f=useSpot;useSpot=function(sp){if(sp.k==='hatgiong'){if(!hgOpen()){toast('Sạp cây giống mở 6:00–18:00.');return}return ui.open('hatgiong')}return f(sp)}}
-function drawHgStall(x){const X=37*16,Y=5*16;
+function drawHgStall(x){const X=LX(37)*16,Y=5*16;
  if(hgOpen())drawPerson(x,X+24,Y+1,HG_NV,0,0,Math.sin(G.t*1.1)>.9?4:0);
  // chậu cây hai bên sạp
  for(const[a,c]of[[-10,'#4aa83a'],[-4,'#2e7a32'],[49,'#c84ab8'],[55,'#4a9a3a']]){P(x,X+a,Y+8,6,6,'#b8643a');P(x,X+a,Y+8,6,1,'#d8845a');P(x,X+a+1,Y+14,4,1,'#7a3a1a');P(x,X+a+1,Y+2,4,6,c);px(x,X+a+2,Y+1,shade(c,.3));px(x,X+a+3,Y+3,shade(c,.3))}

@@ -25,7 +25,7 @@ GOALS.push({k:'beti',n:'Cho Bé Tí đúng món bé thèm',t:s=>s.beti&&s.beti.n
 
 // ---- bản đồ làng: chòi gỗ + chỗ đứng
 {const f=genLang;genLang=function(){const m=f();
- Object.assign(m.places,{sanChoi:[4,8],kvcTi:[27,22],quayTi:[11,13],bauTi:[36,22],trongChoi:[CHOI.door[0],CHOI.door[1],1]});
+ Object.assign(m.places,{sanChoi:LP([4,8]),kvcTi:LP([27,22]),quayTi:LP([11,13]),bauTi:LP([36,22]),trongChoi:[CHOI.door[0],CHOI.door[1],1]});
  for(let a=CHOI.x-1;a<CHOI.x+CHOI.w+3;a++)for(let b=CHOI.y-1;b<CHOI.y+6;b++){const k=key(a,b);if(m.get(a,b)==='T')m.set(a,b,'G');delete m.deco[k];delete m.obj[k]}
  for(let a=CHOI.x;a<CHOI.x+CHOI.w;a++)for(let b=CHOI.y;b<CHOI.y+2;b++)m.solidB.add(key(a,b));
  m.spots.push({x:CHOI.door[0],y:CHOI.door[1],k:'choigau'});return m}}
@@ -51,7 +51,7 @@ function gauCv(side,fr){const id=side+'|'+fr;if(GAUC[id])return GAUC[id];let c,x
   P(x,0,4,9,9,B);P(x,1,1,3,4,B);P(x,6,1,3,4,B);P(x,2,2,1,1,Bl);P(x,0,8,4,4,Mz);P(x,0,8,2,2,K);P(x,4,6,2,2,K);px(x,4,6,'#ffffff')}
  return GAUC[id]=outline(c)}
 const GAU={x:CHOI.seat[0],y:CHOI.seat[1],dir:0,walk:0,path:null,tick:0,map:'lang'};
-function gauGoal(){const n=G.npc&&G.npc.beti;if(n&&!n.hid&&n.pl!=='trongChoi'){const m=G.maps.lang;for(const[dx,dy]of[[n.x<20?1.8:-1.8,.05],[1.3,1.2],[-1.3,1.2],[0,1.4],[n.x<20?-1.8:1.8,.05]]){const gx=n.x+dx,gy=n.y+dy;if(!solidAt(m,Math.floor(gx),Math.floor(gy))&&!solidAt(m,Math.floor(gx+.6),Math.floor(gy))&&!solidAt(m,Math.floor(gx-.6),Math.floor(gy)))return[gx,gy]}return[n.x,n.y+1]};return CHOI.seat}
+function gauGoal(){const n=G.npc&&G.npc.beti;if(n&&!n.hid&&n.pl!=='trongChoi'){const m=G.maps.lang;for(const[dx,dy]of[[n.x<LX(20)?1.8:-1.8,.05],[1.3,1.2],[-1.3,1.2],[0,1.4],[n.x<LX(20)?-1.8:1.8,.05]]){const gx=n.x+dx,gy=n.y+dy;if(!solidAt(m,Math.floor(gx),Math.floor(gy))&&!solidAt(m,Math.floor(gx+.6),Math.floor(gy))&&!solidAt(m,Math.floor(gx-.6),Math.floor(gy)))return[gx,gy]}return[n.x,n.y+1]};return CHOI.seat}
 function gauU(dt){if(!G.maps.lang)return;const m=G.maps.lang,[gx,gy]=gauGoal(),d=Math.hypot(gx-GAU.x,gy-GAU.y);
  if(S.map!=='lang'){GAU.x=gx;GAU.y=gy;GAU.walk=0;GAU.path=null;return}
  if(d<.6){GAU.walk=0;GAU.path=null;GAU.side=0;return}

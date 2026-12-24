@@ -13,7 +13,7 @@ function senWild(x,y){const sd=S.wild.seed;if(Math.hypot(x-WO,y-WO)<16)return fa
 function senStatic(m){const W=(x,y)=>m.get(x,y)==='W';for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(!W(x,y))continue;const k=key(x,y);if(m.deco[k])continue;
  const h=hash2(x,y,m.id.length*7+5);// ao vườn: rải đều; sông làng: chỉ khúc bên trái, gần bờ
  if(m.id==='farm'&&h<.34)m.deco[k]={k:'sen',v:h*1000|0};
- else if(m.id==='lang'&&x<15&&(!W(x,y-1)||!W(x,y+1))&&h<.5)m.deco[k]={k:'sen',v:h*1000|0}}}
+ else if(m.id==='lang'&&x<LX(15)&&(!W(x,y-1)||!W(x,y+1))&&h<.5)m.deco[k]={k:'sen',v:h*1000|0}}}
 {const f=genFarm;genFarm=function(){const m=f();senStatic(m);return m}}
 {const f=genLang;genLang=function(){const m=f();senStatic(m);return m}}
 const senBloom=(d)=>S.season!==3&&d.v%3!==1;

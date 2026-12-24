@@ -25,12 +25,12 @@ const festKey=()=>'y'+S.year+'s'+S.season;
 {const f=PANELS.shop;PANELS.shop=()=>{const hid=[];for(const k in CROPS)if(CROPS[k].fest){hid.push([k,CROPS[k].s]);CROPS[k].s=[]}const r=f();for(const[k,s]of hid)CROPS[k].s=s;return r}}
 
 // ---------- làng ngày hội ----------
-{const f=genLang;genLang=function(){const m=f();Object.assign(m.places,{fest_batu:[24,15],fest_chuba:[20,13],fest_utmay:[28,13],fest_anhkhoa:[21,17],fest_cudo:[24,11],festh_anhkhoa:[20,23],festh_cudo:[22,22]});return m}}
+{const f=genLang;genLang=function(){const m=f();Object.assign(m.places,{fest_batu:LP([24,15]),fest_chuba:LP([20,13]),fest_utmay:LP([28,13]),fest_anhkhoa:LP([21,17]),fest_cudo:LP([24,11]),festh_anhkhoa:LP([20,23]),festh_cudo:LP([22,22])});return m}}
 {const f=npcPlace;npcPlace=function(k){if(S&&festOn()){const m=G.maps.lang;const hk='festh_'+k;if(S.season===1&&m.places[hk])return hk;if(m.places['fest_'+k])return'fest_'+k}return f(k)}}
-const STALL=[[23,15],[24,15],[25,15]];
+const STALL=[[23,15],[24,15],[25,15]].map(LP);
 function festSetup(){const m=G.maps.lang;if(!m)return;const k=festDay()?S.season:-1;if(m.festK===k)return;m.festK=k;
  m.spots=m.spots.filter(s=>s.k!=='fshop');for(const[a,b]of STALL)m.solidB.delete(key(a,b));
- if(k>=0){m.spots.push({x:24,y:16,k:'fshop'});for(const[a,b]of STALL)m.solidB.add(key(a,b))}}
+ if(k>=0){m.spots.push({x:LX(24),y:16,k:'fshop'});for(const[a,b]of STALL)m.solidB.add(key(a,b))}}
 {const f=update;update=function(dt){f(dt);if(mode==='play'&&S)festSetup()}}
 {const f=useSpot;useSpot=function(sp){if(sp.k==='fshop'){if(!festOn()){toast('Sạp hội mở lúc '+festOf().h[0]+':00.');return}return ui.open('fshop')}return f(sp)}}
 // nói chuyện ngày hội
@@ -55,7 +55,7 @@ function festSetup(){const m=G.maps.lang;if(!m)return;const k=festDay()?S.season
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){const D={xoi:p=>{p(2,8,12,6,'#f4ece0');p(3,6,10,4,'#e8384a');p(4,6,4,1,'#ff8a8a');p(2,13,12,2,'#5aa83c')},che:p=>{p(4,3,8,11,'#e8f4f0');p(5,7,6,6,'#c8a040');p(5,5,6,2,'#f4ece0');p(10,1,1,6,'#c84a3a')},
   banhtrung:p=>{p(2,4,12,10,'#c8802a');p(3,5,10,8,'#e0a048');for(const[a,b]of[[5,7],[9,7],[7,9],[5,11],[9,11]])p(a,b,2,1,'#a8601a')},banhchung:p=>{p(2,3,12,11,'#3a7a2a');p(3,4,10,9,'#5aa83c');p(2,8,12,1,'#d8c8a0');p(7,3,1,11,'#d8c8a0')}};
  if(D[k]){x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);D[k]((a,b,w,h,c)=>P(x,a,b,w,h,c));x.restore();return}return f(x,k,X,Y,Sz)}}
-function drawStall(x){const X=23*16,Y=15*16,cl=[['#e8384a','#fff4dc'],['#3a82c8','#fff4dc'],['#e08a2a','#ffe8a0'],['#c8202a','#ffd23f']][S.season];
+function drawStall(x){const X=LX(23)*16,Y=15*16,cl=[['#e8384a','#fff4dc'],['#3a82c8','#fff4dc'],['#e08a2a','#ffe8a0'],['#c8202a','#ffd23f']][S.season];
  P(x,X+1,Y+2,46,14,'#8a5a32');P(x,X+1,Y+2,46,2,'#b07a46');P(x,X+1,Y+15,46,1,'#3a2414');for(const a of[1,44])P(x,X+a,Y-20,3,22,'#6e4628');
  for(let i=0;i<8;i++){P(x,X-1+i*6.25|0,Y-24,7,7,cl[i%2][0]);P(x,X-1+i*6.25|0,Y-24,7,1,'#ffffff55')}for(let i=0;i<8;i++){x.fillStyle=cl[i%2][0];x.beginPath();x.moveTo(X-1+i*6.25,Y-17);x.lineTo(X+2.5+i*6.25,Y-13);x.lineTo(X+6+i*6.25,Y-17);x.fill()}
  const g=festOf().shop;g.forEach(([id],i)=>drawIcon(x,id,X+5+i*14,Y+1,11))}
@@ -64,12 +64,12 @@ function bunting(x,x0,x1,y,ph){const cols=['#e8384a','#ffd23f','#3a82c8','#5aa83
 function lantern(x,X,Y,c,glow){x.fillStyle='#3a2414';x.fillRect(X,Y-4,1,4);x.fillStyle=c;x.beginPath();x.ellipse(X+.5,Y+3,3,4,0,0,7);x.fill();x.fillStyle='#ffd23f';x.fillRect(X-1,Y-1,3,1);x.fillRect(X-1,Y+7,3,1);if(glow){x.globalAlpha=.25;x.fillStyle='#ffd88a';x.beginPath();x.arc(X+.5,Y+3,9,0,7);x.fill();x.globalAlpha=1}}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id!=='lang'||!festDay())return;const s=S.season,night=hour()>=17.5;
  D.push([15.95,9,drawStall]);
- D.push([10.5,9,x=>{for(const p of[19.2,29.8]){P(x,p*16,8*16,2,40,'#6e4628')}bunting(x,19.2*16,29.8*16,8*16,0);if(s===1||s===2)for(let i=0;i<6;i++)lantern(x,(19.8+i*1.9)*16,9*16+Math.sin(i*1.3)*3,s===2?['#e8384a','#ffd23f','#ff8a3a'][i%3]:'#e8384a',night)}]);
- D.push([18.6,9,x=>{for(const p of[19.2,29.8])P(x,p*16,15.5*16,2,48,'#6e4628');bunting(x,19.2*16,29.8*16,15.5*16,2)}]);
- if(s===0)D.push([12.9,9,x=>{const X=31*16,Y=12*16;P(x,X,Y-80,3,96,'#7a9a3a');P(x,X+1,Y-80,1,96,'#a8c860');x.strokeStyle='#e8384a';x.lineWidth=2;x.beginPath();x.arc(X+1.5,Y-86,7,0,7);x.stroke();x.strokeStyle='#ffd23f';x.lineWidth=.8;x.stroke();for(let i=0;i<4;i++){P(x,X-4+i*3,Y-78+i*5,2,4,['#e8384a','#ffd23f','#3a82c8','#5aa83c'][i])}}]);
- if(s===1)D.push([26.5,9,x=>{const C=['#c8202a','#2a6ac8','#d8a020','#7a3aa8'];for(let i=0;i<4;i++){const X=(6+i*8)*16+Math.sin(G.t+i)*4,Y=(25.6+(i%2)*1.4)*16+Math.sin(G.t*2+i)*1.5;x.fillStyle='#5a3418';x.beginPath();x.moveTo(X-22,Y);x.lineTo(X+24,Y);x.lineTo(X+18,Y+5);x.lineTo(X-16,Y+5);x.fill();x.fillStyle=C[i];x.fillRect(X-18,Y-1,38,2);x.fillRect(X+22,Y-6,2,6);P(x,X+20,Y-8,6,4,C[i])}}]);
- if(s===3)for(const[a,b]of[[19,11],[29,11],[19,18],[29,18]])D.push([b+.9,9,x=>{const sp=objSprite('chaumai',0);x.drawImage(sp.c,a*16+sp.ox,b*16+sp.oy)}]);
- if(s===2&&night)D.push([998,9,x=>{for(let i=0;i<14;i++){const X=(14+((i*37)%22)+Math.sin(G.t*.5+i)*.6)*16,Y=((8+((i*53)%9))-((G.t*.25+i*.37)%6))*16;lantern(x,X,Y,['#e8384a','#ffd23f','#ff8a3a','#ff6ac0'][i%4],1)}}])}}
+ D.push([10.5,9,x=>{for(const p of[19.2,29.8]){P(x,(p+13)*16,8*16,2,40,'#6e4628')}bunting(x,32.2*16,42.8*16,8*16,0);if(s===1||s===2)for(let i=0;i<6;i++)lantern(x,(32.8+i*1.9)*16,9*16+Math.sin(i*1.3)*3,s===2?['#e8384a','#ffd23f','#ff8a3a'][i%3]:'#e8384a',night)}]);
+ D.push([LY(18)+.6,9,x=>{for(const p of[19.2,29.8])P(x,(p+13)*16,15.5*16,2,80,'#6e4628');bunting(x,32.2*16,42.8*16,15.5*16,2)}]);
+ if(s===0)D.push([12.9,9,x=>{const X=LX(31)*16,Y=12*16;P(x,X,Y-80,3,96,'#7a9a3a');P(x,X+1,Y-80,1,96,'#a8c860');x.strokeStyle='#e8384a';x.lineWidth=2;x.beginPath();x.arc(X+1.5,Y-86,7,0,7);x.stroke();x.strokeStyle='#ffd23f';x.lineWidth=.8;x.stroke();for(let i=0;i<4;i++){P(x,X-4+i*3,Y-78+i*5,2,4,['#e8384a','#ffd23f','#3a82c8','#5aa83c'][i])}}]);
+ if(s===1)D.push([LY(26)+.5,9,x=>{const C=['#c8202a','#2a6ac8','#d8a020','#7a3aa8'];for(let i=0;i<4;i++){const X=(6+i*14)*16+Math.sin(G.t+i)*4,Y=(LY(25)+.6+(i%2)*1.4)*16+Math.sin(G.t*2+i)*1.5;x.fillStyle='#5a3418';x.beginPath();x.moveTo(X-22,Y);x.lineTo(X+24,Y);x.lineTo(X+18,Y+5);x.lineTo(X-16,Y+5);x.fill();x.fillStyle=C[i];x.fillRect(X-18,Y-1,38,2);x.fillRect(X+22,Y-6,2,6);P(x,X+20,Y-8,6,4,C[i])}}]);
+ if(s===3)for(const[a,b]of[[19,11],[29,11],[19,18],[29,18]].map(LP))D.push([b+.9,9,x=>{const sp=objSprite('chaumai',0);x.drawImage(sp.c,a*16+sp.ox,b*16+sp.oy)}]);
+ if(s===2&&night)D.push([998,9,x=>{for(let i=0;i<14;i++){const X=(LX(14)+((i*37)%30)+Math.sin(G.t*.5+i)*.6)*16,Y=((8+((i*53)%9))-((G.t*.25+i*.37)%6))*16;lantern(x,X,Y,['#e8384a','#ffd23f','#ff8a3a','#ff6ac0'][i%4],1)}}])}}
 
 // ---------- lịch, ghi chú buổi sáng ----------
 {const f=sleep;sleep=function(...a){const r=f.apply(this,a);const F=festOf();if(S.summary){if(S.day===F.d)S.summary.notes.push('Hôm nay có '+F.n+' ở sân Đình ('+F.h[0]+':00–'+F.h[1]+':00)!');else if(S.day+1===F.d)S.summary.notes.push('Ngày mai làng mở '+F.n+'.');if(PN==='summary')ui.draw()}return r}}

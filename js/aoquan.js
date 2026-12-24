@@ -72,11 +72,11 @@ const AOD={
  dr(x,dir,0);x.drawImage(f(B,dir,fr,act),0,0);dr(x,dir,1);return c}}
 
 // ---- sạp may ở làng
-const AO_ST=[[34,18],[35,18],[36,18]];
+const AO_ST=[[34,18],[35,18],[36,18]].map(LP);
 {const f=genLang;genLang=function(){const m=f();for(const[a,b]of AO_ST){m.solidB.add(key(a,b));m.spots.push({x:a,y:b,k:'aoquan'})}return m}}
 const aoOpen=()=>hour()>=7&&hour()<20;
 {const f=useSpot;useSpot=function(sp){if(sp.k==='aoquan'){if(!aoOpen()){toast('Tiệm may mở 7:00–20:00.');return}return ui.open('aoquan')}return f(sp)}}
-function drawAoStall(x){const X=34*16,Y=18*16;
+function drawAoStall(x){const X=LX(34)*16,Y=LY(18)*16;
  // cô thợ may đứng sau quầy
  if(aoOpen())drawPerson(x,X+24,Y+1,AO_NV,0,0,Math.sin(G.t*1.3)>.85?4:0);
  // giá treo đồ hai bên
@@ -93,7 +93,7 @@ function drawAoStall(x){const X=34*16,Y=18*16;
  for(let i=0;i<8;i++){x.fillStyle=i%2?'#fff4dc':'#c8509a';x.beginPath();x.moveTo(X-1+i*6.25,Y-19);x.lineTo(X+2.5+i*6.25,Y-15);x.lineTo(X+6+i*6.25,Y-19);x.fill()}
  // bảng hiệu: cái áo
  P(x,X+18,Y-34,12,9,'#f4e4c0');P(x,X+18,Y-34,12,1,'#6e4628');P(x,X+18,Y-26,12,1,'#6e4628');P(x,X+21,Y-32,6,5,'#e0405a');P(x,X+19,Y-32,2,2,'#e0405a');P(x,X+27,Y-32,2,2,'#e0405a');P(x,X+23,Y-32,2,1,'#f4e4c0')}
-{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id==='lang')D.push([18.95,9,drawAoStall])}}
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id==='lang')D.push([LY(18)+.95,9,drawAoStall])}}
 
 // ---- bảng tiệm may
 const aoOwn=()=>(S.ao=S.ao||[]);

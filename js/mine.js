@@ -93,13 +93,13 @@ function genNui(){const m=mkMap('nui',30,20);const r=rng(911);
  for(let x=12;x<=17;x++)m.set(x,6,'D');
  m.mouth=[13,3];// miệng hang rộng 4 ô, ở hàng 3-5
  for(let x=13;x<=16;x++)m.spots.push({x,y:6,k:'hang'});
- m.places={};m.exits=[{x0:0,y0:14,y1:15,to:'lang',tx:42,ty:null}];m.farmable=()=>false;
+ m.places={};m.exits=[{x0:0,y0:14,y1:15,to:'lang',tx:LX(42),ty:null}];m.farmable=()=>false;
  for(let i=0;i<14;i++){const x=2+r()*26|0,y=8+r()*10|0;if(m.get(x,y)==='G'&&!(x>=12&&x<=17))m.obj[key(x,y)]={k:'stone',hp:1}}
  for(let i=0;i<20;i++){const x=1+r()*28|0,y=7+r()*12|0;deco(m,x,y,r()<.55?'bush':'hoa',i)}
  for(let i=0;i<6;i++){const x=2+r()*26|0;if(Math.abs(x-14.5)>3)deco(m,x,6,'nhu',0)}
  return m}
-{const f=genLang;genLang=function(){const m=f();m.exits.push({x0:43,y0:14,y1:15,to:'nui',tx:1,ty:null});return m}}
-function ensureNui(){if(!G.maps.nui)G.maps.nui=genNui();if(!G.maps.lang.exits.some(e=>e.to==='nui'))G.maps.lang.exits.push({x0:43,y0:14,y1:15,to:'nui',tx:1,ty:null})}
+{const f=genLang;genLang=function(){const m=f();m.exits.push({x0:LX(43),y0:14,y1:15,to:'nui',tx:1,ty:null});return m}}
+function ensureNui(){if(!G.maps.nui)G.maps.nui=genNui();if(!G.maps.lang.exits.some(e=>e.to==='nui'))G.maps.lang.exits.push({x0:LX(43),y0:14,y1:15,to:'nui',tx:1,ty:null})}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(S&&r!==false){S.mine=S.mine||{max:0,chest:[],intro:0};S.skills.mine=S.skills.mine||0;S.st.smelt=S.st.smelt||0;
  S.hmax=hmaxCalc();if(S.hp==null)S.hp=S.hmax;S.emax=emaxCalc();ensureNui();if(S.map==='hang'){S.map='nui';S.px=14.5;S.py=7.2}}return r}});
 {const f=sleep;sleep=function(passed,lost){S.hp=passed?Math.max(S.hp||0,Math.round(S.hmax*.5)):S.hmax;G.mon=[];delete G.maps.hang;return f(passed,lost)}}
