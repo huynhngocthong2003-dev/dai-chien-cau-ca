@@ -1,5 +1,5 @@
 'use strict';
-// ================= NGHỀ: THỢ SĂN HOẶC PHÁP SƯ (chọn một, không đổi được) =================
+// ================= NGHỀ: THỢ SĂN HOẶC PHÁP SƯ (chọn một; đổi nghề thì mất hết nghề cũ, xem nghesan.js) =================
 // Thợ săn: theo Anh Khoa (nói chuyện với anh ở làng). Cung tên bắn xa, lên cấp thì mở cung tốt hơn, bắn đôi, tên xuyên.
 // Pháp sư: tìm Nhà Phép của Bà Lam sâu trong rừng già phía tây cổng Miền Hoang (có lối mòn), chỉ gặp bà từ 19h tới 5h sáng. Chọn 1 trong 6 nguyên tố, học phép từ cơ bản tới cao cấp.
 // Đã theo nghề nào thì người thầy bên kia không dạy nữa.
@@ -73,7 +73,7 @@ function mgNear(){return S.map==='hoang'&&Math.hypot(S.px-MAGE.x-3.2,S.py-MAGE.y
 const ngBar=()=>{const l=ngLv(),x=ngS().xp,a=NG_XP[l-1],b=NG_XP[l]||x;return`<div class="ngb"><i style="width:${l>=10?100:Math.round((x-a)/(b-a)*100)}%"></i></div>`};
 PANELS.nghe=()=>{const at=G.ngAt,N=ngS(),l=ngLv();
  if(S.nghe&&S.nghe!==at)return[at==='san'?'Anh Khoa':'Bà Lam',`<p>${at==='san'?'Em theo nghề phép rồi, anh không dạy săn được nữa. Đi đường mình chọn cho tới nơi nha.':'Con đã cầm cung theo nghề săn. Phép thuật không chung đường với cung tên được đâu.'}</p>`];
- if(!S.nghe&&at==='san')return['Học nghề Thợ săn',`<p>Anh Khoa: Muốn theo anh đi săn không? Anh cho cây cung gỗ và 20 mũi tên. Học phí 1.500đ.</p><p class="dim">Theo nghề săn thì không học phép được nữa. Nghe đồn sâu trong rừng già phía tây cổng Miền Hoang có bà phù thủy dạy phép, mà chỉ gặp được bà lúc trời tối.</p><div class="row c"><button class="sb" data-ngpick="san" ${S.gold<1500?'disabled':''}>Theo nghề săn 1.500đ</button></div>`];
+ if(!S.nghe&&at==='san')return['Học nghề Thợ săn',`<p>Anh Khoa: Muốn theo anh đi săn không? Anh cho cây cung gỗ và 20 mũi tên. Học phí 1.500đ.</p><p class="dim">Chỉ theo được một nghề: sau này đổi sang học phép thì mất hết cung tên và kỹ năng săn. Nghe đồn sâu trong rừng già phía tây cổng Miền Hoang có bà phù thủy dạy phép, mà chỉ gặp được bà lúc trời tối.</p><div class="row c"><button class="sb" data-ngpick="san" ${S.gold<1500?'disabled':''}>Theo nghề săn 1.500đ</button></div>`];
  if(!S.nghe&&at==='phap')return['Nhà Phép',`<p>Bà Lam: Chọn một nguyên tố làm gốc. Chọn rồi thì theo nó cả đời. Học phí 2.000đ.</p><div class="ngel">${Object.keys(ELS).map(e=>`<button class="sb alt" data-ngel="${e}" style="border-color:${ELS[e].c}" ${S.gold<2000?'disabled':''}><b style="color:${ELS[e].c}">${ELS[e].n}</b><small>${SPN[e][0]}, ${SPN[e][1].toLowerCase()}</small></button>`).join('')}</div>`,1];
  const head=`<div class="ngh"><b>${S.nghe==='san'?'Thợ săn':'Pháp sư '+ELS[N.el].n} · cấp ${l}</b>${ngBar()}${S.nghe==='phap'?`<small>Phép lực ${Math.floor(N.mp)}/${ngMpMax()}</small>`:''}</div>`;
  if(S.nghe==='san'){const rows=Object.keys(BOWS).filter(k=>k!=='cung_go').map(k=>{const B=BOWS[k],has=countItem(k)>0,ok=!has&&l>=B.lv&&S.gold>=B.gold&&Object.entries(B.need).every(([i,n])=>countItem(i)>=n);
@@ -87,8 +87,8 @@ PANELS.nghe=()=>{const at=G.ngAt,N=ngS(),l=ngLv();
   return`<div class="sr">${img(id)}<div><b>${SPN[N.el][t]}</b><small>Bậc ${t+1} · cấp ${SP_LV[t]} · ${SP_COST[t]} phép lực${SPD[N.el][t]?' · '+SPD[N.el][t]:''}</small></div><button class="sb" data-ngsp="${t}" ${ok?'':'disabled'}>${has?(countItem(id)?'Đã học':'Lấy lại'):SP_GOLD[t]?fmt(SP_GOLD[t])+'đ':'Học'}</button></div>`}).join('');
  return['Bà Lam · phép '+ELS[N.el].n,head+rows,1]};
 $('#pn').addEventListener('click',e=>{if(PN!=='nghe')return;const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset,N=ngS();
- if(d.ngpick==='san'){ui.confirm('Theo nghề thợ săn? Chọn rồi không đổi sang pháp sư được.',()=>{if(S.gold<1500)return;S.gold-=1500;S.nghe='san';N.xp=0;addItem('cung_go',1);addItem('muiten',20);sfx('lv');toast('Đã theo nghề thợ săn! Cầm cung bấm nút hành động để bắn.','lv');save();ui.open('nghe')});return}
- if(d.ngel){const el=d.ngel;ui.confirm('Chọn nguyên tố '+ELS[el].n+'? Chọn rồi không đổi được, cũng không theo nghề săn được nữa.',()=>{if(S.gold<2000)return;S.gold-=2000;S.nghe='phap';N.xp=0;N.el=el;N.mp=ngMpMax();N.thi=0;S.ngSp=[];sfx('lv');toast('Bà Lam giao thí luyện. Mang đủ đồ về đây lúc trời tối.','lv');save();ui.open('nghe')});return}
+ if(d.ngpick==='san'){ui.confirm('Theo nghề thợ săn? Sau này muốn học phép thì phải bỏ hết nghề săn.',()=>{if(S.gold<1500)return;S.gold-=1500;S.nghe='san';N.xp=0;addItem('cung_go',1);addItem('muiten',20);sfx('lv');toast('Đã theo nghề thợ săn! Cầm cung bấm nút hành động để bắn.','lv');save();ui.open('nghe')});return}
+ if(d.ngel){const el=d.ngel;ui.confirm('Chọn nguyên tố '+ELS[el].n+'? Chọn rồi theo nó luôn. Muốn đổi nghề thì mất hết phép đã học.',()=>{if(S.gold<2000)return;S.gold-=2000;S.nghe='phap';N.xp=0;N.el=el;N.mp=ngMpMax();N.thi=0;S.ngSp=[];sfx('lv');toast('Bà Lam giao thí luyện. Mang đủ đồ về đây lúc trời tối.','lv');save();ui.open('nghe')});return}
  if('ngarr' in d){if(S.gold<30)return;if(!addItem('muiten',10)){toast('Túi đầy rồi.');return}S.gold-=30;sfx('coin');ui.draw();return}
  if(d.ngbow){const B=BOWS[d.ngbow];if(ngLv()<B.lv||S.gold<B.gold||!Object.entries(B.need).every(([i,n])=>countItem(i)>=n))return;if(!addItem(d.ngbow,1)){toast('Túi đầy rồi.');return}
   S.gold-=B.gold;for(const[i,n]of Object.entries(B.need))takeItem(i,n);sfx('coin');toast('Anh Khoa rèn xong '+B.n+'!','lv');save();ui.draw();return}

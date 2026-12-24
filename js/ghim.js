@@ -4,8 +4,8 @@
 // Cung và phép tự ghim con gần nhất trong tầm (vòng ngắm đỏ), mũi tên / quả phép bay thẳng tới nó theo mọi hướng.
 // Kiếm tự quay mặt về con gần trong tầm chém.
 const GH_R=9,GH_MELEE=2.4;
-const ghCombat=it=>!!it&&(typeof WEAP!=='undefined'&&!!WEAP[it.id]||typeof BOWS!=='undefined'&&!!BOWS[it.id]||typeof spOf==='function'&&!!spOf(it.id));
-const ghRanged=it=>!!it&&(typeof BOWS!=='undefined'&&!!BOWS[it.id]||typeof spOf==='function'&&!!spOf(it.id));
+const ghCombat=it=>!!it&&(typeof KY!=='undefined'&&!!KY[it.id]||typeof WEAP!=='undefined'&&!!WEAP[it.id]||typeof BOWS!=='undefined'&&!!BOWS[it.id]||typeof spOf==='function'&&!!spOf(it.id));
+const ghRanged=it=>!!it&&(typeof KY!=='undefined'&&!!KY[it.id]||typeof BOWS!=='undefined'&&!!BOWS[it.id]||typeof spOf==='function'&&!!spOf(it.id));
 function ghNear(r){let b=null,bd=r;try{for(const q of ngTargets()){if(!q||!(q.hp>0)||q.x==null)continue;const d=Math.hypot(q.x-S.px,q.y-S.py);if(d<bd){bd=d;b=q}}}catch(e){}return b}
 function ghFace(q){const dx=q.x-S.px,dy=q.y-S.py;S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}
 // bắn/niệm có mục tiêu: hướng bay trỏ thẳng vào mục tiêu, ô trước mặt là ô của mục tiêu
