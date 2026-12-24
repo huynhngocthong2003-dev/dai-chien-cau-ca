@@ -53,3 +53,12 @@ create policy vq_giup_ins on public.vq_giup for insert to authenticated
     and (select count(*) from public.vq_giup g where g.by = auth.uid() and g.day = current_date) < 60);
 drop policy if exists vq_giup_del on public.vq_giup;
 create policy vq_giup_del on public.vq_giup for delete to authenticated using (owner = auth.uid());
+
+-- 3) Cấp quyền cho người ĐÃ ĐĂNG NHẬP (dự án này không tự cấp quyền bảng mới cho Data API).
+--    Không cấp gì cho anon. Ai sửa được dòng nào vẫn do RLS ở trên quyết định. Chạy nhiều lần không sao.
+grant select, insert, update, delete on public.vq_nha to authenticated;
+grant select, insert, delete on public.vq_giup to authenticated;
+revoke all on public.vq_nha from anon;
+revoke all on public.vq_giup from anon;
+grant usage, select on sequence public.vq_giup_id_seq to authenticated;
+notify pgrst, 'reload schema';
