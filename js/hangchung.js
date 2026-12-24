@@ -15,7 +15,7 @@ function hcLoot(x,y){const d=hcDepth(x,y),L=[['da',2+(Math.random()*2|0)]],q=Mat
  const ores=d<10?['quangdong']:d<16?['quangdong','quangsat']:d<22?['quangsat','quangvang']:d<28?['quangvang','quangbac']:['quangbac','quangvang','quangbk'];
  const oc=Math.min(.32,.16+d*.005);
  if(q<oc){const id=rareCut(ores[Math.random()*ores.length|0]);L.push([id,id==='quangvang'?1:1+(Math.random()<.2?1:0)])}else if(q<oc+.12)L.push(['than',1+(Math.random()*2|0)]);
- else if(q<oc+.12+Math.min(.06,.015+d*.0015)){const g=d<14?['thachanh']:d<24?['thachanh','ngoclam']:['ngoclam','hongngoc','kimcuong'];L.push([rareCut(g[Math.random()*g.length|0]),1])}
+ else if(q<oc+.12+Math.min(.02,.005+d*.0005)){const g=d<14?['thachanh']:d<24?['thachanh','ngoclam']:['ngoclam','hongngoc','kimcuong'];L.push([rareCut(g[Math.random()*g.length|0]),1])}
  return L.filter(([id])=>ITEMS[id])}
 {const f=act;act=function(){if(G.fish||G.pause||G.place)return f();const m=curMap();if(!m||!m.wild)return f();const[tx,ty]=frontTile(),t=m.get(tx,ty),it=selItem();
  if(!(it&&it.id==='cuoc'&&(t==='k0'||t==='j0')&&hcIn(tx,ty)))return f();

@@ -11,7 +11,7 @@ Object.assign(ITEMS,{
  quangdong:{n:'Quặng đồng',t:'res',price:5},quangsat:{n:'Quặng sắt',t:'res',price:10},quangvang:{n:'Quặng vàng',t:'res',price:25},than:{n:'Than đá',t:'res',price:15},
  quangbac:{n:'Quặng bạc',t:'res',price:16},quangbk:{n:'Quặng bạch kim',t:'res',price:45},thoibac:{n:'Thỏi bạc',t:'res',price:150},thoibk:{n:'Thỏi bạch kim',t:'res',price:450},
  thoidong:{n:'Thỏi đồng',t:'res',price:60},thoisat:{n:'Thỏi sắt',t:'res',price:120},thoivang:{n:'Thỏi vàng',t:'res',price:250},
- thachanh:{n:'Thạch anh',t:'gem',price:50},ngoclam:{n:'Ngọc lam',t:'gem',price:130},hongngoc:{n:'Hồng ngọc',t:'gem',price:260},kimcuong:{n:'Kim cương',t:'gem',price:750},
+ thachanh:{n:'Thạch anh',t:'gem',price:120},ngoclam:{n:'Ngọc lam',t:'gem',price:320},hongngoc:{n:'Hồng ngọc',t:'gem',price:650},kimcuong:{n:'Kim cương',t:'gem',price:1800},
  nhot:{n:'Nhựa nhớt',t:'loot',price:5},canhdoi:{n:'Cánh dơi',t:'loot',price:15},vobo:{n:'Vỏ bọ giáp',t:'loot',price:30},lantinh:{n:'Lân tinh',t:'loot',price:60},
  thuoc:{n:'Cao lá hồi máu',t:'heal',price:40,hp:60},lonung:{n:'Lò nung',t:'place',price:50},ngocsen:{n:'Ngọc Sen Hạ',t:'special',price:0}});
 PLACE_OBJ.lonung='lonung';
@@ -20,14 +20,14 @@ RECIPES.push({id:'thuoc',n:'Cao lá hồi máu ×2',out:['thuoc',2],need:{nhot:4
 // nâng cấp công cụ bây giờ cần thỏi kim loại
 UPG.binh[0].need={thoidong:5};UPG.binh[1].need={thoisat:5};UPG.cuoc[0].need={thoidong:5};UPG.cuoc[1].need={thoisat:5};
 UPG.riu[0].need={thoidong:5};UPG.riu[1].need={thoisat:5};UPG.cau[1].need={go:40,thoisat:3};
-const FORGE=[{id:'kiemdong',need:{thoidong:8},gold:1500},{id:'kiemsat',need:{thoisat:8},gold:4000},{id:'kiemngoc',need:{thoivang:8,ngoclam:1},gold:9000},{id:'kiembk',need:{thoibk:6,kimcuong:1},gold:15000}];
+const FORGE=[{id:'kiemdong',need:{thoidong:8,thachanh:1},gold:1500},{id:'kiemsat',need:{thoisat:8,thachanh:2},gold:4000},{id:'kiemngoc',need:{thoivang:8,ngoclam:3},gold:9000},{id:'kiembk',need:{thoibk:6,kimcuong:2},gold:15000}];
 const SMELT={quangdong:'thoidong',quangsat:'thoisat',quangvang:'thoivang',quangbac:'thoibac',quangbk:'thoibk'};
 // quặng theo thứ tự cục quặng trong hang (o.v): đồng, sắt, vàng, bạc, bạch kim
 const ORE_ID=['quangdong','quangsat','quangvang','quangbac','quangbk'];
 const SMELT_MIN={quangdong:180,quangsat:300,quangvang:420,quangbac:360,quangbk:540};
 // càng xuống sâu càng ra kim loại quý: trọng số mỗi loại quặng theo tầng
 // vàng, kim cương hiếm: phần lớn lần đào ra quặng sắt / hồng ngọc thay vào
-const rareCut=id=>id==='quangvang'&&Math.random()<.6?'quangsat':id==='kimcuong'&&Math.random()<.65?'hongngoc':id;
+const rareCut=id=>id==='quangvang'&&Math.random()<.6?'quangsat':id==='kimcuong'&&Math.random()<.8?'hongngoc':id;
 function oreW(fl){return[Math.max(0,1-fl/32)*10,fl<5?0:8*Math.max(.1,1-Math.abs(fl-18)/20),fl<24?0:2*Math.min(1,(fl-23)/14),fl<15?0:6*Math.max(.25,1-Math.abs(fl-32)/24),fl<35?0:1.2+(fl-35)*.2]}
 function pickOre(fl,r){const w=oreW(fl);let q=(r||Math.random)()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((q-=w[i])<0)return i}return 0}
 const MON={nhot:{n:'Nhớt Bùn',hp:14,dmg:5,sp:1.5,xp:4,drop:[['nhot',.6],['than',.12]]},
@@ -123,7 +123,7 @@ function genHang(fl){const t=mineTier(fl),rest=fl%5===0,W=rest?16:28,H=rest?12:2
  for(let y=2;y<H-1;y++)for(let x=1;x<W-1;x++){if(m.get(x,y)!==F||!far(x,y))continue;const v=r();
   if(v<.36){let o;const q=r();
    const oc=Math.min(.25,.11+fl*.003);if(q<oc){const ore=pickOre(fl,r);o={k:'ore',v:ore,hp:2+t+(ore>=3?1:0)}}
-   else if(q<oc+Math.min(.05,.025+fl*.0006)){const g=t===0?(r()<.8?0:1):t===1?(r()<.5?1:2):(r()<.04+Math.max(0,fl-40)*.003?3:r()<.5?2:1);o={k:'gem',v:g,hp:2+t}}
+   else if(q<oc+Math.min(.018,.007+fl*.0002)){const g=t===0?(r()<.8?0:1):t===1?(r()<.5?1:2):(r()<.04+Math.max(0,fl-40)*.003?3:r()<.5?2:1);o={k:'gem',v:g,hp:2+t}}
    else if(q<oc+Math.min(.05,.025+fl*.0006)+.025)o={k:'barrel',hp:1};
    else o={k:'rock',v:t*10+(r()*3|0),hp:1+t};
    m.obj[key(x,y)]=o;if(o.k!=='barrel')rocks++}
@@ -155,7 +155,7 @@ function frontObj(m){const[tx,ty]=frontTile();const k=key(tx,ty);if(m.obj[k])ret
 function mineHit(m,tx,ty,o){if(G.atk>0)return;G.atk=.22;G.swing=.28;if(!useEnergy(skLv('mine')>=5?1:2))return;sfx('rock');G.shake=.08;
  o.hp-=1+S.tools.cuoc;pop(tx,ty,ROCKC[m.tier][2]);if(o.hp<=0)breakObj(m,tx,ty,o)}
 function breakObj(m,tx,ty,o){const k=key(tx,ty);delete m.obj[k];const t=m.tier,L=[];
- if(o.k==='rock'){L.push(['da',1+(Math.random()<.25?1:0)]);if(Math.random()<.06+t*.02)L.push(['than',1]);if(Math.random()<.015)L.push([['thachanh','ngoclam','hongngoc'][t],1]);gainXp('mine',2+t)}
+ if(o.k==='rock'){L.push(['da',1+(Math.random()<.25?1:0)]);if(Math.random()<.06+t*.02)L.push(['than',1]);if(Math.random()<.004)L.push([['thachanh','ngoclam','hongngoc'][t],1]);gainXp('mine',2+t)}
  else if(o.k==='ore'){const id=ORE_ID[o.v]||'quangdong',fl=m.floor||1;L.push([id,id==='quangvang'?1:1+(Math.random()<.25+skLv('mine')*.04+fl*.006?1:0)+(fl>40&&Math.random()<(fl-40)*.02?1:0)]);if(Math.random()<.1)L.push(['than',1]);gainXp('mine',6+o.v*4)}
  else if(o.k==='gem'){L.push([['thachanh','ngoclam','hongngoc','kimcuong'][o.v],1]);gainXp('mine',10+o.v*5)}
  else if(o.k==='barrel'){const q=Math.random();if(q<.3)L.push(['than',1+(Math.random()*2|0)]);else if(q<.5)L.push(['thuoc',1]);else if(q<.7)L.push([rareCut(ORE_ID[pickOre(m.floor||1)]),2]);else if(q<.8)S.gold+=10+t*15;sfx('chop')}

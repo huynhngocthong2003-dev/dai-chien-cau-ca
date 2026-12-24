@@ -5,15 +5,18 @@
 // Đã theo nghề nào thì người thầy bên kia không dạy nữa.
 const NG_XP=[0,40,100,180,280,400,550,730,940,1200];
 const ngLv=()=>{const x=(S.ng&&S.ng.xp)||0;let l=1;while(l<10&&x>=NG_XP[l])l++;return l};
-const ngS=()=>(S.ng=S.ng||{xp:0,el:null,mp:40});
+const ngS=()=>{S.ng=S.ng||{xp:0,el:null,mp:40};if(S.nghe==='phap'&&S.ng.thi===undefined){S.ng.thi=1;if(!countItem('dua_phep'))addItem('dua_phep',1)}return S.ng};
 function ngXp(n){const N=ngS(),l0=ngLv();N.xp+=n;const l1=ngLv();if(l1>l0){toast((S.nghe==='san'?'Thợ săn':'Pháp sư')+' lên cấp '+l1+'!','lv');sfx('lv');const u=NG_UNLOCK[S.nghe].find(q=>q[0]===l1);if(u)setTimeout(()=>toast('Mở: '+u[1],'lv'),900)}}
 const NG_UNLOCK={san:[[2,'Bắn xa hơn'],[3,'Cung sừng (mua ở Anh Khoa)'],[4,'Bắn đôi: hay bắn ra 2 mũi'],[6,'Cung thép'],[7,'Tên xuyên qua nhiều con'],[9,'Cung trăng'],[10,'Phát bắn chí mạng mạnh gấp ba']],
  phap:[[3,'Phép bậc 2 (học ở Bà Lam)'],[6,'Phép bậc 3'],[9,'Phép bậc 4']]};
 
 // ---- vật phẩm
-const BOWS={cung_go:{n:'Cung gỗ',dmg:14,cd:.6,lv:1,gold:0,need:{}},cung_sung:{n:'Cung sừng',dmg:24,cd:.52,lv:3,gold:400,need:{go:10,nanhheo:2}},
- cung_thep:{n:'Cung thép',dmg:36,cd:.46,lv:6,gold:900,need:{thoisat:4,dathu:3}},cung_trang:{n:'Cung trăng',dmg:54,cd:.4,lv:9,gold:2000,need:{thoibk:2,hongngoc:1}}};
+const BOWS={cung_go:{n:'Cung gỗ',dmg:14,cd:.6,lv:1,gold:0,need:{}},cung_sung:{n:'Cung sừng',dmg:24,cd:.52,lv:3,gold:400,need:{go:10,nanhheo:2,thachanh:1}},
+ cung_thep:{n:'Cung thép',dmg:36,cd:.46,lv:6,gold:900,need:{thoisat:4,dathu:3,ngoclam:1}},cung_trang:{n:'Cung trăng',dmg:54,cd:.4,lv:9,gold:2000,need:{thoibk:2,hongngoc:1}}};
 for(const k in BOWS)ITEMS[k]={n:BOWS[k].n,t:'tool',price:0,d:'Cầm cung bấm nút hành động để bắn về phía trước. Mỗi phát tốn 1 mũi tên.'};
+ITEMS.dua_phep={n:'Đũa phép cơ bản',t:'tool',price:0,d:'Quà của Bà Lam khi qua thí luyện. Phải mang theo đũa mới dùng được phép. Nâng cấp ở Bà Lam để phép mạnh hơn.'};
+const wLv=id=>(S.wup&&S.wup[id])||0,wMul=id=>1+.15*wLv(id);
+const THI={hoa:{than:5,gunggio:2},thuy:{hoasen:2,rauma:3},moc:{namhuong:2,lalot:3},kim:{thoisat:2,da:10},tho:{da:20,cumai:2},phong:{longvu:5,hoamua:2}};
 ITEMS.muiten={n:'Mũi tên',t:'loot',price:2,d:'Đạn cho cung. Mua ở Anh Khoa.'};
 const ELS={hoa:{n:'Hỏa',c:'#ff6a2a',c2:'#ffd23f'},thuy:{n:'Thủy',c:'#3aa0ff',c2:'#bfe8ff'},moc:{n:'Mộc',c:'#4ab83a',c2:'#b4f08a'},kim:{n:'Kim',c:'#8a92a8',c2:'#ffffff'},tho:{n:'Thổ',c:'#b8863a',c2:'#e8c88a'},phong:{n:'Phong',c:'#7ad8c8',c2:'#e0fff8'}};
 const SPN={hoa:['Hỏa cầu','Lửa sưởi','Lửa bùng','Phượng hỏa'],thuy:['Thủy tiễn','Mưa phùn','Sóng dữ','Mưa lành'],moc:['Lá sắc','Thúc mầm','Dây gai','Đại thụ'],
@@ -74,37 +77,42 @@ PANELS.nghe=()=>{const at=G.ngAt,N=ngS(),l=ngLv();
  if(!S.nghe&&at==='phap')return['Nhà Phép',`<p>Bà Lam: Chọn một nguyên tố làm gốc. Chọn rồi thì theo nó cả đời. Học phí 200đ.</p><div class="ngel">${Object.keys(ELS).map(e=>`<button class="sb alt" data-ngel="${e}" style="border-color:${ELS[e].c}" ${S.gold<200?'disabled':''}><b style="color:${ELS[e].c}">${ELS[e].n}</b><small>${SPN[e][0]}, ${SPN[e][1].toLowerCase()}</small></button>`).join('')}</div>`,1];
  const head=`<div class="ngh"><b>${S.nghe==='san'?'Thợ săn':'Pháp sư '+ELS[N.el].n} · cấp ${l}</b>${ngBar()}${S.nghe==='phap'?`<small>Phép lực ${Math.floor(N.mp)}/${ngMpMax()}</small>`:''}</div>`;
  if(S.nghe==='san'){const rows=Object.keys(BOWS).filter(k=>k!=='cung_go').map(k=>{const B=BOWS[k],has=countItem(k)>0,ok=!has&&l>=B.lv&&S.gold>=B.gold&&Object.entries(B.need).every(([i,n])=>countItem(i)>=n);
-   return`<div class="sr">${img(k)}<div><b>${B.n}</b><small>Sát thương ${B.dmg} · cấp ${B.lv} · ${fmt(B.gold)}đ + ${Object.entries(B.need).map(([i,n])=>n+' '+ITEMS[i].n).join(', ')}</small></div><button class="sb" data-ngbow="${k}" ${ok?'':'disabled'}>${has?'Đã có':'Rèn'}</button></div>`}).join('');
+   return`<div class="sr">${img(k)}<div><b>${B.n}</b><small>Sát thương ${B.dmg} · cấp ${B.lv} · ${fmt(B.gold)}đ + ${Object.entries(B.need).map(([i,n])=>`<span class="wn ${countItem(i)>=n?'g':'r'}">${img(i,'xs')}${Math.min(n,countItem(i))}/${n} ${esc(ITEMS[i].n)}</span>`).join(' · ')}</small></div><button class="sb" data-ngbow="${k}" ${ok?'':'disabled'}>${has?'Đã có':'Rèn'}</button></div>`}).join('');
   const nx=NG_UNLOCK.san.find(q=>q[0]>l);
   return['Anh Khoa · nghề săn',head+`<div class="sr">${img('muiten')}<div><b>Mũi tên ×10</b><small>Đang có ${countItem('muiten')}</small></div><button class="sb" data-ngarr ${S.gold<30?'disabled':''}>30đ</button></div>${rows}${nx?`<p class="dim">Cấp ${nx[0]}: ${nx[1]}</p>`:''}`,1]}
- const rows=[0,1,2,3].map(t=>{const id='phep_'+N.el+'_'+t,has=countItem(id)>0||(S.ngSp||[]).includes(id),ok=!has&&l>=SP_LV[t]&&S.gold>=SP_GOLD[t];
+ if(!N.thi){const T=THI[N.el]||{},ok=Object.entries(T).every(([i,n])=>countItem(i)>=n);
+  return['Bà Lam · thí luyện',`<p>Muốn cầm đũa phép ${ELS[N.el].n} thì phải chứng tỏ con hiểu nó. Mang về cho ta:</p>${Object.entries(T).map(([i,n])=>`<div class="sr">${img(i)}<div><b>${esc(ITEMS[i].n)}</b><small>${Math.min(n,countItem(i))}/${n}</small></div></div>`).join('')}<div class="row c"><button class="sb" data-ngthi ${ok?'':'disabled'}>Nộp, nhận đũa phép</button></div>`]}
+ const wl=wLv('dua_phep'),wup=typeof WUPC!=='undefined'&&WUPC[wl],wrow=countItem('dua_phep')?`<div class="sr">${img('dua_phep')}<div><b>${esc(ITEMS.dua_phep.n)}</b><small>${wup?'Lên +'+(wl+1)+': '+wupNeed(wl):'Đã nâng tối đa'}</small></div><button class="sb" data-wup="dua_phep" ${wup&&wupCan(wl)?'':'disabled'}>${wup?'Nâng':'Tối đa'}</button></div>`:`<div class="sr"><div><b>Mất đũa phép?</b><small>Bà Lam làm lại 300đ</small></div><button class="sb" data-ngdua ${S.gold<300?'disabled':''}>Làm lại</button></div>`;
+ const rows=wrow+[0,1,2,3].map(t=>{const id='phep_'+N.el+'_'+t,has=countItem(id)>0||(S.ngSp||[]).includes(id),ok=!has&&l>=SP_LV[t]&&S.gold>=SP_GOLD[t];
   return`<div class="sr">${img(id)}<div><b>${SPN[N.el][t]}</b><small>Bậc ${t+1} · cấp ${SP_LV[t]} · ${SP_COST[t]} phép lực${SPD[N.el][t]?' · '+SPD[N.el][t]:''}</small></div><button class="sb" data-ngsp="${t}" ${ok?'':'disabled'}>${has?(countItem(id)?'Đã học':'Lấy lại'):SP_GOLD[t]?fmt(SP_GOLD[t])+'đ':'Học'}</button></div>`}).join('');
  return['Bà Lam · phép '+ELS[N.el].n,head+rows,1]};
 $('#pn').addEventListener('click',e=>{if(PN!=='nghe')return;const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset,N=ngS();
  if(d.ngpick==='san'){ui.confirm('Theo nghề thợ săn? Chọn rồi không đổi sang pháp sư được.',()=>{if(S.gold<200)return;S.gold-=200;S.nghe='san';N.xp=0;addItem('cung_go',1);addItem('muiten',20);sfx('lv');toast('Đã theo nghề thợ săn! Cầm cung bấm nút hành động để bắn.','lv');save();ui.open('nghe')});return}
- if(d.ngel){const el=d.ngel;ui.confirm('Chọn nguyên tố '+ELS[el].n+'? Chọn rồi không đổi được, cũng không theo nghề săn được nữa.',()=>{if(S.gold<200)return;S.gold-=200;S.nghe='phap';N.xp=0;N.el=el;N.mp=ngMpMax();S.ngSp=['phep_'+el+'_0'];addItem('phep_'+el+'_0',1);sfx('lv');toast('Đã học phép '+ELS[el].n+'! Cầm phép bấm nút hành động để dùng.','lv');save();ui.open('nghe')});return}
+ if(d.ngel){const el=d.ngel;ui.confirm('Chọn nguyên tố '+ELS[el].n+'? Chọn rồi không đổi được, cũng không theo nghề săn được nữa.',()=>{if(S.gold<200)return;S.gold-=200;S.nghe='phap';N.xp=0;N.el=el;N.mp=ngMpMax();N.thi=0;S.ngSp=[];sfx('lv');toast('Bà Lam giao thí luyện. Mang đủ đồ về đây lúc trời tối.','lv');save();ui.open('nghe')});return}
  if('ngarr' in d){if(S.gold<30)return;if(!addItem('muiten',10)){toast('Túi đầy rồi.');return}S.gold-=30;sfx('coin');ui.draw();return}
  if(d.ngbow){const B=BOWS[d.ngbow];if(ngLv()<B.lv||S.gold<B.gold||!Object.entries(B.need).every(([i,n])=>countItem(i)>=n))return;if(!addItem(d.ngbow,1)){toast('Túi đầy rồi.');return}
   S.gold-=B.gold;for(const[i,n]of Object.entries(B.need))takeItem(i,n);sfx('coin');toast('Anh Khoa rèn xong '+B.n+'!','lv');save();ui.draw();return}
- if(d.ngsp!=null){const tr=+d.ngsp,id='phep_'+N.el+'_'+tr;S.ngSp=S.ngSp||[];const had=S.ngSp.includes(id);if(countItem(id))return;if(!had&&(ngLv()<SP_LV[tr]||S.gold<SP_GOLD[tr]))return;
+ if('ngthi' in d){const T=THI[N.el];if(N.thi||!Object.entries(T).every(([i,n])=>countItem(i)>=n))return;for(const[i,n]of Object.entries(T))takeItem(i,n);N.thi=1;addItem('dua_phep',1);addItem('phep_'+N.el+'_0',1);S.ngSp=['phep_'+N.el+'_0'];sfx('lv');toast('Qua thí luyện! Nhận Đũa phép cơ bản và phép '+SPN[N.el][0]+'.','lv');save();ui.draw();return}
+ if('ngdua' in d){if(S.gold<300||countItem('dua_phep'))return;if(!addItem('dua_phep',1))return;S.gold-=300;sfx('coin');save();ui.draw();return}
+ if(d.ngsp!=null){if(!N.thi)return;const tr=+d.ngsp,id='phep_'+N.el+'_'+tr;S.ngSp=S.ngSp||[];const had=S.ngSp.includes(id);if(countItem(id))return;if(!had&&(ngLv()<SP_LV[tr]||S.gold<SP_GOLD[tr]))return;
   if(!addItem(id,1)){toast('Túi đầy rồi.');return}if(!had){S.gold-=SP_GOLD[tr];S.ngSp.push(id);toast('Học được phép '+SPN[N.el][tr]+'!','lv');sfx('lv')}save();ui.draw()}});
 
 // ---- đạn: mũi tên, luồng phép
 const NGP=[];
 function ngTargets(){return S.map==='hoang'?(G.bst||[]):S.map==='hang'?(G.mon||[]):[]}
 function ngHit(q,dmg){const before=q.hp;if(S.map==='hoang')bstHit(q,dmg);else if(S.map==='hang')hitMon(q,dmg);ngXp(2);if(before>0&&q.hp<=0)ngXp(4+Math.round((q.mx||q.hp0||20)/12))}
-function ngHitArea(x,y,r,dmg){let n=0;for(const q of ngTargets())if(q.hp>0&&Math.hypot(q.x-x,q.y-.3-y)<r){ngHit(q,dmg);n++}return n}
+function ngHitArea(x,y,r,dmg){let n=0;G.ngMag=1;for(const q of ngTargets())if(q.hp>0&&Math.hypot(q.x-x,q.y-.3-y)<r){ngHit(q,dmg);n++}return n}
 function ngShoot(id){if(G.atk>0)return;const B=BOWS[id];if(countItem('muiten')<1){toast('Hết mũi tên. Mua ở Anh Khoa.');sfx('no');return}
  takeItem('muiten',1);G.atk=B.cd;G.swing=.22;sfx('cast');const l=ngLv(),[dx,dy]=DIRV[S.dir],dmg=Math.round(B.dmg*(1+l*.05));
  const mk=(ox,oy)=>NGP.push({m:S.map,k:'ten',x:S.px+dx*.4+ox,y:S.py-.45+dy*.4+oy,vx:dx*14,vy:dy*14,left:l>=2?8:6.5,dmg,pierce:l>=7?3:1,hit:new Set(),crit:l>=10});
  mk(0,0);if(l>=4&&Math.random()<.35)mk(dy*.35,dx*.35)}
-function ngCast(el,tr){if(G.atk>0)return;const N=ngS(),cost=SP_COST[tr];if(N.mp<cost){toast('Hết phép lực. Nghỉ ngơi hoặc ngủ để hồi.');sfx('no');return}
+function ngCast(el,tr){if(G.atk>0)return;const N=ngS(),cost=SP_COST[tr];if(!countItem('dua_phep')){toast('Phải mang theo đũa phép mới dùng phép được.');sfx('no');return}const wm=wMul('dua_phep');if(N.mp<cost){toast('Hết phép lực. Nghỉ ngơi hoặc ngủ để hồi.');sfx('no');return}
  const m=curMap(),l=ngLv(),[dx,dy]=DIRV[S.dir],[tx,ty]=frontTile(),E=ELS[el];G.atk=.45;G.swing=.25;
  const burst=(x,y,r,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,d=Math.random()*r;G.fx.push({k:'spark',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.7,vx:(Math.random()-.5)*3,vy:-Math.random()*3,t:0,d:.6,c:i%2?E.c:E.c2})}};
  let used=1;
- if(tr===0){NGP.push({m:S.map,k:'phep',el,x:S.px+dx*.4,y:S.py-.5+dy*.4,vx:dx*10,vy:dy*10,left:7,dmg:12+l*2,pierce:1,hit:new Set()})}
- else if(tr===2||tr===3&&['hoa','tho'].includes(el)){const r=tr===2?2.6:4.2,dmg=tr===2?30+l*3:70+l*4;burst(S.px,S.py-.4,r,tr===2?30:60);ngHitArea(S.px,S.py-.4,r,dmg);G.shake=tr===3?.3:.12}
- else if(tr===3&&['kim','phong'].includes(el)){for(let i=0;i<8;i++){const a=i/8*6.283;NGP.push({m:S.map,k:'phep',el,x:S.px,y:S.py-.5,vx:Math.cos(a)*10,vy:Math.sin(a)*10,left:7,dmg:42+l*3,pierce:3,hit:new Set()})}if(el==='phong')G.ngFast=40}
+ if(tr===0){NGP.push({m:S.map,k:'phep',el,x:S.px+dx*.4,y:S.py-.5+dy*.4,vx:dx*10,vy:dy*10,left:7,dmg:Math.round((12+l*2)*wm),pierce:1,hit:new Set()})}
+ else if(tr===2||tr===3&&['hoa','tho'].includes(el)){const r=tr===2?2.6:4.2,dmg=Math.round((tr===2?30+l*3:70+l*4)*wm);burst(S.px,S.py-.4,r,tr===2?30:60);ngHitArea(S.px,S.py-.4,r,dmg);G.shake=tr===3?.3:.12}
+ else if(tr===3&&['kim','phong'].includes(el)){for(let i=0;i<8;i++){const a=i/8*6.283;NGP.push({m:S.map,k:'phep',el,x:S.px,y:S.py-.5,vx:Math.cos(a)*10,vy:Math.sin(a)*10,left:7,dmg:Math.round((42+l*3)*wm),pierce:3,hit:new Set()})}if(el==='phong')G.ngFast=40}
  else if(tr===1){used=ngUtil(el,m,tx,ty,burst)}
  else if(tr===3&&el==='thuy'){const F=G.maps.farm;for(const k in F.soil)F.soil[k].wet=1;if(S.hmax)S.hp=S.hmax;burst(S.px,S.py-.4,4,60);toast('Mưa lành: cả vườn ướt đẫm, máu hồi đầy.','lv')}
  else if(tr===3&&el==='moc'){if(S.ngMoc===S.days){toast('Đại thụ mỗi ngày dùng một lần.');used=0}else{S.ngMoc=S.days;let n=0;const F=G.maps.farm;for(const k in F.obj){const o=F.obj[k];if(o.k==='crop'&&!o.c.ripe&&!o.bug){o.c.d++;n++;if(o.c.d>=CROPS[o.c.k].days){o.c.d=CROPS[o.c.k].days;o.c.ripe=1}}}burst(S.px,S.py-.4,4,60);toast('Đại thụ: '+n+' cây ngoài vườn lớn thêm 1 ngày.','lv')}}
@@ -122,7 +130,7 @@ function ngUtil(el,m,tx,ty,burst){const[dx,dy]=DIRV[S.dir];const area=(r,ox,oy)=
  if(G.ngFast>0)G.ngFast-=dt;
  const m=curMap();for(let i=NGP.length-1;i>=0;i--){const p=NGP[i];if(p.m!==S.map){NGP.splice(i,1);continue}const st=Math.hypot(p.vx,p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.left-=st;
   const t=m.get(Math.floor(p.x),Math.floor(p.y+.4));if(p.left<=0||t==='T'||t==='A'||m.solidB.has(key(Math.floor(p.x),Math.floor(p.y+.4)))){NGP.splice(i,1);continue}
-  for(const q of ngTargets()){if(q.hp<=0||p.hit.has(q)||Math.hypot(q.x-p.x,q.y-.35-p.y)>.65)continue;p.hit.add(q);ngHit(q,p.crit&&Math.random()<.15?p.dmg*3:p.dmg);p.pierce--;if(p.pierce<=0){p.left=0;break}}}}catch(e){}}}
+  for(const q of ngTargets()){if(q.hp<=0||p.hit.has(q)||Math.hypot(q.x-p.x,q.y-.35-p.y)>.65)continue;p.hit.add(q);G.ngMag=p.k==='phep';ngHit(q,p.crit&&Math.random()<.15?p.dmg*3:p.dmg);p.pierce--;if(p.pierce<=0){p.left=0;break}}}}catch(e){}}}
 {const f=movePlayer;movePlayer=function(dt){return f(G.ngFast>0?dt*1.6:dt)}}
 {const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S.nghe==='phap'){ngS().mp=ngMpMax()}G.ngFast=0;NGP.length=0}catch(e){}return r}}
 function ngDrawP(x,p){if(p.k==='ten'){const a=Math.atan2(p.vy,p.vx);x.save();x.translate(p.x*16,p.y*16);x.rotate(a);P(x,-7,0,11,1,'#8a5a2c');P(x,3,-1,3,3,'#c8ccd8');P(x,-8,-1,2,3,'#f4f0e8');x.restore();return}

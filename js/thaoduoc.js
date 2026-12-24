@@ -35,7 +35,7 @@ const tdOnStall=()=>qStalls().some(b=>qSlots(b.id).some(s=>s&&HERB.includes(s.id
  if(made.length&&S.summary)S.summary.notes.push('Bác sĩ Hạnh chế được '+made.join(', ')+' từ thảo dược của bạn.')}catch(e){}return r}}
 // ---- bảng trạm xá: thêm kho thảo dược và thuốc xịn
 {const f=PANELS.tramxa;PANELS.tramxa=()=>{const r=f(),T=tdS();
- const rows=BAI.map(B=>{const st=T.sp[B.id]||0,need=Object.entries(B.need).map(([i,q])=>`<span class="${(T.kho[i]||0)>=q?'g':''}">${esc(ITEMS[i].n)} ${Math.min(q,T.kho[i]||0)}/${q}</span>`).join(' · ');
+ const rows=BAI.map(B=>{const st=T.sp[B.id]||0,need=Object.entries(B.need).map(([i,q])=>`<span class="wn ${(T.kho[i]||0)>=q?'g':''}">${img(i,'xs')}${esc(ITEMS[i].n)} ${Math.min(q,T.kho[i]||0)}/${q}</span>`).join(' · ');
   return`<div class="sr tdr">${img(B.id)}<div><b>${B.n}</b><small>${st?B.d:need}</small></div><button class="sb" data-td="${B.id}" ${st&&S.gold>=B.price?'':'disabled'}>${st?fmt(B.price)+'đ · còn '+st:'Thiếu'}</button></div>`}).join('');
  r[1]+=`<div class="tdh">Bán thảo dược ở quầy, chiều tối cô ghé mua</div>${rows}`;r[2]=1;return r}}
 $('#pn').addEventListener('click',e=>{if(PN!=='tramxa')return;const t=e.target.closest('[data-td]');if(!t||t.disabled)return;const B=BAI.find(b=>b.id===t.dataset.td),T=tdS();

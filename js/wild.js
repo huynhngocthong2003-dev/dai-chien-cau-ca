@@ -38,7 +38,7 @@ function wObjs(C){const sd=S.wild.seed,L=FORAGE[S.season];
   if(t==='G'){if(b===1){if(r<.05)C.o[k]={k:'branch',hp:1};else if(r<.065)C.o[k]={k:'stump',hp:3};else if(r<.1)C.o[k]={k:'weed'};else if(r<.115)C.o[k]={k:L[(r*1000|0)%L.length],f:1}}
    else if(b===5){if(r<.13)C.o[k]={k:'weed'};else if(r<.14)C.o[k]={k:L[(r*1000|0)%L.length],f:1};else if(r<.145)C.o[k]={k:'stone',hp:1}}
    else{if(r<.06)C.o[k]={k:'weed'};else if(r<.075)C.o[k]={k:'stone',hp:1};else if(r<.087)C.o[k]={k:'branch',hp:1};else if(r<.096)C.o[k]={k:L[(r*1000|0)%L.length],f:1}}}
-  else if(t==='R'){const tier=d<120?0:d<320?1:2;if(r<.13)C.o[k]={k:'stone',hp:1};else if(r<.17)C.o[k]={k:'rock',v:(r*100|0)%3,hp:2};else if(r<.19)C.o[k]={k:'ore',v:tier===0?0:tier===1?(r<.18?0:1):(r<.18?1:2),hp:3};else if(r<.194)C.o[k]={k:'gem',v:Math.min(3,tier+(r<.192?0:1)),hp:3}}
+  else if(t==='R'){const tier=d<120?0:d<320?1:2;if(r<.13)C.o[k]={k:'stone',hp:1};else if(r<.17)C.o[k]={k:'rock',v:(r*100|0)%3,hp:2};else if(r<.19)C.o[k]={k:'ore',v:tier===0?0:tier===1?(r<.18?0:1):(r<.18?1:2),hp:3};else if(r<.1912)C.o[k]={k:'gem',v:Math.min(3,tier+(r<.1908?0:1)),hp:3}}
   else if(t==='S'){if(r<.02)C.o[k]={k:'ocbuou',f:1};else if(r<.03)C.o[k]={k:'stone',hp:1}}}}
 // điểm đặc biệt: tàn tích, trại bỏ hoang, vườn cổ thụ, miếu cổ
 function wPoi(C,saved){const sd=S.wild.seed,cx=C.cx*16+8,cy=C.cy*16+8,d=Math.hypot(cx-WO,cy-WO);if(d<40)return;const h=hash2(C.cx,C.cy,sd+77);if(h>=.12)return;
