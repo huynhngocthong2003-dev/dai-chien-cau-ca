@@ -7,7 +7,7 @@ function ddPlaces(id){const L=[];
  if(id==='farm'){L.push(['Nhà mình',6.5,7.3,1],['Thùng bán hàng',11.5,7.3],['Giếng',13.5,7.3],['Chuồng gà',28.5,6.3,1]);const b=typeof barnB==='function'&&barnB();if(b)L.push(['Chuồng bò',b.x+3,b.y+3,1]);
   L.push(['Ra làng',39.3,14.5],['Cổng Miền Hoang',19,29.3])}
  else if(id==='lang'){const P=(G.maps.lang&&G.maps.lang.places)||{};L.push(['Tạp hóa Bà Tư',11.5,11.3,1],['Lò rèn',23.5,11.3,1],['Đình làng',37.5,8.3,1],['Trạm xá',61.5,24.3,1],['Bến xe buýt',3.5,13.3],
-  ['Tiệm may',53.5,20.3,1],['Sạp cây giống',60.5,5.3,1],['Khu vui chơi',39,22.3,1],['Chòi Bé Tí',3.5,6.3],['Nhà Anh Khoa',10.5,23.3,1],['Nhà Chú Ba',23.5,23.3,1],['Nhà Út Mây',52.5,11.3,1]);
+  ['Tiệm may',53.5,20.3,1],['Sạp cây giống',HG_ST[1][0]+.5,HG_ST[1][1]+1.3],['Khu vui chơi',39,22.3,1],['Chòi Bé Tí',3.5,6.3],['Nhà Anh Khoa',10.5,23.3,1],['Nhà Chú Ba',23.5,23.3,1],['Nhà Út Mây',52.5,11.3,1]);
   if(P.benSong)L.push(['Bến câu cá',P.benSong[0]+.5,P.benSong[1]-2]);L.push(['Về vườn',.7,14.5],['Lên núi',65.3,14.5],['Lên Xóm Mới',LX(30)+1,.8])}
  else if(id==='nui')L.push(['Cửa hang mỏ',14.5,6.6],['Về làng',.7,14.5]);
  else if(id==='xom')L.push(['Về làng',31,24.3]);
