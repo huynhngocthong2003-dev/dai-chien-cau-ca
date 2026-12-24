@@ -69,9 +69,9 @@ function mkTree(v,season,nf){const[c,x]=mkCv(46,62);const r=rng(900+v*31+season*
  cl.sort((a,b)=>a[1]-b[1]);ball(x,23,24,19,17,[L[0],L[0],L[0],L[1]]);
  for(const[cx,cy,rad]of cl){ball(x,cx,cy+1,rad+1,rad,[L[0],L[0],L[0],L[0]]);ball(x,cx,cy,rad,rad-1,L)}
  for(let i=0;i<40;i++){const X=4+r()*38|0,Y=4+r()*36|0;const d=x.getImageData(X,Y,1,1).data;if(d[3]&&d[1]>60&&r()<.5)px(x,X,Y,L[3])}
- if(v===2&&season<2&&!nf){// trái chín đỏ (xuân: hoa trắng)
+ if(v===2&&season<3&&!nf){// trái chín đỏ (xuân: hoa trắng, thu: cam vàng)
   for(let i=0;i<9;i++){const a=r()*6.283,d=.35+r()*.55,X=23+Math.cos(a)*d*16|0,Y=24+Math.sin(a)*d*13|0;
-   if(season===0){P(x,X,Y,2,2,'#fff4f8');px(x,X+1,Y+1,'#ff9ac0')}else{ball(x,X,Y,2,2,['#8a1414','#c8281e','#f0483a','#ffc0a8']);px(x,X,Y-3,'#5a3a1e')}}}
+   if(season===0){P(x,X,Y,2,2,'#fff4f8');px(x,X+1,Y+1,'#ff9ac0')}else if(season===2){ball(x,X,Y,3,3,['#3a1a04','#e8a010','#ffd830','#fff8c0']);px(x,X,Y-4,'#2e6a1e');px(x,X+1,Y-4,'#4a9a2a')}else{ball(x,X,Y,2,2,['#8a1414','#c8281e','#f0483a','#ffc0a8']);px(x,X,Y-3,'#5a3a1e')}}}
  if(v===0&&season===1)for(let i=0;i<4;i++){const X=10+r()*26|0,Y=10+r()*22|0;P(x,X,Y,2,2,'#ffe066')}
  return outline(c)}
 

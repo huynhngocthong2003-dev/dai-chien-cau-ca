@@ -26,15 +26,17 @@ function dauSenLand(){try{for(const id in G.maps){const m=G.maps[id];if(!m||m.wi
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);dauSenLand();return r}});
 // ================= TÁO MÈO: quả trên cây lớn =================
 // Cây ăn trái lớn (ô 'A') ra quả táo mèo đỏ vào mùa hè. Tay không chạm gốc cây để hái; 4 ngày sau ra quả lại. Cầm rìu thì vẫn chặt cây như cũ.
-Object.assign(ITEMS,{taomeo:{n:'Táo mèo',t:'forage',price:40,e:16}});
-const TAO_DAYS=4;
-function taoBare(x,y){if(!S||S.season!==1)return true;const t=S.tao&&S.tao[S.map+'|'+key(x,y)];return t!=null&&t>S.days-TAO_DAYS}
+Object.assign(ITEMS,{taomeo:{n:'Táo mèo',t:'forage',price:40,e:16},camsanh:{n:'Cam sành',t:'forage',price:45,e:18}});
+const TAO_DAYS=4,TAO_Q=()=>S.season===2?'camsanh':'taomeo';
+function taoBare(x,y){if(!S||(S.season!==1&&S.season!==2))return true;const t=S.tao&&S.tao[S.map+'|'+key(x,y)];return t!=null&&t>S.days-TAO_DAYS}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||G.zz)return f();const m=curMap();if(!m)return f();const[tx,ty]=frontTile(),it=selItem();
- if(m.get(tx,ty)!=='A')return f();const tool=it&&ITEMS[it.id]&&['tool','weapon'].includes(ITEMS[it.id].t);if(tool)return f();
- if(taoBare(tx,ty)){toast(S.season!==1?'Cây chỉ ra quả vào mùa hè.':'Cây này mới hái, '+TAO_DAYS+' ngày sau mới có quả lại.');return}
- const n=2+(Math.random()<.4?1:0);if(!addItem('taomeo',n))return;S.tao=S.tao||{};S.tao[S.map+'|'+key(tx,ty)]=S.days;S.st.tao=(S.st.tao||0)+1;
- G.swing=.25;G.shake=.06;sfx('pick');pop(tx,ty,'#e8384a');if(typeof gainXp==='function')gainXp('forage',5);G.fx.push({k:'item',id:'taomeo',x:tx+.5,y:ty-.6,t:0,d:.9});
- if(!S.taoTip){S.taoTip=1;toast('Hái được '+n+' quả táo mèo. Cây này '+TAO_DAYS+' ngày sau lại có quả.')}}}
+ if(m.get(tx,ty)!=='A')return f();const I=it&&ITEMS[it.id];if(I&&(it.id==='riu'||I.t==='weapon'||typeof WEAP!=='undefined'&&WEAP[it.id]))return f();
+ if(taoBare(tx,ty)){toast(S.season===0?'Cây đang ra hoa, hè có táo mèo, thu có cam.':S.season===3?'Mùa đông cây nghỉ, hè và thu mới có quả.':'Cây này mới hái, '+TAO_DAYS+' ngày sau mới có quả lại.');return}
+ const q=TAO_Q(),n=2+(Math.random()<.4?1:0);if(!addItem(q,n))return;S.tao=S.tao||{};S.tao[S.map+'|'+key(tx,ty)]=S.days;S.st.tao=(S.st.tao||0)+1;
+ G.swing=.25;G.shake=.06;sfx('pick');pop(tx,ty,q==='camsanh'?'#f8a830':'#e8384a');if(typeof gainXp==='function')gainXp('forage',5);G.fx.push({k:'item',id:q,x:tx+.5,y:ty-.6,t:0,d:.9});
+ toast('Hái được '+n+' quả '+ITEMS[q].n.toLowerCase()+'.'+(S.taoTip?'':' Cây này '+TAO_DAYS+' ngày sau lại có quả.'));S.taoTip=1}}
+{const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(k!=='camsanh')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);const p=(a,b,w,h,c)=>P(x,a,b,w,h,c);
+ p(7,1,1,3,'#5a3a1a');p(8,2,4,2,'#3f8a2e');p(3,5,10,9,'#2a6a1a');p(4,4,8,11,'#2a6a1a');p(4,5,8,8,'#d8901a');p(5,5,6,5,'#f8b030');p(5,6,2,2,'#ffe0a0');p(9,10,3,3,'#5a9a2a');x.restore()}}
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(k!=='taomeo')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);const p=(a,b,w,h,c)=>P(x,a,b,w,h,c);
  p(7,1,1,3,'#5a3a1a');p(8,2,3,2,'#3f8a2e');p(3,5,10,9,'#a8182a');p(4,4,8,11,'#a8182a');p(4,5,8,8,'#d8283a');p(5,6,2,2,'#ff8a9a');p(6,13,4,1,'#7a1020');x.restore()}}
 {const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S&&S.tao)for(const k in S.tao)if(S.tao[k]<S.days-TAO_DAYS)delete S.tao[k]}catch(e){}return r}}

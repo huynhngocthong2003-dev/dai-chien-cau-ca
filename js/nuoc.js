@@ -3,8 +3,8 @@
 // Chai nhựa: chế từ Nhựa nhớt (quái trong hang) hoặc tái chế Dép tổ ong cũ (câu được).
 // Cầm chai rỗng chạm mặt nước: được Chai nước hồ (uống dễ đau bụng). Có Bình lọc trong túi, hoặc múc ở giếng: Chai nước lọc (sạch).
 // Cầm Bình lọc chạm mặt nước: lọc đầy hết chai rỗng trong túi. Uống bằng chai xong còn lại chai rỗng.
-// Vốc nước hồ uống trực tiếp: đỡ khát nhưng 30% bị đau bụng. Đau bụng: đi chậm, mau mệt, không chạy được.
-// Chữa: ngủ 1–2 đêm, uống Nước gừng / Trà gừng / Cao gừng, hoặc khám ở Trạm xá.
+// Vốc nước hồ uống trực tiếp: đỡ khát nhưng 30% bị đau bụng, không chạy được.
+// Đau bụng dùng cơ chế có sẵn (tìm cầu cá tra, ngủ là hết); Nước gừng / Trà gừng / Cao gừng cũng chữa. Nước bẩn 20% còn gây cảm.
 const NB=(n,d,o)=>Object.assign({n,t:'drink',d},o);
 Object.assign(ITEMS,{
  chainhua:NB('Chai nhựa','Chai rỗng. Cầm chạm mặt nước hoặc giếng để múc nước.',{t:'res',price:8}),
@@ -15,6 +15,7 @@ Object.assign(ITEMS,{
  sinhtodau:NB('Sinh tố dâu tây','Đỡ khát 70, thêm 60 sức.',{price:260,kh:70,e:60}),
  nuocrauma:NB('Nước rau má','Đỡ khát 80, thêm 25 sức. Mát gan.',{price:70,kh:80,e:25}),
  suabap:NB('Sữa bắp','Đỡ khát 60, thêm 70 sức.',{price:130,kh:60,e:70}),
+ nuoccam:NB('Nước cam','Đỡ khát 75, thêm 40 sức.',{price:150,kh:75,e:40}),
  nuocgung:NB('Nước gừng ấm','Đỡ khát 50. Hết đau bụng.',{price:90,kh:50,e:15,cure:1})});
 RECIPES.push(
  {id:'chainhua',n:'Chai nhựa ×3',out:['chainhua',3],need:{nhot:2},lv:['forage',0],d:'Nấu chảy nhựa nhớt, thổi thành chai.'},
@@ -24,29 +25,23 @@ RECIPES.push(
  {id:'sinhtodau',n:'Sinh tố dâu tây',out:['sinhtodau',1],need:{nuocloc:1,dautay:2},lv:['farm',2],d:'Đỡ khát 70, thêm 60 sức.'},
  {id:'nuocrauma',n:'Nước rau má',out:['nuocrauma',1],need:{nuocloc:1,rauma:2},lv:['forage',1],d:'Đỡ khát 80, thêm 25 sức.'},
  {id:'suabap',n:'Sữa bắp',out:['suabap',1],need:{nuocloc:1,bap:2},lv:['farm',1],d:'Đỡ khát 60, thêm 70 sức.'},
+ {id:'nuoccam',n:'Nước cam',out:['nuoccam',1],need:{nuocloc:1,camsanh:2},lv:['forage',0],d:'Đỡ khát 75, thêm 40 sức.'},
  {id:'nuocgung',n:'Nước gừng ấm',out:['nuocgung',1],need:{nuocloc:1,gunggio:1},lv:['forage',1],d:'Đỡ khát 50, chữa đau bụng.'});
 // ---- biểu tượng chai
-const NCOL={chainhua:null,nuocho:'#8aa86a',nuocloc:'#4aa8f0',nuocduahau:'#f05a6a',sinhtodau:'#f08ab0',nuocrauma:'#5ab84a',suabap:'#f4e08a',nuocgung:'#e0b060'};
+const NCOL={chainhua:null,nuocho:'#8aa86a',nuocloc:'#4aa8f0',nuocduahau:'#f05a6a',sinhtodau:'#f08ab0',nuocrauma:'#5ab84a',suabap:'#f4e08a',nuoccam:'#f8a830',nuocgung:'#e0b060'};
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(!(k in NCOL)&&k!=='binhloc')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);const p=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  if(k==='binhloc'){p(4,2,8,13,'#3a1e0c');p(5,3,6,11,'#b8844a');p(5,5,6,2,'#e0d0a0');p(5,8,6,2,'#2a2a2a');p(5,11,6,2,'#9a9a92');p(6,0,4,3,'#5a8ac8');p(7,14,2,2,'#5a8ac8')}
  else{const c=NCOL[k];p(6,1,4,2,'#2a5aa8');p(5,3,6,1,'#1a3a6a');p(4,4,8,11,'#1a3a6a');p(5,4,6,10,'#e8f4fc');if(c){p(5,7,6,7,c);p(5,7,6,1,'#ffffff88')}p(6,5,1,8,'#ffffffaa')}
  x.restore()}}
-// ---- đau bụng
-const dbS=()=>S.daubung;
-function dbCatch(){if(S.daubung)return;S.daubung={d:S.days};G.runT=0;toast('Ọc ọc... Bụng đau quặn! Nước hồ không sạch rồi.','lv');sfx('no')}
-function dbCure(msg){if(!S.daubung)return 0;S.daubung=null;if(msg)toast(msg,'lv');return 1}
+// ---- đau bụng: dùng cơn đau bụng có sẵn (tìm cầu cá tra); nước bẩn đôi khi gây cảm
+function dbCatch(){if(!S)return;if(!S.dau&&typeof dauStart==='function')dauStart();if(!S.cam&&Math.random()<.2&&typeof cuCatch==='function')setTimeout(()=>{if(S&&!S.cam)cuCatch()},2500)}
+function dbCure(msg){if(!S||!S.dau)return 0;S.dau=null;if(msg)toast(msg,'lv');return 1}
 function nuocRaw(){if(khS()>=95){toast('Chưa khát.');return}khDrink(40,'Vốc nước hồ uống cho đỡ khát.');if(Math.random()<.3)setTimeout(dbCatch,1500)}
-let dbMin=null,dbT=20;
-{const f=update;update=function(dt){f(dt);try{if(mode!=='play'||!S||!S.daubung||G.pause){dbMin=S?S.min:null;return}let d=S.min-(dbMin==null?S.min:dbMin);dbMin=S.min;if(d<0||d>90)d=0;
- S.dbAcc=(S.dbAcc||0)+d;if(S.dbAcc>=20){S.dbAcc-=20;S.energy=Math.max(0,S.energy-1)}
- dbT-=dt;if(dbT<=0){dbT=40+Math.random()*40;toast(['Ối... đau bụng quá.','Bụng sôi ọc ọc...','Phải tìm thuốc thôi.'][Math.random()*3|0])}}catch(e){}}}
-{const f=movePlayer;movePlayer=function(dt){return f(S&&S.daubung?dt*.85:dt)}}
-{const f=runGo;runGo=function(){if(S&&S.daubung){toast('Đau bụng quá, chạy không nổi.');return}return f()}}
-{const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S.daubung){const n=S.days-S.daubung.d;if(n>=2||n>=1&&Math.random()<.5){S.daubung=null;S.summary&&S.summary.notes.push('Ngủ một giấc, hết đau bụng.')}}}catch(e){}return r}}
+{const f=runGo;runGo=function(){if(S&&S.dau){toast('Đau bụng quá, chạy không nổi.');return}return f()}}
 // trà gừng, cao gừng cũng chữa
 {const f=useItem;useItem=function(it,m,tx,ty,o){const id=it&&it.id,n0=id?countItem(id):0;
  // uống thức uống đựng chai
- const I=id&&ITEMS[id];if(I&&I.kh){G.swing=.2;if(khS()>=99&&!(I.cure&&S.daubung)&&!I.e){toast('Chưa khát.');return}takeItem(id,1);S.khat=Math.min(100,khS()+I.kh);if(I.e)S.energy=Math.min(S.emax,S.energy+I.e);addItem('chainhua',1);sfx('eat');
+ const I=id&&ITEMS[id];if(I&&I.kh){G.swing=.2;if(khS()>=99&&!(I.cure&&S.dau)&&!I.e){toast('Chưa khát.');return}takeItem(id,1);S.khat=Math.min(100,khS()+I.kh);if(I.e)S.energy=Math.min(S.emax,S.energy+I.e);addItem('chainhua',1);sfx('eat');
   toast('Uống '+I.n+': đỡ khát'+(I.e?', +'+I.e+' sức':'')+'.');if(I.cure)dbCure('Nước gừng ấm bụng, hết đau rồi!');if(I.risk&&Math.random()<I.risk)setTimeout(dbCatch,1500);return}
  const r=f(it,m,tx,ty,o);try{if(id&&countItem(id)<n0){if(['tragung','gahapgung'].includes(id))dbCure('Gừng ấm bụng, hết đau rồi!');if(typeof MONR!=='undefined'&&MONR[id]&&MONR[id].sh==='ly')S.khat=Math.min(100,khS()+40)}}catch(e){}return r}}
 if(typeof BAI!=='undefined'){const f=useItem;useItem=function(it,...a){const had=it&&it.id==='caogung'&&countItem('caogung');const r=f(it,...a);if(had&&countItem('caogung')<had)dbCure();return r}}
@@ -60,15 +55,8 @@ function nuocFillAll(){const n=countItem('chainhua');if(!n){toast('Không có ch
   if(well){if(it.id==='binhloc')nuocFillAll();else nuocFill('gieng');return}
   if(isWater(m,tx,ty)){if(it.id==='binhloc')nuocFillAll();else nuocFill('ho');return}
   toast(it.id==='binhloc'?'Cầm bình lọc chạm vào mặt nước để lọc đầy các chai rỗng.':'Cầm chai chạm vào mặt nước hoặc giếng để múc.');return}}}catch(e){}return f()}}
-// ---- trạm xá: chữa đau bụng
-const DB_KHAM=60;
-{const f=PANELS.tramxa;PANELS.tramxa=()=>{const r=f();if(S.daubung)r[1]=`<div class="row c"><button class="sb" data-dbk ${S.gold<DB_KHAM?'disabled':''}>Chữa đau bụng ${DB_KHAM}đ</button></div>`+r[1];return r}}
-$('#pn').addEventListener('click',e=>{if(PN!=='tramxa'||!e.target.closest('[data-dbk]'))return;if(!S.daubung||S.gold<DB_KHAM)return;S.gold-=DB_KHAM;sfx('coin');dbCure('Bác sĩ Hạnh cho uống thuốc, hết đau bụng rồi!');save();ui.draw()});
 // ---- quà: 3 chai rỗng cho mọi bản lưu
 {const f=update;update=function(dt){f(dt);if(mode==='play'&&S&&!S.chaiGift&&!G.pause){S.chaiGift=1;if(addItem('chainhua',3))toast('Bà Tư cho 3 cái chai nhựa: cầm chai chạm giếng để múc nước mang theo.')}}}
-// ---- HUD: biểu tượng đau bụng cạnh thanh khát
-{const f=hudU;hudU=function(){f();try{const b=document.querySelector('#bars .br:nth-child(3)');if(!b)return;let t=b.querySelector('.dbt');if(S.daubung&&!t){t=document.createElement('b');t.className='dbt';t.textContent='Đau bụng';b.appendChild(t)}else if(!S.daubung&&t)t.remove()}catch(e){}}}
-document.head.insertAdjacentHTML('beforeend','<style>#bars .dbt{font-size:9px;color:#b8301a;white-space:nowrap}</style>');
 // ---- danh sách chế tạo trong túi: món làm được lên đầu, chia trang cho khỏi tràn
 G.rcPg=0;
 {const f=PANELS.bag;PANELS.bag=()=>{const all=RECIPES.slice(),sc=r=>{const ok=skLv(r.lv[0])>=r.lv[1];return ok&&Object.entries(r.need).every(([id,n])=>countItem(id)>=n)?0:ok?1:2};
