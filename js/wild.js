@@ -67,11 +67,12 @@ function mkWild(){const m={id:'hoang',w:WO*2,h:WO*2,bld:[],spots:[],places:{},so
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(S&&r!==false){S.wild=S.wild||{seed:(Math.random()*1e6|0)+1,ch:{},seen:{},way:[],found:0,far:0,tents:[]};S.tmod=S.tmod||{};
  WC.clear();G.maps.hoang=mkWild();rebuildFarm();if(S.map==='hoang'&&!G.maps.hoang)S.map='farm'}return r}});
 // cổng phía nam vườn + ô lát của người chơi trên vườn
-{const f=rebuildFarm;rebuildFarm=function(){f();const m=G.maps.farm;for(let y=26;y<30;y++)for(let x=18;x<20;x++){m.set(x,y,'D');delete m.obj[key(x,y)];delete m.deco[key(x,y)]}
+const wGateY=()=>28+((S&&S.datM)||0)*8;
+{const f=rebuildFarm;rebuildFarm=function(){f();const m=G.maps.farm;for(let y=26;y<wGateY()+2;y++)for(let x=18;x<20;x++){m.set(x,y,'D');delete m.obj[key(x,y)];delete m.deco[key(x,y)]}
  if(S.tmod)for(const k in S.tmod){const[x,y]=k.split(',').map(Number);m.set(x,y,S.tmod[k][0])}}}
 // đi ra cổng nam → Miền Hoang
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause)return;
- if(S.map==='farm'&&S.py>29.45&&S.px>=18&&S.px<20)wGo(WO+.5,WO+2.3,0);
+ if(S.map==='farm'&&S.py>wGateY()+1.45&&S.px>=18&&S.px<20)wGo(WO+.5,WO+2.3,0);
  if(S.map==='hoang'){const d=Math.round(Math.hypot(S.px-WO,S.py-WO));if(d>S.wild.far)S.wild.far=d;const b=wInfo(Math.floor(S.px),Math.floor(S.py))[1];if(b!==G.wb){if(G.wbT>1.2&&G.wb!=null)toast(BIOME[b]);G.wb=b;G.wbT=0}else G.wbT=(G.wbT||0)+dt;
   if(!S.wild.intro&&!G.dlgNext){S.wild.intro=1;ui.say('anhkhoa',['Ủa, bạn cũng ra Miền Hoang hả? Đất này rộng lắm, đi hoài không hết đâu.','Có rừng già, đầm sen, đồi đá có quặng. Nghe đồn còn tàn tích với rương cổ của người xưa.','Đi xa thì nhớ mang lều trại với cột mốc. Ở Bảng thiết kế, mục Đồ đặt đó.','Bản đồ ở nút trên góc, bấm vô xem mình đã đi tới đâu.'],'happy')}}}}
 function wGo(x,y,dir){goMap('hoang',x,y);S.dir=dir||0;G.wb=null}
@@ -128,7 +129,7 @@ function wPlaceOk(m,tx,ty){const k=key(tx,ty),t=m.get(tx,ty);return['G','D','R',
  if(D[k]){x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);D[k]((a,b,w,h,c)=>P(x,a,b,w,h,c));x.restore();return}return f(x,k,X,Y,Sz)}}
 UIICON.map=x=>{P(x,4,6,24,20,'#6e4628');P(x,5,7,22,18,'#f0dca8');P(x,6,9,8,6,'#7fcf52');P(x,15,14,9,5,'#4a9ae8');P(x,10,17,5,5,'#9a948a');x.strokeStyle='#c8202a';x.lineWidth=1.5;x.beginPath();x.moveTo(7,22);x.lineTo(12,16);x.lineTo(18,12);x.lineTo(23,10);x.stroke();P(x,22,8,3,3,'#c8202a')};
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);
- if(m.id==='farm')D.push([29.2,9,x=>{const X=18*16,Y=28*16;for(const a of[-2,30]){P(x,X+a,Y-30,4,34,'#6e4628');P(x,X+a,Y-30,1,34,'#a06c40')}P(x,X-4,Y-34,40,6,'#8a5a32');P(x,X-4,Y-34,40,2,'#b07a46');P(x,X+4,Y-26,24,8,'#e8d8b0');x.font='bold 5px sans-serif';x.textAlign='center';x.fillStyle='#5a2a14';x.fillText('MIỀN HOANG',X+16,Y-20)}]);
+ if(m.id==='farm')D.push([wGateY()+1.2,9,x=>{const X=18*16,Y=wGateY()*16;for(const a of[-2,30]){P(x,X+a,Y-30,4,34,'#6e4628');P(x,X+a,Y-30,1,34,'#a06c40')}P(x,X-4,Y-34,40,6,'#8a5a32');P(x,X-4,Y-34,40,2,'#b07a46');P(x,X+4,Y-26,24,8,'#e8d8b0');x.font='bold 5px sans-serif';x.textAlign='center';x.fillStyle='#5a2a14';x.fillText('MIỀN HOANG',X+16,Y-20)}]);
  if(m.wild){D.push([WO+.95,9,x=>{const X=WO*16,Y=WO*16;P(x,X-18,Y-30,52,6,'#8a5a32');P(x,X-18,Y-30,52,2,'#b07a46');P(x,X-4,Y-22,24,9,'#e8d8b0');x.font='bold 5px sans-serif';x.textAlign='center';x.fillStyle='#5a2a14';x.fillText('VỀ NHÀ',X+8,Y-15)}]);
   for(const w of S.wild.way)if(Math.abs(w.x-S.px)<24&&Math.abs(w.y-S.py)<16)D.push([w.y+1,9,x=>{x.globalAlpha=.25+Math.sin(G.t*3)*.1;x.fillStyle='#5ae0ff';x.beginPath();x.ellipse(w.x*16+8,w.y*16+14,9,3,0,0,7);x.fill();x.globalAlpha=1}])}}}
 {const f=render;render=function(){f();const m=curMap();if(!m.wild)return;const dx=Math.round(S.px-WO),dy=Math.round(S.py-WO);const b=wInfo(Math.floor(S.px),Math.floor(S.py))[1];
@@ -149,4 +150,4 @@ PANELS.wtravel=()=>{const here=S.map==='hoang'?[S.px,S.py]:null;const L=[];if(S.
  S.wild.way.forEach((w,i)=>L.push(`<button class="sb alt" data-wt="${i}">${esc(w.n)} · ${w.y<=WO?'B':'N'}${Math.abs(w.y-WO)} ${w.x<WO?'T':'Đ'}${Math.abs(w.x-WO)}</button>`));
  return['Dịch chuyển',`<p class="dim">Chạm để đi tới. Dựng thêm cột mốc (Bảng thiết kế · Đồ đặt) để mở điểm dịch chuyển mới.</p><div class="flr">${L.join('')}</div>`,1]};
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.dataset.wt==null)return;const v=t.dataset.wt;ui.close();
- if(v==='home'){goMap('farm',19,28.4);S.dir=1;return}if(v==='gate')return wGo(WO+.5,WO+2.3,0);const w=S.wild.way[+v];if(w){wGo(w.x+.5,w.y+1.85,0);sfx('down')}});
+ if(v==='home'){goMap('farm',19,wGateY()+.4);S.dir=1;return}if(v==='gate')return wGo(WO+.5,WO+2.3,0);const w=S.wild.way[+v];if(w){wGo(w.x+.5,w.y+1.85,0);sfx('down')}});

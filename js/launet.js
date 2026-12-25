@@ -30,7 +30,7 @@ const lauErr=e=>/vq_lau|42P01|PGRST20[25]|does not exist|schema cache/i.test((e&
  if(on){if(S.lauSolo===undefined)S.lauSolo=S.lau||{};S.lau=own(S.lauSolo);LN.ck.clear();LN.snap={}}
  else{if(S.lauSolo!==undefined){const keep=own(S.lau);for(const k in S.lauSolo)if(!k.startsWith('lau|hoang|'))delete S.lauSolo[k];S.lau=Object.assign(S.lauSolo,keep);delete S.lauSolo}LN.ck.clear();LN.snap={};if(LN.ch&&NET.sb){NET.sb.removeChannel(LN.ch);LN.ch=null}}
  return f(on)}}
-{const f=netLeave;netLeave=function(...a){const inL=S&&S.map&&S.map.startsWith('lau|')&&NET.on;const r=f.apply(this,a);if(inL){goMap('farm',19,28.4);S.dir=1}return r}}
+{const f=netLeave;netLeave=function(...a){const inL=S&&S.map&&S.map.startsWith('lau|')&&NET.on;const r=f.apply(this,a);if(inL){goMap('farm',19,(typeof wGateY==='function'?wGateY():28)+.4);S.dir=1}return r}}
 {const f=loadGame;loadGame=function(...a){const r=f.apply(this,a);if(S&&r!==false&&S.lauSolo!==undefined){const keep={};for(const k in S.lau||{})if(!k.startsWith('lau|hoang|'))keep[k]=S.lau[k];S.lau=Object.assign(S.lauSolo,keep);delete S.lauSolo;for(const k in G.maps)if(k.startsWith('lau|'))delete G.maps[k];if(S.map&&S.map.startsWith('lau|')){S.map='farm';S.px=19;S.py=28.4}}return r}}
 // ---- kênh thời gian thực của lầu
 function lauSub(){if(LN.ch||!NET.sb||LN.off)return;

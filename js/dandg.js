@@ -5,7 +5,7 @@ const DD_AN={farm:'Vườn nhà',lang:'Làng',nui:'Núi',xom:'Xóm Mới',pho:'P
 // nơi đến trong từng khu: [tên, x, y, có biển tên trên nhà]
 function ddPlaces(id){const L=[];
  if(id==='farm'){L.push(['Nhà mình',6.5,7.3,1],['Thùng bán hàng',11.5,7.3],['Giếng',13.5,7.3],['Chuồng gà',28.5,6.3,1]);const b=typeof barnB==='function'&&barnB();if(b)L.push(['Chuồng bò',b.x+3,b.y+3,1]);
-  L.push(['Ra làng',39.3,14.5],['Cổng Miền Hoang',19,29.3])}
+  L.push(['Ra làng',39.3,14.5],['Cổng Miền Hoang',19,(typeof wGateY==='function'?wGateY():28)+1.3])}
  else if(id==='lang'){const P=(G.maps.lang&&G.maps.lang.places)||{};L.push(['Tạp hóa Bà Tư',11.5,11.3,1],['Lò rèn',23.5,11.3,1],['Đình làng',37.5,8.3,1],['Trạm xá',61.5,24.3,1],['Bến xe buýt',3.5,13.3],
   ['Tiệm may',53.5,20.3,1],['Sạp cây giống',HG_ST[1][0]+.5,HG_ST[1][1]+1.3],['Khu vui chơi',39,22.3,1],['Chòi Bé Tí',3.5,6.3],['Nhà Anh Khoa',10.5,23.3,1],['Nhà Chú Ba',23.5,23.3,1],['Nhà Út Mây',52.5,11.3,1]);
   if(P.benSong)L.push(['Bến câu cá',P.benSong[0]+.5,P.benSong[1]-2]);L.push(['Về vườn',.7,14.5],['Lên núi',65.3,14.5],['Lên Xóm Mới',LX(30)+1,.8])}
@@ -15,7 +15,7 @@ function ddPlaces(id){const L=[];
   const m=G.maps.pho;if(m)for(const s of m.spots)if(s.shop&&N[s.shop])L.push([(typeof PHO_NAME!=='undefined'&&PHO_NAME[s.shop])||N[s.shop],s.x+.5,s.y+.3,0])}
  return L}
 // lối đi giữa các khu
-const DD_EXIT={farm:{lang:[39.3,14.5],hoang:[19,29.3]},lang:{farm:[.7,14.5],nui:[65.3,14.5],xom:null,pho:[3.5,13.3]},nui:{lang:[.7,14.5]},xom:{lang:[31,24.3]},pho:{lang:[9.5,21.3]},hoang:{farm:null}};
+const DD_EXIT={farm:{lang:[39.3,14.5],get hoang(){return[19,(typeof wGateY==='function'?wGateY():28)+1.3]}},lang:{farm:[.7,14.5],nui:[65.3,14.5],xom:null,pho:[3.5,13.3]},nui:{lang:[.7,14.5]},xom:{lang:[31,24.3]},pho:{lang:[9.5,21.3]},hoang:{farm:null}};
 function ddExit(a,b){if(a==='lang'&&b==='xom')return[LX(30)+1,.8];if(a==='hoang'&&b==='farm')return[WO+.5,WO+1.3];return DD_EXIT[a]&&DD_EXIT[a][b]}
 function ddHop(a,b){if(a===b)return b;if(DD_EXIT[a]&&b in DD_EXIT[a])return b;// tìm đường qua các khu
  const Q=[[a]],seen={[a]:1};while(Q.length){const p=Q.shift(),l=p[p.length-1];for(const n in DD_EXIT[l]||{}){if(seen[n])continue;seen[n]=1;const np=[...p,n];if(n===b)return np[1];Q.push(np)}}return null}
