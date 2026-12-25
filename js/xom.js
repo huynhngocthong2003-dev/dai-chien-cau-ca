@@ -6,7 +6,8 @@
 const XLOT=[[33,13],[20,13],[11,13],[2,13],[33,2],[20,2],[11,2],[2,2]];
 const XM={lots:[],t:0,pushT:0,busy:0,off:0,err:'',sel:0,shop:{},caught:new Set(),gave:new Set(),loaded:0};
 const xomOK=()=>typeof NET!=='undefined'&&NET.sb&&NET.user&&!XM.off;
-function xomErr(e){if(typeof choMissing==='function'&&choMissing(e)){XM.off=1;XM.err='Xóm chưa mở: chủ game cần chạy file sql/vuonque_xom.sql trong Supabase.'}}
+function xomErr(e){if(typeof choMissing==='function'&&choMissing(e)){XM.off=1;XM.err='Xóm chưa mở: chủ game cần chạy file sql/vuonque_xom.sql trong Supabase.'}
+ else{const m=((e&&(e.message||e.code))||'lỗi mạng')+'';XM.err='Không tải được xóm: '+m.slice(0,80);if(S&&S.map==='xom'&&!XM.errT){XM.errT=1;toast(XM.err)}}}
 const xDay=()=>new Date().toISOString().slice(0,10);
 
 // ---- đường lên xóm trong làng
@@ -57,9 +58,11 @@ async function xomHelps(){if(!xomOK())return;const{data,error}=await NET.sb.from
  if(tuoi)for(const k in F.soil){if(F.obj[k]&&F.obj[k].k==='crop')F.soil[k].wet=1}
  await NET.sb.from('vq_giup').delete().in('id',data.map(r=>r.id));
  const n=[...who].slice(0,3).join(', ');if(tuoi||bo){toast(n+' ghé '+(tuoi?'tưới vườn':'')+(tuoi&&bo?', ':'')+(bo?'bắt '+bo+' con sâu':'')+' giúp bạn.','lv');save()}}
-const xLook=L=>{const o={};if(!L||typeof L!=='object')return{skin:'#e8b896',hair:'#2a2420',shirt:'#5a8a5a',pants:'#3a3430'};
+const XLOOK0={skin:'#e8b896',hair:'#2a2420',shirt:'#5a8a5a',pants:'#3a3430'};
+// thiếu trường nào thì lấy mặc định (rồi tới ngoại hình máy này) để vẽ không hỏng
+const xLook=L=>{const o=Object.assign({},(typeof S!=='undefined'&&S&&S.look)||{},XLOOK0);if(!L||typeof L!=='object')return o;
  for(const k of Object.keys(L).slice(0,24)){if(!/^[a-z0-9_]{1,12}$/i.test(k))continue;const v=L[k];
-  if(typeof v==='string'&&/^(#[0-9a-f]{3,8}|[a-z0-9_]{1,16})$/i.test(v))o[k]=v;else if(typeof v==='number'&&isFinite(v)&&Math.abs(v)<100)o[k]=v}return o};
+  if(typeof v==='string'&&/^(#[0-9a-f]{3,8}|[a-z0-9_]{1,16})$/i.test(v))o[k]=v;else if(typeof v==='number'&&isFinite(v)&&Math.abs(v)<100)o[k]=v;else if(typeof v==='boolean')o[k]=v}return o};
 async function xomLoad(){if(!xomOK()||XM.busy)return;XM.busy=1;
  try{await xomHelps();await xomPush();if(XM.off)return;
   const{data,error}=await NET.sb.from('vq_nha').select('uid,name,d,updated_at').order('updated_at',{ascending:false}).limit(24);if(error)return xomErr(error);
@@ -69,7 +72,8 @@ async function xomLoad(){if(!xomOK()||XM.busy)return;XM.busy=1;
   XM.lots=[mine||{uid:me,name:NET.name,d:xomSnap(),updated_at:new Date().toISOString()}].concat(oth).map(r=>{const d=r.d&&typeof r.d==='object'?r.d:{};
    return{uid:r.uid,n:vqName(r.name||'?'),look:xLook(d.look),cau:!!d.cau,nv:+d.nv||1,gi:Math.max(0,Math.min(20,d.gi|0)),upd:Date.parse(r.updated_at)||0,
     crops:(Array.isArray(d.crops)?d.crops:[]).slice(0,8).filter(c=>Array.isArray(c)&&typeof c[0]==='string'&&/^\d{1,3},\d{1,3}$/.test(c[0])&&CROPS[c[1]])}});
-  XM.loaded=1;XM.err='';xomFill()}catch(e){}finally{XM.busy=0;XM.t=performance.now()}}
+  const first=!XM.loaded;XM.loaded=1;XM.err='';XM.errT=0;XM.nOth=oth.length;xomFill();
+  if(first&&S.map==='xom')toast(oth.length?'Xóm Mới có '+oth.length+' nhà hàng xóm.':'Xóm chưa có hàng xóm. Người khác cần đăng nhập ở nút Mạng thì nhà họ mới hiện ở đây.')}catch(e){}finally{XM.busy=0;XM.t=performance.now()}}
 // dựng lô đất theo dữ liệu
 function xomFill(){const m=G.maps&&G.maps.xom;if(!m)return;
  XLOT.forEach(([x,y],i)=>{for(let j=0;j<8;j++){const k=key(x+(j%4),y+5+(j/4|0));delete m.obj[k];delete m.soil[k]}delete m.obj[key(x+5,y+4)];
@@ -86,7 +90,7 @@ async function xomGive(i,kind,k){const H=XM.lots[i];if(!H||!xomOK()||H.uid===NET
  if(S.map==='lang'&&S.py<.6&&S.px>=LX(30)&&S.px<LX(30)+2){ensureXom();goMap('xom',S.px-LX(30)+30,23.9);S.dir=1;XM.t=0;
   if(!NET.user)toast('Đăng nhập ở nút Mạng để thấy nhà hàng xóm.');else if(XM.off)toast(XM.err)}
  else if(S.map==='xom'&&S.py>24.4&&S.px>=30&&S.px<32){goMap('lang',S.px-30+LX(30),.9);S.dir=0}
- if(S.map==='xom'){ensureXom();if(xomOK()&&performance.now()-XM.t>60000)xomLoad()}
+ if(S.map==='xom'){ensureXom();if(xomOK()&&(!XM.t||performance.now()-XM.t>60000))xomLoad()}
  else if(xomOK()&&performance.now()-XM.pushT>180000&&!document.hidden){XM.pushT=performance.now();xomHelps().then(xomPush).catch(()=>{})}}catch(e){}}}
 ['loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(r!==false){XM.lots=[];XM.pushT=0;if(G.maps)delete G.maps.xom;ensureXom()}return r}});
 {const f=newGame;newGame=function(...a){const r=f.apply(this,a);XM.lots=[];XM.pushT=0;if(G.maps)delete G.maps.xom;ensureXom();return r}}
@@ -114,7 +118,7 @@ async function xomShop(i){const H=XM.lots[i];if(!H||!xomOK()||H.uid===NET.user.i
  XM.shop[i]=error?[]:(data||[]).filter(r=>ITEMS[r.item]);if(PN==='xnha'&&XM.sel===i)ui.draw()}
 const xAgo=t=>{const s=(Date.now()-t)/1000;return s<360?'đang chơi':s<3600?(s/60|0)+' phút trước':s<86400?(s/3600|0)+' giờ trước':(s/86400|0)+' ngày trước'};
 PANELS.xnha=()=>{const i=XM.sel,H=XM.lots[i];
- if(!H)return['Đất trống',`<p class="dim">${NET.user?(XM.err?esc(XM.err):'Chưa có ai dọn tới.'):'Đăng nhập ở nút Mạng để thấy nhà hàng xóm.'}</p>`];
+ if(!H)return['Đất trống',`<p class="dim">${NET.user?(XM.err?esc(XM.err):'Chưa có ai dọn tới. Người chơi khác đăng nhập ở nút Mạng thì nhà họ hiện ở đây.'):'Đăng nhập ở nút Mạng để thấy nhà hàng xóm.'}</p>`];
  const me=NET.user&&H.uid===NET.user.id,bug=H.crops.filter(c=>c[5]&&!XM.caught.has(H.uid+'|'+c[0])).length,dry=H.crops.filter(c=>!c[4]).length;
  const info=`<p class="dim">${me?'Nhà bạn':xAgo(H.upd)} · ngày thứ ${H.nv} ở làng · vườn ${H.crops.length} luống${bug?' · '+bug+' con sâu':''}${dry?' · '+dry+' luống khô':''}${H.cau?' · có cầu cá tra':''}</p>`;
  if(me)return['Nhà '+H.n,info+`<p class="dim">Hàng bạn bày ở Chợ làng hiện ở đây cho hàng xóm ghé mua.</p><div class="row c"><button class="sb" data-open="cho">Chợ làng</button></div>`];
