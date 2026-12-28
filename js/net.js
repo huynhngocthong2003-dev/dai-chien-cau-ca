@@ -27,7 +27,7 @@ async function netJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0
    for(const m of NT.mem)if(m.id!==NT.id){const p=NT.peers[m.id]||(NT.peers[m.id]={id:m.id,x:0,y:0,tx:0,ty:0,dir:1,fr:0,seen:-99,sess:-1});p.name=m.n;p.col=m.c;p.ready=m.r}
    for(const id in NT.peers)if(!NT.mem.some(m=>m.id===id))delete NT.peers[id];
    const host=NT.mem[0];if(host&&host.mode)NT.mode=host.mode;ui.draw()})
-  .on('broadcast',{event:'p'},({payload:q})=>{const p=NT.peers[q.from];if(!p)return;Object.assign(p,{tx:q.x,ty:q.y,vx:q.vx,vy:q.vy,dir:q.d,state:q.s,tool:q.tl,act:q.a,sess:q.se,seen:G.t});if(p.seen0==null){p.seen0=1;p.x=q.x;p.y=q.y}})
+  .on('broadcast',{event:'p'},({payload:q})=>{const p=NT.peers[q.from];if(!p)return;Object.assign(p,{tx:q.x,ty:q.y,vx:q.vx,vy:q.vy,dir:q.d,state:q.s,land:q.l,tool:q.tl,act:q.a,sess:q.se,seen:G.t});if(p.seen0==null){p.seen0=1;p.x=q.x;p.y=q.y}})
   .on('broadcast',{event:'cr'},({payload:q})=>{if(isHost()||q.se!==G.sess||!W)return;const M=new Map(W.cr.map(c=>[c.id,c]));const L=[];
    for(const a of q.c){let c=M.get(a[0]);if(!c){c={id:a[0],k:a[1],x:a[2],y:a[3],vx:0,vy:0,hx:a[2],hy:a[3],cd:0,t:0,fr:0};}c.k=a[1];c.tx=a[2];c.ty=a[3];c.dir=a[4];c.s=a[5];c.stun=a[6];c.st=a[7];c.hide=a[8];c.tagP=a[9]||0;c.tagged=a[10]||0;L.push(c)}W.cr=L;W.nextId=Math.max(W.nextId,q.n||0)})
   .on('broadcast',{event:'req'},({payload:q})=>{if(!isHost())return;const p=NT.peers[q.from];let pos=p&&p.seen>0?{x:p.tx,y:p.ty,name:p.name}:null;if(pos&&isFinite(q.px)&&dist(q.px,q.py,pos.x,pos.y)<140){pos.x=q.px;pos.y=q.py}hostHandle(q.a,q,q.from,pos)})
@@ -49,7 +49,7 @@ function netSetMode(m){if(!isHost())return;NT.mode=m;if(NT.ch)NT.ch.track(netMet
 function netStart(){if(!isHost()||!netOn())return;const se=(Date.now()/1000|0)%100000;netSend('go',{se,z:G.zone});startDive(NT.seed,se,G.zone);ui.close();toast('Bắt đầu chuyến lặn cùng cả phòng!','lv')}
 // mỗi khung hình: gửi vị trí, chủ phòng gửi sinh vật, nội suy người khác
 function netUpdate(dt){if(!netOn()||!D)return;NT.posT-=dt;NT.crT-=dt;
- if(NT.posT<=0){NT.posT=.15;netSend('p',{x:Math.round(D.x),y:Math.round(D.y),vx:Math.round(D.vx),vy:Math.round(D.vy),d:D.dir,s:D.state,tl:D.tool,a:D.act,se:G.sess})}
+ if(NT.posT<=0){NT.posT=.15;netSend('p',{x:Math.round(D.x),y:Math.round(D.y),vx:Math.round(D.vx),vy:Math.round(D.vy),d:D.dir,s:D.state,l:D.land?1:0,tl:D.tool,a:D.act,se:G.sess})}
  if(isHost()&&NT.crT<=0&&netMates()){NT.crT=.25;netSend('cr',{se:G.sess,n:W.nextId,c:W.cr.map(c=>[c.id,c.k,Math.round(c.x),Math.round(c.y),c.dir,c.s,c.stun>0?+c.stun.toFixed(1):0,Math.round(c.st||0),c.hide>0?1:0,c.tagP?+c.tagP.toFixed(2):0,c.tagged?1:0])})}
  for(const p of Object.values(NT.peers)){p.x=lerp(p.x,p.tx,Math.min(1,dt*10));p.y=lerp(p.y,p.ty,Math.min(1,dt*10));p.ft=(p.ft||0)+dt*(1.5+Math.hypot(p.vx||0,p.vy||0)/22);p.fr=(p.ft|0)%4}
  if(!isHost())for(const c of W.cr){if(c.tx==null)continue;c.vx=(c.tx-c.x)*8;c.vy=(c.ty-c.y)*8;c.x=lerp(c.x,c.tx,Math.min(1,dt*8));c.y=lerp(c.y,c.ty,Math.min(1,dt*8));c.fr=((G.t*6+c.id)|0)%2}}

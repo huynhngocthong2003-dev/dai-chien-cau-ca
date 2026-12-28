@@ -73,9 +73,14 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  // mặt nước
  if(sy>-4&&sy<VH){for(let i=0;i<VW;i+=2){const h=Math.sin((i+cx)*.08+G.t*2)*1.2;P(x,i,sy+h|0,2,1,'#e8fcff')}x.fillStyle='rgba(216,243,255,.16)';x.fillRect(0,sy+2,VW,5)}
  drawBase(x,cx,cy,sy);
+ for(const p of netPeersArr())if(p.land)drawDiver(x,p,cx,cy,Math.max(0,NT.mem.findIndex(m=>m.id===p.id))%4,p.name);
+ if(D.land)drawDiver(x,D,cx,cy,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);
  // ---- ánh sáng: tối dần theo độ sâu, đèn lặn soi sáng ----
  const amb=clamp(1-depthM(G.cam.y)/62,.06,1)*(night?.45:1);if(amb<.98){DX.globalCompositeOperation='source-over';DX.clearRect(0,0,VW,VH);DX.fillStyle=`rgba(3,10,26,${(1-amb)*.94})`;DX.fillRect(0,Math.max(0,sy),VW,VH);
-  DX.globalCompositeOperation='destination-out';const lr=eqv('suit').lamp;for(const p of allDivers()){const L=lightSprite(p===D?lr:90);DX.drawImage(L,p.x-cx-L.width/2+(p.dir||1)*14,p.y-cy-L.height/2)}
+  DX.globalCompositeOperation='destination-out';const lr=eqv('suit').lamp;for(const p of allDivers()){const r=p===D?lr:90,vx=p.vx||0,vy=p.vy||0,mv=Math.hypot(vx,vy),ta=mv>10&&!p.land?Math.atan2(vy,vx):((p.dir||1)<0?Math.PI:0);
+   let a=p._la==null?ta:p._la,da=((ta-a+Math.PI*3)%(Math.PI*2))-Math.PI;a+=da*Math.min(1,G.dt*8||.15);p._la=a;
+   const H=lightSprite(Math.round(r*.32));DX.drawImage(H,p.x-cx-H.width/2,p.y-cy-H.height/2);
+   const C=coneSprite(r);DX.save();DX.translate(p.x-cx+Math.cos(a)*6,p.y-cy-2+Math.sin(a)*6);DX.rotate(a);DX.drawImage(C,0,-C.height/2);DX.restore()}
   for(const c of W.cr)if(CREA[c.k].glow){const L=lightSprite(22);DX.drawImage(L,c.x-cx-22,c.y-cy-22)}for(const d of W.deco)if(d.k==='vent'){const L=lightSprite(14);DX.drawImage(L,d.x*T+8-cx-14,d.y*T-cy-18)}
   x.drawImage(DARK,0,0);for(const c of W.cr)if(CREA[c.k].glow&&onScreen(c.x,c.y)){x.save();x.globalCompositeOperation='lighter';x.drawImage(glowSprite(),c.x-cx-16|0,c.y-cy-18|0);x.restore()}}
  x.drawImage(vignette(),0,0);
@@ -96,6 +101,7 @@ function drawDiver(x,p,cx,cy,pc,label){const X=p.x-cx,Y=p.y-cy;if(X<-40||X>VW+40
  if(down)anim='down';
  else if(p.act==='attack'){anim='shoot';fr=p===D?clamp(2-Math.floor((D.actT||0)/.09),0,2):1}
  else if(p.act==='catch'){anim='catch';fr=p===D?clamp(2-Math.floor((D.actT||0)/.12),0,2):1}
+else if(p.land){dir=-2;anim='swim';fr=Math.abs(vx)>6?((G.t*8)|0)%6:0}
  else if(mv>8){const fast=mv>eqv('fins').v*.85;anim=fast?'fast':'swim';dir=clamp(Math.round(Math.atan2(vy,Math.abs(vx)+.01)/(Math.PI/4)),-2,2);fr=((G.t*(fast?14:10))|0)%6}
  const tool=anim==='idle'?(p.act==='scan'?'scan':p.tool||'net'):null;
  const s=diverFrame(pc,dir,face,anim,fr,tool,p===D&&G.t-G.lastHurt<.12);x.drawImage(s,X-s.ax|0,Y-s.ay|0);
@@ -144,3 +150,8 @@ function drawTank(x,X,Y){const iw=TKW-4,ih=TKH-6;x.save();x.beginPath();x.rect(X
   const fx=X+2+w/2+(bot?((i*.382+.15)%1)*(iw-w):Math.max(0,Math.min(iw-w,((i*.382)%1)*(iw-w)+u*14))),fy=bot?Y+ih-h/2:Y+6+((i*.618)%1)*(ih-16)+Math.sin(G.t+i)*1;
   x.save();x.translate(fx|0,fy|0);if(dir<0&&!bot)x.scale(-1,1);x.drawImage(s,-w/2|0,-h/2|0,w,h);x.restore()});
  if(G.t%1.4<.05)G.tkb=1;const by=Y+2+ih-((G.t*8)%ih);P(x,X+TKW-10,by|0,1,1,'#e8fcff');x.restore();x.drawImage(tankFrame(),X,Y)}
+
+// vệt đèn hình nón chiếu theo hướng bơi
+const CONEC={};function coneSprite(r){return CONEC[r]||(CONEC[r]=(()=>{const L=Math.round(r*1.9),h=Math.round(L*1.0);const[c,x]=mkCv(L,h);
+ const g=x.createRadialGradient(0,h/2,0,0,h/2,L);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');
+ x.fillStyle=g;x.beginPath();x.moveTo(0,h/2-3);x.lineTo(L,h/2-L*.42);x.lineTo(L,h/2+L*.42);x.lineTo(0,h/2+3);x.closePath();x.fill();return c})())}
