@@ -9,18 +9,18 @@
 <body>
 <canvas id="cv"></canvas>
 <div id="hud">
- <div class="bar"><div id="o2b"></div><span id="o2t">OXY</span></div>
+ <div class="bar o2"><div id="o2b"></div><i class="mk" style="left:50%"></i><i class="mk" style="left:25%"></i><i class="mk" style="left:10%"></i><span id="o2t">OXY</span></div>
  <div class="bar hp"><div id="hpb"></div></div>
- <div class="info"><span>Sâu <b id="dep">0 m</b></span><span>Túi <b id="wt">0</b></span><span class="g"><b id="gold">0</b> vàng</span></div>
- <div class="info s"><span id="lvl">Cấp 1</span><span id="clock">Ngày</span></div>
+ <div class="info"><span><img class="hi" id="gi" alt=""><b id="dep">0 m</b></span><span>Túi <b id="wt">0</b></span><span class="g"><img class="hi" id="ci" alt=""><b id="gold">0</b></span></div>
+ <div class="info s"><span><img class="hi" id="si" alt=""><span id="lvl">Cấp 1</span></span><span><img class="hi" id="ni" alt=""><span id="clock">Ngày</span></span></div>
 </div>
 <button id="roomb">Phòng</button>
 <div id="btns">
- <button data-btn="bag" class="sm" id="bb">Túi</button>
- <button data-btn="surface" class="sm" id="bs">Đường về</button>
- <button data-btn="scan" class="md" id="bsc">Quét</button>
- <button data-btn="tool" class="md" id="bt">Lưới</button>
- <button data-btn="catch" class="lg" id="bc">Lưới</button>
+ <button data-btn="bag" class="sm" id="bb"><img class="bi" alt=""><span class="bl"></span></button>
+ <button data-btn="surface" class="sm" id="bs"><img class="bi" alt=""><span class="bl"></span></button>
+ <button data-btn="scan" class="md" id="bsc"><img class="bi" alt=""><span class="bl"></span></button>
+ <button data-btn="tool" class="md" id="bt"><img class="bi" alt=""><span class="bl"></span></button>
+ <button data-btn="catch" class="lg" id="bc"><img class="bi" alt=""><span class="bl"></span></button>
  <div id="ring"></div>
 </div>
 <div id="joy"><div id="joyk"></div></div>
@@ -30,7 +30,7 @@
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
 <script src="js/world.js"></script>
-<script src="js/pix.js"></script><script src="js/art_diver.js"></script><script src="js/art_crea.js"></script><script src="js/art_env.js"></script>
+<script src="js/pix.js"></script><script src="js/art_diver.js"></script><script src="js/art_crea.js"></script><script src="js/art_env.js"></script><script src="js/art_ui.js"></script>
 <script src="js/game.js"></script>
 <script src="js/net.js"></script>
 <script src="js/render.js"></script>
