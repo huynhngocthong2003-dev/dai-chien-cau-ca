@@ -1,0 +1,71 @@
+'use strict';
+// ================= DỮ LIỆU: thiết bị, sinh vật, kho báu, nhiệm vụ, khu vực =================
+// Thêm sinh vật / kho báu / khu vực mới chỉ cần thêm một dòng ở đây.
+
+// Thiết bị: 5 cấp mỗi loại. p = giá nâng cấp lên cấp đó.
+const EQUIP={
+ tank:{n:'Bình oxy',u:'giây oxy',lv:[{v:90},{v:130,p:600},{v:180,p:1500},{v:240,p:3500},{v:320,p:7000}]},
+ suit:{n:'Bộ đồ lặn',u:'m sâu tối đa',lv:[{v:22,hp:100,lamp:60},{v:36,hp:120,lamp:80,p:800},{v:50,hp:140,lamp:100,p:2000},{v:65,hp:170,lamp:120,p:4500},{v:85,hp:200,lamp:150,p:9000}]},
+ fins:{n:'Chân vịt',u:'tốc độ bơi',lv:[{v:72},{v:84,p:500},{v:96,p:1400},{v:108,p:3000},{v:122,p:6000}]},
+ gun:{n:'Súng lao gây mê',u:'sức gây mê',lv:[{v:20,cd:.9},{v:30,cd:.8,p:700},{v:42,cd:.7,p:1800},{v:56,cd:.6,p:4000},{v:75,cd:.5,p:8000}]},
+ net:{n:'Lưới và túi',u:'sức chứa',lv:[{v:12,sz:1},{v:18,sz:2,p:600},{v:26,sz:2,p:1600},{v:36,sz:3,p:3800},{v:50,sz:3,p:7500}]}};
+const EQK=Object.keys(EQUIP);
+
+// Sinh vật. sz: cỡ (lưới cấp sz trở lên mới bắt được). hp: sức chịu gây mê (0 = bắt ngay bằng lưới).
+// ai: school (đàn) patrol (tuần tra) hide (vùi cát) burrow (chui hang) walker (bò đáy) drift (trôi) puff (phồng gai)
+//     ambush (rình trong hốc) predator (săn mồi) apex (cá lớn) shy (chỉ quét, không bắt)
+// d: độ sâu [từ,đến] m. night: chỉ ra đêm. dmg: sát thương khi chạm/cắn.
+const CREA={
+ cahe:   {n:'Cá hề cam',sz:1,hp:0,w:1,price:40,d:[3,18],ai:'school',sp:34,cnt:5,len:9,c:['#f07a1a','#ffffff','#1a1410'],tip:'Sống quanh hải quỳ, thấy người là lẩn vào xúc tu.'},
+ cabuom: {n:'Cá bướm vàng',sz:1,hp:0,w:1,price:55,d:[4,22],ai:'patrol',sp:30,cnt:3,len:10,c:['#f8d030','#ffffff','#1a1410'],tip:'Bơi thành cặp dọc rạn san hô.'},
+ cathia: {n:'Cá thia xanh',sz:1,hp:0,w:1,price:30,d:[3,25],ai:'school',sp:40,cnt:8,len:7,c:['#3aa8f0','#a8e0ff','#103050'],tip:'Đi thành đàn lớn, đổi hướng rất nhanh.'},
+ cadUoi: {n:'Cá đuối cát',sz:2,hp:25,w:3,price:180,d:[8,40],ai:'hide',sp:46,cnt:1,len:18,c:['#c8a878','#e8d0a0','#5a4028'],tip:'Vùi mình dưới cát, chỉ lộ đôi mắt.'},
+ cuada:  {n:'Cua đá đỏ',sz:1,hp:10,w:1,price:70,d:[5,45],ai:'walker',sp:18,cnt:2,len:10,c:['#c8402a','#f08060','#3a1010'],tip:'Bò ngang dưới đáy, kẹp đau nếu chạm.',dmg:4},
+ tomtit: {n:'Tôm tít bảy màu',sz:1,hp:12,w:1,price:140,d:[10,40],ai:'burrow',sp:70,cnt:1,len:10,c:['#3ac87a','#f04a8a','#f8d030'],tip:'Nấp trong hang nhỏ, phóng ra cực nhanh.'},
+ mucong: {n:'Mực ống đêm',sz:2,hp:20,w:2,price:210,d:[8,45],ai:'patrol',sp:52,cnt:2,len:14,night:1,ink:1,c:['#e8b8c8','#fff0f4','#7a3a5a'],tip:'Chỉ ra kiếm ăn ban đêm, phun mực khi bị đuổi.'},
+ bachtuoc:{n:'Bạch tuộc đá',sz:2,hp:35,w:3,price:320,d:[15,55],ai:'ambush',sp:40,cnt:1,len:14,c:['#a85a3a','#d8885a','#4a2010'],tip:'Đổi màu giống đá, rất khó nhìn ra.'},
+ ruabien:{n:'Rùa biển xanh',sz:3,hp:0,w:0,price:0,d:[3,30],ai:'shy',sp:20,cnt:1,len:26,c:['#4a8a5a','#a8c870','#2a4a2a'],tip:'Loài được bảo vệ: chỉ quét để nghiên cứu, không được bắt.'},
+ canoc:  {n:'Cá nóc gai',sz:1,hp:15,w:2,price:160,d:[8,40],ai:'puff',sp:24,cnt:1,len:11,c:['#d8c870','#f8f0c0','#5a5020'],tip:'Phồng tròn đầy gai khi sợ. Chạm vào là bị đâm.',dmg:8},
+ luonvan:{n:'Lươn biển vằn',sz:2,hp:30,w:3,price:280,d:[12,55],ai:'ambush',sp:60,cnt:1,len:24,c:['#d8c040','#3a3020','#f8f0a0'],tip:'Rình trong hốc đá, lao ra cắn khi lại gần.',dmg:12},
+ camu:   {n:'Cá mú nghệ',sz:2,hp:40,w:4,price:260,d:[12,50],ai:'patrol',sp:34,cnt:1,len:18,c:['#c87a3a','#f0b070','#5a3010'],tip:'Cá to chậm chạp, thích nằm cạnh tàu đắm.'},
+ suatrang:{n:'Sứa trăng',sz:1,hp:0,w:1,price:90,d:[15,70],ai:'drift',sp:10,cnt:2,len:12,glow:1,c:['#b8d8ff','#f0f8ff','#6a8ac8'],tip:'Phát sáng trong bóng tối. Chạm xúc tu là bị chích.',dmg:6},
+ canhong:{n:'Cá nhồng bạc',sz:2,hp:45,w:4,price:380,d:[20,65],ai:'predator',sp:76,cnt:1,len:22,c:['#b8c8d8','#f0f8ff','#3a4a5a'],tip:'Kẻ săn mồi nhanh nhẹn, sẽ lao vào người lặn.',dmg:14},
+ camap:  {n:'Cá mập rạn đầu trắng',sz:3,hp:220,w:10,price:2200,d:[30,75],ai:'apex',sp:58,cnt:1,len:40,c:['#7a8a9a','#e8eef4','#2a3440'],tip:'Sinh vật khổng lồ của rạn. Nên đi nhóm để bắt.',dmg:22,big:1}};
+const CREK=Object.keys(CREA);
+
+// Kho báu: nơi có (chest = trong rương, floor = rơi trên đáy, oyster = trong con trai), độ sâu tối thiểu
+const TRES={
+ ngoctrai:{n:'Ngọc trai trắng',price:120,w:1,src:'oyster'},
+ ngocden: {n:'Ngọc trai đen',price:480,w:1,src:'oyster'},
+ xuvang:  {n:'Đồng xu vàng cổ',price:90,w:1,src:'floor',d:0},
+ nhanbac: {n:'Nhẫn bạc khắc sóng',price:260,w:1,src:'floor',d:12},
+ labandong:{n:'La bàn đồng',price:420,w:2,src:'chest',d:0},
+ binhgom: {n:'Bình gốm cổ',price:520,w:3,src:'chest',d:10},
+ hopnhac: {n:'Hộp nhạc gỉ',price:680,w:2,src:'chest',d:18},
+ mienbando:{n:'Mảnh bản đồ cổ',price:750,w:1,src:'chest',d:25},
+ tuongrua:{n:'Tượng rùa ngọc bích',price:1200,w:3,src:'chest',d:35},
+ vuongmien:{n:'Vương miện san hô',price:2400,w:3,src:'chest',d:50}};
+const TREK=Object.keys(TRES);
+const itemInfo=id=>CREA[id]||TRES[id];
+const itemW=id=>(itemInfo(id)||{}).w||1;
+
+// Nhiệm vụ: t = loại (catch|treasure|scan|depth|sell|coop), k = mục tiêu, n = số lượng
+const MISS=[
+ {id:'m1',t:'catch',k:'cahe',n:5,r:100,n0:'Bắt 5 cá hề cam'},
+ {id:'m2',t:'treasure',k:['ngoctrai','ngocden'],n:3,r:250,n0:'Tìm 3 viên ngọc trai'},
+ {id:'m3',t:'scan',k:'ruabien',n:1,r:350,n0:'Quét rùa biển xanh'},
+ {id:'m4',t:'depth',n:45,r:500,n0:'Lặn xuống tới 45 m'},
+ {id:'m5',t:'treasure',k:'chest',n:3,r:400,n0:'Mở 3 rương kho báu'},
+ {id:'m6',t:'sell',n:2000,r:300,n0:'Bán hàng được 2.000 vàng'},
+ {id:'m7',t:'scan',k:'all',n:8,r:600,n0:'Quét 8 loài khác nhau'},
+ {id:'m8',t:'catch',k:'camap',n:1,r:2000,n0:'Bắt cá mập rạn đầu trắng (nên đi nhóm)'}];
+
+// Khu vực (Prototype 0.1 mới có Rạn San Hô; các vùng khác đã khai báo điều kiện để mở sau)
+const ZONES={
+ reef:{n:'Rạn San Hô',w:230,h:84,need:null},
+ kelp:{n:'Rừng Tảo',need:{suit:1},soon:1},
+ cave:{n:'Vực Đá Ngầm',need:{tank:2},soon:1},
+ wreck:{n:'Tàu Đắm',need:{suit:2},soon:1},
+ jelly:{n:'Rừng Sứa',need:{suit:3},soon:1},
+ abyss:{n:'Vực Thẳm',need:{suit:4},soon:1}};
+const DAY_LEN=600,NIGHT_FROM=.72;   // một ngày dưới biển = 10 phút; 28% cuối là đêm

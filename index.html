@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Deep Diver</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+ <div class="bar"><div id="o2b"></div><span id="o2t">OXY</span></div>
+ <div class="bar hp"><div id="hpb"></div></div>
+ <div class="info"><span>Sâu <b id="dep">0 m</b></span><span>Túi <b id="wt">0</b></span><span class="g"><b id="gold">0</b> vàng</span></div>
+ <div class="info s"><span id="lvl">Cấp 1</span><span id="clock">Ngày</span></div>
+</div>
+<button id="roomb">Phòng</button>
+<div id="btns">
+ <button data-btn="bag" class="sm" id="bb">Túi</button>
+ <button data-btn="surface" class="sm" id="bs">Đường về</button>
+ <button data-btn="scan" class="md" id="bsc">Quét</button>
+ <button data-btn="tool" class="md" id="bt">Lưới</button>
+ <button data-btn="catch" class="lg" id="bc">Lưới</button>
+ <div id="ring"></div>
+</div>
+<div id="joy"><div id="joyk"></div></div>
+<div id="toasts"></div>
+<div id="pn"></div>
+<script src="js/vendor-supabase.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/net.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
