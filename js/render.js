@@ -11,7 +11,7 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  const camD=depthM(G.cam.y),top=camD-VH/2/T,bot=camD+VH/2/T,g=x.createLinearGradient(0,Math.max(0,sy),0,VH);
  g.addColorStop(0,waterCol(Math.max(0,top),night));g.addColorStop(.5,waterCol(Math.max(0,camD),night));g.addColorStop(1,waterCol(Math.max(0,bot),night));x.fillStyle=g;x.fillRect(0,0,VW,VH);
  if(sy>0){const sg=x.createLinearGradient(0,0,0,sy);const S=night?['#071634','#0c2652','#13407a']:['#62bdf0','#9fdcff','#d8f3ff'];sg.addColorStop(0,S[0]);sg.addColorStop(.6,S[1]);sg.addColorStop(1,S[2]);x.fillStyle=sg;x.fillRect(0,0,VW,sy);
-  const sx=VW*.75|0,syy=sy*.3|0;if(!night){P(x,sx+1,syy-1,6,10,'#fff6a0');P(x,sx-1,syy+1,10,6,'#fff6a0');P(x,sx,syy,8,8,'#fff6a0');P(x,sx+1,syy+1,4,4,'#fff4d0')}else{P(x,sx,syy,6,6,'#e4def0');P(x,sx+2,syy-1,5,5,S[0])}
+  const sx=VW*.75|0,syy=sy*.3|0;if(!night){P(x,sx+1,syy-1,6,10,'#fff6a0');P(x,sx-1,syy+1,10,6,'#fff6a0');P(x,sx,syy,8,8,'#fff6a0');P(x,sx+1,syy+1,4,4,'#fff4d0')}else{x.drawImage(uiIcon('moon'),sx-2,syy-2)}
   // dãy núi xa trên bờ
   for(let i=0;i<VW;i+=2){const wx=i+cx*.2,hh=6+noise1(wx*.02,3)*14+noise1(wx*.07,4)*5;P(x,i,sy-hh|0,2,hh|0,night?'#0c2652':'#62bdf0')}
   for(let i=0;i<VW;i+=2){const wx=i+cx*.4,hh=3+noise1(wx*.03,5)*7;P(x,i,sy-hh|0,2,hh|0,night?'#13407a':'#34a8dc')}}

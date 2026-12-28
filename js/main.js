@@ -10,12 +10,13 @@ let last=0,saveT=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;G.t+=dt;inputFrame();
  try{if(!ui.k){playerUpdate(dt);actionUpdate(dt)}else{D.vx*=.9;D.vy*=.9}
   if(isHost())crUpdate(dt);projUpdate(dt);fxUpdate(dt);netUpdate(dt);
+  if(G.title){G.cam.x=clamp(30*T+((G.t*14)%(W.w*T-60*T)),VW/2,W.w*T-VW/2);G.cam.y=(WL+11)*T}else
   G.cam.x=lerp(G.cam.x,clamp(D.x,VW/2,W.w*T-VW/2),Math.min(1,dt*6));G.cam.y=lerp(G.cam.y,clamp(D.y,VH/2-WL*T*.2,W.h*T-VH/2),Math.min(1,dt*6));
   render();hudUpdate();saveT-=dt;if(saveT<=0){saveT=10;save()}}catch(e){console.error(e)}
  inputEnd();requestAnimationFrame(frame)}
 function boot(){load();applyOpt();renderInit();uiArtInit();for(const[i,k]of[['#gi','gauge'],['#ci','coin'],['#si','star']])$(i).src=uiIconURL(k);joyInit($('#cv'));btnInit();startDive(S.seed,(Date.now()/1000|0)%100000);G.cam.x=D.x;G.cam.y=D.y;
  $('#roomb').addEventListener('click',()=>ui.open('room'));
- if(!localStorage.getItem('dd_intro')){localStorage.setItem('dd_intro','1');setTimeout(()=>toast('Kéo nửa trái màn hình để bơi. Nút Lưới/Lao để bắt cá, giữ Quét để nghiên cứu.'),600);setTimeout(()=>toast('Theo dõi oxy góc trái. Về căn cứ (bên trái mặt nước) để bán và nâng cấp.'),4200)}
+ titleInit();G.title=1;
  addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
  requestAnimationFrame(frame)}
 addEventListener('load',boot);

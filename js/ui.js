@@ -3,29 +3,33 @@
 const ui={k:null,tab:0,open(k,t=0){this.k=k;this.tab=t;$('#pn').style.display='flex';sfx('ui');this.draw()},close(){this.k=null;$('#pn').style.display='none'},
  draw(){if(!this.k)return;const f=PANELS[this.k];if(!f)return;const[tt,body,tabs]=f(this.tab);
   $('#pn').innerHTML=`<div class="box"><div class="hd"><b>${tt}</b>${tabs?`<div class="tabs">${tabs.map((t,i)=>`<button data-tab="${i}" class="${i===this.tab?'on':''}">${t}</button>`).join('')}</div>`:''}<button class="x" data-close>Đóng</button></div><div class="bd">${body}</div></div>`}};
+const diverURL=i=>cache('dvu'+i,()=>{const s=diverFrame(i,0,1,'idle',0,'net',0),[c,x]=mkCv(s.width,s.height);x.drawImage(s,0,0);return c.toDataURL()});
 const ic=(id,c='')=>`<img class="ic ${c}" src="${iconURL(id)}" alt="">`;
 const PANELS={};
-function sellRows(){if(!D.bag.length)return'<p class="dim">Túi trống. Lặn xuống bắt sinh vật, tìm kho báu rồi quay về bán.</p>';let tot=0;
- const L=D.bag.map(b=>{const v=priceOf(b.k)*b.n;tot+=v;return`<div class="it">${ic(b.k)}<span>${esc(itemInfo(b.k).n)} ×${b.n}</span><em>${fmt(v)}</em></div>`}).join('');
- return`<div class="grid g3">${L}</div><div class="row"><span>Tổng: <b>${fmt(tot)}</b> vàng${netOn()&&NT.mode==='deu'&&netMates()?' (chia đều '+(netMates()+1)+' người)':''}</span><button class="b" data-sell>Bán hết</button></div>`}
+// ô túi đồ 32x32 có số lượng, giá dưới ô
+function slots(list,showPrice){const n=Math.max(10,Math.ceil(list.length/10)*10);let h='';for(let i=0;i<n;i++){const b=list[i];
+ h+=b?`<div class="sl" title="${esc(itemInfo(b.k).n)}">${ic(b.k)}<i>${b.n}</i>${showPrice?`<em>${fmt(priceOf(b.k)*b.n)}</em>`:''}</div>`:'<div class="sl e"></div>'}return`<div class="slots">${h}</div>`}
+function sellRows(){if(!D.bag.length)return slots([],0)+'<p class="dim">Túi trống. Lặn xuống bắt sinh vật, tìm kho báu rồi quay về bán.</p>';let tot=0;D.bag.forEach(b=>tot+=priceOf(b.k)*b.n);
+ return slots(D.bag,1)+`<div class="row"><img class="hi" src="${uiIconURL('coin')}" alt=""><span>Tổng <b class="gd">${fmt(tot)}</b>${netOn()&&NT.mode==='deu'&&netMates()?' · chia đều '+(netMates()+1)+' người':''}</span><button class="b" data-sell style="margin-left:auto">Bán hết</button></div>`}
 function upRows(){return`<div class="grid g1">${EQK.map(k=>{const E=EQUIP[k],l=S.eq[k],L=E.lv,cur=L[l],nx=L[l+1];
  return`<div class="up"><img class="ic" src="${uiIconURL(k)}" alt=""><b>${E.n}</b><span class="dots">${L.map((_,i)=>`<i class="${i<=l?'on':''}"></i>`).join('')}</span><span class="dim">${cur.v} ${E.u}${nx?' → '+nx.v:''}${k==='suit'&&nx?' · đèn sáng hơn':''}${k==='net'&&nx&&nx.sz>cur.sz?' · lưới lớn hơn':''}</span>${nx?`<button class="b" data-up="${k}" ${S.money>=nx.p?'':'disabled'}>${fmt(nx.p)}</button>`:'<span class="dim">Tối đa</span>'}</div>`}).join('')}</div>`}
-function missRows(){return`<div class="grid g2">${MISS.map(M=>{const st=S.miss[M.id]||{p:0};const n=Math.min(st.p,M.n);
- return`<div class="ms ${st.claimed?'dn':''}"><span>${esc(M.n0)}</span><em>${M.t==='sell'?fmt(n)+'/'+fmt(M.n):n+'/'+M.n} · ${fmt(M.r)}</em>${st.claimed?'<span class="dim">Đã nhận</span>':st.done?`<button class="b" data-claim="${M.id}" ${atBase()?'':'disabled'}>Nhận</button>`:''}</div>`}).join('')}</div>${atBase()?'':'<p class="dim">Về căn cứ để nhận thưởng.</p>'}`}
+function missIcon(M){if(M.t==='catch'||(M.t==='scan'&&M.k!=='all'))return iconURL(M.k);if(M.t==='sell')return uiIconURL('coin');if(M.t==='depth')return uiIconURL('gauge');if(M.t==='treasure')return M.k==='chest'?uiIconURL('open'):iconURL('ngoctrai');return uiIconURL('scan')}
+function missRows(){return`<div class="grid g2">${MISS.map(M=>{const st=S.miss[M.id]||{p:0};const n=Math.min(st.p,M.n),f=n/M.n;
+ return`<div class="ms ${st.claimed?'dn':''}"><img class="ic" src="${missIcon(M)}" alt=""><div class="mt"><span>${esc(M.n0)}</span><div class="pg"><div style="width:${f*100}%"></div></div></div><em><img class="hi" src="${uiIconURL('coin')}" alt="">${fmt(M.r)}</em>${st.claimed?'<b class="stamp">XONG</b>':st.done?`<button class="b" data-claim="${M.id}" ${atBase()?'':'disabled'}>Nhận</button>`:`<span class="dim">${M.t==='sell'?fmt(n):n}/${M.t==='sell'?fmt(M.n):M.n}</span>`}</div>`}).join('')}</div>${atBase()?'':'<p class="dim">Về căn cứ để nhận thưởng.</p>'}`}
 function codexRows(){const L=CREK.map(k=>{const c=S.codex[k]||{},C=CREA[k];return`<div class="cx ${c.seen?'':'un'}" data-cx="${k}">${ic(k,c.seen?'':'sil')}<span>${c.seen?esc(C.n):'???'}</span><em>${[0,1,2].map(i=>`<i class="${i<(c.scan||0)?'on':''}"></i>`).join('')}${c.caught?' ×'+c.caught:''}</em></div>`}).join('');
  const sel=G.cx&&CREA[G.cx],sc=sel&&(S.codex[G.cx]||{}).scan||0;const res=Object.values(S.codex).reduce((a,c)=>a+(c.scan||0),0);
  return`<div class="grid g5">${L}</div><p class="dim">${sel?esc(CREA[G.cx].n)+': '+(sc>=3?esc(CREA[G.cx].tip):sc?'Giá bán '+fmt(CREA[G.cx].price)+' vàng · sống ở '+CREA[G.cx].d.join('–')+' m. Quét đủ 3 lần để biết thêm.':'Giữ nút Quét gần con vật để nghiên cứu.'):'Nghiên cứu '+res+'/'+CREK.length*3+' · Khám phá '+expPct()+'% · Sâu nhất '+S.best+' m'}</p>`}
 const expPct=()=>W&&W.expTotal?Math.min(100,Math.round(W.expSet.size/W.expTotal*100)):0;
 PANELS.base=t=>['Căn cứ ven biển',[sellRows,upRows,missRows,codexRows][t](),['Bán','Nâng cấp','Nhiệm vụ','Sổ tay']];
-PANELS.bag=t=>{const w=bagW(),cap=eqv('net').v;const bag=D.bag.length?`<div class="grid g3">${D.bag.map(b=>`<div class="it">${ic(b.k)}<span>${esc(itemInfo(b.k).n)} ×${b.n}</span><em>${fmt(priceOf(b.k)*b.n)}</em></div>`).join('')}</div>`:'<p class="dim">Túi trống.</p>';
+PANELS.bag=t=>{const w=bagW(),cap=eqv('net').v;const bag=slots(D.bag,1);
  const eq=`<div class="grid g1">${EQK.map(k=>`<div class="up"><img class="ic" src="${uiIconURL(k)}" alt=""><b>${EQUIP[k].n}</b><span class="dim">Cấp ${S.eq[k]+1}: ${eqv(k).v} ${EQUIP[k].u}</span></div>`).join('')}</div>`;
  const set=`<div class="row"><label>Tên thợ lặn <input id="nm" maxlength="16" value="${esc(S.name)}"></label><button class="b" data-name>Lưu tên</button></div><div class="row"><span>Nút bên tay trái</span><button class="b alt" data-left>${S.opt.left?'Đang bật':'Đang tắt'}</button></div><p class="dim">Máy tính: WASD bơi · Space bắt/mở · Q đổi dụng cụ · E quét · B túi · R đường về</p>`;
  return['Túi đồ · '+w+'/'+cap,[bag+'<p class="dim">Đồ trong túi chưa an toàn: ngất dưới biển sẽ mất một nửa. Về căn cứ bán để giữ.</p>',codexRows(),missRows(),eq,set][t],['Túi','Sổ tay','Nhiệm vụ','Thiết bị','Cài đặt']]};
 PANELS.room=()=>{if(!netOn()){const busy=NT.st==='join';return['Chơi cùng bạn bè',`<div class="row"><label>Tên <input id="nm" maxlength="16" value="${esc(S.name)}"></label></div>
  <div class="row"><button class="b" data-mk ${busy?'disabled':''}>Tạo phòng mới</button><span class="dim">hoặc</span><input id="code" maxlength="6" placeholder="MÃ PHÒNG" style="text-transform:uppercase;width:96px"><button class="b" data-join ${busy?'disabled':''}>Vào phòng</button></div>
  <p class="dim">${busy?'Đang kết nối...':NT.st==='err'?'Không kết nối được, thử lại sau.':'Tối đa 4 người. Tạo phòng rồi gửi mã 6 ký tự cho bạn bè.'}</p>`]}
- const me=isHost(),L=NT.mem.map((m,i)=>`<div class="up"><i class="sw" style="background:${SUITC[i%4]}"></i><b>${esc(m.n||'?')}${m.id===NT.id?' (bạn)':''}</b><span class="dim">${i===0?'Chủ phòng':m.r?'Sẵn sàng':'Chưa sẵn sàng'}</span></div>`).join('');
- return['Phòng '+NT.code,`<div class="grid g1">${L}</div><div class="row"><span>Chia chiến lợi phẩm:</span>${[['deu','Chia đều'],['rieng','Ai bắt nấy giữ']].map(([k,t])=>`<button class="b ${NT.mode===k?'':'alt'}" data-mode="${k}" ${me?'':'disabled'}>${t}</button>`).join('')}</div>
+ const me=isHost(),L=[0,1,2,3].map(i=>{const m=NT.mem[i];if(!m)return'<div class="pc e"><span class="dim">Chỗ trống</span></div>';const st=i===0?['host','Chủ phòng']:m.r?['ok','Sẵn sàng']:['wait','Đang chờ'];return`<div class="pc" style="--pc:${SUITC[i]}"><img class="pv" src="${diverURL(i)}" alt=""><b>${esc(m.n||'?')}${m.id===NT.id?' (bạn)':''}</b><span class="dim"><img class="hi" src="${uiIconURL(st[0])}" alt="">${st[1]}</span></div>`}).join('');
+ return['Phòng '+NT.code,`<div class="grid g4">${L}</div><div class="row"><span>Chia chiến lợi phẩm:</span>${[['deu','Chia đều'],['rieng','Ai bắt nấy giữ']].map(([k,t])=>`<button class="b ${NT.mode===k?'':'alt'}" data-mode="${k}" ${me?'':'disabled'}>${t}</button>`).join('')}</div>
  <div class="row">${me?'<button class="b" data-go>Bắt đầu lặn</button>':`<button class="b ${NT.ready?'':'alt'}" data-ready>${NT.ready?'Đã sẵn sàng':'Sẵn sàng'}</button>`}<button class="b alt" data-leave>Rời phòng</button></div>
  <p class="dim">Gửi mã <b>${NT.code}</b> cho bạn bè. Cùng bắt cá lớn, ai ngất thì tới gần giữ nút Cứu.</p>`]};
 // bấm trong bảng
@@ -41,7 +45,7 @@ function applyOpt(){document.body.classList.toggle('left',!!S.opt.left)}
 // HUD
 function hudUpdate(){const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
  $('#o2b').style.width=f*100+'%';$('#o2b').className=f<.1?'bad':f<.25?'mid':'';$('#o2t').textContent='OXY '+Math.round(f*100)+'%';
- $('#hpb').style.width=hp*100+'%';$('#dep').textContent=dep.toFixed(0)+'/'+mx+' m';$('#dep').className=dep>mx?'bad':dep>mx-5?'mid':'';
+ $('#hpb').style.width=hp*100+'%';$('#dep').textContent=dep.toFixed(0)+'/'+mx+' m';$('#dep').className=dep>mx?'bad':dep>mx-5?'mid':'';const span=mx+20;$('#dgz').style.left=(mx/span*100)+'%';$('#dgm').style.left=clamp(dep/span,0,1)*100+'%';
  $('#wt').textContent=bagW()+'/'+eqv('net').v;$('#gold').textContent=fmt(S.money);$('#lvl').textContent='Cấp '+lvOf(S.xp);
  const lb=actLabel();setBtn('#bc',lb,{'Cứu':'help','Mở':'open','Cạy':'pry','Nhặt':'take','Lưới':'net','Bắn':'gun'}[lb]||'net',lb==='Cứu'?'danger':'catch');
  setBtn('#bt',D.tool==='net'?'Lưới':'Lao',D.tool==='net'?'net':'gun');setBtn('#bsc','Quét','scan');setBtn('#bb','Túi','bag');
@@ -49,3 +53,8 @@ function hudUpdate(){const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.
  const rb=netOn()?NT.code+' · '+(netMates()+1)+'/4':'Phòng';if($('#roomb').textContent!==rb)$('#roomb').textContent=rb;
  const ring=$('#ring');const pr=G.holdK?G.holdT/(G.holdK==='rescue'?1.4:G.holdK==='chest'?.9:.6):G.scanId?G.scanT/1.1:0;ring.style.display=pr>0?'block':'none';if(pr>0)ring.style.background=`conic-gradient(#ffd860 ${pr*360}deg,rgba(14,34,56,.5) 0)`;
  const nt=isNight();$('#clock').textContent=nt?'Đêm':'Ngày';const ni=nt?'moon':'sun';if($('#ni').dataset.i!==ni){$('#ni').dataset.i=ni;$('#ni').src=uiIconURL(ni)}}
+
+// màn hình bắt đầu
+function titleInit(){const t=$('#title');document.body.classList.add('ttl');$('#tf1').src=iconURL('cahe');$('#tf2').src=iconURL('cathia');
+ t.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx('ui');t.style.display='none';G.title=0;document.body.classList.remove('ttl');if(b.dataset.t==='room')ui.open('room');else introTips()})}
+function introTips(){if(localStorage.getItem('dd_intro'))return;localStorage.setItem('dd_intro','1');setTimeout(()=>toast('Kéo nửa trái màn hình để bơi. Nút Lưới/Lao để bắt cá, giữ Quét để nghiên cứu.'),400);setTimeout(()=>toast('Theo dõi oxy góc trái. Về căn cứ (bên trái mặt nước) để bán và nâng cấp.'),4000)}

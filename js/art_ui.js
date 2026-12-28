@@ -29,13 +29,17 @@ function uiIcon(k){return cache('ui_ic'+k,()=>{const P0=[];
  else if(k==='tank')P0.push({seg:[8,5,8,14],r0:3.6,r1:3.6,ramp:RAMP.tank,z:1,pat:(u)=>u>.35&&u<.5?{r:RAMP.p0}:null},{seg:[8,1.5,8,2.5],r0:1.2,r1:1.2,ramp:RAMP.dark,z:2},{seg:[8,2.6,12,2.6],r0:.7,r1:.7,ramp:RAMP.brass,z:2});
  else if(k==='suit')P0.push({ell:[8,8,6,6],ramp:RAMP.suit,z:1},{ell:[9,8,4.2,3.4],ramp:RAMP.glass,z:2,pat:(u,v)=>u<-.1&&v<-.2?'#e8fcff':null},{seg:[13,10,14.5,13],r0:.9,r1:.9,ramp:RAMP.dark,z:3});
  else if(k==='fins')P0.push({poly:[[3,2],[7,2],[13,13],[8,15],[2,13]],ramp:RAMP.p0,z:1,pat:(u,v,px,py)=>Math.abs(px-5.5-(py-2)*.2)<.6?{o:1}:null},{seg:[3,3,7,3],r0:1.3,r1:1.3,ramp:RAMP.suit,z:2});
+ else if(k==='host')P0.push({seg:[6,2.5,6,10],r0:.8,r1:.8,ramp:BR,z:1},{ell:[6,2,1.4,1.4],ramp:BR,z:2,pat:(u,v)=>u*u+v*v<.2?'skip':null},{seg:[3.5,4.5,8.5,4.5],r0:.6,r1:.6,ramp:BR,z:2},{seg:[1.5,8,6,11],r0:.8,r1:.8,ramp:BR,z:1},{seg:[10.5,8,6,11],r0:.8,r1:.8,ramp:BR,z:1});
+ else if(k==='ok')P0.push({seg:[2,6.5,5,9.5],r0:1.2,r1:1.2,ramp:RAMP.algae,z:1},{seg:[5,9.5,10.5,2.5],r0:1.2,r1:1.2,ramp:RAMP.algae,z:1});
+ else if(k==='wait')P0.push({poly:[[2,1],[10,1],[6,6],[10,11],[2,11],[6,6]],ramp:RAMP.glass,z:1,flat:.8},{seg:[2,1,10,1],r0:.6,r1:.6,ramp:BR,z:2},{seg:[2,11,10,11],r0:.6,r1:.6,ramp:BR,z:2});
+ else if(k==='depth')P0.push({poly:[[6,11],[1,3],[4.5,3],[4.5,0],[7.5,0],[7.5,3],[11,3]],ramp:RAMP.glass,z:1,flat:.8});
  else if(k==='coin')P0.push({ell:[6,6,5,5],ramp:RAMP.yellow,z:1,pat:(u,v)=>{const r=u*u+v*v;return r>.55&&r<.72?{o:2}:null}});
  else if(k==='star')for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;P0.push({seg:[6,6.4,6+Math.cos(a)*5.4,6.4+Math.sin(a)*5.4],r0:1.7,r1:.5,ramp:RAMP.yellow,z:1,g:'s'})}
  else if(k==='sun'){P0.push({ell:[6,6,3.4,3.4],ramp:RAMP.yellow,z:2});for(let i=0;i<8;i++){const a=i*Math.PI/4;P0.push({seg:[6+Math.cos(a)*4.4,6+Math.sin(a)*4.4,6+Math.cos(a)*5.6,6+Math.sin(a)*5.6],r0:.5,r1:.5,ramp:RAMP.yellow,z:1,g:'r'+i})}}
  else if(k==='moon')P0.push({ell:[6,6,4.6,4.6],ramp:RAMP.silver,z:1,pat:(u,v,px,py)=>Math.hypot(px-8.4,py-4.4)<3.8?'skip':null});
  else if(k==='gauge'){P0.push({ell:[6,6,5.5,5.5],ramp:BR,z:1},{ell:[6,6,4,4],ramp:RAMP.cream,z:2,flat:.85},{seg:[6,6,8.6,3.6],r0:.55,r1:.4,ramp:['#ff5a4a','#ff5a4a','#9a2456'],z:3,flat:.8},{ell:[6,6,.8,.8],ramp:RAMP.dark,z:4,flat:.3})}
  else if(k==='open')return decoSprite('chest',0);else if(k==='pry')return decoSprite('oyso',0);else if(k==='take')return iconSprite('ngoctrai');
- const _=0,s=k==='coin'||k==='star'||k==='sun'||k==='moon'||k==='gauge'?12:16;return pxRender(s,s,P0)})}
+ const _=0,s=k==='coin'||k==='star'||k==='host'||k==='ok'||k==='wait'||k==='depth'||k==='sun'||k==='moon'||k==='gauge'?12:16;return pxRender(s,s,P0)})}
 const uiIconURL=k=>cache('ui_u'+k,()=>uiIcon(k).toDataURL());
 const btnURL=(d,g)=>cache('ui_bu'+d+g,()=>btnSprite(d,GL[g]).toDataURL());
 // đưa hình vào CSS
