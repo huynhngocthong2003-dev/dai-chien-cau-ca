@@ -7,8 +7,8 @@ let S=null;            // hồ sơ lưu lâu dài
 let D=null;            // thợ lặn của mình trong chuyến hiện tại
 const G={t:0,cam:{x:0,y:0},proj:[],fx:[],guide:null,guideT:0,ping:[],pingT:0,scanT:0,scanId:null,holdT:0,holdK:null,sess:1,sessSt:null,warn:{},lastHurt:0,msgT:0};
 
-function newProfile(){return{v:1,name:'Thợ lặn',money:500,eq:{tank:0,suit:0,fins:0,gun:0,net:0},codex:{},miss:{},xp:0,best:0,exp:[],chests:{},oys:{},sold:0,st:{chest:0},bag:[],col:0,seed:20261228,opt:{left:0}}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.v===1){S=Object.assign(newProfile(),s);S.eq=Object.assign(newProfile().eq,s.eq);return}}catch(e){}S=newProfile()}
+function newProfile(){return{v:1,name:'Thợ lặn',money:500,eq:{tank:0,suit:0,fins:0,gun:0,net:0},codex:{},miss:{},aq:{},xp:0,best:0,exp:[],chests:{},oys:{},sold:0,st:{chest:0},bag:[],col:0,seed:20261228,opt:{left:0}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.v===1){S=Object.assign(newProfile(),s);S.aq=S.aq||{};S.eq=Object.assign(newProfile().eq,s.eq);return}}catch(e){}S=newProfile()}
 function save(){try{S.bag=D?D.bag:S.bag;localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 const eqv=k=>EQUIP[k].lv[S.eq[k]];
 const lvOf=xp=>{let l=1;while(xp>=Math.round(100*Math.pow(l,1.5)))xp-=Math.round(100*Math.pow(l,1.5)),l++;return l};
@@ -108,7 +108,7 @@ function crStep(c,dt){const C=CREA[c.k],cu=current();const cv=cu.s===2&&C.sz===1
 function hurtDiver(p,dmg,src){if(p===D){if(D.state==='down')return;D.hp-=dmg;G.lastHurt=G.t;sfx('hurt');toast((src||'Sinh vật')+' tấn công! -'+dmg+' máu','bad');D.vx-=D.dir*60}else netSend('hurt',{to:p.id,d:dmg,s:src})}
 function fxZap(x,y){for(let i=0;i<8;i++)G.fx.push({k:'zap',x,y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*60,t:0,d:.35})}
 function fxInk(x,y){for(let i=0;i<14;i++)G.fx.push({k:'ink',x,y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,t:0,d:1.6+Math.random()})}
-function crStunHit(c,dmg){const C=CREA[c.k];if(C.ai==='shy')return;c.st-=dmg;c.s='flee';c.t=2;if(c.st<=0&&c.stun<=0){c.stun=C.big?9:6;c.st=0}}
+function crStunHit(c,dmg){const C=CREA[c.k];c.st-=dmg;c.s='flee';c.t=2;if(c.st<=0&&c.stun<=0){c.stun=C.big?9:6;c.st=0}}
 
 // ---------- yêu cầu tới chủ phòng ----------
 // a: catch | hit | chest | oys | loose | rescue. Chủ phòng trả kết quả bằng hostEv() (một mình thì áp dụng ngay).
@@ -118,7 +118,6 @@ function hostHandle(a,o,from,pos){const ss=G.sessSt;if(!pos)return;
  if(a==='tag'){const c=W.cr.find(q=>q.id===o.cid);if(!c||c.tagged||!CREA[c.k].tag||dist(c.x,c.y,pos.x,pos.y)>110)return;(c.scn||(c.scn={}))[from]=G.t;return}
  if(a==='catch'){const i=W.cr.findIndex(q=>q.id===o.cid);if(i<0)return hostEv({a:'nocatch',to:from,r:'Con vật đã thoát.'});const c=W.cr[i],C=CREA[c.k];
   if(dist(c.x,c.y,pos.x,pos.y)>(from===myId()?70:115))return hostEv({a:'nocatch',to:from,r:'Xa quá.'});
-  if(C.ai==='shy')return hostEv({a:'nocatch',to:from,r:C.n+' được bảo vệ: chỉ quét, không bắt.'});
   if((o.sz|0)<C.sz)return hostEv({a:'nocatch',to:from,r:'Cần lưới cấp cao hơn để bắt '+C.n+'.'});
   if(C.hp>0&&c.stun<=0)return hostEv({a:'nocatch',to:from,r:C.n+' còn khỏe, bắn lao gây mê trước.'});
   if(c.hide>0||c.s==='in')return hostEv({a:'nocatch',to:from,r:C.n+' đã lẩn vào chỗ nấp.'});
@@ -180,7 +179,7 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
 function frontCreature(r,any){let b=null,bd=1e9;for(const c of W.cr){const dx=c.x-D.x,dy=c.y-D.y,d=Math.hypot(dx,dy)-(CREA[c.k].big&&any?CREA[c.k].len*.4:0);if(d>r)continue;if(!any&&dx*D.dir<-6)continue;const s=d-(dx*D.dir>0?10:0);if(s<bd){bd=s;b=c}}
  if(b)cdx(b.k).seen=1;return b}
 function projUpdate(dt){for(const q of G.proj){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(solidAt(q.x,q.y)||q.t>.55){q.dead=1;continue}
- for(const c of W.cr){const C=CREA[c.k];if(Math.abs(c.x-q.x)<C.len*.5+3&&Math.abs(c.y-q.y)<8){q.dead=1;if(q.own){hostReq('hit',{cid:c.id,d:q.dmg});if(C.ai==='shy')toast('Không được bắn loài được bảo vệ!','bad');sfx('hit')}break}}}
+ for(const c of W.cr){const C=CREA[c.k];if(Math.abs(c.x-q.x)<C.len*.5+3&&Math.abs(c.y-q.y)<8){q.dead=1;if(q.own){hostReq('hit',{cid:c.id,d:q.dmg});sfx('hit')}break}}}
  G.proj=G.proj.filter(q=>!q.dead)}
 function fxUpdate(dt){for(const f of G.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.96;f.vy*=.96}if(f.k==='bub')f.vy-=10*dt}G.fx=G.fx.filter(f=>f.t<f.d&&!(f.k==='bub'&&f.y<WL*T));
  G.bubT=(G.bubT||0)-dt;if(G.bubT<=0&&!atSurface()){G.bubT=.5+Math.random()*.6;G.fx.push({k:'bub',x:D.x+D.dir*8,y:D.y-4,vx:(Math.random()-.5)*6,vy:-18,t:0,d:6})}
@@ -193,6 +192,8 @@ const onScreen=(x,y)=>Math.abs(x-G.cam.x)<(VW/2+40)&&Math.abs(y-G.cam.y)<(VH/2+4
 const priceOf=k=>(itemInfo(k)||{}).price||0;
 function sellAll(){if(!D.bag.length){toast('Túi trống.');return}let v=0;for(const b of D.bag)v+=priceOf(b.k)*b.n;D.bag=[];S.sold+=v;missAdd('sell',null,v);
  const share=netShare(v);S.money+=share;toast('Bán được '+fmt(v)+' vàng'+(share!==v?' (chia đều, phần bạn '+fmt(share)+')':'')+'.','lv');sfx('coin');save()}
+function toAq(k){if(!CREA[k])return;const it=D.bag.find(b=>b.k===k);if(!it)return;S.aq[k]=(S.aq[k]||0)+it.n;D.bag=D.bag.filter(b=>b!==it);toast('Đã thả '+it.n+' '+CREA[k].n+' vào hồ.','lv');sfx('catch');save()}
+function sellAq(k){if(!S.aq[k])return;S.aq[k]--;if(!S.aq[k])delete S.aq[k];const v=priceOf(k);S.money+=v;toast('Bán 1 '+CREA[k].n+' trong hồ: '+fmt(v)+' vàng.','lv');sfx('coin');save()}
 function upgrade(k){const L=EQUIP[k].lv,n=S.eq[k]+1;if(n>=L.length)return;if(S.money<L[n].p){toast('Chưa đủ vàng.','bad');sfx('no');return}
  S.money-=L[n].p;S.eq[k]=n;if(k==='tank')D.o2=L[n].v;if(k==='suit')D.hp=L[n].hp;toast(EQUIP[k].n+' lên cấp '+(n+1)+'!','lv');sfx('lv');save()}
 function claimMiss(id){const M=MISS.find(m=>m.id===id),st=S.miss[id];if(!M||!st||!st.done||st.claimed)return;st.claimed=1;S.money+=M.r;gainXp(M.r/5|0);toast('Nhận '+fmt(M.r)+' vàng.','lv');sfx('coin');save()}

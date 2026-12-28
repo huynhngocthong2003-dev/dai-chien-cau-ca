@@ -2,7 +2,7 @@
 // ================= GIAO DIỆN: HUD, bảng Căn cứ / Túi / Phòng (không cuộn trên điện thoại ngang) =================
 const ui={k:null,tab:0,open(k,t=0){this.k=k;this.tab=t;$('#pn').style.display='flex';sfx('ui');this.draw()},close(){this.k=null;$('#pn').style.display='none'},
  draw(){if(!this.k)return;const f=PANELS[this.k];if(!f)return;const[tt,body,tabs]=f(this.tab);
-  $('#pn').innerHTML=`<div class="box"><div class="hd"><b>${tt}</b>${tabs?`<div class="tabs">${tabs.map((t,i)=>`<button data-tab="${i}" class="${i===this.tab?'on':''}">${t}</button>`).join('')}</div>`:''}<button class="x" data-close>Đóng</button></div><div class="bd">${body}</div></div>`}};
+  $('#pn').innerHTML=`<div class="box"><div class="hd ${tabs&&tabs.length>5?'many':''}"><b>${tt}</b>${tabs?`<div class="tabs">${tabs.map((t,i)=>`<button data-tab="${i}" class="${i===this.tab?'on':''}">${t}</button>`).join('')}</div>`:''}<button class="x" data-close>Đóng</button></div><div class="bd">${body}</div></div>`}};
 const diverURL=i=>cache('dvu'+i,()=>{const s=diverFrame(i,0,1,'idle',0,'net',0),[c,x]=mkCv(s.width,s.height);x.drawImage(s,0,0);return c.toDataURL()});
 const ic=(id,c='')=>`<img class="ic ${c}" src="${iconURL(id)}" alt="">`;
 const PANELS={};
@@ -34,7 +34,21 @@ function zoneRows(){const cli=netOn()&&!isHost();return`<div class="grid g3">${Z
  return`<div class="zc ${op?'':'lk'} ${here?'on':''}"><img class="zt" src="${zoneThumb(z)}" alt=""><div><b>${Z.n}</b><span class="dim">${Z.d}</span>${act}</div></div>`}).join('')}</div>${cli?'<p class="dim">Chủ phòng chọn điểm lặn.</p>':''}`}
 function travel(z){if(!zoneOpen(z)||G.zone===z)return;const se=(Date.now()/1000|0)%100000;save();
  if(netOn()){if(!isHost())return;netSend('go',{se,z});startDive(NT.seed,se,z)}else startDive(S.seed,se,z);ui.close();toast('Ra khơi tới '+ZONES[z].n+'.','lv');sfx('lv')}
-PANELS.base=t=>[G.zone==='reef'?'Căn cứ ven biển':'Ghe chở hàng',[sellRows,upRows,missRows,codexRows,zoneRows][t](),['Bán','Nâng cấp','Nhiệm vụ','Sổ tay','Ra khơi']];
+// hồ trưng bày: sinh vật bơi trong bể, chạm ô để thả vào hoặc bán bớt
+function aqRows(){const bagC=D.bag.filter(b=>CREA[b.k]),aq=Object.entries(S.aq).map(([k,n])=>({k,n}));const tot=aq.reduce((a,b)=>a+b.n,0);
+ const sl=(L,act)=>`<div class="slots s8">${L.map(b=>`<div class="sl" data-${act}="${b.k}" title="${esc(CREA[b.k].n)}">${ic(b.k)}<i>${b.n}</i>${act==='aqs'?`<em>${fmt(priceOf(b.k))}</em>`:''}</div>`).join('')||'<span class="dim">Trống</span>'}</div>`;
+ return`<canvas id="aqcv" width="320" height="84"></canvas><div class="row aqr"><b>Trong túi</b><span class="dim">chạm để thả vào hồ</span></div>${sl(bagC,'aqp')}<div class="row aqr"><b>Trong hồ · ${tot}</b><span class="dim">chạm để bán 1 con</span></div>${sl(aq,'aqs')}`}
+function aqDraw(){const cv=$('#aqcv');if(!cv)return;const x=cv.getContext('2d'),W0=cv.width,H0=cv.height,t=G.t;x.imageSmoothingEnabled=false;
+ const g=x.createLinearGradient(0,0,0,H0);g.addColorStop(0,'#5fd0f0');g.addColorStop(1,'#1a5e9c');x.fillStyle=g;x.fillRect(0,0,W0,H0);
+ x.save();x.globalCompositeOperation='lighter';for(let i=0;i<4;i++){x.fillStyle='rgba(255,244,208,.05)';x.beginPath();const X=(i*90+t*6)%(W0+60)-30;x.moveTo(X,0);x.lineTo(X+14,0);x.lineTo(X+40,H0);x.lineTo(X+22,H0);x.fill()}x.restore();
+ for(let i=0;i<W0;i+=2)P(x,i,H0-6+(hash2(i,0,4)*2|0),2,8,i%6?RAMP.sand[1]:RAMP.sand[2]);
+ for(const[cx0,v,c]of[[24,0,1],[290,2,3],[160,1,0]]){const s=coralSprite(v,c);x.drawImage(s,cx0-s.width/2|0,H0-4-s.height)}
+ const L=[];for(const[k,n]of Object.entries(S.aq))for(let j=0;j<Math.min(n,4);j++)L.push(k);
+ L.slice(0,24).forEach((k,i)=>{const C=CREA[k],bot=['static','walker','hide','burrow'].includes(C.ai)||k==='bachtuoc';const sp=.15+hash2(i,1,7)*.25,ph=hash2(i,2,7)*6;
+  const u=Math.sin(t*sp+ph),dir=Math.cos(t*sp+ph)>0?1:-1,s=creaSprite(k,((t*5+i)|0)%4,'');const X=bot?20+((i*53)%(W0-40)):20+(u*.5+.5)*(W0-40),Y=bot?H0-6-s.height/2:12+((i*29)%(H0-34))+Math.sin(t*.8+i)*3;
+  x.save();x.translate(X|0,Y|0);if(dir<0&&!bot&&C.ai!=='drift')x.scale(-1,1);x.drawImage(s,-s.width/2|0,-s.height/2|0);x.restore()});
+ for(let i=0;i<6;i++){const by=H0-((t*14+i*23)%H0);P(x,(30+i*47)%W0,by|0,2,2,'rgba(232,252,255,.6)')}}
+PANELS.base=t=>[G.zone==='reef'?'Căn cứ ven biển':'Ghe chở hàng',[sellRows,upRows,missRows,codexRows,zoneRows,aqRows][t](),['Bán','Nâng cấp','Nhiệm vụ','Sổ tay','Ra khơi','Hồ cá']];
 PANELS.bag=t=>{const w=bagW(),cap=eqv('net').v;const bag=slots(D.bag,1);
  const eq=`<div class="grid g1">${EQK.map(k=>`<div class="up"><img class="ic" src="${uiIconURL(k)}" alt=""><b>${EQUIP[k].n}</b><span class="dim">Cấp ${S.eq[k]+1}: ${eqv(k).v} ${EQUIP[k].u}</span></div>`).join('')}</div>`;
  const set=`<div class="row"><label>Tên thợ lặn <input id="nm" maxlength="16" value="${esc(S.name)}"></label><button class="b" data-name>Lưu tên</button></div><div class="row"><span>Nút bên tay trái</span><button class="b alt" data-left>${S.opt.left?'Đang bật':'Đang tắt'}</button></div><p class="dim">Máy tính: WASD bơi · Space bắt/mở · Q đổi dụng cụ · E quét · B túi · R đường về</p>`;
@@ -47,9 +61,9 @@ PANELS.room=()=>{if(!netOn()){const busy=NT.st==='join';return['Chơi cùng bạ
  <div class="row">${me?'<button class="b" data-go>Bắt đầu lặn</button>':`<button class="b ${NT.ready?'':'alt'}" data-ready>${NT.ready?'Đã sẵn sàng':'Sẵn sàng'}</button>`}<button class="b alt" data-leave>Rời phòng</button></div>
  <p class="dim">Gửi mã <b>${NT.code}</b> cho bạn bè. Cùng bắt cá lớn, ai ngất thì tới gần giữ nút Cứu.</p>`]};
 // bấm trong bảng
-document.addEventListener('click',e=>{const t=e.target.closest('button,[data-cx]');if(!t||!t.closest('#pn'))return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-cx],[data-aqp],[data-aqs]');if(!t||!t.closest('#pn'))return;const d=t.dataset;
  if('close' in d)return ui.close();if(d.tab!=null){ui.tab=+d.tab;sfx('ui');return ui.draw()}
- if('sell' in d)sellAll();else if(d.up)upgrade(d.up);else if(d.claim)claimMiss(d.claim);else if(d.cx){G.cx=d.cx}else if(d.cxz){G.cxz=d.cxz;G.cx=null}else if(d.msz){G.msz=d.msz}else if(d.goZ){return travel(d.goZ)}
+ if('sell' in d)sellAll();else if(d.up)upgrade(d.up);else if(d.claim)claimMiss(d.claim);else if(d.cx){G.cx=d.cx}else if(d.cxz){G.cxz=d.cxz;G.cx=null}else if(d.msz){G.msz=d.msz}else if(d.aqp){toAq(d.aqp)}else if(d.aqs){sellAq(d.aqs)}else if(d.goZ){return travel(d.goZ)}
  else if('name' in d||'mk' in d||'join' in d){const v=($('#nm')||{}).value;if(v&&v.trim())S.name=v.trim().slice(0,16);save();
   if('mk' in d)netJoin(roomCode());else if('join' in d)netJoin(($('#code')||{}).value);else toast('Đã lưu tên.')}
  else if('left' in d){S.opt.left=S.opt.left?0:1;applyOpt();save()}

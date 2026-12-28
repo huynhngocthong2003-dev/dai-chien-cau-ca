@@ -12,7 +12,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;G.t+=dt;i
   if(isHost())crUpdate(dt);projUpdate(dt);fxUpdate(dt);netUpdate(dt);
   if(G.title){G.cam.x=clamp(30*T+((G.t*14)%(W.w*T-60*T)),VW/2,W.w*T-VW/2);G.cam.y=(WL+11)*T}else
   G.cam.x=lerp(G.cam.x,clamp(D.x,VW/2,W.w*T-VW/2),Math.min(1,dt*6));G.cam.y=lerp(G.cam.y,clamp(D.y,VH/2-WL*T*.2,W.h*T-VH/2),Math.min(1,dt*6));
-  render();hudUpdate();saveT-=dt;if(saveT<=0){saveT=10;save()}}catch(e){console.error(e)}
+  render();hudUpdate();if(ui.k==='base'&&ui.tab===5)aqDraw();saveT-=dt;if(saveT<=0){saveT=10;save()}}catch(e){console.error(e)}
  inputEnd();requestAnimationFrame(frame)}
 function boot(){load();applyOpt();renderInit();uiArtInit();for(const[i,k]of[['#gi','gauge'],['#ci','coin'],['#si','star']])$(i).src=uiIconURL(k);joyInit($('#cv'));btnInit();startDive(S.seed,(Date.now()/1000|0)%100000);G.cam.x=D.x;G.cam.y=D.y;
  $('#roomb').addEventListener('click',()=>ui.open('room'));

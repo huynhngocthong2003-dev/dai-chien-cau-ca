@@ -24,7 +24,7 @@ const CREA={
  tomtit: {n:'Tôm tít bảy màu',sz:1,hp:12,w:1,price:140,d:[10,40],ai:'burrow',sp:70,cnt:1,len:10,c:['#3ac87a','#f04a8a','#f8d030'],tip:'Nấp trong hang nhỏ, phóng ra cực nhanh.'},
  mucong: {n:'Mực ống đêm',sz:2,hp:20,w:2,price:210,d:[8,45],ai:'patrol',sp:52,cnt:2,len:14,night:1,ink:1,c:['#e8b8c8','#fff0f4','#7a3a5a'],tip:'Chỉ ra kiếm ăn ban đêm, phun mực khi bị đuổi.'},
  bachtuoc:{n:'Bạch tuộc đá',sz:2,hp:35,w:3,price:320,d:[15,55],ai:'ambush',sp:40,cnt:1,len:14,c:['#a85a3a','#d8885a','#4a2010'],tip:'Đổi màu giống đá, rất khó nhìn ra.'},
- ruabien:{n:'Rùa biển xanh',sz:3,hp:0,w:0,price:0,d:[3,30],ai:'shy',sp:20,cnt:1,len:26,c:['#4a8a5a','#a8c870','#2a4a2a'],tip:'Loài được bảo vệ: chỉ quét để nghiên cứu, không được bắt.'},
+ ruabien:{n:'Rùa biển xanh',sz:2,hp:50,w:6,price:900,d:[3,30],ai:'shy',sp:20,cnt:1,len:26,c:['#4a8a5a','#a8c870','#2a4a2a'],tip:'Bơi chậm rãi gần mặt nước. Bắn lao cho ngất rồi quăng lưới, đẹp nhất khi thả vào hồ trưng bày.'},
  canoc:  {n:'Cá nóc gai',sz:1,hp:15,w:2,price:160,d:[8,40],ai:'puff',sp:24,cnt:1,len:11,c:['#d8c870','#f8f0c0','#5a5020'],tip:'Phồng tròn đầy gai khi sợ. Chạm vào là bị đâm.',dmg:8},
  luonvan:{n:'Lươn biển vằn',sz:2,hp:30,w:3,price:280,d:[12,55],ai:'ambush',sp:60,cnt:1,len:24,c:['#d8c040','#3a3020','#f8f0a0'],tip:'Rình trong hốc đá, lao ra cắn khi lại gần.',dmg:12},
  camu:   {n:'Cá mú nghệ',sz:2,hp:40,w:4,price:260,d:[12,50],ai:'patrol',sp:34,cnt:1,len:18,c:['#c87a3a','#f0b070','#5a3010'],tip:'Cá to chậm chạp, thích nằm cạnh tàu đắm.'},
