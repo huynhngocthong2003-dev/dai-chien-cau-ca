@@ -108,8 +108,8 @@ function drawBase(x,cx,cy,sy){const gy=3*T-cy,wy=WL*T-cy;if(-cx>VW)return;
   if(atBase()){x.fillStyle=`rgba(255,216,96,${.6+.3*Math.sin(G.t*5)})`;x.font='bold 6px sans-serif';x.fillText('Bấm nút Ghe',190-cx|0,wy-12|0)}return}
  const h=houseSprite();x.drawImage(h,6-cx|0,gy-h.height+1|0);
  x.fillStyle='#f4d488';x.font='bold 6px sans-serif';x.textAlign='center';x.fillText('CĂN CỨ',46-cx|0,gy-h.height+28|0);x.textAlign='left';
- const tk=pxTank();x.drawImage(tk,90-cx|0,gy-tk.height+1|0);
- const cr=decoSprite('chest',0);x.drawImage(cr,112-cx|0,gy-cr.height+1|0);
+ drawTank(x,88-cx|0,gy-24|0);
+ const cr=decoSprite('chest',0);x.drawImage(cr,134-cx|0,gy-cr.height+1|0);
  const pr=pierSprite();for(let X=130;X<380;X+=24)x.drawImage(pr,X-cx|0,wy-6|0);
  const bob=Math.round(Math.sin(G.t*1.5)*1.2),b=boatSprite();x.drawImage(b,300-cx|0,wy-22+bob|0);
  const th=thungSprite();x.drawImage(th,250-cx|0,wy-5+Math.round(Math.sin(G.t*1.8+1))|0);
@@ -128,3 +128,19 @@ function drawKelp(x,cx,cy,front){const cu=current(),lean=cu.s===2?cu.v*.012:0,dt
    if(i>1){const sd=i%2?1:-1,L=kelpLeaf(sd,front?1:0),fl=Math.round(Math.sin(G.t*2+q.ph+i)*1);x.drawImage(L,Math.round(nx+(sd>0?1:-11)),Math.round(ny-1+fl))}
    px=nx;py=ny}
   for(const sd of[-1,1])x.drawImage(kelpLeaf(sd,front?1:0),Math.round(px+(sd>0?0:-10)),Math.round(py-4))}}
+
+// bể kính ngoài nhà: hiện đúng các con trong hồ trưng bày
+const TKW=42,TKH=24;
+function tankFrame(){return cache('tkf',()=>{const[c,x]=mkCv(TKW,TKH);P(x,0,0,TKW,2,RAMP.wood[1]);P(x,0,1,TKW,1,RAMP.wood[2]);P(x,0,TKH-4,TKW,4,RAMP.wood[1]);P(x,0,TKH-2,TKW,2,RAMP.wood[2]);
+ P(x,0,0,2,TKH,RAMP.wood[2]);P(x,TKW-2,0,2,TKH,RAMP.wood[2]);x.fillStyle='rgba(232,252,255,.35)';x.fillRect(4,4,1,8);x.fillRect(6,4,1,4);x.fillRect(TKW-6,6,1,10);
+ P(x,4,TKH-4,3,4,RAMP.wood[3]);P(x,TKW-7,TKH-4,3,4,RAMP.wood[3]);return c})}
+function drawTank(x,X,Y){const iw=TKW-4,ih=TKH-6;x.save();x.beginPath();x.rect(X+2,Y+2,iw,ih);x.clip();
+ const g=x.createLinearGradient(0,Y+2,0,Y+2+ih);g.addColorStop(0,'#9ae4ff');g.addColorStop(1,'#2380c0');x.fillStyle=g;x.fillRect(X+2,Y+2,iw,ih);
+ for(let i=0;i<iw;i+=2)P(x,X+2+i,Y+ih-1+(hash2(i,3,4)*2|0),2,3,RAMP.sand[1]);
+ const sw=Math.sin(G.t*2)>0?1:0;P(x,X+6+sw,Y+ih-6,1,6,RAMP.algae[2]);P(x,X+TKW-9,Y+ih-4,1,4,RAMP.algae[1]);
+ const L=[];for(const[k,n]of Object.entries(S.aq||{}))for(let j=0;j<Math.min(n,2);j++)L.push(k);
+ L.slice(0,7).forEach((k,i)=>{const C=CREA[k],s=creaSprite(k,((G.t*5+i)|0)%4,''),f=Math.min(1,10/s.height,16/s.width),w=Math.max(3,Math.round(s.width*f)),h=Math.max(2,Math.round(s.height*f));
+  const bot=['static','walker','hide','burrow'].includes(C.ai),sp=.25+hash2(i,1,8)*.3,ph=hash2(i,2,8)*6,u=Math.sin(G.t*sp+ph),dir=Math.cos(G.t*sp+ph)>0?1:-1;
+  const fx=X+2+w/2+(bot?((i*13)%(iw-w)):(u*.5+.5)*(iw-w)),fy=bot?Y+ih-h/2:Y+5+((i*5)%(ih-8))+Math.sin(G.t+i)*1;
+  x.save();x.translate(fx|0,fy|0);if(dir<0&&!bot)x.scale(-1,1);x.drawImage(s,-w/2|0,-h/2|0,w,h);x.restore()});
+ if(G.t%1.4<.05)G.tkb=1;const by=Y+2+ih-((G.t*8)%ih);P(x,X+TKW-10,by|0,1,1,'#e8fcff');x.restore();x.drawImage(tankFrame(),X,Y)}
