@@ -40,7 +40,7 @@ const CREA={
  camaotien:{n:'Cá mao tiên',z:'kelp',sz:2,hp:28,w:2,price:300,d:[24,48],ai:'guard',sp:22,cnt:1,len:16,c:['#b85a44','#fff4d0','#4a2224'],tip:'Gai có độc. Không chạy trốn mà dang vây xua người lại gần. Nên bắn lao.',dmg:10},
  caduoidien:{n:'Cá đuối điện',z:'kelp',sz:2,hp:30,w:3,price:420,d:[36,50],ai:'hide',zap:1,sp:40,cnt:1,len:18,c:['#a8743e','#d8a86a','#2c1a14'],tip:'Vùi dưới cát ở đáy rừng. Lại quá gần sẽ bị chích điện.',dmg:12},
  baongu: {n:'Bào ngư',z:'kelp',sz:1,hp:0,w:1,price:520,d:[36,50],ai:'static',sp:0,cnt:1,len:12,c:['#8a84aa','#5ae0b0','#29273e'],tip:'Bám chặt vào đá ở đáy rừng. Vỏ óng ánh như cầu vồng.'},
- camukl: {n:'Cá mú khổng lồ',z:'kelp',sz:3,hp:0,w:0,price:0,d:[38,50],ai:'giant',tag:1,sp:16,cnt:1,len:56,big:1,c:['#7a4e2a','#d8a86a','#2c1a14'],tip:'To gần bằng ba người, lượn chậm giữa các thân tảo. Loài đang bị đe dọa: giữ nút Quét để gắn thẻ rồi thả.'}};
+ camukl: {n:'Cá mú khổng lồ',z:'kelp',sz:3,hp:260,w:10,price:3200,d:[38,50],ai:'giant',tag:1,sp:16,cnt:1,len:56,big:1,c:['#7a4e2a','#d8a86a','#2c1a14'],tip:'To gần bằng ba người, lượn chậm giữa các thân tảo. Bắn lao cho ngất rồi quăng lưới lớn để bắt, hoặc giữ nút Quét để gắn thẻ rồi thả.'}};
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
 

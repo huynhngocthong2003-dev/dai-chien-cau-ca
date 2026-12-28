@@ -108,7 +108,7 @@ function crStep(c,dt){const C=CREA[c.k],cu=current();const cv=cu.s===2&&C.sz===1
 function hurtDiver(p,dmg,src){if(p===D){if(D.state==='down')return;D.hp-=dmg;G.lastHurt=G.t;sfx('hurt');toast((src||'Sinh vật')+' tấn công! -'+dmg+' máu','bad');D.vx-=D.dir*60}else netSend('hurt',{to:p.id,d:dmg,s:src})}
 function fxZap(x,y){for(let i=0;i<8;i++)G.fx.push({k:'zap',x,y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*60,t:0,d:.35})}
 function fxInk(x,y){for(let i=0;i<14;i++)G.fx.push({k:'ink',x,y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,t:0,d:1.6+Math.random()})}
-function crStunHit(c,dmg){const C=CREA[c.k];if(C.ai==='shy'||C.tag)return;c.st-=dmg;c.s='flee';c.t=2;if(c.st<=0&&c.stun<=0){c.stun=C.big?9:6;c.st=0}}
+function crStunHit(c,dmg){const C=CREA[c.k];if(C.ai==='shy')return;c.st-=dmg;c.s='flee';c.t=2;if(c.st<=0&&c.stun<=0){c.stun=C.big?9:6;c.st=0}}
 
 // ---------- yêu cầu tới chủ phòng ----------
 // a: catch | hit | chest | oys | loose | rescue. Chủ phòng trả kết quả bằng hostEv() (một mình thì áp dụng ngay).
@@ -119,7 +119,6 @@ function hostHandle(a,o,from,pos){const ss=G.sessSt;if(!pos)return;
  if(a==='catch'){const i=W.cr.findIndex(q=>q.id===o.cid);if(i<0)return hostEv({a:'nocatch',to:from,r:'Con vật đã thoát.'});const c=W.cr[i],C=CREA[c.k];
   if(dist(c.x,c.y,pos.x,pos.y)>(from===myId()?70:115))return hostEv({a:'nocatch',to:from,r:'Xa quá.'});
   if(C.ai==='shy')return hostEv({a:'nocatch',to:from,r:C.n+' được bảo vệ: chỉ quét, không bắt.'});
-  if(C.tag)return hostEv({a:'nocatch',to:from,r:C.n+' đang bị đe dọa: giữ nút Quét để gắn thẻ.'});
   if((o.sz|0)<C.sz)return hostEv({a:'nocatch',to:from,r:'Cần lưới cấp cao hơn để bắt '+C.n+'.'});
   if(C.hp>0&&c.stun<=0)return hostEv({a:'nocatch',to:from,r:C.n+' còn khỏe, bắn lao gây mê trước.'});
   if(c.hide>0||c.s==='in')return hostEv({a:'nocatch',to:from,r:C.n+' đã lẩn vào chỗ nấp.'});
@@ -181,7 +180,7 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
 function frontCreature(r,any){let b=null,bd=1e9;for(const c of W.cr){const dx=c.x-D.x,dy=c.y-D.y,d=Math.hypot(dx,dy)-(CREA[c.k].big&&any?CREA[c.k].len*.4:0);if(d>r)continue;if(!any&&dx*D.dir<-6)continue;const s=d-(dx*D.dir>0?10:0);if(s<bd){bd=s;b=c}}
  if(b)cdx(b.k).seen=1;return b}
 function projUpdate(dt){for(const q of G.proj){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(solidAt(q.x,q.y)||q.t>.55){q.dead=1;continue}
- for(const c of W.cr){const C=CREA[c.k];if(Math.abs(c.x-q.x)<C.len*.5+3&&Math.abs(c.y-q.y)<8){q.dead=1;if(q.own){hostReq('hit',{cid:c.id,d:q.dmg});if(C.ai==='shy'||C.tag)toast('Không được bắn loài được bảo vệ!','bad');sfx('hit')}break}}}
+ for(const c of W.cr){const C=CREA[c.k];if(Math.abs(c.x-q.x)<C.len*.5+3&&Math.abs(c.y-q.y)<8){q.dead=1;if(q.own){hostReq('hit',{cid:c.id,d:q.dmg});if(C.ai==='shy')toast('Không được bắn loài được bảo vệ!','bad');sfx('hit')}break}}}
  G.proj=G.proj.filter(q=>!q.dead)}
 function fxUpdate(dt){for(const f of G.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.96;f.vy*=.96}if(f.k==='bub')f.vy-=10*dt}G.fx=G.fx.filter(f=>f.t<f.d&&!(f.k==='bub'&&f.y<WL*T));
  G.bubT=(G.bubT||0)-dt;if(G.bubT<=0&&!atSurface()){G.bubT=.5+Math.random()*.6;G.fx.push({k:'bub',x:D.x+D.dir*8,y:D.y-4,vx:(Math.random()-.5)*6,vy:-18,t:0,d:6})}
