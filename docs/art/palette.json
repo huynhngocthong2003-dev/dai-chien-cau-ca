@@ -1,0 +1,529 @@
+{
+ "groups": [
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "Trời ngày",
+   "colors": [
+    "#d8f3ff",
+    "#9fdcff",
+    "#62bdf0"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "Trời đêm",
+   "colors": [
+    "#2a3a6e",
+    "#16204a",
+    "#0a1030"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "0 m (dưới mặt nước)",
+   "colors": [
+    "#5fd0f0"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "10 m",
+   "colors": [
+    "#34a8dc"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "25 m",
+   "colors": [
+    "#2380c0"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "40 m",
+   "colors": [
+    "#1a5e9c"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "60 m",
+   "colors": [
+    "#13407a"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "90 m",
+   "colors": [
+    "#0c2652"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "140 m",
+   "colors": [
+    "#071634"
+   ]
+  },
+  {
+   "section": "3.1 Nước theo độ sâu",
+   "name": "Đáy vực",
+   "colors": [
+    "#030a1a"
+   ]
+  },
+  {
+   "section": "3.2 Vật liệu",
+   "name": "Đá vôi rạn",
+   "colors": [
+    "#e4def0",
+    "#b8b0d0",
+    "#8a84aa",
+    "#625e82",
+    "#423f5e",
+    "#29273e"
+   ]
+  },
+  {
+   "section": "3.2 Vật liệu",
+   "name": "Cát",
+   "colors": [
+    "#fff4d0",
+    "#f4dca0",
+    "#dcb878",
+    "#b48e56",
+    "#7e6038"
+   ]
+  },
+  {
+   "section": "3.2 Vật liệu",
+   "name": "Gỗ tàu",
+   "colors": [
+    "#d8a86a",
+    "#a8743e",
+    "#7a4e2a",
+    "#4e3020",
+    "#2c1a14"
+   ]
+  },
+  {
+   "section": "3.2 Vật liệu",
+   "name": "Gỉ / đồng",
+   "colors": [
+    "#f0b86a",
+    "#c87a3a",
+    "#8a4a26",
+    "#4e2a1a"
+   ]
+  },
+  {
+   "section": "3.2 Vật liệu",
+   "name": "Gạch cổ",
+   "colors": [
+    "#e88a6a",
+    "#b85a44",
+    "#7e3a30",
+    "#4a2224"
+   ]
+  },
+  {
+   "section": "3.2 Vật liệu",
+   "name": "Ngọc bích",
+   "colors": [
+    "#b8ffe0",
+    "#5ae0b0",
+    "#22a880",
+    "#10604e"
+   ]
+  },
+  {
+   "section": "3.3 Sinh vật và san hô",
+   "name": "San hô hồng",
+   "colors": [
+    "#ffc0d4",
+    "#ff7aa4",
+    "#e04a7e",
+    "#9a2456",
+    "#561236"
+   ]
+  },
+  {
+   "section": "3.3 Sinh vật và san hô",
+   "name": "San hô cam",
+   "colors": [
+    "#ffd09a",
+    "#ff9a4a",
+    "#e0622a",
+    "#9a3a1a"
+   ]
+  },
+  {
+   "section": "3.3 Sinh vật và san hô",
+   "name": "San hô tím",
+   "colors": [
+    "#e0c8ff",
+    "#b08af0",
+    "#7a58c8",
+    "#48308a"
+   ]
+  },
+  {
+   "section": "3.3 Sinh vật và san hô",
+   "name": "Vàng",
+   "colors": [
+    "#fff6a0",
+    "#ffd84a",
+    "#e0a422",
+    "#9a6a14"
+   ]
+  },
+  {
+   "section": "3.3 Sinh vật và san hô",
+   "name": "Rong, tảo",
+   "colors": [
+    "#d0f08a",
+    "#8ed05a",
+    "#4aa04a",
+    "#2a703e",
+    "#16442e"
+   ]
+  },
+  {
+   "section": "3.3 Sinh vật và san hô",
+   "name": "Phát sáng sinh học",
+   "colors": [
+    "#e0ffff",
+    "#7af4ff",
+    "#2ad0f0",
+    "#ffb0f8",
+    "#f070e0",
+    "#e0ff8a"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Thân đồ lặn",
+   "colors": [
+    "#3a4a6a",
+    "#263450",
+    "#18203a"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Da",
+   "colors": [
+    "#ffdcbc",
+    "#f0b08a",
+    "#c87a5a",
+    "#8a4a36"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Kính mặt nạ",
+   "colors": [
+    "#e8fcff",
+    "#9ae4ff",
+    "#4a9ad0"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Bình oxy",
+   "colors": [
+    "#f0f4f8",
+    "#b8c4d0",
+    "#7a8898"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Màu người chơi 1 – Cam",
+   "colors": [
+    "#ffb86a",
+    "#ff8a2a",
+    "#c85a14"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Màu người chơi 2 – Ngọc",
+   "colors": [
+    "#8af0d8",
+    "#2ad0b0",
+    "#14907a"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Màu người chơi 3 – Hồng",
+   "colors": [
+    "#ffa8d8",
+    "#e85ab0",
+    "#a82e7a"
+   ]
+  },
+  {
+   "section": "3.4 Thợ lặn",
+   "name": "Màu người chơi 4 – Vàng",
+   "colors": [
+    "#fff08a",
+    "#f0d040",
+    "#b0901a"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Nền khung",
+   "colors": [
+    "#0e2238",
+    "#163454",
+    "#1e4670"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Viền đồng thau",
+   "colors": [
+    "#f4d488",
+    "#d8a850",
+    "#a8762a",
+    "#6a4618"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Chữ",
+   "colors": [
+    "#f4f0e0",
+    "#a8c4dc"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Oxy",
+   "colors": [
+    "#5ad8ff"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Cảnh báo",
+   "colors": [
+    "#ffb43a"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Nguy hiểm",
+   "colors": [
+    "#ff5a4a"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Vàng (tiền)",
+   "colors": [
+    "#ffd860"
+   ]
+  },
+  {
+   "section": "3.5 Giao diện",
+   "name": "Đồng ý",
+   "colors": [
+    "#4ac070"
+   ]
+  },
+  {
+   "section": "4. Bảng màu từng vùng biển",
+   "name": "Rạn San Hô",
+   "colors": [
+    "#5fd0f0",
+    "#2380c0"
+   ]
+  },
+  {
+   "section": "4. Bảng màu từng vùng biển",
+   "name": "Rừng Tảo",
+   "colors": [
+    "#4ab8a8",
+    "#1a5a60",
+    "#e0b04a"
+   ]
+  },
+  {
+   "section": "4. Bảng màu từng vùng biển",
+   "name": "Vực Đá Ngầm",
+   "colors": [
+    "#2a6a9a",
+    "#12304e",
+    "#3a3a52",
+    "#f0a040"
+   ]
+  },
+  {
+   "section": "4. Bảng màu từng vùng biển",
+   "name": "Tàu Đắm",
+   "colors": [
+    "#3a7a78",
+    "#16343a",
+    "#c87a3a"
+   ]
+  },
+  {
+   "section": "4. Bảng màu từng vùng biển",
+   "name": "Rừng Sứa",
+   "colors": [
+    "#3a2e8a",
+    "#140c3a"
+   ]
+  },
+  {
+   "section": "4. Bảng màu từng vùng biển",
+   "name": "Vực Thẳm",
+   "colors": [
+    "#0c1a34",
+    "#020408"
+   ]
+  },
+  {
+   "section": "4. Bảng màu từng vùng biển",
+   "name": "Thành Phố Cổ",
+   "colors": [
+    "#141c48",
+    "#080c24",
+    "#b85a44",
+    "#5ae0b0"
+   ]
+  }
+ ],
+ "all": [
+  "#020408",
+  "#030a1a",
+  "#071634",
+  "#080c24",
+  "#0a1030",
+  "#0c1a34",
+  "#0c2652",
+  "#0e2238",
+  "#10604e",
+  "#12304e",
+  "#13407a",
+  "#140c3a",
+  "#141c48",
+  "#14907a",
+  "#16204a",
+  "#16343a",
+  "#163454",
+  "#16442e",
+  "#18203a",
+  "#1a5a60",
+  "#1a5e9c",
+  "#1e4670",
+  "#22a880",
+  "#2380c0",
+  "#263450",
+  "#29273e",
+  "#2a3a6e",
+  "#2a6a9a",
+  "#2a703e",
+  "#2ad0b0",
+  "#2ad0f0",
+  "#2c1a14",
+  "#34a8dc",
+  "#3a2e8a",
+  "#3a3a52",
+  "#3a4a6a",
+  "#3a7a78",
+  "#423f5e",
+  "#48308a",
+  "#4a2224",
+  "#4a9ad0",
+  "#4aa04a",
+  "#4ab8a8",
+  "#4ac070",
+  "#4e2a1a",
+  "#4e3020",
+  "#561236",
+  "#5ad8ff",
+  "#5ae0b0",
+  "#5fd0f0",
+  "#625e82",
+  "#62bdf0",
+  "#6a4618",
+  "#7a4e2a",
+  "#7a58c8",
+  "#7a8898",
+  "#7af4ff",
+  "#7e3a30",
+  "#7e6038",
+  "#8a4a26",
+  "#8a4a36",
+  "#8a84aa",
+  "#8af0d8",
+  "#8ed05a",
+  "#9a2456",
+  "#9a3a1a",
+  "#9a6a14",
+  "#9ae4ff",
+  "#9fdcff",
+  "#a82e7a",
+  "#a8743e",
+  "#a8762a",
+  "#a8c4dc",
+  "#b08af0",
+  "#b0901a",
+  "#b48e56",
+  "#b85a44",
+  "#b8b0d0",
+  "#b8c4d0",
+  "#b8ffe0",
+  "#c85a14",
+  "#c87a3a",
+  "#c87a5a",
+  "#d0f08a",
+  "#d8a850",
+  "#d8a86a",
+  "#d8f3ff",
+  "#dcb878",
+  "#e04a7e",
+  "#e0622a",
+  "#e0a422",
+  "#e0b04a",
+  "#e0c8ff",
+  "#e0ff8a",
+  "#e0ffff",
+  "#e4def0",
+  "#e85ab0",
+  "#e88a6a",
+  "#e8fcff",
+  "#f070e0",
+  "#f0a040",
+  "#f0b08a",
+  "#f0b86a",
+  "#f0d040",
+  "#f0f4f8",
+  "#f4d488",
+  "#f4dca0",
+  "#f4f0e0",
+  "#ff5a4a",
+  "#ff7aa4",
+  "#ff8a2a",
+  "#ff9a4a",
+  "#ffa8d8",
+  "#ffb0f8",
+  "#ffb43a",
+  "#ffb86a",
+  "#ffc0d4",
+  "#ffd09a",
+  "#ffd84a",
+  "#ffd860",
+  "#ffdcbc",
+  "#fff08a",
+  "#fff4d0",
+  "#fff6a0"
+ ]
+}

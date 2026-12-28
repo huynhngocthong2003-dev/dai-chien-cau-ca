@@ -1,0 +1,315 @@
+{
+ "creatures/cahe_clownfish_1.jpg": {
+  "title": "Amphiprion ocellaris – iNaturalist observation 145220525",
+  "source": "https://www.inaturalist.org/observations/145220525",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/249409772/large.jpg",
+  "author": "(c) Donald Davesne, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Amphiprion ocellaris"
+ },
+ "creatures/cahe_clownfish_2.jpg": {
+  "title": "Amphiprion ocellaris – iNaturalist observation 155614582",
+  "source": "https://www.inaturalist.org/observations/155614582",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/269009306/large.jpg",
+  "author": "(c) portioid, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Amphiprion ocellaris"
+ },
+ "creatures/cabuom_butterflyfish_1.jpg": {
+  "title": "Chaetodon auriga – iNaturalist observation 309867071",
+  "source": "https://www.inaturalist.org/observations/309867071",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/559191666/large.jpg",
+  "author": "(c) Debra Baker, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Chaetodon auriga"
+ },
+ "creatures/cabuom_butterflyfish_2.jpg": {
+  "title": "Chaetodon auriga – iNaturalist observation 10060498",
+  "source": "https://www.inaturalist.org/observations/10060498",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/13848502/large.jpg",
+  "author": "(c) desertnaturalist, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Chaetodon auriga"
+ },
+ "creatures/cathia_damselfish_1.jpg": {
+  "title": "Chromis viridis – iNaturalist observation 379959823",
+  "source": "https://www.inaturalist.org/observations/379959823",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/695068723/large.jpg",
+  "author": "(c) Roger Rittmaster, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Chromis viridis"
+ },
+ "creatures/cathia_damselfish_2.jpg": {
+  "title": "Chromis viridis – iNaturalist observation 143649114",
+  "source": "https://www.inaturalist.org/observations/143649114",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/246389160/large.jpg",
+  "author": "(c) Michael Bakker Paiva, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Chromis viridis"
+ },
+ "creatures/caduoi_stingray_1.jpg": {
+  "title": "Taeniura lymma – iNaturalist observation 134478247",
+  "source": "https://www.inaturalist.org/observations/134478247",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/229213941/large.jpg",
+  "author": "(c) Daniel Benák, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Taeniura lymma"
+ },
+ "creatures/caduoi_stingray_2.jpg": {
+  "title": "Taeniura lymma – iNaturalist observation 5942684",
+  "source": "https://www.inaturalist.org/observations/5942684",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/7419720/large.jpg",
+  "author": "(c) Geoff Shuetrim, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Taeniura lymma"
+ },
+ "creatures/cuada_crab_2.jpg": {
+  "title": "Grapsus albolineatus – iNaturalist observation 40740286",
+  "source": "https://www.inaturalist.org/observations/40740286",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/64586119/large.jpeg",
+  "author": "(c) C L Dheeraj, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Grapsus albolineatus"
+ },
+ "creatures/tomtit_mantis_shrimp_1.jpg": {
+  "title": "Odontodactylus scyllarus – iNaturalist observation 198814170",
+  "source": "https://www.inaturalist.org/observations/198814170",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/350491966/large.jpg",
+  "author": "(c) Pauline Walsh Jacobson, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Odontodactylus scyllarus"
+ },
+ "creatures/tomtit_mantis_shrimp_2.jpg": {
+  "title": "Odontodactylus scyllarus – iNaturalist observation 10964921",
+  "source": "https://www.inaturalist.org/observations/10964921",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/15432324/large.jpg",
+  "author": "(c) Peter Southwood, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Odontodactylus scyllarus"
+ },
+ "creatures/mucong_squid_1.jpg": {
+  "title": "Sepioteuthis lessoniana – iNaturalist observation 14573312",
+  "source": "https://www.inaturalist.org/observations/14573312",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/21715550/large.jpg",
+  "author": "(c) Ewout Knoester, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Sepioteuthis lessoniana"
+ },
+ "creatures/mucong_squid_2.jpg": {
+  "title": "Sepioteuthis lessoniana – iNaturalist observation 100912038",
+  "source": "https://www.inaturalist.org/observations/100912038",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/168476805/large.jpg",
+  "author": "no rights reserved",
+  "license": "CC0",
+  "taxon": "Sepioteuthis lessoniana"
+ },
+ "creatures/bachtuoc_octopus_2.jpg": {
+  "title": "Octopus cyanea – iNaturalist observation 196528101",
+  "source": "https://www.inaturalist.org/observations/196528101",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/345996879/large.jpg",
+  "author": "(c) Tom Heijnen, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Octopus cyanea"
+ },
+ "creatures/bachtuoc_octopus_3.jpg": {
+  "title": "Octopus cyanea – iNaturalist observation 189543084",
+  "source": "https://www.inaturalist.org/observations/189543084",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/332072118/large.jpg",
+  "author": "(c) Georgina Jones, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Octopus cyanea"
+ },
+ "creatures/ruabien_green_turtle_1.jpg": {
+  "title": "Chelonia mydas – iNaturalist observation 37190986",
+  "source": "https://www.inaturalist.org/observations/37190986",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/58917865/large.jpg",
+  "author": "(c) Don Loarie, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Chelonia mydas"
+ },
+ "creatures/ruabien_green_turtle_2.jpg": {
+  "title": "Chelonia mydas – iNaturalist observation 133239640",
+  "source": "https://www.inaturalist.org/observations/133239640",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/226920324/large.png",
+  "author": "(c) Kyle Van Houtan, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Chelonia mydas"
+ },
+ "creatures/canoc_porcupinefish_1.jpg": {
+  "title": "Diodon holocanthus – iNaturalist observation 40328305",
+  "source": "https://www.inaturalist.org/observations/40328305",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/64051754/large.jpg",
+  "author": "(c) Matteo Cassella, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Diodon holocanthus"
+ },
+ "creatures/canoc_porcupinefish_2.jpg": {
+  "title": "Diodon holocanthus – iNaturalist observation 265998424",
+  "source": "https://www.inaturalist.org/observations/265998424",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/477879097/large.jpeg",
+  "author": "no rights reserved",
+  "license": "CC0",
+  "taxon": "Diodon holocanthus"
+ },
+ "creatures/luonvan_moray_1.jpg": {
+  "title": "Gymnothorax favagineus – iNaturalist observation 21449796",
+  "source": "https://www.inaturalist.org/observations/21449796",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/33187270/large.jpg",
+  "author": "(c) Georgina Jones, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Gymnothorax favagineus"
+ },
+ "creatures/luonvan_moray_2.jpg": {
+  "title": "Gymnothorax favagineus – iNaturalist observation 342408900",
+  "source": "https://www.inaturalist.org/observations/342408900",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/623540764/large.jpg",
+  "author": "no rights reserved",
+  "license": "CC0",
+  "taxon": "Gymnothorax favagineus"
+ },
+ "creatures/camu_grouper_1.jpg": {
+  "title": "Cephalopholis miniata – iNaturalist observation 137161569",
+  "source": "https://www.inaturalist.org/observations/137161569",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/234203795/large.jpg",
+  "author": "no rights reserved",
+  "license": "CC0",
+  "taxon": "Cephalopholis miniata"
+ },
+ "creatures/camu_grouper_2.jpg": {
+  "title": "Cephalopholis miniata – iNaturalist observation 256998707",
+  "source": "https://www.inaturalist.org/observations/256998707",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/460924239/large.jpg",
+  "author": "(c) Debra Baker, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Cephalopholis miniata"
+ },
+ "creatures/suatrang_moon_jelly_1.jpg": {
+  "title": "Aurelia aurita – iNaturalist observation 190198738",
+  "source": "https://www.inaturalist.org/observations/190198738",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/333353735/large.jpeg",
+  "author": "(c) Micha Baum, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Aurelia aurita"
+ },
+ "creatures/suatrang_moon_jelly_2.jpg": {
+  "title": "Aurelia aurita – iNaturalist observation 175805603",
+  "source": "https://www.inaturalist.org/observations/175805603",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/305558239/large.jpeg",
+  "author": "no rights reserved",
+  "license": "CC0",
+  "taxon": "Aurelia aurita"
+ },
+ "creatures/canhong_barracuda_1.jpg": {
+  "title": "Sphyraena barracuda – iNaturalist observation 145114415",
+  "source": "https://www.inaturalist.org/observations/145114415",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/249214732/large.jpg",
+  "author": "(c) Pauline Walsh Jacobson, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Sphyraena barracuda"
+ },
+ "creatures/canhong_barracuda_2.jpg": {
+  "title": "Sphyraena barracuda – iNaturalist observation 256927949",
+  "source": "https://www.inaturalist.org/observations/256927949",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/460773257/large.jpeg",
+  "author": "(c) Quinn, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Sphyraena barracuda"
+ },
+ "creatures/camap_whitetip_2.jpg": {
+  "title": "Triaenodon obesus – iNaturalist observation 258565217",
+  "source": "https://www.inaturalist.org/observations/258565217",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/463941600/large.jpg",
+  "author": "(c) Ewout Knoester, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Triaenodon obesus"
+ },
+ "creatures/khonglo_whale_shark_1.jpg": {
+  "title": "Rhincodon typus – iNaturalist observation 66422154",
+  "source": "https://www.inaturalist.org/observations/66422154",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107075433/large.jpg",
+  "author": "(c) Franca Wermuth, some rights reserved (CC BY-SA)",
+  "license": "CC BY-SA",
+  "taxon": "Rhincodon typus"
+ },
+ "environments/reef_acropora_1.jpg": {
+  "title": "Acropora – iNaturalist observation 378909337",
+  "source": "https://www.inaturalist.org/observations/378909337",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/693041474/large.jpg",
+  "author": "(c) Gregor Bailar, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Acropora"
+ },
+ "environments/reef_acropora_2.jpg": {
+  "title": "Acropora – iNaturalist observation 5482913",
+  "source": "https://www.inaturalist.org/observations/5482913",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/6752986/large.jpg",
+  "author": "(c) Ryan McMinds, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Acropora"
+ },
+ "environments/reef_anemone_1.jpg": {
+  "title": "Heteractis magnifica – iNaturalist observation 411219178",
+  "source": "https://www.inaturalist.org/observations/411219178",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/756449828/large.jpg",
+  "author": "(c) freefri_, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Heteractis magnifica"
+ },
+ "environments/kelp_forest_1.jpg": {
+  "title": "Macrocystis pyrifera – iNaturalist observation 367492318",
+  "source": "https://www.inaturalist.org/observations/367492318",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/671119147/large.jpg",
+  "author": "(c) Gonzalo Bravo, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Macrocystis pyrifera"
+ },
+ "environments/kelp_forest_2.jpg": {
+  "title": "Macrocystis pyrifera – iNaturalist observation 296326755",
+  "source": "https://www.inaturalist.org/observations/296326755",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/533557870/large.jpg",
+  "author": "no rights reserved",
+  "license": "CC0",
+  "taxon": "Macrocystis pyrifera"
+ },
+ "environments/seagrass_1.jpg": {
+  "title": "Enhalus acoroides – iNaturalist observation 151309153",
+  "source": "https://www.inaturalist.org/observations/151309153",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/261051964/large.jpeg",
+  "author": "(c) pbsg, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Enhalus acoroides"
+ },
+ "environments/soft_coral_1.jpg": {
+  "title": "Dendronephthya – iNaturalist observation 73580677",
+  "source": "https://www.inaturalist.org/observations/73580677",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/120139062/large.jpg",
+  "author": "(c) Grete Pasch, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Dendronephthya"
+ },
+ "treasures/pearl_oyster_2.jpg": {
+  "title": "Pinctada margaritifera – iNaturalist observation 191411549",
+  "source": "https://www.inaturalist.org/observations/191411549",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/335781105/large.jpeg",
+  "author": "(c) Henrik Kibak, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Pinctada margaritifera"
+ },
+ "treasures/giant_clam_1.jpg": {
+  "title": "Tridacna – iNaturalist observation 39648368",
+  "source": "https://www.inaturalist.org/observations/39648368",
+  "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/62923022/large.jpg",
+  "author": "(c) Tom Heijnen, some rights reserved (CC BY)",
+  "license": "CC BY",
+  "taxon": "Tridacna"
+ },
+ "creatures/canhong_barracuda_3.jpg": {
+  "title": "File:Great Barracuda off the Netherland Antilles.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Great_Barracuda_off_the_Netherland_Antilles.jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Great_Barracuda_off_the_Netherland_Antilles.jpg",
+  "author": "The original uploader was Aquaimages at English Wikipedia.",
+  "license": "CC BY-SA 2.5",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+  "found_via": "en.wikipedia: Marine snow"
+ }
+}
