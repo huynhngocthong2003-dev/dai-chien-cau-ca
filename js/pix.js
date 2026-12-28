@@ -29,6 +29,7 @@ const RAMP={
  silver:['#f0f4f8','#e4def0','#b8b0d0','#8a84aa','#625e82','#423f5e'],
  cream:['#fff4d0','#f4dca0','#dcb878','#7e6038'],
  dark:['#423f5e','#29273e','#18203a'],
+ kelp:['#f4d870','#e0b040','#a8802a','#6a5418','#3a2e10'],
 };
 const PCOL=['p0','p1','p2','p3'];
 const LIGHT=(()=>{const v=[0,-.78,.62],l=Math.hypot(...v);return v.map(a=>a/l)})();

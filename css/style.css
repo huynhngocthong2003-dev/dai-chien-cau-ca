@@ -105,3 +105,9 @@ input{background:#0e2238;color:#f4f0e0;border:2px solid #6a4618;box-shadow:inset
 @media (max-height:380px){#title .logo{font-size:48px;line-height:44px}#title .tart{height:32px}}
 body.ttl #hud,body.ttl #btns,body.ttl #roomb,body.ttl #joy{visibility:hidden}
 #title{background:radial-gradient(ellipse at center,rgba(7,22,52,0),rgba(7,22,52,.5))}
+
+.b.sm{padding:1px 8px;font-size:11px}.row.zt{gap:4px;margin:0 0 3px}
+.zc{background:#163454;border:2px solid #0e2238;box-shadow:inset 0 2px 0 #1e4670;padding:3px;display:flex;gap:6px;align-items:center;min-width:0}
+.zc.on{border-color:#a8762a}.zc.lk .zt{filter:grayscale(.85) brightness(.7)}
+.zc .zt{width:56px;height:30px;image-rendering:pixelated;border:1px solid #0e2238;flex:none}
+.zc div{display:flex;flex-direction:column;min-width:0;gap:1px}.zc b{font-size:12px;white-space:nowrap}.zc .dim{font-size:10px;white-space:nowrap}.zc .b{padding:1px 8px;font-size:11px;align-self:flex-start}

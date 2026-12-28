@@ -23,10 +23,10 @@ function missAdd(t,k,n=1){for(const M of MISS){const st=S.miss[M.id]||(S.miss[M.
  if(st.p>=M.n){st.done=1;toast('Xong nhiệm vụ: '+M.n0+'. Về căn cứ nhận thưởng.','lv')}}}
 
 // ---------- chuyến lặn ----------
-function startDive(seed,sess){genWorld(seed);genLoose(sess);G.sess=sess;G.sessSt={opened:{},oys:{},loose:{}};
+function startDive(seed,sess,zone){zone=ZONES[zone]&&!ZONES[zone].soon?zone:'reef';G.zone=zone;genWorld(zone==='reef'?seed:(seed^strSeed(zone))>>>0,zone);genLoose(sess);G.sess=sess;G.sessSt={opened:{},oys:{},loose:{}};
  D={x:13*T,y:WL*T+6,vx:0,vy:0,o2:eqv('tank').v,hp:eqv('suit').hp,dir:1,tool:'net',bag:D?D.bag:(S.bag||[]),state:'swim',downT:0,cd:0,fr:0,ft:0,act:null,actT:0};
  W.cr=[];W.nextId=1;if(isHost())popInit();G.proj=[];G.fx=[];G.guide=null;
- W.expTotal=0;W.expSet=new Set(S.seed===seed?S.exp:[]);for(let y=WL;y<W.h;y+=4)for(let x=0;x<W.w;x+=4)if(W.at(x,y)===0)W.expTotal++}
+ W.expTotal=0;W.expSet=new Set(S.seed===seed&&zone==='reef'?S.exp:[]);G.curWarn=0;for(let y=WL;y<W.h;y+=4)for(let x=0;x<W.w;x+=4)if(W.at(x,y)===0)W.expTotal++}
 const atSurface=()=>D.y<WL*T+10;
 const atBase=()=>atSurface()&&D.x<24*T;
 function playerUpdate(dt){if(D.state==='down'){D.downT-=dt;D.vx*=.9;D.vy=lerp(D.vy,-12,dt);moveBody(D,dt);if(D.downT<=0)faintReturn();return}
@@ -35,6 +35,8 @@ function playerUpdate(dt){if(D.state==='down'){D.downT-=dt;D.vx*=.9;D.vy=lerp(D.
  if(Math.abs(IN.x)<.05&&Math.abs(IN.y)<.05)D.vy=lerp(D.vy,Math.sin(G.t*1.6)*4,dt*2);  // lơ lửng
  if(IN.x>.1)D.dir=1;else if(IN.x<-.1)D.dir=-1;
  moveBody(D,dt);if(D.y<WL*T+2){D.y=WL*T+2;if(D.vy<0)D.vy=0}
+ const cu=current();if(cu.s===2&&!atSurface()){const ox=cu.v*dt;if(!solidAt(D.x+ox+Math.sign(ox)*6,D.y))D.x=clamp(D.x+ox,T+6,(W.w-1)*T-6)}
+ if(cu.s===1&&G.curWarn<2&&!G.curW){G.curW=1;G.curWarn++;toast('Hải lưu sắp tới!')}else if(cu.s!==1)G.curW=0;
  const mv=Math.hypot(D.vx,D.vy);D.ft+=dt*(1.5+mv/22);D.fr=(D.ft|0)%4;
  // oxy
  const dep=depthM(D.y),tank=eqv('tank').v,hpM=eqv('suit').hp;
@@ -44,7 +46,7 @@ function playerUpdate(dt){if(D.state==='down'){D.downT-=dt;D.vx*=.9;D.vy=lerp(D.
  const mx=eqv('suit').v;if(dep>mx){D.hp-=(dep-mx)*1.2*dt;if(!G.warn.p){G.warn.p=1;toast('Quá sâu cho bộ đồ lặn ('+mx+' m)! Áp suất đang ép.','bad');sfx('warn')}}else if(dep<mx-2)G.warn.p=0;
  if(dep>S.best){S.best=Math.floor(dep);missAdd('depth',null,S.best)}
  // khám phá
- const ek=((D.x/T/4)|0)+','+((D.y/T/4)|0);if(!W.expSet.has(ek)){W.expSet.add(ek);if(S.seed===W.seed)S.exp.push(ek)}
+ const ek=((D.x/T/4)|0)+','+((D.y/T/4)|0);if(!W.expSet.has(ek)){W.expSet.add(ek);if(S.seed===W.seed&&W.zone==='reef')S.exp.push(ek)}
  if(D.o2<=0||D.hp<=0){D.o2=Math.max(0,D.o2);goDown()}
  D.cd=Math.max(0,D.cd-dt)}
 function moveBody(b,dt){const r=5;const tx=b.x+b.vx*dt;if(!solidAt(tx+Math.sign(b.vx)*r,b.y-r+1)&&!solidAt(tx+Math.sign(b.vx)*r,b.y+r-1))b.x=tx;else b.vx=0;
@@ -58,8 +60,9 @@ function faintReturn(){const lost=[];for(const b of D.bag){const n=Math.floor(b.
 function revive(by){if(D.state!=='down')return;D.state='swim';D.o2=Math.max(D.o2,eqv('tank').v*.3);D.hp=Math.max(D.hp,eqv('suit').hp*.3);G.warn={};toast((by||'Đồng đội')+' đã cứu bạn!','lv');sfx('lv');netEv({a:'up'})}
 
 // ---------- sinh vật (chỉ chủ phòng chạy AI) ----------
-function popInit(){const r=rng(W.seed+G.sess*31);for(const k of CREK){const C=CREA[k];const groups=C.big?1:C.ai==='school'?4:C.ai==='shy'?2:3;for(let g=0;g<groups;g++)spawnGroup(k,r)}}
-function spawnGroup(k,r=Math.random){const C=CREA[k],floor=['hide','walker','burrow','ambush'].includes(C.ai);let pt=null;
+function popInit(){const r=rng(W.seed+G.sess*31);for(const k of CREK){if(zoneOf(k)!==W.zone)continue;const C=CREA[k];const groups=C.big?1:C.ai==='school'?4:C.ai==='shy'?2:3;for(let g=0;g<groups;g++)spawnGroup(k,r)}}
+function spawnGroup(k,r=Math.random){const C=CREA[k],floor=['hide','walker','burrow','ambush','static'].includes(C.ai);let pt=null;
+ if(C.ai==='cling'&&W.kelp.length){const L=W.kelp.filter(q=>{const d=q.y/T-WL;return d-q.len*.5>=C.d[0]-4&&d-q.len*.5<=C.d[1]});if(L.length){const q=L[(r()*L.length)|0],u=.25+r()*.4;pt=[q.x+2,q.y-q.len*T*u];}}
  if(k==='cahe'){const A=W.deco.filter(d=>d.k==='anem');if(A.length){const a=A[(r()*A.length)|0];pt=[a.x*T+8,a.y*T-6]}}
  if(!pt)pt=spawnPoint(r,C.d[0],Math.min(C.d[1],W.h-WL-3),floor);if(!pt)return;
  const n=C.ai==='school'?C.cnt:1,lead=W.nextId;
@@ -76,8 +79,12 @@ function crUpdate(dt){const night=isNight();
    case'school':{const L=c.lead&&W.cr.find(q=>q.id===c.lead);if(L&&L.k===c.k){crMove(c,dt,L.x-L.dir*8+Math.sin(c.id)*8,L.y+Math.cos(c.id*1.7)*7,sp*1.2);break}
     if(p&&pd<55){c.s='flee';flee();if(c.k==='cahe'&&pd<30){c.hide=1.5}}else{c.s='idle';wander(50,16)}break}
    case'shy':wander(120,30);break;
+   case'cling':{const fast=p&&pd<46&&Math.hypot(p.vx||0,p.vy||0)>40;if(fast&&!(c.hide>0)){c.hide=2.5}c.vx=Math.sin(G.t*.8+c.id)*3;c.vy=(c.hy+Math.sin(G.t*.6+c.id)*3-c.y)*1.5;c.x=lerp(c.x,c.hx+Math.sin(G.t*.5+c.id)*3,dt);c.s=c.hide>0?'in':'idle';break}
+   case'camo':if(p&&pd<32&&c.st>0){c.s='flee';flee();if(!c.inked){c.inked=1;fxInk(c.x,c.y)}}else if(c.s==='flee'&&p&&pd<100)flee();else{c.inked=0;c.s='hide';wander(70,20)}break;
+   case'static':c.vx=c.vy=0;break;
+   case'guard':if(p&&pd<52){c.s='guard';c.dir=p.x>c.x?1:-1;crMove(c,dt,p.x,p.y,sp*(pd>22?.7:.1))}else{c.s='idle';wander(50,14)}break;
    case'patrol':if(p&&pd<(C.night?70:55)&&c.st>0){c.s='flee';flee();if(C.ink&&!c.inked){c.inked=1;fxInk(c.x,c.y)}}else{c.s='idle';c.inked=0;wander(80,24)}break;
-   case'hide':if(c.s==='buried'){c.vx*=.8;c.vy*=.8;if(p&&pd<32){c.s='flee';c.t=2}}else if(c.s==='flee'){flee();if(c.t<=0){c.s='settle';c.t=5}}else{wander(60,6);c.vy+=20*dt;if(c.t<=0){c.s='buried';c.t=999}}break;
+   case'hide':if(c.s==='buried'){c.vx*=.8;c.vy*=.8;if(C.zap&&p&&pd<26&&c.cd<=0){c.cd=2;hurtDiver(p,C.dmg,C.n);fxZap(c.x,c.y)}if(p&&pd<32){c.s='flee';c.t=2}}else if(c.s==='flee'){flee();if(c.t<=0){c.s='settle';c.t=5}}else{wander(60,6);c.vy+=20*dt;if(c.t<=0){c.s='buried';c.t=999}}break;
    case'burrow':if(p&&pd<42){c.s='in';c.vx=c.vy=0;c.x=lerp(c.x,c.hx,dt*8);c.y=lerp(c.y,c.hy,dt*8)}else{c.s='out';if(c.t<=0){c.tx=c.hx+(Math.random()-.5)*50;c.ty=c.hy-Math.random()*8;c.t=1.5+Math.random()*2}crMove(c,dt,c.tx??c.hx,c.ty??c.hy,sp)}break;
    case'walker':c.vy+=40*dt;if(c.t<=0){c.dir=Math.random()<.5?-1:1;c.t=2+Math.random()*3}c.vx=c.dir*sp;if(Math.abs(c.x-c.hx)>60)c.dir=Math.sign(c.hx-c.x);break;
    case'drift':c.vx=Math.sin(G.t*.3+c.id)*C.sp;c.vy=Math.sin(G.t*.9+c.id*2)*C.sp*.8+(c.y>c.hy+30?-6:c.y<c.hy-30?6:0);break;
@@ -91,10 +98,11 @@ function crUpdate(dt){const night=isNight();
   crStep(c,dt)}
  // sinh lại cho đủ số, sinh vật đêm rút khi trời sáng
  G.popT=(G.popT||0)-dt;if(G.popT<=0){G.popT=4;for(const k of CREK){const C=CREA[k];const want=C.big?1:(C.ai==='school'?4*C.cnt:C.ai==='shy'?2:3);const have=W.cr.filter(c=>c.k===k).length;
-  if(C.night&&!night){W.cr=W.cr.filter(c=>c.k!==k||onScreen(c.x,c.y));continue}if(have<want&&Math.random()<.35)spawnGroup(k)}}}
-function crStep(c,dt){const nx=c.x+c.vx*dt,ny=c.y+c.vy*dt;if(!solidAt(nx,c.y)&&nx>T*2&&nx<(W.w-2)*T)c.x=nx;else{c.vx=-c.vx*.5;c.tx=null}
+  if(zoneOf(k)!==W.zone)continue;if(C.night&&!night){W.cr=W.cr.filter(c=>c.k!==k||onScreen(c.x,c.y));continue}if(have<want&&Math.random()<.35)spawnGroup(k)}}}
+function crStep(c,dt){const C=CREA[c.k],cu=current();const cv=cu.s===2&&C.sz===1&&C.ai!=='static'&&C.ai!=='cling'?cu.v*.7:0;const nx=c.x+(c.vx+cv)*dt,ny=c.y+c.vy*dt;if(!solidAt(nx,c.y)&&nx>T*2&&nx<(W.w-2)*T)c.x=nx;else{c.vx=-c.vx*.5;c.tx=null}
  if(!solidAt(c.x,ny)&&ny>WL*T+6)c.y=ny;else{c.vy=-c.vy*.3;c.ty=null}if(Math.abs(c.vx)>3)c.dir=c.vx>0?1:-1}
 function hurtDiver(p,dmg,src){if(p===D){if(D.state==='down')return;D.hp-=dmg;G.lastHurt=G.t;sfx('hurt');toast((src||'Sinh vật')+' tấn công! -'+dmg+' máu','bad');D.vx-=D.dir*60}else netSend('hurt',{to:p.id,d:dmg,s:src})}
+function fxZap(x,y){for(let i=0;i<8;i++)G.fx.push({k:'zap',x,y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*60,t:0,d:.35})}
 function fxInk(x,y){for(let i=0;i<14;i++)G.fx.push({k:'ink',x,y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,t:0,d:1.6+Math.random()})}
 function crStunHit(c,dmg){const C=CREA[c.k];if(C.ai==='shy')return;c.st-=dmg;c.s='flee';c.t=2;if(c.st<=0&&c.stun<=0){c.stun=C.big?9:6;c.st=0}}
 
@@ -169,6 +177,7 @@ function projUpdate(dt){for(const q of G.proj){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt
 function fxUpdate(dt){for(const f of G.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.96;f.vy*=.96}if(f.k==='bub')f.vy-=10*dt}G.fx=G.fx.filter(f=>f.t<f.d&&!(f.k==='bub'&&f.y<WL*T));
  G.bubT=(G.bubT||0)-dt;if(G.bubT<=0&&!atSurface()){G.bubT=.5+Math.random()*.6;G.fx.push({k:'bub',x:D.x+D.dir*8,y:D.y-4,vx:(Math.random()-.5)*6,vy:-18,t:0,d:6})}
  for(const d of W.deco)if(d.k==='vent'&&Math.random()<dt*1.2&&onScreen(d.x*T,d.y*T))G.fx.push({k:'bub',x:d.x*T+8+(Math.random()-.5)*4,y:d.y*T-2,vx:0,vy:-22,t:0,d:5});
+ const cu=current();if(cu.s&&Math.random()<dt*(cu.s===2?40:14)){const L=G.cam.x-VW/2,Tp=Math.max(WL*T+8,G.cam.y-VH/2);if(cu.s===2||Math.random()<.5)G.fx.push({k:'cur',x:cu.dir>0?L-10+Math.random()*VW*.5:L+VW*.5+Math.random()*VW*.5,y:Tp+Math.random()*VH,vx:cu.dir*(cu.s===2?160:70),vy:0,t:0,d:1,l:6+Math.random()*10|0});else G.fx.push({k:'sand',x:L+Math.random()*VW,y:Tp+VH*(.5+Math.random()*.5),vx:cu.dir*50,vy:-8,t:0,d:1.2})}
  if(G.guideT>0){G.guideT-=dt;if(G.guideT<=0||atSurface())G.guide=atSurface()&&G.guideT>0?G.guide:null}if(G.pingT>0)G.pingT-=dt}
 const onScreen=(x,y)=>Math.abs(x-G.cam.x)<(VW/2+40)&&Math.abs(y-G.cam.y)<(VH/2+40);
 

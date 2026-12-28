@@ -38,8 +38,9 @@ function uiIcon(k){return cache('ui_ic'+k,()=>{const P0=[];
  else if(k==='sun'){P0.push({ell:[6,6,3.4,3.4],ramp:RAMP.yellow,z:2});for(let i=0;i<8;i++){const a=i*Math.PI/4;P0.push({seg:[6+Math.cos(a)*4.4,6+Math.sin(a)*4.4,6+Math.cos(a)*5.6,6+Math.sin(a)*5.6],r0:.5,r1:.5,ramp:RAMP.yellow,z:1,g:'r'+i})}}
  else if(k==='moon')P0.push({ell:[6,6,4.6,4.6],ramp:RAMP.silver,z:1,pat:(u,v,px,py)=>Math.hypot(px-8.4,py-4.4)<3.8?'skip':null});
  else if(k==='gauge'){P0.push({ell:[6,6,5.5,5.5],ramp:BR,z:1},{ell:[6,6,4,4],ramp:RAMP.cream,z:2,flat:.85},{seg:[6,6,8.6,3.6],r0:.55,r1:.4,ramp:['#ff5a4a','#ff5a4a','#9a2456'],z:3,flat:.8},{ell:[6,6,.8,.8],ramp:RAMP.dark,z:4,flat:.3})}
+ else if(k==='lock')P0.push({seg:[4,6,4,3.5],r0:.9,r1:.9,ramp:RAMP.silver,z:1},{seg:[8,6,8,3.5],r0:.9,r1:.9,ramp:RAMP.silver,z:1},{seg:[4,3,8,3],r0:.9,r1:.9,ramp:RAMP.silver,z:1},{poly:[[2,6],[10,6],[10,11.5],[2,11.5]],ramp:BR,z:2,flat:.8,pat:(u,v,px,py)=>Math.abs(px-6)<.7&&py>7.5&&py<10?{r:RAMP.dark,i:1}:null});
  else if(k==='open')return decoSprite('chest',0);else if(k==='pry')return decoSprite('oyso',0);else if(k==='take')return iconSprite('ngoctrai');
- const _=0,s=k==='coin'||k==='star'||k==='host'||k==='ok'||k==='wait'||k==='depth'||k==='sun'||k==='moon'||k==='gauge'?12:16;return pxRender(s,s,P0)})}
+ const _=0,s=k==='coin'||k==='star'||k==='host'||k==='ok'||k==='wait'||k==='depth'||k==='sun'||k==='moon'||k==='gauge'||k==='lock'?12:16;return pxRender(s,s,P0)})}
 const uiIconURL=k=>cache('ui_u'+k,()=>uiIcon(k).toDataURL());
 const btnURL=(d,g)=>cache('ui_bu'+d+g,()=>btnSprite(d,GL[g]).toDataURL());
 // đưa hình vào CSS

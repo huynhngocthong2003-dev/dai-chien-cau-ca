@@ -36,9 +36,9 @@ async function netJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0
   .on('broadcast',{event:'rescue'},({payload:e})=>{if(e.to===NT.id)revive(e.by)})
   .on('broadcast',{event:'hurt'},({payload:e})=>{if(e.to===NT.id&&e.from===NT.host)hurtDiver(D,e.d|0,e.s)})
   .on('broadcast',{event:'share'},({payload:e})=>{const v=clamp(e.v|0,0,100000);S.money+=v;toast((e.by||'Đồng đội')+' bán hàng, chia cho bạn '+fmt(v)+' vàng.','lv');save()})
-  .on('broadcast',{event:'go'},({payload:e})=>{if(e.from!==NT.host)return;startDive(NT.seed,e.se);ui.close();toast('Chủ phòng bắt đầu chuyến lặn! Cùng xuống biển.','lv')})
-  .on('broadcast',{event:'hello'},({payload:e})=>{if(!isHost()||!W)return;netSend('state',{to:e.from,se:G.sess,ss:G.sessSt})})
-  .on('broadcast',{event:'state'},({payload:e})=>{if(e.to!==NT.id||e.from!==NT.host)return;startDive(NT.seed,e.se);Object.assign(G.sessSt,e.ss||{});ui.draw()})
+  .on('broadcast',{event:'go'},({payload:e})=>{if(e.from!==NT.host)return;startDive(NT.seed,e.se,e.z);ui.close();toast('Chủ phòng bắt đầu chuyến lặn! Cùng xuống biển.','lv')})
+  .on('broadcast',{event:'hello'},({payload:e})=>{if(!isHost()||!W)return;netSend('state',{to:e.from,se:G.sess,ss:G.sessSt,z:G.zone})})
+  .on('broadcast',{event:'state'},({payload:e})=>{if(e.to!==NT.id||e.from!==NT.host)return;startDive(NT.seed,e.se,e.z);Object.assign(G.sessSt,e.ss||{});ui.draw()})
   .subscribe(async st=>{if(st==='SUBSCRIBED'){NT.st='ok';await ch.track(netMeta());setTimeout(()=>{if(!netOn())return;if(isHost()){startDive(NT.seed,(Date.now()/1000|0)%100000);}else netSend('hello',{})},700);toast('Đã vào phòng '+code+'.','lv');ui.draw()}
    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){NT.st='err';toast('Không kết nối được máy chủ phòng.','bad');ui.draw()}})}
 const netMeta=()=>({n:S.name,c:NT.mem.length?NT.mem.findIndex(m=>m.id===NT.id):0,t:NT.joinT,r:NT.ready,mode:NT.mode});
@@ -46,7 +46,7 @@ async function netLeave(quiet){if(NT.ch){try{await NT.ch.untrack();await NT.sb.r
  if(was&&!quiet){startDive(S.seed,(Date.now()/1000|0)%100000);toast('Đã rời phòng, về đại dương của bạn.')}if(typeof ui!=='undefined')ui.draw()}
 function netSetReady(){NT.ready=NT.ready?0:1;if(NT.ch)NT.ch.track(netMeta());ui.draw()}
 function netSetMode(m){if(!isHost())return;NT.mode=m;if(NT.ch)NT.ch.track(netMeta());ui.draw()}
-function netStart(){if(!isHost()||!netOn())return;const se=(Date.now()/1000|0)%100000;netSend('go',{se});startDive(NT.seed,se);ui.close();toast('Bắt đầu chuyến lặn cùng cả phòng!','lv')}
+function netStart(){if(!isHost()||!netOn())return;const se=(Date.now()/1000|0)%100000;netSend('go',{se,z:G.zone});startDive(NT.seed,se,G.zone);ui.close();toast('Bắt đầu chuyến lặn cùng cả phòng!','lv')}
 // mỗi khung hình: gửi vị trí, chủ phòng gửi sinh vật, nội suy người khác
 function netUpdate(dt){if(!netOn()||!D)return;NT.posT-=dt;NT.crT-=dt;
  if(NT.posT<=0){NT.posT=.15;netSend('p',{x:Math.round(D.x),y:Math.round(D.y),vx:Math.round(D.vx),vy:Math.round(D.vy),d:D.dir,s:D.state,tl:D.tool,a:D.act,se:G.sess})}

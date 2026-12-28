@@ -19,7 +19,7 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  for(const[k,al,s0]of[[.3,.5,7],[.55,.7,9]]){const base=WL*T+40-cy*k*1.1;if(base>VH)continue;x.fillStyle=mixCol(waterCol(Math.max(0,camD+(k<.4?20:10)),night),'#29273e',al*.55);
   for(let i=0;i<VW;i+=2){const wx=i+cx*k,hh=30+noise1(wx*.012,s0)*110+noise1(wx*.05,s0+1)*24;const Y=base+(140-hh)|0;if(Y<VH)x.fillRect(i,Math.max(Y,sy),2,VH-Math.max(Y,sy))}}
  // tia nắng
- if(sy<VH&&camD<35){x.save();x.globalCompositeOperation='lighter';const a=(night?.02:.06)*(1-camD/35);for(let i=0;i<6;i++){const X=((i*97-cx*.5)%(VW+120)+VW+120)%(VW+120)-60+Math.sin(G.t*.3+i)*8;const lg=x.createLinearGradient(0,sy,0,VH);lg.addColorStop(0,`rgba(255,244,208,${a})`);lg.addColorStop(1,'rgba(255,244,208,0)');x.fillStyle=lg;x.beginPath();x.moveTo(X,Math.max(0,sy));x.lineTo(X+18,Math.max(0,sy));x.lineTo(X+60,VH);x.lineTo(X+30,VH);x.fill()}x.restore()}
+ const kz=W.zone==='kelp',rD=kz?50:35;if(sy<VH&&camD<rD){x.save();x.globalCompositeOperation='lighter';const a=(night?.02:kz?.09:.06)*(1-camD/rD);for(let i=0;i<(kz?9:6);i++){const X=((i*97-cx*.5)%(VW+120)+VW+120)%(VW+120)-60+Math.sin(G.t*.3+i)*8;const lg=x.createLinearGradient(0,sy,0,VH);lg.addColorStop(0,`rgba(255,244,208,${a})`);lg.addColorStop(1,'rgba(255,244,208,0)');x.fillStyle=lg;x.beginPath();x.moveTo(X,Math.max(0,sy));x.lineTo(X+18,Math.max(0,sy));x.lineTo(X+60,VH);x.lineTo(X+30,VH);x.fill()}x.restore()}
  // tuyết biển
  for(let i=0;i<18;i++){const fx=((i*53+G.t*(3+i%3*2)-cx*.6)%(VW+40)+VW+40)%(VW+40)-20,fy=((i*37+G.t*(2+i%4))%VH+VH)%VH;if(fy>sy+8)P(x,fx|0,fy|0,1,1,i%3?'#9ae4ff':'#e8fcff')}
  // ---- lớp 3: lớp chơi ----
@@ -35,6 +35,7 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
   else if(d.k==='anem'){const s=anemSprite(((G.t*6+d.ph*4)|0)%4);x.drawImage(s,X+8-s.width/2|0,Y-s.height+2)}
   else if(d.k==='vent'){const s=decoSprite('vent',0);x.drawImage(s,X+8-s.width/2|0,Y-s.height+1);if(Math.random()<.04)G.fx.push({k:'bub',x:d.x*T+8,y:d.y*T-12,vx:0,vy:-14,t:0,d:3})}
   else{const s=decoSprite(d.k,d.c||0);x.drawImage(s,X+8-s.width/2|0,Y-s.height+1)}}
+ if(W.kelp.length)drawKelp(x,cx,cy,0);
  // rương, con trai, đồ rơi
  const ss=G.sessSt;
  for(const ch of W.chests){const op=ss.opened[ch.id]||chestShut(ch.id),s=decoSprite(op?'chesto':'chest',0);const X=ch.x*T+8-cx-s.width/2,Y=(ch.y+1)*T-cy-s.height;x.drawImage(s,X|0,Y|0);if(!op&&Math.sin(G.t*3+ch.x)>.7){P(x,X+7|0,Y-3|0,1,3,'#fff6a0');P(x,X+6|0,Y-2|0,3,1,'#fff6a0')}}
@@ -42,8 +43,8 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  for(const l of W.loose){if(ss.loose[l.id])continue;const s=iconSprite(l.k);x.drawImage(s,l.x-cx-s.width/2|0,l.y-cy-s.height+2+Math.round(Math.sin(G.t*2+l.x)))}
  // sinh vật
  for(const c of W.cr){const X=c.x-cx,Y=c.y-cy;if(X<-50||X>VW+50||Y<-30||Y>VH+30)continue;const C=CREA[c.k];
-  let st=c.stun>0?'stun':c.k==='canoc'&&c.s==='puff'?'puff':c.k==='bachtuoc'&&c.s==='hide'?'hide':C.ai==='hide'&&c.s==='buried'?'hide':c.s==='flee'?'flee':'';const s=creaSprite(c.k,c.stun>0?0:c.fr,st);
-  x.save();if(c.s==='in'||c.hide>0)x.globalAlpha=.25;x.translate(X|0,Y|0);if(c.dir<0&&C.ai!=='drift')x.scale(-1,1);x.drawImage(s,-s.width/2|0,-s.height/2|0);x.restore();
+  let st=c.stun>0?'stun':C.ai==='camo'&&c.s==='hide'?'hide':c.k==='canoc'&&c.s==='puff'?'puff':c.k==='bachtuoc'&&c.s==='hide'?'hide':C.ai==='hide'&&c.s==='buried'?'hide':c.s==='flee'?'flee':'';const s=creaSprite(c.k,c.stun>0?0:c.fr,st);
+  x.save();if(c.s==='in'||c.hide>0)x.globalAlpha=.25;else if(C.ai==='camo'&&c.s==='hide'&&c.stun<=0)x.globalAlpha=dist(c.x,c.y,D.x,D.y)<60?.8:.4;x.translate(X|0,Y|0);if(c.dir<0&&C.ai!=='drift')x.scale(-1,1);x.drawImage(s,-s.width/2|0,-s.height/2|0);x.restore();
   if(c.stun>0){for(let i=0;i<3;i++){const a=G.t*4+i*2.1;P(x,X+Math.cos(a)*6|0,Y-s.height/2-3+Math.sin(a)*2|0,2,2,'#fff6a0')}}
   if(C.hp>0&&c.st<C.hp&&c.st>0&&c.stun<=0){P(x,X-8|0,Y-s.height/2-4|0,16,2,'#18203a');P(x,X-8|0,Y-s.height/2-4|0,16*c.st/C.hp|0,2,'#ffd860')}}
  // thợ lặn khác rồi tới mình
@@ -51,6 +52,7 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  drawDiver(x,D,cx,cy,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);
  // đạn lao
  for(const q of G.proj){const s=q.vx>0?spearSprite():cache('spearL',()=>flipX(spearSprite()));x.drawImage(s,q.x-cx-s.width/2|0,q.y-cy-1|0)}
+ if(W.kelp.length)drawKelp(x,cx,cy,1);
  // ---- lớp 4: tiền cảnh (rong gần máy quay) ----
  x.save();x.globalAlpha=.75;for(let i=-1;i<VW/70+2;i++){const wx=Math.floor((cx*1.25)/70)+i,X=wx*70-cx*1.25+20;if(hash2(wx,0,11)<.5)continue;const fl=W.fl[clamp(Math.floor((X+cx)/T),0,W.w-1)];
   const Y=fl*T-cy+18;if(fl>WL+3&&Y<VH+60&&Y>-10){const s=weedSprite(7+(hash2(wx,1,11)*4|0),((G.t*4+wx)|0)%8,1);x.drawImage(s,X|0,Y-s.height|0)}}x.restore();
@@ -59,6 +61,9 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
   if(f.k==='bub'){x.drawImage(bubSprite(k<.5?3:4),X|0,Y|0)}
   else if(f.k==='ink'){x.fillStyle=`rgba(24,32,58,${.75*(1-k)})`;x.fillRect(X-3|0,Y-3|0,7,7)}
   else if(f.k==='spark'){P(x,X|0,Y|0,2,2,k<.5?'#fff6a0':'#ffd84a')}
+  else if(f.k==='zap'){P(x,X|0,Y|0,2,1,k<.5?'#e0ffff':'#7af4ff');P(x,X+1|0,Y+1|0,1,2,'#7af4ff')}
+  else if(f.k==='cur'){x.fillStyle=`rgba(232,252,255,${.35*Math.sin(k*Math.PI)})`;x.fillRect(X|0,Y|0,f.l,1)}
+  else if(f.k==='sand'){P(x,X|0,Y|0,1,1,k<.6?RAMP.sand[1]:RAMP.sand[2])}
   else if(f.k==='net'){x.strokeStyle=`rgba(142,208,90,${1-k})`;x.lineWidth=1;const r=6+k*12;x.strokeRect(X-r|0,Y-r|0,r*2|0,r*2|0);x.beginPath();x.moveTo(X-r,Y);x.lineTo(X+r,Y);x.moveTo(X,Y-r);x.lineTo(X,Y+r);x.stroke()}}
  // vệt sáng đường về
  if(G.guide){x.fillStyle=`rgba(255,240,140,${.5+.3*Math.sin(G.t*5)})`;G.guide.forEach(([gx,gy],i)=>{if(i%2===0)x.fillRect(gx-cx-1|0,gy-cy-1|0,2,2)})}
@@ -76,10 +81,11 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  // cảnh báo áp suất / oxy thấp: viền đỏ
  const o2f=D.o2/eqv('tank').v,pr=depthM(D.y)>eqv('suit').v;if((o2f<.25&&!atSurface())||pr||G.t-G.lastHurt<.3){x.strokeStyle=`rgba(240,60,60,${.35+.25*Math.sin(G.t*8)})`;x.lineWidth=4;x.strokeRect(2,2,VW-4,VH-4)}}
 // màu nước theo độ sâu (mốc của Style Guide)
+const WSTOPK=[[0,'#7ad8c8'],[10,'#4ab8a8'],[25,'#2e8a88'],[40,'#1a5a60'],[55,'#123e48'],[90,'#0c2652'],[140,'#071634'],[200,'#030a1a']];
 const WSTOP=[[0,'#5fd0f0'],[10,'#34a8dc'],[25,'#2380c0'],[40,'#1a5e9c'],[60,'#13407a'],[90,'#0c2652'],[140,'#071634'],[200,'#030a1a']];
 function mixCol(a,b,k){const A=rgbOf(a[0]==='#'?a:'#000000'),B=rgbOf(b);return'#'+[0,1,2].map(i=>Math.round(A[i]+(B[i]-A[i])*k).toString(16).padStart(2,'0')).join('')}
 const WCC={};
-function waterCol(d,night){const key=(d|0)+(night?'n':'');if(WCC[key])return WCC[key];let i=0;while(i<WSTOP.length-2&&WSTOP[i+1][0]<d)i++;const[a0,c0]=WSTOP[i],[a1,c1]=WSTOP[i+1];let c=mixCol(c0,c1,clamp((d-a0)/(a1-a0),0,1));if(night)c=mixCol(c,'#071634',.55);return WCC[key]=c}
+function waterCol(d,night){const kz=W&&W.zone==='kelp',WS=kz?WSTOPK:WSTOP,key=(d|0)+(night?'n':'')+(kz?'k':'');if(WCC[key])return WCC[key];let i=0;while(i<WS.length-2&&WS[i+1][0]<d)i++;const[a0,c0]=WS[i],[a1,c1]=WS[i+1];let c=mixCol(c0,c1,clamp((d-a0)/(a1-a0),0,1));if(night)c=mixCol(c,'#071634',.55);return WCC[key]=c}
 function vignette(){return cache('vig'+VW+'x'+VH,()=>{const[c,x]=mkCv(VW,VH),g=x.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(3,10,26,0)');g.addColorStop(1,'rgba(3,10,26,.45)');x.fillStyle=g;x.fillRect(0,0,VW,VH);return c})}
 function glowSprite(){return cache('glw',()=>{const[c,x]=mkCv(32,32),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(122,244,255,.45)');g.addColorStop(1,'rgba(122,244,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return c})}
 // thợ lặn: chọn khung vẽ sẵn theo 8 hướng, không xoay ảnh
@@ -97,6 +103,8 @@ function drawDiver(x,p,cx,cy,pc,label){const X=p.x-cx,Y=p.y-cy;if(X<-40||X>VW+40
  if(label){x.font='5px sans-serif';x.textAlign='center';x.fillStyle='#18203a';x.fillText(label,X+1|0,Y-15|0);x.fillStyle='#f4f0e0';x.fillText(label,X|0,Y-16|0);x.textAlign='left'}}
 // căn cứ ven biển: nhà gỗ mái ngói, cầu tàu, ghe, thuyền thúng
 function drawBase(x,cx,cy,sy){const gy=3*T-cy,wy=WL*T-cy;if(-cx>VW)return;
+ if(W.zone!=='reef'){const bob=Math.round(Math.sin(G.t*1.5)*1.2),b=boatSprite();x.drawImage(b,40-cx|0,wy-22+bob|0);const th=thungSprite();x.drawImage(th,150-cx|0,wy-5+Math.round(Math.sin(G.t*1.8+1))|0);
+  if(atBase()){x.fillStyle=`rgba(255,216,96,${.6+.3*Math.sin(G.t*5)})`;x.font='bold 6px sans-serif';x.fillText('Bấm nút Ghe',190-cx|0,wy-12|0)}return}
  const h=houseSprite();x.drawImage(h,6-cx|0,gy-h.height+1|0);
  x.fillStyle='#f4d488';x.font='bold 6px sans-serif';x.textAlign='center';x.fillText('CĂN CỨ',46-cx|0,gy-h.height+28|0);x.textAlign='left';
  const tk=pxTank();x.drawImage(tk,90-cx|0,gy-tk.height+1|0);
@@ -107,3 +115,15 @@ function drawBase(x,cx,cy,sy){const gy=3*T-cy,wy=WL*T-cy;if(-cx>VW)return;
  if(atBase()){x.fillStyle=`rgba(255,216,96,${.6+.3*Math.sin(G.t*5)})`;x.font='bold 6px sans-serif';x.fillText('Bấm nút Căn cứ',170-cx|0,wy-12|0)}}
 function pxTank(){return cache('aq',()=>{const P0=[{poly:[[0,4],[20,4],[20,16],[0,16]],ramp:RAMP.glass,alpha:.75,z:1,flat:.7,pat:(u,v,px,py)=>py<6?{r:RAMP.glass,i:0}:null},{poly:[[0,15],[20,15],[20,17],[0,17]],ramp:RAMP.wood,z:2,flat:.6},{poly:[[0,3],[20,3],[20,4.5],[0,4.5]],ramp:RAMP.wood,z:2,flat:.8}];
  const c=pxRender(20,17,P0),[o,x]=mkCv(c.width,c.height);x.drawImage(c,0,0);x.drawImage(creaSprite('cahe',0,''),4,7);return o})}
+
+// ---- Rừng Tảo: thân tảo bẹ đung đưa, lá vàng hổ phách. Lớp trước (front) rẽ ra khi thợ lặn bơi qua ----
+function kelpLeaf(side,dk){return cache('kl'+side+dk,()=>{const c=pxRender(12,7,[{ell:[6,3.5,5,1.7,-.45],ramp:RAMP.kelp,off:dk,z:1,pat:(u,v,px)=>Math.abs(v)<.18&&u>-.6?{r:RAMP.kelp,i:2+dk}:null},{ell:[1.6,4.6,1.1,1.1],ramp:RAMP.kelp,z:2,off:dk}]);return side<0?flipX(c):c})}
+function drawKelp(x,cx,cy,front){const cu=current(),lean=cu.s===2?cu.v*.012:0,dt=1/60;
+ for(const q of W.kelp){if(q.f!==front)continue;const X0=q.x-cx,Y0=q.y-cy,H=q.len*T;if(X0<-60||X0>VW+60||Y0-H>VH+10||Y0<-10)continue;
+  if(front){let tb=0;for(const p of allDivers()){const dx=q.x-p.x;if(Math.abs(dx)<18&&p.y<q.y+6&&p.y>q.y-H-6)tb+=Math.sign(dx||1)*(18-Math.abs(dx))*1.1}q.b=lerp(q.b||0,tb,.15)}
+  const n=Math.ceil(H/6);let px=X0,py=Y0;
+  for(let i=0;i<n;i++){const u=i/n,sw=Math.sin(G.t*1.1+q.ph+i*.22)*(.25+u*.6)+lean*(1+i*.3)+(front?(q.b||0)*Math.min(1,i/5)*.25:0);const nx=px+sw,ny=py-6;
+   P(x,Math.round(nx),Math.round(ny),2,7,front?RAMP.kelp[3]:RAMP.kelp[2]);P(x,Math.round(nx),Math.round(ny),1,7,front?RAMP.kelp[2]:RAMP.kelp[1]);
+   if(i>1){const sd=i%2?1:-1,L=kelpLeaf(sd,front?1:0),fl=Math.round(Math.sin(G.t*2+q.ph+i)*1);x.drawImage(L,Math.round(nx+(sd>0?1:-11)),Math.round(ny-1+fl))}
+   px=nx;py=ny}
+  for(const sd of[-1,1])x.drawImage(kelpLeaf(sd,front?1:0),Math.round(px+(sd>0?0:-10)),Math.round(py-4))}}

@@ -30,8 +30,18 @@ const CREA={
  camu:   {n:'Cá mú nghệ',sz:2,hp:40,w:4,price:260,d:[12,50],ai:'patrol',sp:34,cnt:1,len:18,c:['#c87a3a','#f0b070','#5a3010'],tip:'Cá to chậm chạp, thích nằm cạnh tàu đắm.'},
  suatrang:{n:'Sứa trăng',sz:1,hp:0,w:1,price:90,d:[15,70],ai:'drift',sp:10,cnt:2,len:12,glow:1,c:['#b8d8ff','#f0f8ff','#6a8ac8'],tip:'Phát sáng trong bóng tối. Chạm xúc tu là bị chích.',dmg:6},
  canhong:{n:'Cá nhồng bạc',sz:2,hp:45,w:4,price:380,d:[20,65],ai:'predator',sp:76,cnt:1,len:22,c:['#b8c8d8','#f0f8ff','#3a4a5a'],tip:'Kẻ săn mồi nhanh nhẹn, sẽ lao vào người lặn.',dmg:14},
- camap:  {n:'Cá mập rạn đầu trắng',sz:3,hp:220,w:10,price:2200,d:[30,75],ai:'apex',sp:58,cnt:1,len:40,c:['#7a8a9a','#e8eef4','#2a3440'],tip:'Sinh vật khổng lồ của rạn. Nên đi nhóm để bắt.',dmg:22,big:1}};
+ camap:  {n:'Cá mập rạn đầu trắng',sz:3,hp:220,w:10,price:2200,d:[30,75],ai:'apex',sp:58,cnt:1,len:40,c:['#7a8a9a','#e8eef4','#2a3440'],tip:'Sinh vật khổng lồ của rạn. Nên đi nhóm để bắt.',dmg:22,big:1},
+ // ---- Rừng Tảo (z:'kelp'). ai mới: cling (bám thân tảo, lẩn khi bị lao tới nhanh) camo (ngụy trang) static (nằm yên) guard (xua đuổi). zap: chích điện khi vùi cát
+ cadia:  {n:'Cá dìa',z:'kelp',sz:1,hp:0,w:1,price:35,d:[20,40],ai:'school',sp:36,cnt:6,len:10,c:['#c8a040','#f0d880','#4a3a18'],tip:'Đi thành đàn gặm tảo. Gai vây có độc nhẹ, cầm cẩn thận.'},
+ cangua: {n:'Cá ngựa',z:'kelp',sz:1,hp:0,w:1,price:260,d:[20,40],ai:'cling',sp:8,cnt:1,len:8,c:['#f0a030','#ffd890','#6a3a10'],tip:'Quấn đuôi vào thân tảo. Bơi chậm lại gần, lao nhanh là nó lẩn mất.'},
+ mucnang:{n:'Mực nang',z:'kelp',sz:2,hp:22,w:2,price:240,d:[22,45],ai:'camo',sp:44,cnt:1,len:14,ink:1,c:['#c89a70','#f4e0c0','#5a3a28'],tip:'Đổi màu lẫn vào nền. Bị đuổi thì phun mực rồi chạy.'},
+ cachivoi:{n:'Cá chìa vôi',z:'kelp',sz:1,hp:0,w:1,price:150,d:[20,42],ai:'cling',sp:10,cnt:1,len:14,c:['#a8802a','#e0b040','#3a2e10'],tip:'Thân dài như que, đứng thẳng giữa các lá tảo.'},
+ nhimbien:{n:'Nhím biển',z:'kelp',sz:1,hp:0,w:1,price:80,d:[20,50],ai:'static',sp:0,cnt:1,len:10,c:['#48308a','#b08af0','#18203a'],tip:'Bám đá, gặm tảo. Chạm vào là bị gai đâm.',dmg:5},
+ camaotien:{n:'Cá mao tiên',z:'kelp',sz:2,hp:28,w:2,price:300,d:[24,48],ai:'guard',sp:22,cnt:1,len:16,c:['#b85a44','#fff4d0','#4a2224'],tip:'Gai có độc. Không chạy trốn mà dang vây xua người lại gần. Nên bắn lao.',dmg:10},
+ caduoidien:{n:'Cá đuối điện',z:'kelp',sz:2,hp:30,w:3,price:420,d:[36,50],ai:'hide',zap:1,sp:40,cnt:1,len:18,c:['#a8743e','#d8a86a','#2c1a14'],tip:'Vùi dưới cát ở đáy rừng. Lại quá gần sẽ bị chích điện.',dmg:12},
+ baongu: {n:'Bào ngư',z:'kelp',sz:1,hp:0,w:1,price:520,d:[36,50],ai:'static',sp:0,cnt:1,len:12,c:['#8a84aa','#5ae0b0','#29273e'],tip:'Bám chặt vào đá ở đáy rừng. Vỏ óng ánh như cầu vồng.'}};
 const CREK=Object.keys(CREA);
+const zoneOf=k=>CREA[k].z||'reef';
 
 // Kho báu: nơi có (chest = trong rương, floor = rơi trên đáy, oyster = trong con trai), độ sâu tối thiểu
 const TRES={
@@ -62,10 +72,11 @@ const MISS=[
 
 // Khu vực (Prototype 0.1 mới có Rạn San Hô; các vùng khác đã khai báo điều kiện để mở sau)
 const ZONES={
- reef:{n:'Rạn San Hô',w:230,h:84,need:null},
- kelp:{n:'Rừng Tảo',need:{suit:1},soon:1},
- cave:{n:'Vực Đá Ngầm',need:{tank:2},soon:1},
- wreck:{n:'Tàu Đắm',need:{suit:2},soon:1},
- jelly:{n:'Rừng Sứa',need:{suit:3},soon:1},
- abyss:{n:'Vực Thẳm',need:{suit:4},soon:1}};
+ reef:{n:'Rạn San Hô',w:230,h:84,need:null,d:'0–60 m'},
+ kelp:{n:'Rừng Tảo',w:200,h:62,need:{suit:1},d:'20–50 m'},
+ cave:{n:'Vực Đá Ngầm',need:{tank:2},soon:1,d:'35–70 m'},
+ wreck:{n:'Tàu Đắm',need:{suit:2},soon:1,d:'40–60 m'},
+ jelly:{n:'Rừng Sứa',need:{suit:3},soon:1,d:'50–80 m'},
+ abyss:{n:'Vực Thẳm',need:{suit:4},soon:1,d:'90–200 m'}};
+const ZONEK=Object.keys(ZONES);
 const DAY_LEN=600,NIGHT_FROM=.72;   // một ngày dưới biển = 10 phút; 28% cuối là đêm

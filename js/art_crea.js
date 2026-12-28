@@ -40,7 +40,16 @@ const CSPEC={
  cabuom:{L:14,H:5.4,prof:[1.6,4.6,5.4,4.8,1.8],ramp:RAMP.silver,tail:{type:'round',len:3,h:3.2,r:'yellow'},dor:{u0:.2,u1:.92,h:2.4,r:'yellow',pat:(u,v)=>u>.78&&u<.92&&v<.5?{r:RAMP.dark,i:1}:null},anal:{u0:.45,u1:.9,h:1.8,r:'yellow'},pect:{u:.35,r:'yellow'},eye:{u:.14,v:.05,r:1},
   pat:(u,v,px,py)=>{if(u>.12&&u<.2)return{r:RAMP.dark,i:1};if(u>.62)return{r:RAMP.yellow};if(u>.25&&((Math.floor(px*.9)+Math.floor(py))%4===0))return{r:RAMP.silver,i:2};return null}},
  cathia:{L:9,H:2.4,prof:[1,2.2,2.4,1.8,.9],ramp:RAMP.glow,belly:{t:.35,r:RAMP.glow},tail:{type:'fork',len:2.6,h:2.2},dor:{u0:.3,u1:.75,h:1},eye:{u:.12,v:.2,r:.8},pat:(u,v)=>v>.3?{o:-1}:null},
- cuada:'special',cadUoi:'special',tomtit:'special',mucong:'special',bachtuoc:'special',ruabien:'special',suatrang:'special',luonvan:'special',
+ cuada:'special',cangua:'special',mucnang:'special',nhimbien:'special',caduoidien:'special',baongu:'special',
+cadia:{L:15,H:4.8,prof:[1.4,4.2,4.8,3.8,1.4],ramp:RAMP.yellow,belly:{t:.45,r:'silver'},tail:{type:'fork',len:3.4,h:3},dor:{u0:.15,u1:.85,h:1.8,r:'kelp',pat:(u,v,px)=>Math.floor(px)%2?{o:1}:null},anal:{u0:.5,u1:.85,h:1.4},pect:{u:.3},eye:{u:.1,v:.2,r:1.05},
+  pat:(u,v,px,py)=>u<.14&&v<.2&&v>-.5?{r:RAMP.dark,i:1}:v<.35&&hashf(Math.floor(px/1.5),Math.floor(py/1.5),12)<.16?{r:RAMP.yellow,i:3}:null},
+ cachivoi:{L:24,H:1.3,prof:[.9,1.2,1.3,1.1,.7],ramp:RAMP.kelp,amp:.45,tail:{type:'round',len:2.4,h:1.8,r:'orange'},eye:{u:.06,v:.1,r:.75},
+  pat:(u,v,px)=>Math.floor(px)%3===0?{r:RAMP.kelp,i:3}:null},
+ camaotien:{L:16,H:4.4,prof:[1.6,4,4.4,3.4,1.3],ramp:RAMP.cream,tail:{type:'round',len:4,h:3.6,r:'cream',pat:(u,v,px)=>Math.floor(px)%2?{r:RAMP.brick,i:1}:null},
+  dor:{u0:.12,u1:.88,h:6.5,sweep:2.5,shape:t=>.55+.45*Math.abs(Math.sin(t*Math.PI*4.5)),r:'cream',pat:(u,v,px)=>Math.floor(px*.7)%2?{r:RAMP.brick,i:1}:null},anal:{u0:.6,u1:.88,h:2.6,r:'brick'},
+  pect:{u:.32,l:6.5,w:2.6,r:'brick',off:0},eye:{u:.1,v:.15,r:1.15},
+  pat:(u,v,px)=>{const s=Math.floor(px*.55)%2;return s?{r:RAMP.brick,i:1}:null}},
+cadUoi:'special',tomtit:'special',mucong:'special',bachtuoc:'special',ruabien:'special',suatrang:'special',luonvan:'special',
  canoc:{L:15,H:4.8,prof:[3,4.6,4.8,3.6,1.4],ramp:RAMP.sand,belly:{t:.35,r:'cream'},tail:{type:'round',len:3,h:2.4},dor:{u0:.6,u1:.85,h:1.6},anal:{u0:.6,u1:.85,h:1.4},pect:{u:.3,l:2.6,w:1.4},eye:{u:.16,v:.15,r:1.9},
   pat:(u,v,px,py)=>v<.3&&hashf(Math.floor(px/2),Math.floor(py/2),5)<.28?{r:RAMP.wood,i:3}:null},
  camu:{L:26,H:6.4,prof:[2,5.8,6.4,5,2.2],ramp:RAMP.orange,off:1,tail:{type:'round',len:5,h:4,pat:(u)=>u>.8?{r:RAMP.pink,i:3}:null},dor:{u0:.22,u1:.85,h:2.4},anal:{u0:.6,u1:.88,h:2},pect:{u:.33,l:3.6,w:1.6},eye:{u:.1,v:.3,r:1.4},
@@ -81,6 +90,26 @@ function specialSprite(k,fr,st){const ph=fr/4*Math.PI*2,P=[];let w=20,h=12;
   for(const sd of[-1,1])P.push({poly:[[2,cy],[6,cy+sd*(3.6+pu)],[13,cy+sd*(3.4-pu)],[14,cy+sd*2]],ramp:RAMP.glow,alpha:.5,z:sd>0?6:3,g:'fin'+sd,noLine:true});
   P.push({ell:[15.8,cy,1.9,1.9],ramp:RAMP.silver,z:6,g:'head'},{ell:[16,cy-.3,1.1,1.1],ramp:RAMP.glow,z:7,g:'eye',pat:(u,v)=>u*u+v*v<.25?DK:null});
   for(let i=0;i<4;i++){const y=cy-1.2+i*.8,a=Math.sin(ph+i*1.3)*.25;P.push({seg:[17,y,21.5,y+a*4],r0:.55,r1:.35,ramp:RAMP.silver,off:1,z:4,g:'arm'+i})}}
+ else if(k==='cangua'){w=18;h=26;const sw=Math.sin(ph)*.5,pts=[[9,5],[10,8],[10.4,11],[9.6,14.2],[8.4,16.8],[8.6,19.4],[10.6,21.4],[12.6,20.8],[12.6,18.8],[11,18.6]],rr=[2.3,2.8,3,2.8,2.3,1.6,1.1,.8,.6,.5];
+  for(let i=0;i<pts.length-1;i++)P.push({seg:[pts[i][0]+(i<5?sw:0),pts[i][1],pts[i+1][0]+(i<4?sw:0),pts[i+1][1]],r0:rr[i],r1:rr[i+1],ramp:RAMP.orange,z:5,g:'b',pat:(u,v,px,py)=>Math.floor(py)%2===0?{r:RAMP.orange,i:2}:hashf(Math.floor(px),Math.floor(py),14)<.12?'#fff4d0':null});
+  P.push({ell:[9.4+sw,4,2.6,2.1,-.2],ramp:RAMP.orange,z:6,g:'h'},{seg:[11.4+sw,4.4,15.6+sw,5.2],r0:.9,r1:.7,ramp:RAMP.orange,z:6,g:'h'},{seg:[8.6+sw,2.2,8+sw,.6],r0:.7,r1:.4,ramp:RAMP.orange,z:6,g:'h'});
+  P.push({poly:[[6.6,10],[4.2+Math.sin(ph*2),11],[4.4-Math.sin(ph*2),13.2],[7,13.4]],ramp:RAMP.glass,alpha:.65,z:4,g:'fin',noLine:true});
+  P.push({ell:[10.2+sw,3.6,.9,.9],ramp:EYEW,z:8,g:'e'},{ell:[10.5+sw,3.6,.5,.5],ramp:[DK,DK],flat:0,z:9,g:'p',noOutline:true})}
+ else if(k==='mucnang'){w=26;h=14;const cy=7,cam=st==='hide',R0=cam?RAMP.kelp:RAMP.rust,pu=Math.sin(ph)*.6;
+  const zb=(u,v,px,py)=>cam?(hashf(Math.floor(px/2),Math.floor(py/2),15)<.3?{r:RAMP.kelp,i:3}:null):(Math.floor(px*.6+py*.3)%3===0?{r:RAMP.cream,i:1}:null);
+  for(const sd of[-1,1])P.push({poly:[[2,cy],[3,cy+sd*(4.4+pu)],[10,cy+sd*(4.8-pu)],[16,cy+sd*(4.2+pu)],[17,cy+sd*2]],ramp:cam?RAMP.kelp:RAMP.rust,alpha:.85,z:sd>0?6:3,g:'fr'+sd,noLine:true,off:1});
+  P.push({ell:[9.6,cy,8,3.8],ramp:R0,z:5,g:'m',pat:zb},{ell:[18.2,cy,2.4,2.4],ramp:R0,z:6,g:'hd',pat:zb});
+  P.push({ell:[18.6,cy-1,1.2,.9],ramp:EYEW,z:7,g:'e',pat:(u,v)=>Math.abs(v)<.35?DK:null});
+  for(let i=0;i<4;i++){const y=cy-1+i*.7,a=Math.sin(ph+i)*.2;P.push({seg:[19.5,y,25,y+a*4+(i-1.5)*.9],r0:.8,r1:.35,ramp:R0,off:1,z:4,g:'a'+i})}}
+ else if(k==='nhimbien'){w=20;h=14;const cx=10,cy=10;for(let i=0;i<15;i++){const a=Math.PI+.1+i/14*(Math.PI-.2),l=7.6+Math.sin(ph+i*1.7)*.5+(i%2)*1.2;P.push({seg:[cx+Math.cos(a)*3.5,cy+Math.sin(a)*3,cx+Math.cos(a)*l,cy+Math.sin(a)*l*.9],r0:.55,r1:.25,ramp:RAMP.purple,off:1,z:i%2?3:6,g:'s'+i})}
+  P.push({ell:[cx,cy,4.8,3.6],ramp:RAMP.purple,off:1,z:5,g:'b',pat:(u,v,px,py)=>(Math.floor(px)+Math.floor(py))%3===0?{r:RAMP.purple,i:1}:null})}
+ else if(k==='caduoidien'){w=26;h=14;const cy=7,buried=st==='hide',fl=Math.sin(ph)*.8;
+  P.push({seg:[2,cy+.5,9,cy],r0:.7,r1:1.4,ramp:RAMP.wood,z:2,g:'t'},{poly:[[1,cy-1.6],[3.5,cy],[1,cy+1.6]],ramp:RAMP.wood,z:2,g:'t'});
+  P.push({ell:[16,cy,9,4.2+fl*.2],ramp:RAMP.wood,z:5,g:'d',pat:(u,v,px,py)=>{const a=Math.hypot(px-12,py-cy),b=Math.hypot(px-20,py-cy);if(a<1.6||b<1.6)return{r:RAMP.wood,i:3};return hashf(Math.floor(px/2),Math.floor(py/2),16)<.15?{r:RAMP.wood,i:0}:null}});
+  for(const ex of[20.5,22.5])P.push({ell:[ex,cy-2.6,.75,.75],ramp:EYEW,z:7,g:'e'+ex},{ell:[ex+.2,cy-2.6,.45,.45],ramp:[DK,DK],flat:0,z:8,g:'p'+ex,noOutline:true});
+  if(buried){P.forEach(p=>{p.off=(p.off||0)+1});const c=pxRender(w,h,P),[o,x]=mkCv(c.width,c.height);x.drawImage(c,0,0);x.fillStyle=RAMP.sand[2];for(let i=0;i<w;i+=2)if(hashf(i,1,9)<.7)x.fillRect(i+1,cy+1+(hashf(i,2,9)*2|0),2,7);return o}}
+ else if(k==='baongu'){w=18;h=10;P.push({ell:[9,6,7.4,3.4,-.08],ramp:RAMP.rock,off:1,z:4,g:'s',pat:(u,v,px,py)=>{if(v<-.35&&Math.floor(px)%3===0&&px>4&&px<15)return{r:RAMP.dark,i:1};const q=Math.sin(px*.9+py*1.3);return q>.6?{r:RAMP.jade,i:1}:q<-.7?{r:RAMP.purple,i:1}:null}});
+  P.push({ell:[9,8.4,6.4,1.2],ramp:RAMP.jade,z:3,g:'f',pat:(u,v,px)=>Math.floor(px+fr)%2?{r:RAMP.jade,i:2}:null})}
  else if(k==='bachtuoc'){w=26;h=22;const cam=st==='hide',R0=cam?RAMP.rock:RAMP.rust,pat=(u,v,px,py)=>{const q=hashf(Math.floor(px/2),Math.floor(py/2),cam?11:8);return q<.18?{r:R0,i:cam?4:3}:q>.86?{r:cam?RAMP.rock:RAMP.cream,i:cam?1:1}:null};
   for(let a=0;a<6;a++){let x=12+(a-2.5)*1.6,y=14,ang=Math.PI/2+(a-2.5)*.38;for(let s=0;s<5;s++){const nx=x+Math.cos(ang)*2.2,ny=y+Math.sin(ang)*2.2;P.push({seg:[x,y,nx,ny],r0:1.5-s*.25,r1:1.25-s*.25,ramp:R0,z:a%2?3:4,g:'arm'+a,pat});x=nx;y=ny;ang+=Math.sin(ph+a*1.1+s*.7)*.45+(a<3?.18:-.18)}}
   P.push({ell:[12,9,5.6,6.2,-.25],ramp:R0,z:5,g:'mantle',pat},{ell:[12.6,13.5,4.6,2.6],ramp:R0,z:5.5,g:'web',pat});
@@ -103,7 +132,7 @@ function specialSprite(k,fr,st){const ph=fr/4*Math.PI*2,P=[];let w=20,h=12;
   const hp=pts[0],mo=st==='bite'?1.4:.6;P.push({poly:[[hp[0]-2,hp[1]+.6],[hp[0]+3,hp[1]+.2+mo],[hp[0]+2,hp[1]+2.2+mo],[hp[0]-3,hp[1]+2]],ramp:RAMP.cream,z:6,g:'jaw',pat:net});
   P.push({ell:[hp[0]-1.2,hp[1]-1.4,.85,.85],ramp:EYEW,z:7,g:'eye'},{ell:[hp[0]-1,hp[1]-1.4,.5,.5],ramp:[DK,DK],flat:0,z:8,g:'p',noOutline:true})}
  const c=pxRender(w,h,st==='stun'?xformParts(P,w/2,h/2,.45):P);return c}
-const CREA_SPECIAL=new Set(['cuada','cadUoi','tomtit','mucong','bachtuoc','ruabien','suatrang','luonvan']);
+const CREA_SPECIAL=new Set(['cuada','cadUoi','tomtit','mucong','bachtuoc','ruabien','suatrang','luonvan','cangua','mucnang','nhimbien','caduoidien','baongu']);
 function puffSprite(fr){const P=[],c=12,ph=fr/4*Math.PI*2;for(let i=0;i<16;i++){const a=i/16*Math.PI*2;P.push({seg:[c+Math.cos(a)*7,c+Math.sin(a)*7,c+Math.cos(a)*10.2,c+Math.sin(a)*10.2],r0:.6,r1:.3,ramp:RAMP.cream,z:3,g:'sp'+i})}
  P.push({ell:[c,c,8,8],ramp:RAMP.sand,z:5,g:'b',pat:(u,v,px,py)=>v>.35?{r:RAMP.cream}:hashf(Math.floor(px/2),Math.floor(py/2),5)<.25?{r:RAMP.wood,i:3}:null});
  P.push({ell:[c+4,c-2,2.1,2.1],ramp:EYEW,z:7,g:'e'},{ell:[c+4.6,c-2,1.2,1.3],ramp:[DK,DK],flat:0,z:8,g:'p',noOutline:true,pat:(u,v)=>u<-.2&&v<-.2?'#fff4d0':null});
