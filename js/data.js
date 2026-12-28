@@ -39,7 +39,8 @@ const CREA={
  nhimbien:{n:'Nhím biển',z:'kelp',sz:1,hp:0,w:1,price:80,d:[20,50],ai:'static',sp:0,cnt:1,len:10,c:['#48308a','#b08af0','#18203a'],tip:'Bám đá, gặm tảo. Chạm vào là bị gai đâm.',dmg:5},
  camaotien:{n:'Cá mao tiên',z:'kelp',sz:2,hp:28,w:2,price:300,d:[24,48],ai:'guard',sp:22,cnt:1,len:16,c:['#b85a44','#fff4d0','#4a2224'],tip:'Gai có độc. Không chạy trốn mà dang vây xua người lại gần. Nên bắn lao.',dmg:10},
  caduoidien:{n:'Cá đuối điện',z:'kelp',sz:2,hp:30,w:3,price:420,d:[36,50],ai:'hide',zap:1,sp:40,cnt:1,len:18,c:['#a8743e','#d8a86a','#2c1a14'],tip:'Vùi dưới cát ở đáy rừng. Lại quá gần sẽ bị chích điện.',dmg:12},
- baongu: {n:'Bào ngư',z:'kelp',sz:1,hp:0,w:1,price:520,d:[36,50],ai:'static',sp:0,cnt:1,len:12,c:['#8a84aa','#5ae0b0','#29273e'],tip:'Bám chặt vào đá ở đáy rừng. Vỏ óng ánh như cầu vồng.'}};
+ baongu: {n:'Bào ngư',z:'kelp',sz:1,hp:0,w:1,price:520,d:[36,50],ai:'static',sp:0,cnt:1,len:12,c:['#8a84aa','#5ae0b0','#29273e'],tip:'Bám chặt vào đá ở đáy rừng. Vỏ óng ánh như cầu vồng.'},
+ camukl: {n:'Cá mú khổng lồ',z:'kelp',sz:3,hp:0,w:0,price:0,d:[38,50],ai:'giant',tag:1,sp:16,cnt:1,len:56,big:1,c:['#7a4e2a','#d8a86a','#2c1a14'],tip:'To gần bằng ba người, lượn chậm giữa các thân tảo. Loài đang bị đe dọa: giữ nút Quét để gắn thẻ rồi thả.'}};
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
 
@@ -54,7 +55,14 @@ const TRES={
  hopnhac: {n:'Hộp nhạc gỉ',price:680,w:2,src:'chest',d:18},
  mienbando:{n:'Mảnh bản đồ cổ',price:750,w:1,src:'chest',d:25},
  tuongrua:{n:'Tượng rùa ngọc bích',price:1200,w:3,src:'chest',d:35},
- vuongmien:{n:'Vương miện san hô',price:2400,w:3,src:'chest',d:50}};
+ vuongmien:{n:'Vương miện san hô',price:2400,w:3,src:'chest',d:50},
+ // Rừng Tảo (z:'kelp'); d tính theo độ sâu của rương
+ xautien: {n:'Xâu tiền đồng',z:'kelp',price:140,w:1,src:'floor',d:0},
+ chuongdong:{n:'Chuông đồng ghe cổ',z:'kelp',price:360,w:2,src:'chest',d:0},
+ denbao:  {n:'Đèn bão thợ lặn xưa',z:'kelp',price:520,w:2,src:'chest',d:20},
+ hophophach:{n:'Hộp hổ phách',z:'kelp',price:1400,w:2,src:'chest',d:36},
+ tuongcamu:{n:'Tượng cá mú bằng đồng',z:'kelp',price:2600,w:3,src:'chest',d:40}};
+const tzone=k=>TRES[k].z||'reef';
 const TREK=Object.keys(TRES);
 const itemInfo=id=>CREA[id]||TRES[id];
 const itemW=id=>(itemInfo(id)||{}).w||1;
@@ -68,7 +76,11 @@ const MISS=[
  {id:'m5',t:'treasure',k:'chest',n:3,r:400,n0:'Mở 3 rương kho báu'},
  {id:'m6',t:'sell',n:2000,r:300,n0:'Bán hàng được 2.000 vàng'},
  {id:'m7',t:'scan',k:'all',n:8,r:600,n0:'Quét 8 loài khác nhau'},
- {id:'m8',t:'catch',k:'camap',n:1,r:2000,n0:'Bắt cá mập rạn đầu trắng (nên đi nhóm)'}];
+ {id:'m8',t:'catch',k:'camap',n:1,r:2000,n0:'Bắt cá mập rạn đầu trắng (nên đi nhóm)'},
+ {id:'k1',z:'kelp',t:'catch',k:'cadia',n:5,r:300,n0:'Bắt 5 cá dìa'},
+ {id:'k2',z:'kelp',t:'catch',k:'cangua',n:1,r:450,n0:'Tìm và bắt 1 cá ngựa'},
+ {id:'k3',z:'kelp',t:'depth',n:45,r:700,n0:'Lặn tới 45 m ở Rừng Tảo'},
+ {id:'k4',z:'kelp',t:'tag',k:'camukl',n:1,r:1200,n0:'Gắn thẻ cá mú khổng lồ'}];
 
 // Khu vực (Prototype 0.1 mới có Rạn San Hô; các vùng khác đã khai báo điều kiện để mở sau)
 const ZONES={

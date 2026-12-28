@@ -56,6 +56,8 @@ cadUoi:'special',tomtit:'special',mucong:'special',bachtuoc:'special',ruabien:'s
   pat:(u,v,px,py,b)=>hashf(Math.floor(px),Math.floor(py),9)<.13?'#9ae4ff':{o:1}},
  canhong:{L:34,H:3.2,prof:[1.2,3,3.2,2.6,1],ramp:RAMP.silver,amp:.7,tail:{type:'fork',len:6,h:4.4,r:'rock'},dor:{u0:.35,u1:.5,h:2.6,r:'rock'},anal:{u0:.68,u1:.78,h:1.6,r:'rock'},pect:{u:.25,r:'rock'},eye:{u:.08,v:.25,r:1.2},
   pat:(u,v,px)=>{if(v<-.25&&u>.2&&u<.92&&Math.floor(px)%5<1)return{r:RAMP.rock,i:4};if(u>.75&&v<-.1)return{r:RAMP.rock,i:4};return null}},
+ camukl:{L:56,H:12,prof:[5,11,12,10,4],ramp:RAMP.wood,off:1,belly:{t:.5,r:'sand'},amp:.8,tail:{type:'round',len:9,h:8,r:'wood'},dor:{u0:.2,u1:.86,h:3.6,r:'wood',pat:(u,v,px)=>Math.floor(px)%3===0?{o:1}:null},anal:{u0:.6,u1:.88,h:3,r:'wood'},pect:{u:.3,l:7,w:3,r:'wood',off:1},eye:{u:.07,v:.4,r:1.3},
+  pat:(u,v,px,py)=>u<.05&&v>.05?{r:RAMP.wood,i:3}:hashf(Math.floor(px/4),Math.floor(py/4),21)<.3?{r:RAMP.wood,i:3}:hashf(Math.floor(px),Math.floor(py),22)<.05?{r:RAMP.sand,i:1}:null},
  camap:{L:58,H:7.2,prof:[2,6.4,7.2,4.6,1.4],ramp:RAMP.rock,off:1,amp:1.3,belly:{t:.3,r:'silver'},tail:{type:'lunate',len:11,h:9,r:'rock',pat:(u,v)=>v<.14&&u>.6?{r:RAMP.silver,i:0}:null},
   dor:{u0:.3,u1:.48,h:8,sweep:5,shape:t=>t<.55?t/.55:Math.max(0,1-(t-.55)/.45*1.4),pat:(u,v)=>v<.25?{r:RAMP.silver,i:0}:null},anal:{u0:.72,u1:.8,h:2},pect:{u:.3,l:7,w:2,off:1},eye:{u:.08,v:.3,r:1},
   pat:(u,v,px)=>u>.15&&u<.2&&v<.2&&v>-.4&&Math.floor(px)%2===0?{r:RAMP.rock,i:5}:null},
@@ -140,5 +142,6 @@ function puffSprite(fr){const P=[],c=12,ph=fr/4*Math.PI*2;for(let i=0;i<16;i++){
 // fr 0..3, st: '', 'flee', 'stun', 'hide', 'puff', 'bite'
 function creaSprite(k,fr,st){fr=(fr|0)%4;return cache('cr'+k+fr+(st||''),()=>{
  if(k==='canoc'&&st==='puff')return puffSprite(fr);
+ if(k==='camukl'&&st==='bite'){const s=fishSprite(k,fr,''),[o,x]=mkCv(s.width,s.height);x.drawImage(s,0,0);const mx=s.width-6,my=Math.round(s.height/2)+2;x.fillStyle=RAMP.wood[3];x.fillRect(mx-1,my-4,6,9);x.fillStyle=DK;x.fillRect(mx,my-3,5,7);x.fillStyle='#5a2020';x.fillRect(mx+1,my-1,3,3);return o}
  if(CREA_SPECIAL.has(k))return specialSprite(k,fr,st);
  return fishSprite(k,fr,st)})}

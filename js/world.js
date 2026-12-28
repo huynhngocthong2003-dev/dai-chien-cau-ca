@@ -83,7 +83,7 @@ function solidAt(px,py){return SOLID[W.at(Math.floor(px/T),Math.floor(py/T))]}
 const depthM=py=>Math.max(0,(py-WL*T)/T);
 // đồ rơi trên đáy: mỗi chuyến lặn khác nhau
 function genLoose(sess){const r=rng(sess*7+W.seed);W.loose=[];for(let i=0;i<10;i++){for(let k=0;k<20;k++){const x=20+Math.floor(r()*(W.w-35)),y=W.floorTop(x);if(y<0)continue;
- const d=y-WL,cand=TREK.filter(id=>TRES[id].src==='floor'&&d>=(TRES[id].d||0));if(!cand.length)continue;W.loose.push({id:'l'+i,k:cand[Math.floor(r()*cand.length)],x:x*T+8,y:y*T-3});break}}}
+ const d=y-WL,cand=TREK.filter(id=>TRES[id].src==='floor'&&(tzone(id)===W.zone||(id==='xuvang'&&r()<.3))&&d>=(TRES[id].d||0));if(!cand.length)continue;W.loose.push({id:'l'+i,k:cand[Math.floor(r()*cand.length)],x:x*T+8,y:y*T-3});break}}}
 // điểm sinh sinh vật hợp lệ theo độ sâu
 function spawnPoint(r,dmin,dmax,floor){for(let k=0;k<60;k++){const x=16+Math.floor(r()*(W.w-30)),y=WL+Math.max(2,dmin)+Math.floor(r()*(dmax-dmin+1));
  if(SOLID[W.at(x,y)]||W.at(x,y)!==0)continue;if(floor){let yy=y;while(yy<W.h-2&&!SOLID[W.at(x,yy+1)])yy++;if(yy-WL>dmax+4)continue;return[x*T+8,yy*T+12]}return[x*T+8,y*T+8]}return null}
