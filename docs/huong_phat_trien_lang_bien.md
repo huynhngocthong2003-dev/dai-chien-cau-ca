@@ -76,7 +76,7 @@ Gộp A4 "Đầu bếp hải sản" lên trước vì đây là vòng "kiếm v�
 - **Phí chợ 5% theo giá bán**, giá sàn và giá trần theo món.
 - Trao đổi trực tiếp hai bên cùng xác nhận. Dùng lại danh sách chặn của Vườn Quê.
 - Thước đo: tiền rút qua phí và cống lớn hơn hoặc bằng 70% tiền sinh ra mỗi tuần (đo bằng số liệu B0).
-- XONG (sql/langbien_b3.sql, js/cho.js chung hai game): nút Chợ ở Về làng (DD) và Bến thuyền (VQ). Mua / Bán / Của tôi; giá 1/2 đến 3 lần giá gốc; tối đa 10 món, quá 3 ngày tự về kho; phí 5% rút khỏi game. Trao đổi trực tiếp làm bằng mã bán riêng 6 ký tự (chỉ người có mã mua được) thay cho hai bên cùng xác nhận, đơn giản và không lừa được. Chờ chủ game chạy SQL rồi thử thật.
+- XONG (sql/langbien_b3.sql, js/cho.js chung hai game): nút Chợ ở Về làng (DD) và Bến thuyền (VQ). Mua / Bán / Của tôi; giá 1/2 đến 3 lần giá gốc; tối đa 10 món, quá 3 ngày tự về kho; phí 5% rút khỏi game. Trao đổi trực tiếp làm bằng mã bán riêng 6 ký tự (chỉ người có mã mua được) thay cho hai bên cùng xác nhận, đơn giản và không lừa được. Đã chạy trên máy chủ thật (bản 6), thử thật: bày bán riêng, tìm mã, chặn tự mua, thu về đều đúng. Chưa thử mua giữa hai tài khoản thật.
 
 ### GĐ B4: Làng cùng xây (cộng đồng, 3 tuần)
 - **Công trình làng**: bến cảng, hải đăng, chợ đêm. Mọi người chơi góp đồ và Xu. Xong thì cả làng được lợi chung, ví dụ hải đăng giúp nhìn xa hơn khi lặn đêm.
