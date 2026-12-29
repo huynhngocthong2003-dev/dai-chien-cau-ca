@@ -48,10 +48,13 @@ const CSPEC={
  camatquy:{L:14,H:5,prof:[3.8,5,4.8,3.6,1.4],ramp:RAMP.rock,off:1,tail:{type:'round',len:3,h:2.6},dor:{u0:.2,u1:.85,h:2.4,pat:(u,v,px)=>Math.floor(px)%2?{o:1}:null},anal:{u0:.6,u1:.85,h:1.4},pect:{u:.4,l:3.4,w:2,off:1},eye:{u:.18,v:.45,r:.8},pat:(u,v,px,py)=>hashf(Math.floor(px),Math.floor(py),74)<.25?{r:RAMP.sand,i:2}:hashf(Math.floor(px),Math.floor(py),75)<.12?{r:RAMP.brick,i:2}:null},
  nhamvoi:{L:64,H:10,prof:[7,9.6,10,7,2.4],ramp:RAMP.navy,off:1,amp:.7,belly:{t:.38,r:'cream'},tail:{type:'lunate',len:12,h:12,r:'navy'},dor:{u0:.42,u1:.56,h:6,sweep:3,shape:t=>t<.5?t/.5:Math.max(0,1-(t-.5)/.5*1.3)},anal:{u0:.76,u1:.82,h:2},pect:{u:.28,l:9,w:3,off:1},eye:{u:.06,v:.5,r:.9},
   pat:(u,v,px,py)=>u<.04&&Math.abs(v)<.3?{r:RAMP.navy,i:3}:v<.3&&(Math.floor(px)%4===0&&Math.floor(py)%3===0)?'#e8eef4':v<.3&&Math.floor(px)%9===0?{r:RAMP.navy,i:0}:null},
+ caden:{L:8,H:2.2,prof:[1.4,2,2.2,1.6,.8],ramp:RAMP.navy,tail:{type:'fork',len:2.4,h:2},dor:{u0:.35,u1:.65,h:.9},eye:{u:.12,v:.2,r:.9},pat:(u,v,px,py)=>v>.1&&v<.45&&Math.floor(px)%2===0?'#9ae4ff':null},
+ camattrang:{L:26,H:13,prof:[8,12.6,13,12,8],ramp:RAMP.silver,off:1,amp:.3,tail:{type:'round',len:3,h:12,r:'silver'},dor:{u0:.72,u1:.86,h:9,shape:t=>Math.sin(t*Math.PI)},anal:{u0:.72,u1:.86,h:9,shape:t=>Math.sin(t*Math.PI)},pect:{u:.3,l:3,w:1.6},eye:{u:.12,v:.4,r:1.1},pat:(u,v,px,py)=>hashf(Math.floor(px/3),Math.floor(py/3),81)<.2?{r:RAMP.silver,i:2}:null},
+ carangnanh:{L:14,H:5,prof:[4,5,4.6,3,1.2],ramp:RAMP.dark,off:1,tail:{type:'fork',len:3,h:3},dor:{u0:.35,u1:.7,h:1.4},anal:{u0:.55,u1:.75,h:1.2},pect:{u:.35,l:2.4,w:1.2},eye:{u:.14,v:.4,r:.9},pat:(u,v,px,py)=>u<.08&&Math.abs(v)<.5&&Math.floor(py)%2===0?'#f0e8d8':null},
  camuhang:{L:9,H:2.4,prof:[1,2.2,2.4,1.8,.9],ramp:RCV.pink,tail:{type:'fork',len:2.6,h:2.2},dor:{u0:.35,u1:.7,h:.9},eye:{u:.12,v:.2,r:.45},pat:(u,v)=>v>.35?{r:RCV.pink,i:0}:null},
  cacoc:{L:13,H:5.2,prof:[3.6,5,5.2,4,1.6],ramp:RCV.frog,tail:{type:'round',len:3,h:2.6},dor:{u0:.35,u1:.85,h:1.8},anal:{u0:.6,u1:.85,h:1.4},pect:{u:.4,l:3.4,w:1.8,off:1},eye:{u:.16,v:.35,r:.9},
   pat:(u,v,px,py)=>hashf(Math.floor(px/2),Math.floor(py/2),31)<.3?{r:RCV.frog,i:3}:hashf(Math.floor(px),Math.floor(py),32)<.1?{r:RCV.frog,i:0}:null},
- tomhum:'special',saobien:'special',cuaanso:'special',bachtuockl:'special',cuanhen:'special',giunlua:'special',mucdom:'special',chinhhang:'special',
+ tomhum:'special',sualua:'special',suahop:'special',suadia:'special',sualuoc:'special',suabom:'special',saobien:'special',cuaanso:'special',bachtuockl:'special',cuanhen:'special',giunlua:'special',mucdom:'special',chinhhang:'special',
  cuada:'special',cangua:'special',mucnang:'special',nhimbien:'special',caduoidien:'special',baongu:'special',
 cadia:{L:15,H:4.8,prof:[1.4,4.2,4.8,3.8,1.4],ramp:RAMP.yellow,belly:{t:.45,r:'silver'},tail:{type:'fork',len:3.4,h:3},dor:{u0:.15,u1:.85,h:1.8,r:'kelp',pat:(u,v,px)=>Math.floor(px)%2?{o:1}:null},anal:{u0:.5,u1:.85,h:1.4},pect:{u:.3},eye:{u:.1,v:.2,r:1.05},
   pat:(u,v,px,py)=>u<.14&&v<.2&&v>-.5?{r:RAMP.dark,i:1}:v<.35&&hashf(Math.floor(px/1.5),Math.floor(py/1.5),12)<.16?{r:RAMP.yellow,i:3}:null},
@@ -78,8 +81,18 @@ function fishSprite(k,fr,st){const S=CSPEC[k],tail=S.tail?S.tail.len:2,w=Math.ce
  const{parts,cy}=fishParts(S,st==='stun'?1:fr,{flee:st==='flee'});const ps=st==='stun'?xformParts(parts,w/2,cy,.5):parts;
  return pxRender(w,Math.max(h,cy*2+2),ps.map(p=>S.off&&p.g==='body'?Object.assign(p,{off:S.off}):p))}
 // ---- các loài có dáng riêng ----
+const JELLY={sualua:{s:1,wd:1,ht:1,tl:12,n:6,a:.75,o:8,b:['#ffe0c0','#ff9a5a','#e85a2a','#8a2a10'],r:RAMP.yellow,t:['#ffd0a0','#ff8a4a','#c84a1a']},
+ suahop:{s:1,wd:.8,ht:1.5,tl:16,n:4,a:.42,o:0,b:RAMP.glass,r:null,t:['#ffffff','#d0f0ff','#8ab8d8']},
+ suadia:{s:1.1,wd:1.15,ht:.75,tl:5,n:8,a:.7,o:4,b:['#d0e8ff','#7ab0ff','#3a6ad8','#1a2a7a'],r:['#ffffff','#b8d8ff','#6a8ad8'],t:['#b8d8ff','#7ab0ff','#3a6ad8']},
+ sualuoc:{s:.9,wd:.75,ht:1.4,tl:3,n:2,a:.5,o:0,comb:1,b:['#ffffff','#f0d8ff','#c8a0f0','#7a5ab0'],r:null,t:['#f0d8ff','#c8a0f0','#7a5ab0']},
+ suabom:{s:2.4,wd:1.2,ht:1,tl:22,n:9,a:.5,thin:.55,o:12,b:['#ffe8b0','#f8b860','#d87a2a','#7a3a10'],r:['#ffd0a0','#e88a3a','#a84a1a'],t:['#ffd890','#f0a040','#b8641a']}};
 function specialSprite(k,fr,st){const ph=fr/4*Math.PI*2,P=[];let w=20,h=12;
- if(k==='saobien'){w=14;h=10;const R=['#ffd0b0','#ff8a5a','#d84a2a','#7a1a10'];for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5+Math.sin(ph+i)*.05;P.push({seg:[7,5.4,7+Math.cos(a)*6,5.2+Math.sin(a)*4.4],r0:1.8,r1:.6,ramp:R,z:1,g:'a'+i,pat:(u,v,px,py)=>hashf(px|0,py|0,76)<.22?{r:R,i:0}:null})}P.push({ell:[7,5.4,2,1.8],ramp:R,z:2,g:'c'})}
+ if(JELLY[k]){const J=JELLY[k],sc=J.s;w=Math.round(22*sc);h=Math.round((14+J.tl)*sc);const pu=(Math.cos(ph)+1)/2,rx=(7.4-pu*1.6)*sc*J.wd,ry=(5+pu*1.2)*sc*J.ht,cx=w/2,cy=7*sc;
+  P.push({ell:[cx,cy+ry*.2,rx,ry],ramp:J.b,alpha:J.a,z:5,g:'bell',noLine:true,pat:(u,v,px,py)=>v>.25?'skip':J.comb&&Math.floor(px*1.3+py)%4===0?['#ff8ab0','#ffd860','#7af4ff','#a0ff8a'][(Math.floor(px)+fr)&3]:null});
+  if(J.r)for(let i=0;i<4;i++){const a=(i-1.5)*.62;P.push({ell:[cx+Math.sin(a)*rx*.45,cy+1.6*sc,1.4*sc,1.1*sc],ramp:J.r,z:6,g:'ring'+i,pat:(u,v)=>u*u+v*v<.25?'skip':null})}
+  const nt=J.n;for(let i=0;i<nt;i++){const x=cx+(i-(nt-1)/2)*rx*2/(nt+.6),y0=cy+ry*.6,sg=Math.ceil(J.tl/2.6);for(let s=0;s<sg;s++)P.push({seg:[x+Math.sin(ph+i+s*.6)*.7*sc*(1+s*.15),y0+s*2.6*sc,x+Math.sin(ph+i+s*.6+.6)*.7*sc*(1+s*.15),y0+(s+1)*2.6*sc],r0:.45*sc*(J.thin||1),r1:.42*sc*(J.thin||1),ramp:J.t,alpha:J.a,z:4,g:'t'+i,noLine:true})}
+  if(J.o)for(let i=0;i<3;i++)P.push({seg:[cx+(i-1)*1.4*sc,cy+3*sc,cx+(i-1)*2*sc+Math.sin(ph+i)*1.2*sc,cy+(4+J.o)*sc],r0:.9*sc,r1:.5*sc,ramp:J.t,alpha:.8,z:4.5,g:'oral'+i,noLine:true})}
+ else if(k==='saobien'){w=14;h=10;const R=['#ffd0b0','#ff8a5a','#d84a2a','#7a1a10'];for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5+Math.sin(ph+i)*.05;P.push({seg:[7,5.4,7+Math.cos(a)*6,5.2+Math.sin(a)*4.4],r0:1.8,r1:.6,ramp:R,z:1,g:'a'+i,pat:(u,v,px,py)=>hashf(px|0,py|0,76)<.22?{r:R,i:0}:null})}P.push({ell:[7,5.4,2,1.8],ramp:R,z:2,g:'c'})}
  else if(k==='cuaanso'){w=14;h=11;const S2=RAMP.cream,R=['#ffc890','#e8803a','#a84a1a','#4a2010'],st2=Math.sin(ph)*.8;
   P.push({ell:[5,5,4.6,4],ramp:S2,z:3,g:'sh',pat:(u,v,px,py)=>Math.abs(Math.hypot(px-5,py-5)%2.4-1.2)<.4?{o:2}:null});
   for(let i=0;i<3;i++)P.push({seg:[8+i*1.2,8,9+i*1.6,10.4+(i%2?st2:-st2)*.5],r0:.6,r1:.5,ramp:R,z:2,g:'l'+i});
@@ -185,7 +198,7 @@ function specialSprite(k,fr,st){const ph=fr/4*Math.PI*2,P=[];let w=20,h=12;
   const hp=pts[0],mo=st==='bite'?1.4:.6;P.push({poly:[[hp[0]-2,hp[1]+.6],[hp[0]+3,hp[1]+.2+mo],[hp[0]+2,hp[1]+2.2+mo],[hp[0]-3,hp[1]+2]],ramp:RAMP.cream,z:6,g:'jaw',pat:net});
   P.push({ell:[hp[0]-1.2,hp[1]-1.4,.85,.85],ramp:EYEW,z:7,g:'eye'},{ell:[hp[0]-1,hp[1]-1.4,.5,.5],ramp:[DK,DK],flat:0,z:8,g:'p',noOutline:true})}
  const c=pxRender(w,h,st==='stun'?xformParts(P,w/2,h/2,.45):P);return c}
-const CREA_SPECIAL=new Set(['saobien','cuaanso','bachtuockl','tomhum','cuanhen','giunlua','mucdom','chinhhang','cuada','cadUoi','tomtit','mucong','bachtuoc','ruabien','suatrang','luonvan','cangua','mucnang','nhimbien','caduoidien','baongu']);
+const CREA_SPECIAL=new Set(['sualua','suahop','suadia','sualuoc','suabom','saobien','cuaanso','bachtuockl','tomhum','cuanhen','giunlua','mucdom','chinhhang','cuada','cadUoi','tomtit','mucong','bachtuoc','ruabien','suatrang','luonvan','cangua','mucnang','nhimbien','caduoidien','baongu']);
 function puffSprite(fr){const P=[],c=12,ph=fr/4*Math.PI*2;for(let i=0;i<16;i++){const a=i/16*Math.PI*2;P.push({seg:[c+Math.cos(a)*7,c+Math.sin(a)*7,c+Math.cos(a)*10.2,c+Math.sin(a)*10.2],r0:.6,r1:.3,ramp:RAMP.cream,z:3,g:'sp'+i})}
  P.push({ell:[c,c,8,8],ramp:RAMP.sand,z:5,g:'b',pat:(u,v,px,py)=>v>.35?{r:RAMP.cream}:hashf(Math.floor(px/2),Math.floor(py/2),5)<.25?{r:RAMP.wood,i:3}:null});
  P.push({ell:[c+4,c-2,2.1,2.1],ramp:EYEW,z:7,g:'e'},{ell:[c+4.6,c-2,1.2,1.3],ramp:[DK,DK],flat:0,z:8,g:'p',noOutline:true,pat:(u,v)=>u<-.2&&v<-.2?'#fff4d0':null});

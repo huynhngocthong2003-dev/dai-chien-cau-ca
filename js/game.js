@@ -133,7 +133,7 @@ function hostHandle(a,o,from,pos){const ss=G.sessSt;if(!pos)return;
  if(a==='hatch'){const q=W.hatch&&W.hatch.find(z=>z.id===o.id);if(!q||ss.hatch[q.id]||dist(q.cx,q.cy,pos.x,pos.y)>48)return;ss.hatch[q.id]=1;return hostEv({a:'hatch',id:q.id,to:from,by:pos.name})}
  if(a==='chest'){const ch=W.chests.find(q=>q.id===o.id);if(!ch||ss.opened[ch.id]||chestShut(ch.id)||dist(ch.x*T+8,ch.y*T+8,pos.x,pos.y)>48)return;ss.opened[ch.id]=1;
   const d=ch.y-WL,r=rng(W.seed+G.sess*13+strSeed(ch.id)),cand=TREK.filter(k=>TRES[k].src==='chest'&&tzone(k)===W.zone&&d>=TRES[k].d);for(let i=0;i<4;i++)r();
-  const loot=ch.cap?['hopchau']:[cand[Math.floor(r()*cand.length)]||'labandong'];if(r()<.6)loot.push(W.zone==='kelp'?'xautien':W.zone==='cave'?'manhgom':W.zone==='wreck'?'xubac':'xuvang');if(ch.wreck&&r()<.5)loot.push(cand[Math.floor(r()*cand.length)]);
+  const loot=ch.cap?['hopchau']:[cand[Math.floor(r()*cand.length)]||'labandong'];if(r()<.6)loot.push(W.zone==='kelp'?'xautien':W.zone==='cave'?'manhgom':W.zone==='wreck'?'xubac':W.zone==='jelly'?'ngocsang':'xuvang');if(ch.wreck&&r()<.5)loot.push(cand[Math.floor(r()*cand.length)]);
   return hostEv({a:'chest',id:ch.id,to:from,by:pos.name,loot})}
  if(a==='oys'){const q=W.oys.find(z=>z.id===o.id);if(!q||ss.oys[q.id]||oysShut(q.id)||dist(q.x*T+8,q.y*T+8,pos.x,pos.y)>40)return;ss.oys[q.id]=1;
   return hostEv({a:'oys',id:q.id,to:from,k:Math.random()<.15?'ngocden':'ngoctrai'})}
@@ -144,7 +144,7 @@ function applyEv(e){const mine=e.to===myId(),ss=G.sessSt;
   bagAdd(e.k);const c=cdx(e.k);c.caught++;c.seen=1;missAdd('catch',e.k);gainXp(CREA[e.k].big?120:10+CREA[e.k].sz*6);toast('Bắt được '+CREA[e.k].n+'!','lv');sfx('catch');save()}
  else if(e.a==='nocatch'){if(mine){toast(e.r);sfx('no')}}
  else if(e.a==='tagged'){const c=W.cr.find(q=>q.id===e.cid);if(c){c.tagged=1;c.tagP=1}fxCatch(c?c.x:D.x,c?c.y:D.y);const ids=e.ids||[];const tk=e.k||(c&&c.k)||'camukl';if(!ids.includes(myId())){toast((e.names||[]).join(', ')+' đã gắn thẻ '+CREA[tk].n+'!');return}
-  const cd=cdx(tk),first=!cd.tag;cd.tag=(cd.tag||0)+1;cd.seen=1;cd.scan=3;const r=first?(tk==='bachtuockl'?1800:1500):300;S.money+=r;S.badge=S.badge||{};S.badge[tk]=1;missAdd('tag',tk);gainXp(first?200:40);
+  const cd=cdx(tk),first=!cd.tag;cd.tag=(cd.tag||0)+1;cd.seen=1;cd.scan=3;const r=first?({bachtuockl:1800,suabom:2000}[tk]||1500):300;S.money+=r;S.badge=S.badge||{};S.badge[tk]=1;missAdd('tag',tk);gainXp(first?200:40);
   toast((first?'Gắn thẻ thành công! Huy hiệu '+CREA[tk].n+', +':'Gắn thẻ lại, +')+fmt(r)+' vàng.'+(ids.length>1?' Cùng '+(ids.length-1)+' bạn.':''),'lv');sfx('coin');save()}
  else if(e.a==='hatch'){openHatch(e.id);sfx('chest');if(!mine){toast(e.by+' đã cạy một cửa sập.');return}missAdd('hatch');gainXp(15);toast('Cửa sập đã mở!','lv');save()}
  else if(e.a==='chest'){ss.opened[e.id]=1;if(!netOn()||mine)S.chests[e.id]=Date.now();if(!mine){toast(e.by+' mở được rương kho báu!');return}

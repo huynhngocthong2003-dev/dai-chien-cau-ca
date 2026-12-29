@@ -58,6 +58,15 @@ Object.assign(CREA,{
  saobien:{n:'Sao biển gai',z:'wreck',sz:1,hp:0,w:1,price:110,d:[40,64],ai:'static',sp:0,cnt:2,len:10,c:['#e85a3a','#ffb080','#5a1a10'],tip:'Bám trên ván tàu mục, nhặt bằng lưới.'},
  cuaanso:{n:'Cua ẩn sĩ',z:'wreck',sz:1,hp:8,w:1,price:150,d:[40,64],ai:'walker',sp:10,cnt:2,len:10,c:['#d86a3a','#f8c090','#4a2010'],tip:'Mượn vỏ ốc làm nhà, bò lổm ngổm dưới đáy cát.'},
  nhamvoi:{n:'Cá nhám voi',z:'wreck',sz:3,hp:300,w:12,price:3800,d:[42,60],ai:'giant',tag:1,sp:14,cnt:1,len:64,big:1,c:['#3a5a78','#e8eef4','#16243a'],tip:'Cá lớn nhất biển, hiền lành, há miệng lọc nước quanh xác tàu. Giữ nút Quét để gắn thẻ, hoặc bắn ngất rồi quăng lưới lớn.'},
+ // ---- Rừng Sứa (z:'jelly')
+ sualua:{n:'Sứa lửa',z:'jelly',sz:1,hp:0,w:1,price:160,d:[48,76],ai:'drift',sp:10,cnt:3,len:12,glow:1,dmg:10,c:['#f06a3a','#ffd0a0','#7a1a10'],tip:'Đỏ rực như than hồng. Chạm xúc tu là bỏng rát, mất nhiều máu.'},
+ suahop:{n:'Sứa hộp',z:'jelly',sz:1,hp:0,w:1,price:480,d:[55,76],ai:'drift',sp:18,cnt:1,len:12,dmg:16,c:['#d8f0ff','#ffffff','#6a8aa8'],tip:'Gần như trong suốt, trôi nhanh. Nọc cực mạnh, quét từ xa rồi tránh ra.'},
+ suadia:{n:'Sứa đĩa xanh',z:'jelly',sz:1,hp:0,w:1,price:120,d:[48,72],ai:'drift',sp:8,cnt:3,len:14,glow:1,c:['#6aa8ff','#d0e8ff','#1a3a8a'],tip:'Hiền lành, tán dày như cái đĩa. Bắt bằng lưới.'},
+ sualuoc:{n:'Sứa lược',z:'jelly',sz:1,hp:0,w:1,price:220,d:[50,76],ai:'drift',sp:12,cnt:2,len:10,glow:1,c:['#f0d8ff','#ffffff','#8a5ac8'],tip:'Không có nọc. Các hàng lông bơi nhấp nháy bảy màu.'},
+ caden:{n:'Cá đèn lồng',z:'jelly',sz:1,hp:0,w:1,price:90,d:[50,78],ai:'school',sp:32,cnt:5,len:8,glow:1,c:['#4a5a7a','#9ae4ff','#141c2a'],tip:'Đàn cá nhỏ có đốm sáng hai bên thân.'},
+ camattrang:{n:'Cá mặt trăng',z:'jelly',sz:2,hp:50,w:6,price:1100,d:[50,72],ai:'patrol',sp:16,cnt:1,len:26,c:['#9aa8b8','#e8eef4','#3a4450'],tip:'Thân tròn dẹt khổng lồ, chuyên ăn sứa. Bắn ngất rồi bắt.'},
+ carangnanh:{n:'Cá răng nanh',z:'jelly',sz:2,hp:20,w:2,price:460,d:[58,78],ai:'ambush',sp:58,cnt:1,len:14,dmg:6,c:['#3a2a3a','#7a5a6a','#100810'],tip:'Răng dài quá cỡ, rình trong hốc cột đá rồi lao ra cắn.'},
+ suabom:{n:'Sứa bờm sư tử',z:'jelly',sz:3,hp:280,w:10,price:4200,d:[60,74],ai:'giant',tag:1,sp:10,cnt:1,len:44,big:1,glow:1,dmg:6,c:['#f0a040','#ffe0a0','#7a3a10'],tip:'Tán to như cái dù, xúc tu dài hàng chục mét. Giữ nút Quét để gắn thẻ nhưng chớ lại quá gần; hoặc bắn ngất rồi quăng lưới lớn.'},
  chinhhang:{n:'Cá chình hang',z:'cave',sz:2,hp:34,w:3,price:480,d:[40,70],ai:'ambush',sp:64,cnt:1,len:30,c:['#5a6a7a','#a8b8c8','#1a2028'],tip:'Thò đầu khỏi hốc đá rồi lao ra rất nhanh.'}});
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
@@ -89,7 +98,12 @@ const TRES={
  ongnhom:{n:'Ống nhòm đồng',z:'wreck',price:480,w:2,src:'chest',d:0},
  kinhlucphan:{n:'Kính lục phân',z:'wreck',price:900,w:2,src:'chest',d:44},
  antrien:{n:'Ấn triện ngọc bích',z:'wreck',price:1700,w:1,src:'chest',d:50},
- hopchau:{n:'Hộp châu báu thuyền trưởng',z:'wreck',price:3200,w:3,src:'cap',d:0}};
+ hopchau:{n:'Hộp châu báu thuyền trưởng',z:'wreck',price:3200,w:3,src:'cap',d:0},
+ ngocsang:{n:'Ngọc phát quang',z:'jelly',price:200,w:1,src:'floor',d:0},
+ hopnhac:{n:'Hộp nhạc đồng',z:'jelly',price:520,w:2,src:'chest',d:0},
+ labanbac:{n:'La bàn bạc',z:'jelly',price:950,w:2,src:'chest',d:60},
+ vongngoc:{n:'Vòng ngọc trai đen',z:'jelly',price:1800,w:1,src:'chest',d:68},
+ tuongsua:{n:'Tượng sứa pha lê',z:'jelly',price:3300,w:3,src:'chest',d:73}};
 const tzone=k=>TRES[k].z||'reef';
 const TREK=Object.keys(TRES);
 const itemInfo=id=>CREA[id]||TRES[id];
@@ -116,7 +130,11 @@ const MISS=[
  {id:'w1',z:'wreck',t:'catch',k:'cabop',n:2,r:450,n0:'Bắt 2 cá bớp'},
  {id:'w2',z:'wreck',t:'hatch',n:3,r:600,n0:'Cạy mở 3 cửa sập'},
  {id:'w3',z:'wreck',t:'treasure',k:'hopchau',n:1,r:1000,n0:'Tìm hộp châu báu thuyền trưởng'},
- {id:'w4',z:'wreck',t:'tag',k:'nhamvoi',n:1,r:1500,n0:'Gắn thẻ cá nhám voi'}];
+ {id:'w4',z:'wreck',t:'tag',k:'nhamvoi',n:1,r:1500,n0:'Gắn thẻ cá nhám voi'},
+ {id:'j1',z:'jelly',t:'catch',k:'sualuoc',n:3,r:450,n0:'Bắt 3 sứa lược'},
+ {id:'j2',z:'jelly',t:'scan',k:'suahop',n:1,r:450,n0:'Quét sứa hộp'},
+ {id:'j3',z:'jelly',t:'depth',n:75,r:1100,n0:'Lặn tới 75 m ở Rừng Sứa'},
+ {id:'j4',z:'jelly',t:'tag',k:'suabom',n:1,r:1700,n0:'Gắn thẻ sứa bờm sư tử'}];
 
 // Khu vực (Prototype 0.1 mới có Rạn San Hô; các vùng khác đã khai báo điều kiện để mở sau)
 const ZONES={
@@ -124,7 +142,7 @@ const ZONES={
  kelp:{n:'Rừng Tảo',w:200,h:62,need:{suit:1},d:'20–50 m'},
  cave:{n:'Vực Đá Ngầm',w:170,h:86,need:{tank:2},d:'15–70 m'},
  wreck:{n:'Tàu Đắm',w:190,h:74,need:{suit:2},d:'40–65 m'},
- jelly:{n:'Rừng Sứa',need:{suit:3},soon:1,d:'50–80 m'},
+ jelly:{n:'Rừng Sứa',w:180,h:86,need:{suit:3},d:'50–78 m'},
  abyss:{n:'Vực Thẳm',need:{suit:4},soon:1,d:'90–200 m'}};
 const ZONEK=Object.keys(ZONES);
 const DAY_LEN=600,NIGHT_FROM=.72;   // một ngày dưới biển = 10 phút; 28% cuối là đêm

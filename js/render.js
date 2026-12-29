@@ -93,12 +93,13 @@ function render(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.x
  // cảnh báo áp suất / oxy thấp: viền đỏ
  const o2f=D.o2/eqv('tank').v,pr=depthM(D.y)>eqv('suit').v;if((o2f<.25&&!atSurface())||pr||G.t-G.lastHurt<.3){x.strokeStyle=`rgba(240,60,60,${.35+.25*Math.sin(G.t*8)})`;x.lineWidth=4;x.strokeRect(2,2,VW-4,VH-4)}}
 // màu nước theo độ sâu (mốc của Style Guide)
+const WSTOPJ=[[0,'#5ab8e8'],[15,'#2a78b8'],[35,'#1a3a7a'],[50,'#140f4a'],[70,'#0c0830'],[90,'#060418'],[200,'#02020a']];
 const WSTOPC=[[0,'#5ac0d8'],[10,'#3a90b0'],[20,'#1e5a80'],[35,'#12304e'],[55,'#0a1c34'],[90,'#060e20'],[200,'#02060e']];
 const WSTOPK=[[0,'#7ad8c8'],[10,'#4ab8a8'],[25,'#2e8a88'],[40,'#1a5a60'],[55,'#123e48'],[90,'#0c2652'],[140,'#071634'],[200,'#030a1a']];
 const WSTOP=[[0,'#5fd0f0'],[10,'#34a8dc'],[25,'#2380c0'],[40,'#1a5e9c'],[60,'#13407a'],[90,'#0c2652'],[140,'#071634'],[200,'#030a1a']];
 function mixCol(a,b,k){const A=rgbOf(a[0]==='#'?a:'#000000'),B=rgbOf(b);return'#'+[0,1,2].map(i=>Math.round(A[i]+(B[i]-A[i])*k).toString(16).padStart(2,'0')).join('')}
 const WCC={};
-function waterCol(d,night){const kz=W&&W.zone==='kelp',cz=W&&W.zone==='cave',WS=kz?WSTOPK:cz?WSTOPC:WSTOP,key=(d|0)+(night?'n':'')+(kz?'k':cz?'c':'');if(WCC[key])return WCC[key];let i=0;while(i<WS.length-2&&WS[i+1][0]<d)i++;const[a0,c0]=WS[i],[a1,c1]=WS[i+1];let c=mixCol(c0,c1,clamp((d-a0)/(a1-a0),0,1));if(night)c=mixCol(c,'#071634',.55);return WCC[key]=c}
+function waterCol(d,night){const kz=W&&W.zone==='kelp',cz=W&&W.zone==='cave',jz=W&&W.zone==='jelly',WS=kz?WSTOPK:cz?WSTOPC:jz?WSTOPJ:WSTOP,key=(d|0)+(night?'n':'')+(kz?'k':cz?'c':jz?'j':'');if(WCC[key])return WCC[key];let i=0;while(i<WS.length-2&&WS[i+1][0]<d)i++;const[a0,c0]=WS[i],[a1,c1]=WS[i+1];let c=mixCol(c0,c1,clamp((d-a0)/(a1-a0),0,1));if(night)c=mixCol(c,'#071634',.55);return WCC[key]=c}
 function vignette(){return cache('vig'+VW+'x'+VH,()=>{const[c,x]=mkCv(VW,VH),g=x.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(3,10,26,0)');g.addColorStop(1,'rgba(3,10,26,.45)');x.fillStyle=g;x.fillRect(0,0,VW,VH);return c})}
 function glowSprite(){return cache('glw',()=>{const[c,x]=mkCv(32,32),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(122,244,255,.45)');g.addColorStop(1,'rgba(122,244,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return c})}
 // thợ lặn: chọn khung vẽ sẵn theo 8 hướng, không xoay ảnh
