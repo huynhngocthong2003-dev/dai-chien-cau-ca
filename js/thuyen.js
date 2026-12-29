@@ -3,7 +3,7 @@
 // Hoạt cảnh pixel 2,5 giây vẽ trên canvas 160x90 phóng to; chạm để bỏ qua. Dùng chung cho Vườn Quê ở giai đoạn A1.
 function boatScene(kind,done){const go=kind!=='home',W=160,H=90,DUR=2.6;let t=0,last=performance.now(),end=0;
  const ov=document.createElement('div');ov.id='boatsc';ov.innerHTML=`<canvas width="${W}" height="${H}"></canvas><div class="bsl"><div class="lbb">${go?'Ra khơi':'Về làng'}</div></div>`;document.body.appendChild(ov);
- const cv=ov.querySelector('canvas'),x=cv.getContext('2d'),lk=LOOKS[(S&&S.look)|0]||LOOKS[0];
+ const cv=ov.querySelector('canvas'),x=cv.getContext('2d'),lk=(typeof S!=='undefined'&&S&&typeof S.look==='object'&&S.look)||LOOKS[(typeof S!=='undefined'&&S&&S.look)|0]||LOOKS[0];
  const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w|0,h|0)};
  const finish=()=>{if(end)return;end=1;ov.classList.add('out');setTimeout(()=>{ov.remove();done&&done()},280)};
  ov.addEventListener('pointerdown',e=>{e.preventDefault();finish()});
