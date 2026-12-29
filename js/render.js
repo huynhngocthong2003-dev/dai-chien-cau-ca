@@ -215,4 +215,4 @@ function drawHall(x){const FY=VH-54,ox=Math.max(0,(VW-HALL.w)/2|0),hx=clamp(G.ha
  const s=hallNear();if(s){x.font='bold 7px sans-serif';x.textAlign='center';const ty=FY-(s.k==='door'?58:s.k==='map'?88:s.k==='miss'?86:s.k==='aq'?64:s.k==='up'?82:s.k==='book'?78:62);
   const tw=x.measureText(s.n).width+8;x.fillStyle='rgba(14,34,56,.85)';x.fillRect(s.x-cx-tw/2|0,ty-9,tw|0,11);x.fillStyle='#f4d488';x.fillText(s.n,s.x-cx|0,ty);x.textAlign='left';
   const by=ty+4+Math.round(Math.sin(G.t*5));P(x,s.x-cx-2,by,5,1,'#f4d488');P(x,s.x-cx-1,by+1,3,1,'#f4d488');P(x,s.x-cx,by+2,1,1,'#f4d488')}
- const h=G.hall;drawDiver(x,{x:h.x,y:FY-STAND+1+(h.y||0),vx:Math.hypot(h.vx,h.vy||0)*Math.sign(h.vx||1),vy:0,land:1,dir:h.dir,state:'swim'},cx,0,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null)}
+ const h=G.hall,HS=1.45,fx=h.x-cx,fy=FY+1+(h.y||0);x.save();x.translate(fx,fy);x.scale(HS,HS);x.translate(-fx,-fy);drawDiver(x,{x:h.x,y:FY-STAND+1+(h.y||0),vx:Math.hypot(h.vx,h.vy||0)*Math.sign(h.vx||1),vy:0,land:1,dir:h.dir,state:'swim'},cx,0,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);x.restore()}
