@@ -93,7 +93,7 @@ Dùng chung một khuôn sự kiện (2 tuần, nhiệm vụ riêng, đồ trang
 - Thước đo: số người chơi trong tuần lễ hội cao hơn tuần thường.
 
 ### Song song: Vườn Quê gọn lại
-- **7 ngày đầu mở dần tính năng**: ngày 1 trồng và câu, ngày 2 nấu ăn, ngày 3 ra biển và gặp bến thuyền... Tính năng chưa mở thì ẩn khỏi menu.
+- **7 ngày đầu mở dần tính năng**: ngày 1 trồng và câu, ngày 2 nấu ăn, ngày 3 ra biển và gặp bến thuyền... Tính năng chưa mở thì ẩn khỏi menu. XONG (js/modan.js): ngày 1 Vườn và Làng; ngày 2 Núi, bếp; ngày 3 Miền Hoang, bến thuyền, biển; ngày 4 Xóm Mới, bảng thiết kế; ngày 5 Phố, xe buýt, chơi mạng. Vùng chưa mở bị chặn ở lối vào, ẩn khỏi bản đồ; Sổ tay báo mai mở gì; Cài đặt có nút Mở hết tính năng; bản lưu cũ mở hết.
 - Gom các menu trùng nhau, giảm tệp nhỏ lẻ, đo thời gian tải trên iPhone SE.
 
 ## 5. Kinh tế: vòi và cống
