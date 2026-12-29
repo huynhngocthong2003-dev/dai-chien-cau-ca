@@ -15,6 +15,9 @@ for(const[k,[n,p]]of Object.entries(LB_DDITEM))ITEMS['hs_'+k]={n,t:'loot',price:
  else if(/^xu/.test(id)){p(3,3,10,10,'#e8b830');p(4,2,8,1,'#e8b830');p(4,13,8,1,'#e8b830');p(5,5,6,6,'#c8901a');p(4,4,2,2,'#fff0a0')}
  else{p(2,6,12,8,'#8a5a2a');p(2,5,12,2,'#a8762a');p(7,7,2,3,'#f4d488');p(2,9,12,1,'#5a3818');p(4,3,8,2,'#d8a850')}
  x.restore()}}
+// thẻ Làng Biển: số thẻ lấy từ mã tài khoản (cùng tài khoản thì hai game cùng số)
+const cardNo=id=>{const h=String(id||'').replace(/[^0-9a-f]/gi,'');let s='';for(let i=0;i<12;i++)s+=(parseInt(h[i*2]||'0',16)+parseInt(h[i*2+1]||'0',16))%10;return'LB '+s.slice(0,4)+' '+s.slice(4,8)+' '+s.slice(8,12)};
+const cardHTML=(id,name,xu)=>`<div class="lbcard"><div class="t">Thẻ Làng Biển<small>Ví chung Vườn Quê · Deep Diver</small></div><div class="boat"><i></i><i></i><i></i></div><div class="chip"></div><div class="bal">Số dư<b>${fmt(xu)} Xu</b></div><div class="no">${cardNo(id)}</div><div class="nm">${esc(name||'Người chơi')}</div></div>`;
 const LBB={st:null,err:'',busy:0,v:0,at:0};
 const lbbErr=e=>{const s=String(e&&e.message||e);return /does not exist|schema cache|Could not find/i.test(s)?'Máy chủ chưa bật ví chung (cần chạy sql/langbien_a2.sql).':(s.charAt(0).toUpperCase()+s.slice(1,90)).replace(/[^.!]$/,'$&.')};
 async function lbCall(fn,args){if(!NET.sb||!NET.user)throw new Error('Chưa đăng nhập.');const r=await NET.sb.rpc(fn,Object.assign({p_game:'vq'},args||{}));if(r.error)throw r.error;LBB.st=r.data;LBB.err='';return r.data}
@@ -34,10 +37,11 @@ function bankRows(){const st=LBB.st,dim=t=>`<p class="dim">${t}</p>`;
  if(!NET.user)return dim('Đăng nhập ở nút Mạng (cùng tài khoản với Deep Diver) để dùng ví và kho chung.');
  if(!st){if(!LBB.busy&&Date.now()-LBB.at>5000)setTimeout(lbBankLoad,0);return dim(LBB.err?esc(LBB.err):'Đang mở ví chung...')}
  const B=(k,a,t,dis)=>`<button class="sb" data-lbb="${k}" data-a="${a}" ${dis||LBB.busy?'disabled':''}>${t}</button>`;
- if(LBB.v===1)return`<div class="row lbw">${img('coin','sm')}<span>Xu Làng <b>${fmt(st.xu)}</b></span><span class="dim">Tiền ${fmt(S.gold)}đ</span></div>
- <div class="row lbw"><span class="lbl">Gửi</span>${B('dep',10,'10 Xu = '+fmt(10*XU_IN)+'đ',S.gold<10*XU_IN||st.dep_left<10)}${B('dep',50,'50 Xu = '+fmt(50*XU_IN)+'đ',S.gold<50*XU_IN||st.dep_left<50)}<span class="dim">Còn ${st.dep_left} Xu hôm nay</span></div>
- <div class="row lbw"><span class="lbl">Rút</span>${B('wd',10,'10 Xu = '+fmt(10*XU_OUT)+'đ',st.xu<10||st.wd_left<10)}${B('wd',50,'50 Xu = '+fmt(50*XU_OUT)+'đ',st.xu<50||st.wd_left<50)}<span class="dim">Còn ${st.wd_left} Xu hôm nay</span></div>
- ${dim('Gửi '+XU_IN+'đ được 1 Xu, rút 1 Xu được '+XU_OUT+'đ. Ở Deep Diver đổi y như vậy.')}`;
+ if(LBB.v===1)return`<div class="lbwv">${cardHTML(NET.user.id,S.name||NET.name,st.xu)}<div class="lbc">
+ <div class="row lbw">${img('coin','sm')}<span class="dim">Tiền ${fmt(S.gold)}đ</span></div>
+ <div class="row lbw"><span class="lbl">Gửi</span>${B('dep',10,'10 Xu = '+fmt(10*XU_IN)+'đ',S.gold<10*XU_IN||st.dep_left<10)}${B('dep',50,'50 Xu = '+fmt(50*XU_IN)+'đ',S.gold<50*XU_IN||st.dep_left<50)}</div>
+ <div class="row lbw"><span class="lbl">Rút</span>${B('wd',10,'10 Xu = '+fmt(10*XU_OUT)+'đ',st.xu<10||st.wd_left<10)}${B('wd',50,'50 Xu = '+fmt(50*XU_OUT)+'đ',st.xu<50||st.wd_left<50)}</div>
+ <span class="dim">Hôm nay còn gửi ${st.dep_left} Xu, rút ${st.wd_left} Xu. Gửi ${XU_IN}đ được 1 Xu, rút 1 Xu được ${XU_OUT}đ.</span></div></div>`;
  const have={};for(const L of[S.inv,S.balo||[]])for(const s of L)if(s&&LB_FOOD.has(s.id))have[s.id]=(have[s.id]||0)+s.n;
  const fd=Object.entries(have).slice(0,10).map(([k,n])=>`<div class="sl" data-lbb="put" data-a="${k}" title="${esc(ITEMS[k].n)}">${img(k)}<b>${n}</b></div>`).join('');
  const sea=Object.entries(st.chest||{}).filter(([k])=>k.startsWith('dd:')&&LB_DDITEM[k.slice(3)]).slice(0,10).map(([k,n])=>`<div class="sl" data-lbb="take" data-a="${k.slice(3)}" title="${esc(LB_DDITEM[k.slice(3)][0])}">${img('hs_'+k.slice(3))}<b>${n}</b></div>`).join('');
