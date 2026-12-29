@@ -383,3 +383,8 @@ revoke all on function public.lb_bank_get(text), public.lb_deposit(text,int), pu
   public.lb_put(text,text,int), public.lb_take(text,text,int) from public, anon;
 grant execute on function public.lb_bank_get(text), public.lb_deposit(text,int), public.lb_withdraw(text,int),
   public.lb_put(text,text,int), public.lb_take(text,text,int) to authenticated;
+
+-- máy chủ nạp lại danh sách hàm ngay, rồi in kết quả để biết đã chạy xong
+notify pgrst, 'reload schema';
+select 'A2 OK' as ket_qua, (select count(*) from public.lb_items) as so_mon,
+  (select count(*) from pg_proc where proname in ('lb_bank_get','lb_deposit','lb_withdraw','lb_put','lb_take')) as so_ham;
