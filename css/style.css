@@ -191,3 +191,6 @@ body.hall #coach{bottom:auto;top:44px}
 /* về làng */
 .pv.lb{width:44px;height:44px;image-rendering:pixelated;background:#163454;border:2px solid #a8762a}a.b{text-decoration:none;display:inline-block}
 .lbh{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.lbh b{font-size:14px;color:#f4d488}
+.lbseg{gap:4px;margin:0 0 4px}.lbseg .b:not(.on){filter:brightness(.62) saturate(.7)}.lbw{gap:6px;flex-wrap:nowrap}.lbw .lbl{min-width:34px;font-weight:bold;color:#f4d488}
+.lbk{display:flex;gap:8px;align-items:baseline;margin:4px 0 2px;font-size:12px}.lbk b{color:#f4d488;white-space:nowrap}.lbk .dim{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slots.lbs{grid-template-columns:repeat(12,1fr)}.slots.lbs .sl{cursor:pointer;max-height:44px}.slots.lbs .ic{width:28px;height:28px}

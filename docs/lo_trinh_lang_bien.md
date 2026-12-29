@@ -19,12 +19,12 @@ Góc nhìn giữ nguyên theo lối chơi; thống nhất mọi thứ còn lại
 - **Cùng một màn tiêu đề và logo "Làng Biển"**, cảnh chuyển "lên thuyền / cập bến" giữa hai game.
 - Tài liệu: docs/art cập nhật thành style guide chung cho cả hai game.
 
-## GĐ A1: Ra khơi và về làng
+## GĐ A1: Ra khơi và về làng (XONG)
 - Cầu tàu Biển Lặng (Vườn Quê) có **Thuyền ra khơi**: mở Deep Diver. Deep Diver có nút **Về làng**.
 - Một hồ sơ chung `lb_profile`: tên, nghề chính, cấp từng nghề (vườn, câu, lặn...), hiện ở cả hai game.
 - Cần quyết: chia sẻ artifact Deep Diver công khai như Vườn Quê (để người chơi Vườn Quê vào được).
 
-## GĐ A2: Ví chung và kho chung (máy chủ giữ)
+## GĐ A2: Ví chung và kho chung (máy chủ giữ) (XONG)
 - `lb_wallet` (đồng **Xu Làng**) và `lb_chest` (đồ gửi giữa hai game). Chỉ đổi qua hàm SQL, không ghi thẳng bảng.
 - Gửi vàng của từng game vào ví theo tỉ giá, có **trần mỗi ngày** (giới hạn thiệt hại nếu ai sửa bản lưu).
 - Đồ đi qua lại:
