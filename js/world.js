@@ -5,7 +5,7 @@ const WL=5;                                   // hàng mặt nước
 const SOLID=new Uint8Array([0,1,1,1,0,0,1]);
 let W=null;                                   // thế giới hiện tại
 
-function genWorld(seed,zone='reef'){if(zone==='kelp')return genKelp(seed);if(zone==='cave')return genCave(seed);const Z=ZONES[zone],w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
+function genWorld(seed,zone='reef'){if(zone==='kelp')return genKelp(seed);if(zone==='cave')return genCave(seed);if(zone==='wreck')return genWreck(seed);const Z=ZONES[zone],w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
  const at=(x,y)=>x<0||y<0||x>=w||y>=h?1:t[y*w+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)t[y*w+x]=v};
  const nz=(x,f,s)=>noise1(x*f,seed+s);
  // đáy biển theo cột
@@ -101,6 +101,37 @@ function genCave(seed){const Z=ZONES.cave,w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rn
    else if(v<.07)deco.push({k:'crys',x,y,c:Math.floor(r()*2)});else if(v<.12)deco.push({k:'shell',x,y});else if(v<.15&&oys.length<8&&!oys.some(o=>Math.abs(o.x-x)<4))oys.push({id:'co'+oys.length,x,y:y-1})}
   for(const y of ceilsAt(x))if(y-WL>16&&r()<.16)deco.push({k:'stal',x,y,v:1+Math.floor(r()*3)})}
  W={seed,zone:'cave',w,h,t,at,set,fl,deco,chests,oys,loose:[],floorTop,ent:[],cr:[],nextId:1,kelp:[],air,dark:20};return W}
+// Tàu Đắm: bãi cát sâu, xác tàu gỗ lớn nằm trên đáy. 3 khoang + phòng thuyền trưởng, ngăn bằng cửa sập gỉ (giữ nút để cạy).
+function genWreck(seed){const Z=ZONES.wreck,w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
+ const at=(x,y)=>x<0||y<0||x>=w||y>=h?1:t[y*w+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)t[y*w+x]=v};
+ const nz=(x,f,s)=>noise1(x*f,seed+s),fl=new Int16Array(w),F=WL+52;
+ for(let x=0;x<w;x++){let f;if(x<14)f=lerp(12,16,x/14);else if(x<34)f=lerp(16,WL+40,(x-14)/20);else if(x<60)f=lerp(WL+40,F,(x-34)/26)+nz(x,.2,1)*1.5;else if(x<150)f=F;else f=lerp(F,WL+62,Math.min(1,(x-150)/16))+nz(x,.2,3)*1.5;fl[x]=Math.round(f)}
+ for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=y<WL?4:y<fl[x]?0:1;if(((x===0||x===w-1)&&y>=WL)||y>=h-2)v=1;t[y*w+x]=v}
+ // thân tàu: mũi bên trái (cong), đuôi phẳng bên phải
+ const x0=72,x1=142,yd=F-13,yb=F,yB=x=>yb-Math.max(0,Math.round((x0+10-x)*.6));
+ for(let x=x0;x<=x1;x++){for(let y=yd;y<=yB(x);y++)set(x,y,0);set(x,yB(x),6);set(x,yB(x)+1,6);set(x,yd,6)}
+ for(let y=yd;y<=yB(x0);y++)set(x0,y,6);for(let y=yd-7;y<=yb;y++)set(x1,y,6);
+ for(let x=x0+1;x<x0+4;x++)set(x,yd-1,6);                    // mép mũi
+ for(let y=yd+2;y<=yd+4;y++)set(x0,y,0);                      // lỗ thủng ở mũi
+ for(let x=x0+18;x<=x0+21;x++)set(x,yd,0);                    // lỗ thủng trên boong
+ const bh=[x0+28,x0+48];for(const bx of bh)for(let y=yd+1;y<yb;y++)set(bx,y,6);
+ for(let y=yd-16;y<yd;y++)set(x0+36,y,6);                     // cột buồm gãy
+ for(let x=x0+33;x<=x0+39;x++)set(x,yd-13,6);
+ // phòng thuyền trưởng trên boong ở đuôi
+ const cx0=x1-14;for(let x=cx0;x<=x1;x++){set(x,yd-7,6);for(let y=yd-6;y<yd;y++)set(x,y,x===cx0?6:0)}set(x1,yd-3,6);
+ // cửa sập: tile 6 cho tới khi cạy xong
+ const hatch=[{id:'h0',x:bh[0],y:yb-3,w:1,h:3},{id:'h1',x:bh[1],y:yd+1,w:1,h:3},{id:'h2',x:cx0,y:yd-3,w:1,h:3}];
+ for(const q of hatch){for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j++)set(q.x+i,q.y+j,6);q.cx=(q.x+q.w/2)*T;q.cy=(q.y+q.h/2)*T}
+ const air=[{x0:(cx0+1)*T,x1:x1*T,y:(yd-4)*T,top:(yd-7)*T}];
+ const floorTop=x=>{for(let y=WL;y<h;y++)if(SOLID[at(x,y)]&&!SOLID[at(x,y-1)]&&at(x,y-1)===0)return y;return-1};
+ const chests=[{id:'c0',x:x0+12,y:yb-1},{id:'c1',x:x0+38,y:yb-1},{id:'c2',x:x0+60,y:yb-1},{id:'c3',x:164,y:fl[164]-1},{id:'c4',x:x1-4,y:yd-1,cap:1}];
+ const deco=[],oys=[];
+ for(let x=12;x<w-4;x++){const y=fl[x],d=y-WL,v=r();if(x>=x0-2&&x<=x1+2)continue;
+  if(d<30){if(v<.2)deco.push({k:'weed',x,y,v:2+Math.floor(r()*3),ph:r()*6});else if(v<.28)deco.push({k:'shell',x,y})}
+  else if(v<.06)deco.push({k:'barrel',x,y});else if(v<.1)deco.push({k:'star',x,y,c:Math.floor(r()*3)});else if(v<.16)deco.push({k:'shell',x,y});else if(v<.3&&oys.length<6&&!oys.some(o=>Math.abs(o.x-x)<5))oys.push({id:'wo'+oys.length,x,y:y-1})}
+ deco.push({k:'cannon',x:x0-6,y:fl[x0-6]},{k:'anchor',x:x1+5,y:fl[x1+5]},{k:'barrel',x:x0+6,y:yb},{k:'barrel',x:x0+44,y:yb},{k:'barrel',x:x0+55,y:yb});
+ W={seed,zone:'wreck',w,h,t,at,set,fl,deco,chests,oys,loose:[],floorTop,ent:[],cr:[],nextId:1,kelp:[],air,hatch,hull:{x0:x0*T,x1:(x1+1)*T,y0:(yd-7)*T,y1:(yb+1)*T},dark:20};return W}
+function openHatch(id){const q=W.hatch&&W.hatch.find(z=>z.id===id);if(!q)return;G.sessSt.hatch[id]=1;for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j++)W.set(q.x+i,q.y+j,0)}
 const inAir=(px,py)=>W.air&&W.air.find(a=>px>a.x0&&px<a.x1&&py<a.y+12&&py>a.top);
 // hải lưu: theo đồng hồ chung nên mọi máy trong phòng thấy giống nhau. Chu kỳ 18 s: 2.5 s báo trước, 4 s dòng chảy.
 function current(){if(!W||W.zone!=='kelp')return{s:0,v:0};const tt=Date.now()/1000,n=Math.floor(tt/18),ph=tt-n*18,dir=hash2(n,7,W.seed)<.5?-1:1;

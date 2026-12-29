@@ -38,6 +38,7 @@ function render(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.x
   else if(d.k==='stal'){const s=stalSprite(d.v);x.drawImage(s,X+8-s.width/2|0,Y+T-1)}
   else{const s=decoSprite(d.k,d.c||0);x.drawImage(s,X+8-s.width/2|0,Y-s.height+1)}}
  if(W.air)drawAir(x,cx,cy);
+ if(W.hatch)for(const q of W.hatch)if(!G.sessSt.hatch[q.id]){const X=q.x*T-cx,Y=q.y*T-cy,ww=q.w*T,hh=q.h*T;if(X<-20||X>VW+20)continue;P(x,X+2,Y,ww-4,hh,RAMP.rust[3]);P(x,X+3,Y+1,ww-6,hh-2,RAMP.rust[2]);for(let j=6;j<hh;j+=12){P(x,X+3,Y+j,ww-6,2,RAMP.rust[1]);P(x,X+4,Y+j-3,1,1,RAMP.rust[0]);P(x,X+ww-5,Y+j-3,1,1,RAMP.rust[0])}P(x,X+ww/2-2|0,Y+hh/2-3|0,4,6,RAMP.brass[2]);P(x,X+ww/2-1|0,Y+hh/2-1|0,2,2,DK)}
  if(W.kelp.length)drawKelp(x,cx,cy,0);
  // rương, con trai, đồ rơi
  const ss=G.sessSt;
@@ -79,7 +80,7 @@ function render(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.x
  for(const p of netPeersArr())if(p.land)drawDiver(x,p,cx,cy,Math.max(0,NT.mem.findIndex(m=>m.id===p.id))%4,p.name);
  if(D.land)drawDiver(x,D,cx,cy,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);
  // ---- ánh sáng: tối dần theo độ sâu, đèn lặn soi sáng ----
- let amb=clamp(1-depthM(G.cam.y)/62,.06,1)*(night?.45:1);if(W.zone==='cave'&&G.cam.x>40*T)amb=Math.min(amb,clamp(1-(depthM(G.cam.y)-10)/12,.035,1));if(amb<.98){DX.globalCompositeOperation='source-over';DX.clearRect(0,0,VW,VH);DX.fillStyle=`rgba(3,10,26,${(1-amb)*.94})`;DX.fillRect(0,Math.max(0,sy),VW,VH);
+ let amb=clamp(1-depthM(G.cam.y)/62,.06,1)*(night?.45:1);if(W.zone==='cave'&&G.cam.x>40*T)amb=Math.min(amb,clamp(1-(depthM(G.cam.y)-10)/12,.035,1));if(W.hull){const H=W.hull,c=G.cam;if(c.x>H.x0-40&&c.x<H.x1+40&&c.y>H.y0&&c.y<H.y1)amb=Math.min(amb,.06)}if(amb<.98){DX.globalCompositeOperation='source-over';DX.clearRect(0,0,VW,VH);DX.fillStyle=`rgba(3,10,26,${(1-amb)*.94})`;DX.fillRect(0,Math.max(0,sy),VW,VH);
   DX.globalCompositeOperation='destination-out';const lr=eqv('suit').lamp;for(const p of allDivers()){const r=p===D?lr:90,vx=p.vx||0,vy=p.vy||0,mv=Math.hypot(vx,vy),ta=mv>10&&!p.land?Math.atan2(vy,vx):((p.dir||1)<0?Math.PI:0);
    let a=p._la==null?ta:p._la,da=((ta-a+Math.PI*3)%(Math.PI*2))-Math.PI;a+=da*Math.min(1,G.dt*8||.15);p._la=a;
    const H=lightSprite(Math.round(r*.32));DX.drawImage(H,p.x-cx-H.width/2,p.y-cy-H.height/2);

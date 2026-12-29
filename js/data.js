@@ -49,6 +49,15 @@ Object.assign(CREA,{
  mucdom:{n:'Mực đom đóm',z:'cave',sz:1,hp:0,w:1,price:160,d:[45,70],ai:'school',sp:34,cnt:4,len:10,glow:1,c:['#6ac8ff','#d8f4ff','#1a4a8a'],tip:'Đàn mực nhỏ nhấp nháy ánh xanh trong bóng tối.'},
  cacoc:{n:'Cá cóc hang',z:'cave',sz:2,hp:26,w:2,price:440,d:[38,70],ai:'ambush',sp:50,cnt:1,len:14,c:['#8a6a4a','#c8a070','#2a1a10'],tip:'Nằm im như hòn đá, đong đưa mồi câu trên đầu.'},
  bachtuockl:{n:'Bạch tuộc khổng lồ',z:'cave',sz:3,hp:240,w:9,price:3400,d:[56,72],ai:'giant',tag:1,sp:14,cnt:1,len:50,big:1,c:['#b85a44','#f0a080','#4a1a14'],tip:'Ẩn trong khoang sâu nhất, vươn tua dài chộp cá nhỏ. Bắn lao cho ngất rồi quăng lưới lớn, hoặc giữ nút Quét để gắn thẻ rồi thả.'},
+ // ---- Tàu Đắm (z:'wreck')
+ casonda:{n:'Cá sơn đá',z:'wreck',sz:1,hp:0,w:1,price:90,d:[38,62],ai:'school',sp:30,cnt:4,len:11,c:['#d8402a','#ffb0a0','#5a1410'],tip:'Mắt to, đỏ rực, đi thành đàn nhỏ quanh mạn tàu.'},
+ cachimden:{n:'Cá chim đen',z:'wreck',sz:1,hp:0,w:1,price:140,d:[38,60],ai:'school',sp:28,cnt:3,len:12,c:['#3a3a4a','#8a8aa0','#12121a'],tip:'Thân dẹt cao, lượn chậm trên boong tàu.'},
+ cabop:{n:'Cá bớp',z:'wreck',sz:2,hp:40,w:4,price:420,d:[40,62],ai:'patrol',sp:40,cnt:1,len:24,c:['#4a3a2a','#c8b090','#1a120a'],tip:'Thân dài sọc sẫm, tuần tra quanh xác tàu. Bắn ngất rồi bắt.'},
+ cabohom:{n:'Cá bò hòm',z:'wreck',sz:2,hp:14,w:2,price:300,d:[40,60],ai:'shy',sp:18,cnt:1,len:12,c:['#e8c030','#fff4b0','#3a3010'],tip:'Mình vuông như hộp, chấm đen. Bơi vụng về, hay trốn vào khoang.'},
+ camatquy:{n:'Cá mặt quỷ',z:'wreck',sz:2,hp:24,w:2,price:520,d:[44,62],ai:'camo',sp:46,cnt:1,len:14,dmg:6,c:['#7a6a5a','#b8a080','#2a2018'],tip:'Nằm im giả làm đá trên sàn tàu. Gai lưng có độc, chớ chạm vào.'},
+ saobien:{n:'Sao biển gai',z:'wreck',sz:1,hp:0,w:1,price:110,d:[40,64],ai:'static',sp:0,cnt:2,len:10,c:['#e85a3a','#ffb080','#5a1a10'],tip:'Bám trên ván tàu mục, nhặt bằng lưới.'},
+ cuaanso:{n:'Cua ẩn sĩ',z:'wreck',sz:1,hp:8,w:1,price:150,d:[40,64],ai:'walker',sp:10,cnt:2,len:10,c:['#d86a3a','#f8c090','#4a2010'],tip:'Mượn vỏ ốc làm nhà, bò lổm ngổm dưới đáy cát.'},
+ nhamvoi:{n:'Cá nhám voi',z:'wreck',sz:3,hp:300,w:12,price:3800,d:[42,60],ai:'giant',tag:1,sp:14,cnt:1,len:64,big:1,c:['#3a5a78','#e8eef4','#16243a'],tip:'Cá lớn nhất biển, hiền lành, há miệng lọc nước quanh xác tàu. Giữ nút Quét để gắn thẻ, hoặc bắn ngất rồi quăng lưới lớn.'},
  chinhhang:{n:'Cá chình hang',z:'cave',sz:2,hp:34,w:3,price:480,d:[40,70],ai:'ambush',sp:64,cnt:1,len:30,c:['#5a6a7a','#a8b8c8','#1a2028'],tip:'Thò đầu khỏi hốc đá rồi lao ra rất nhanh.'}});
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
@@ -75,7 +84,12 @@ const TRES={
  amdong:{n:'Ấm đồng cổ',z:'cave',price:420,w:2,src:'chest',d:0},
  kiemgi:{n:'Thanh kiếm gỉ sét',z:'cave',price:780,w:2,src:'chest',d:30},
  chuoiluuly:{n:'Chuỗi ngọc lưu ly',z:'cave',price:1600,w:1,src:'chest',d:45},
- tuongbt:{n:'Tượng bạch tuộc vàng',z:'cave',price:3000,w:3,src:'chest',d:55}};
+ tuongbt:{n:'Tượng bạch tuộc vàng',z:'cave',price:3000,w:3,src:'chest',d:55},
+ xubac:{n:'Đồng xu bạc',z:'wreck',price:180,w:1,src:'floor',d:0},
+ ongnhom:{n:'Ống nhòm đồng',z:'wreck',price:480,w:2,src:'chest',d:0},
+ kinhlucphan:{n:'Kính lục phân',z:'wreck',price:900,w:2,src:'chest',d:44},
+ antrien:{n:'Ấn triện ngọc bích',z:'wreck',price:1700,w:1,src:'chest',d:50},
+ hopchau:{n:'Hộp châu báu thuyền trưởng',z:'wreck',price:3200,w:3,src:'cap',d:0}};
 const tzone=k=>TRES[k].z||'reef';
 const TREK=Object.keys(TRES);
 const itemInfo=id=>CREA[id]||TRES[id];
@@ -98,14 +112,18 @@ const MISS=[
  {id:'v1',z:'cave',t:'catch',k:'tomhum',n:2,r:400,n0:'Bắt 2 tôm hùm gai'},
  {id:'v2',z:'cave',t:'scan',k:'mucdom',n:1,r:350,n0:'Quét mực đom đóm'},
  {id:'v3',z:'cave',t:'depth',n:65,r:900,n0:'Lặn tới 65 m ở Vực Đá Ngầm'},
- {id:'v4',z:'cave',t:'tag',k:'bachtuockl',n:1,r:1400,n0:'Gắn thẻ bạch tuộc khổng lồ'}];
+ {id:'v4',z:'cave',t:'tag',k:'bachtuockl',n:1,r:1400,n0:'Gắn thẻ bạch tuộc khổng lồ'},
+ {id:'w1',z:'wreck',t:'catch',k:'cabop',n:2,r:450,n0:'Bắt 2 cá bớp'},
+ {id:'w2',z:'wreck',t:'hatch',n:3,r:600,n0:'Cạy mở 3 cửa sập'},
+ {id:'w3',z:'wreck',t:'treasure',k:'hopchau',n:1,r:1000,n0:'Tìm hộp châu báu thuyền trưởng'},
+ {id:'w4',z:'wreck',t:'tag',k:'nhamvoi',n:1,r:1500,n0:'Gắn thẻ cá nhám voi'}];
 
 // Khu vực (Prototype 0.1 mới có Rạn San Hô; các vùng khác đã khai báo điều kiện để mở sau)
 const ZONES={
  reef:{n:'Rạn San Hô',w:230,h:84,need:null,d:'0–60 m'},
  kelp:{n:'Rừng Tảo',w:200,h:62,need:{suit:1},d:'20–50 m'},
  cave:{n:'Vực Đá Ngầm',w:170,h:86,need:{tank:2},d:'15–70 m'},
- wreck:{n:'Tàu Đắm',need:{suit:2},soon:1,d:'40–60 m'},
+ wreck:{n:'Tàu Đắm',w:190,h:74,need:{suit:2},d:'40–65 m'},
  jelly:{n:'Rừng Sứa',need:{suit:3},soon:1,d:'50–80 m'},
  abyss:{n:'Vực Thẳm',need:{suit:4},soon:1,d:'90–200 m'}};
 const ZONEK=Object.keys(ZONES);
