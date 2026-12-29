@@ -7,7 +7,7 @@ function clSb(){if(CL.sb)return CL.sb;if(!window.supabase)return null;
  CL.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user||null,was=CL.user&&CL.user.id;CL.user=u;if(u&&u.id!==was)clPull();if(ui.k==='room')ui.draw()});return CL.sb}
 const weekKey=()=>'W'+Math.floor((Date.now()/864e5+3)/7),WK_GOAL=3000,WK_TIER=[[.25,600],[.5,1500],[1,4000]];
 const clErr=e=>{const s=String(e&&e.message||e);return /does not exist|schema cache|Could not find/i.test(s)?'Máy chủ chưa bật tính năng này (cần chạy sql/deepdiver_online.sql).':/Invalid login/i.test(s)?'Sai email hoặc mật khẩu.':/registered/i.test(s)?'Email này đã có tài khoản, hãy đăng nhập.':/Email not confirmed/i.test(s)?'Email chưa xác nhận. Mở thư để xác nhận rồi đăng nhập.':'Lỗi: '+s.slice(0,80)};
-const research=()=>Object.values(S.codex).reduce((a,c)=>a+Math.min(3,c.scan||0),0);
+const isEmpty=d=>!d||!((d.xp|0)>0||(d.sold||0)>0||(d.best|0)>0),research=()=>Object.values(S.codex).reduce((a,c)=>a+Math.min(3,c.scan||0),0);
 const sumOf=d=>d?{lv:typeof lvOf==='function'?lvOf(d.xp||0):0,xp:d.xp||0,money:d.money||0,best:d.best||0,logs:(d.logs||[]).length}:null;
 // ---- đăng nhập ----
 async function clAuth(a){const sb=clSb();if(!sb){CL.msg='Không tải được thư viện mạng.';return ui.draw()}
@@ -20,10 +20,11 @@ async function clAuth(a){const sb=clSb();if(!sb){CL.msg='Không tải được t
  catch(e){CL.msg=clErr(e)}CL.busy=0;ui.draw()}
 // ---- lưu đám mây: so bản trên mạng với bản trên máy khi đăng nhập ----
 async function clPull(){const sb=clSb();if(!sb||!CL.user)return;try{const{data,error}=await sb.from('dd_save').select('data,updated_at').eq('uid',CL.user.id).maybeSingle();if(error)throw error;
-  if(!data){CL.ready=1;return clPush()}const c=data.data,same=c&&c.xp===S.xp&&c.money===S.money&&c.best===S.best;
-  if(same||(!S.xp&&!S.sold)){if(!same)clUse('cloud',c);CL.ready=1;return}
+  const c=data&&data.data,same=c&&c.xp===S.xp&&c.money===S.money&&c.best===S.best;
+  if(!c||same||isEmpty(c)){CL.ready=1;if(!same&&!isEmpty(S))clPush(1);return}
+  if(isEmpty(S)){clUse('cloud',c);return}
   CL.conflict={cloud:c,at:data.updated_at};toast('Có bản lưu trên mạng khác máy này. Mở Phòng > Tài khoản để chọn.');if(ui.k==='room')ui.draw()}catch(e){CL.msg=clErr(e);CL.ready=0;if(ui.k==='room')ui.draw()}}
-function clUse(which,c){if(which==='cloud'){c=c||CL.conflict.cloud;localStorage.setItem(SAVE_KEY,JSON.stringify(c));CL.conflict=null;location.reload()}else{CL.conflict=null;CL.ready=1;clPush(1)}}
+function clUse(which,c){if(which==='cloud'){c=c||CL.conflict.cloud;CL.noSave=1;localStorage.setItem(SAVE_KEY,JSON.stringify(c));CL.conflict=null;location.reload()}else{CL.conflict=null;CL.ready=1;clPush(1)}}
 async function clPush(force){const sb=clSb();if(!sb||!CL.user||CL.conflict||!CL.ready)return;if(!force&&G.t-CL.lastPush<20)return;CL.lastPush=G.t;CL.dirty=0;
  try{S.bag=D?D.bag:S.bag;const nm=(S.name||'Thợ lặn').slice(0,24);
   const r1=await sb.from('dd_save').upsert({uid:CL.user.id,data:S,name:nm,money:Math.round(S.money),xp:S.xp|0,best:S.best|0});if(r1.error)throw r1.error;
@@ -31,13 +32,13 @@ async function clPush(force){const sb=clSb();if(!sb||!CL.user||CL.conflict||!CL.
   CL.pushAt=new Date();if(ui.k==='room'&&ui.tab===1)ui.draw()}catch(e){CL.msg=clErr(e);if(ui.k==='room')ui.draw()}}
 // ---- nhiệm vụ nhóm: đếm sinh vật bắt được, gửi khi về căn cứ ----
 async function clWeek(send){const sb=clSb();if(!sb)return;const w=weekKey();if(!S.wk||S.wk.w!==w)S.wk={w,mine:0,got:[]};
- try{if(send&&CL.user&&S.wkPend>0){const k=Math.min(60,S.wkPend);const{data,error}=await sb.rpc('dd_week_add',{w,k});if(error)throw error;S.wkPend-=k;S.wk.mine+=k;CL.wk={total:+data,people:CL.wk?CL.wk.people:0};save()}
+ try{if(send&&CL.user&&S.wkPend>0){const k=Math.min(60,S.wkPend);const{data,error}=await sb.rpc('dd_week_add',{w,k});if(error)throw error;S.wkPend-=k;S.wk.mine+=k;save();return clWeek(0)}
   else{const{data,error}=await sb.rpc('dd_week_total',{w});if(error)throw error;const r=Array.isArray(data)?data[0]:data;CL.wk={total:+(r&&r.total||0),people:r&&r.people||0}}
   CL.wkT=G.t;if(ui.k==='room'&&ui.tab===3)ui.draw()}catch(e){CL.wk={err:clErr(e)};if(ui.k==='room'&&ui.tab===3)ui.draw()}}
 function wkClaim(i){const t=WK_TIER[i];if(!t||!CL.wk||!(CL.wk.total>=t[0]*WK_GOAL)||!S.wk||!(S.wk.mine>0)||S.wk.got.includes(i))return;S.wk.got.push(i);S.money+=t[1];toast('Nhiệm vụ nhóm: nhận '+fmt(t[1])+' vàng.','lv');sfx('coin');save();ui.draw()}
 async function clTop(k){const sb=clSb();if(!sb)return;CL.topK=k;try{const{data,error}=await sb.rpc('dd_top',{kind:k});if(error)throw error;CL.top[k]=data||[]}catch(e){CL.top[k]={err:clErr(e)}}CL.topT[k]=G.t;if(ui.k==='room'&&ui.tab===2)ui.draw()}
 // móc vào lưu và nhiệm vụ có sẵn
-{const _save=save;save=function(){_save();CL.dirty=1}}
+{const _save=save;save=function(){if(CL.noSave)return;_save();CL.dirty=1}}
 {const _ma=missAdd;missAdd=function(t,k,n=1){_ma(t,k,n);if(t==='catch'){S.wkPend=(S.wkPend||0)+n}}}
 let _clAt=0;
 function clTick(){if(!CL.user||G.title)return;const ab=atBase()||!!G.hall;
