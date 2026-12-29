@@ -5,7 +5,7 @@ const WL=5;                                   // hàng mặt nước
 const SOLID=new Uint8Array([0,1,1,1,0,0,1]);
 let W=null;                                   // thế giới hiện tại
 
-function genWorld(seed,zone='reef'){if(zone==='kelp')return genKelp(seed);if(zone==='cave')return genCave(seed);if(zone==='wreck')return genWreck(seed);if(zone==='jelly')return genJelly(seed);const Z=ZONES[zone],w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
+function genWorld(seed,zone='reef'){if(zone==='kelp')return genKelp(seed);if(zone==='cave')return genCave(seed);if(zone==='wreck')return genWreck(seed);if(zone==='jelly')return genJelly(seed);if(zone==='abyss')return genAbyss(seed);const Z=ZONES[zone],w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
  const at=(x,y)=>x<0||y<0||x>=w||y>=h?1:t[y*w+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)t[y*w+x]=v};
  const nz=(x,f,s)=>noise1(x*f,seed+s);
  // đáy biển theo cột
@@ -151,6 +151,32 @@ function genJelly(seed){const Z=ZONES.jelly,w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=
  for(let x=12;x<w-4;x++)for(const y of floorsAt(x)){const v=r(),d=y-WL;if(d<30){if(v<.2)deco.push({k:'weed',x,y,v:2+Math.floor(r()*3),ph:r()*6});continue}
   if(v<.08)deco.push({k:'crys',x,y,c:1});else if(v<.16)deco.push({k:'anem',x,y,ph:r()*6});else if(v<.2&&oys.length<6&&!oys.some(o=>Math.abs(o.x-x)<5))oys.push({id:'jo'+oys.length,x,y:y-1})}
  W={seed,zone:'jelly',w,h,t,at,set,fl,deco,chests,oys,loose:[],floorTop,ent:[],cr:[],nextId:1,kelp:[],dark:20};return W}
+// Vực Thẳm: thềm cạn 20 m rồi một khe vực uốn lượn thẳng xuống, gờ đá và hốc hai bên, đáy là bãi rộng có miệng phun nhiệt ở ~145 m.
+function genAbyss(seed){const Z=ZONES.abyss,w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
+ const at=(x,y)=>x<0||y<0||x>=w||y>=h?1:t[y*w+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)t[y*w+x]=v};
+ const nz=(x,f,s)=>noise1(x*f,seed+s),fl=new Int16Array(w);
+ for(let x=0;x<w;x++){let f;if(x<14)f=lerp(12,16,x/14);else if(x<30)f=lerp(16,WL+20,(x-14)/16);else f=WL+21+nz(x,.15,1)*1.5;fl[x]=Math.round(f)}
+ for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=y<WL?4:y<fl[x]?0:1;if(((x===0||x===w-1)&&y>=WL)||y>=h-2)v=1;t[y*w+x]=v}
+ const dig=(cx,cy,rx,ry)=>{for(let x=Math.floor(cx-rx-1);x<=cx+rx+1;x++)for(let y=Math.floor(cy-ry-1);y<=cy+ry+1;y++){const q=((x-cx)/rx)**2+((y-cy)/ry)**2;if(q<1&&x>0&&x<w-1&&y>WL&&y<h-3)set(x,y,0)}};
+ const ccx=y=>78+Math.sin(y*.045+seed%7)*16+Math.sin(y*.13)*4,chw=y=>8+Math.sin(y*.08+1)*2.5;
+ for(let y=WL+19;y<WL+142;y++){const c=ccx(y),hw=chw(y);for(let x=Math.floor(c-hw);x<=Math.ceil(c+hw);x++)if(x>0&&x<w-1)set(x,y,0)}
+ dig(76,WL+144,62,7);for(let i=0;i<9;i++)dig(20+r()*112,WL+143+r()*3,4+r()*6,2+r()*2);
+ // gờ đá nhô ra trong khe
+ for(let k=0;k<9;k++){const y=WL+32+k*12+Math.floor(r()*4),c=ccx(y),hw=chw(y),dir=k%2?1:-1,ln=3+Math.floor(r()*3);for(let i=0;i<ln;i++){const x=Math.round(c+dir*(hw-i));set(x,y,1);if(i<ln-1)set(x,y+1,1)}}
+ // hốc hai bên vách: chỗ đặt rương và túi khí
+ const alc=[];for(const[dy,side]of[[52,1],[82,-1],[108,1]]){const y=WL+dy,c=ccx(y),hw=chw(y),ax=Math.round(c+side*(hw+5));dig(ax,y,5.5,3.2);dig(Math.round(c+side*(hw+1)),y+1,3,2.2);alc.push([ax,y,side])}
+ const floorsAt=x=>{const L=[];for(let y=WL+1;y<h;y++)if(SOLID[at(x,y)]&&at(x,y-1)===0)L.push(y);return L};
+ const floorTop=x=>{for(let y=WL;y<h;y++)if(SOLID[at(x,y)]&&!SOLID[at(x,y-1)]&&at(x,y-1)===0)return y;return-1};
+ const lowFloor=x=>{const L=floorsAt(x);return L.length?L[L.length-1]:-1};
+ const chests=[],deco=[],oys=[];let cid=0;
+ for(const[ax,ay]of alc){let y=ay;while(y<h-2&&!SOLID[at(ax,y+1)])y++;chests.push({id:'c'+(cid++),x:ax,y})}
+ for(const x0 of[30,96,128]){const y=lowFloor(x0);if(y>WL+120)chests.push({id:'c'+(cid++),x:x0,y:y-1})}
+ // túi khí trong hốc giữa
+ const[mx,my]=alc[1];dig(mx,my-3,3.5,2);const air=[{x0:(mx-3)*T,x1:(mx+4)*T,y:(my-2)*T,top:(my-5)*T}];
+ for(let x=12;x<w-4;x++)for(const y of floorsAt(x)){const v=r(),d=y-WL;if(d<30){if(v<.2)deco.push({k:'weed',x,y,v:2+Math.floor(r()*3),ph:r()*6});else if(v<.26)deco.push({k:'shell',x,y});continue}
+  if(d>130){if(v<.07&&!deco.some(q=>q.k==='vent'&&Math.abs(q.x-x)<6))deco.push({k:'vent',x,y});else if(v<.13)deco.push({k:'crys',x,y,c:1});else if(v<.17&&oys.length<5&&!oys.some(o=>Math.abs(o.x-x)<6))oys.push({id:'ao'+oys.length,x,y:y-1})}
+  else if(v<.05)deco.push({k:'crys',x,y,c:0})}
+ W={seed,zone:'abyss',w,h,t,at,set,fl,deco,chests,oys,loose:[],floorTop:lowFloor,ent:[],cr:[],nextId:1,kelp:[],air,dark:20};return W}
 function openHatch(id){const q=W.hatch&&W.hatch.find(z=>z.id===id);if(!q)return;G.sessSt.hatch[id]=1;for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j++)W.set(q.x+i,q.y+j,0)}
 const inAir=(px,py)=>W.air&&W.air.find(a=>px>a.x0&&px<a.x1&&py<a.y+12&&py>a.top);
 // hải lưu: theo đồng hồ chung nên mọi máy trong phòng thấy giống nhau. Chu kỳ 18 s: 2.5 s báo trước, 4 s dòng chảy.

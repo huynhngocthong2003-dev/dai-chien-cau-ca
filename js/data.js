@@ -4,8 +4,8 @@
 
 // Thiết bị: 5 cấp mỗi loại. p = giá nâng cấp lên cấp đó.
 const EQUIP={
- tank:{n:'Bình oxy',u:'giây oxy',lv:[{v:90},{v:130,p:600},{v:180,p:1500},{v:240,p:3500},{v:320,p:7000}]},
- suit:{n:'Bộ đồ lặn',u:'m sâu tối đa',lv:[{v:22,hp:100,lamp:60},{v:36,hp:120,lamp:80,p:800},{v:50,hp:140,lamp:100,p:2000},{v:65,hp:170,lamp:120,p:4500},{v:85,hp:200,lamp:150,p:9000}]},
+ tank:{n:'Bình oxy',u:'giây oxy',lv:[{v:90},{v:130,p:600},{v:180,p:1500},{v:240,p:3500},{v:320,p:7000},{v:420,p:12000}]},
+ suit:{n:'Bộ đồ lặn',u:'m sâu tối đa',lv:[{v:22,hp:100,lamp:60},{v:36,hp:120,lamp:80,p:800},{v:50,hp:140,lamp:100,p:2000},{v:65,hp:170,lamp:120,p:4500},{v:85,hp:200,lamp:150,p:9000},{v:150,hp:240,lamp:180,p:18000}]},
  fins:{n:'Chân vịt',u:'tốc độ bơi',lv:[{v:72},{v:84,p:500},{v:96,p:1400},{v:108,p:3000},{v:122,p:6000}]},
  gun:{n:'Súng lao gây mê',u:'sức gây mê',lv:[{v:20,cd:.9},{v:30,cd:.8,p:700},{v:42,cd:.7,p:1800},{v:56,cd:.6,p:4000},{v:75,cd:.5,p:8000}]},
  net:{n:'Lưới và túi',u:'sức chứa',lv:[{v:12,sz:1},{v:18,sz:2,p:600},{v:26,sz:2,p:1600},{v:36,sz:3,p:3800},{v:50,sz:3,p:7500}]}};
@@ -67,6 +67,15 @@ Object.assign(CREA,{
  camattrang:{n:'Cá mặt trăng',z:'jelly',sz:2,hp:50,w:6,price:1100,d:[50,72],ai:'patrol',sp:16,cnt:1,len:26,c:['#9aa8b8','#e8eef4','#3a4450'],tip:'Thân tròn dẹt khổng lồ, chuyên ăn sứa. Bắn ngất rồi bắt.'},
  carangnanh:{n:'Cá răng nanh',z:'jelly',sz:2,hp:20,w:2,price:460,d:[58,78],ai:'ambush',sp:58,cnt:1,len:14,dmg:6,c:['#3a2a3a','#7a5a6a','#100810'],tip:'Răng dài quá cỡ, rình trong hốc cột đá rồi lao ra cắn.'},
  suabom:{n:'Sứa bờm sư tử',z:'jelly',sz:3,hp:280,w:10,price:4200,d:[60,74],ai:'giant',tag:1,sp:10,cnt:1,len:44,big:1,glow:1,dmg:6,c:['#f0a040','#ffe0a0','#7a3a10'],tip:'Tán to như cái dù, xúc tu dài hàng chục mét. Giữ nút Quét để gắn thẻ nhưng chớ lại quá gần; hoặc bắn ngất rồi quăng lưới lớn.'},
+ // ---- Vực Thẳm (z:'abyss')
+ carIU:{n:'Cá rìu bạc',z:'abyss',sz:1,hp:0,w:1,price:120,d:[70,150],ai:'school',sp:30,cnt:5,len:8,glow:1,c:['#c8d8e8','#ffffff','#4a5a6a'],tip:'Thân mỏng như lưỡi rìu, bụng phát sáng xanh để ẩn mình.'},
+ carongden:{n:'Cá rồng đen',z:'abyss',sz:2,hp:22,w:2,price:540,d:[80,150],ai:'patrol',sp:40,cnt:1,len:22,glow:1,dmg:5,c:['#1a1a24','#4a4a6a','#08080c'],tip:'Đen tuyền, râu cằm có đèn đỏ. Răng như kim.'},
+ caanko:{n:'Cá cần câu',z:'abyss',sz:2,hp:26,w:3,price:640,d:[90,150],ai:'ambush',sp:50,cnt:1,len:16,glow:1,dmg:7,c:['#3a2a2a','#7a5a4a','#140c0c'],tip:'Treo ngọn đèn trước miệng để dụ mồi. Thấy ánh sáng lơ lửng giữa bóng tối thì coi chừng.'},
+ chinhnuot:{n:'Cá chình miệng túi',z:'abyss',sz:2,hp:24,w:3,price:580,d:[100,150],ai:'ambush',sp:44,cnt:1,len:30,c:['#2a2030','#5a4a6a','#0c0810'],tip:'Miệng to quá cỡ như cái túi, đuôi có đốm sáng hồng.'},
+ bachtuoctai:{n:'Bạch tuộc tai voi',z:'abyss',sz:1,hp:0,w:1,price:720,d:[100,150],ai:'drift',sp:10,cnt:1,len:14,c:['#f0a8b0','#ffe0e4','#8a4a5a'],tip:'Vẫy hai vây như đôi tai để bay chầm chậm. Bắt bằng lưới.'},
+ giunong:{n:'Giun ống khổng lồ',z:'abyss',sz:1,hp:0,w:2,price:340,d:[130,150],ai:'static',sp:0,cnt:2,len:12,c:['#e8e0d0','#e83a3a','#5a1010'],tip:'Mọc thành bụi quanh miệng phun nhiệt dưới đáy vực.'},
+ cuayeti:{n:'Cua lông trắng',z:'abyss',sz:2,hp:16,w:2,price:680,d:[130,150],ai:'walker',sp:10,cnt:2,len:14,c:['#f0ece4','#ffffff','#8a8478'],tip:'Càng phủ lông trắng, sống quanh miệng phun nhiệt.'},
+ mucthan:{n:'Mực khổng lồ',z:'abyss',sz:3,hp:340,w:14,price:5200,d:[110,145],ai:'giant',tag:1,sp:16,cnt:1,len:66,big:1,dmg:8,c:['#c84a3a','#f0a080','#4a1410'],tip:'Mắt to bằng cái đĩa, hai xúc tu dài chộp mồi. Giữ nút Quét để gắn thẻ từ xa, hoặc bắn ngất rồi quăng lưới lớn.'},
  chinhhang:{n:'Cá chình hang',z:'cave',sz:2,hp:34,w:3,price:480,d:[40,70],ai:'ambush',sp:64,cnt:1,len:30,c:['#5a6a7a','#a8b8c8','#1a2028'],tip:'Thò đầu khỏi hốc đá rồi lao ra rất nhanh.'}});
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
@@ -103,7 +112,12 @@ const TRES={
  hopnhac:{n:'Hộp nhạc đồng',z:'jelly',price:520,w:2,src:'chest',d:0},
  labanbac:{n:'La bàn bạc',z:'jelly',price:950,w:2,src:'chest',d:60},
  vongngoc:{n:'Vòng ngọc trai đen',z:'jelly',price:1800,w:1,src:'chest',d:68},
- tuongsua:{n:'Tượng sứa pha lê',z:'jelly',price:3300,w:3,src:'chest',d:73}};
+ tuongsua:{n:'Tượng sứa pha lê',z:'jelly',price:3300,w:3,src:'chest',d:73},
+ thienthach:{n:'Mảnh thiên thạch',z:'abyss',price:260,w:1,src:'floor',d:0},
+ dongho:{n:'Đồng hồ bỏ túi vàng',z:'abyss',price:650,w:1,src:'chest',d:0},
+ matna:{n:'Mặt nạ đồng cổ',z:'abyss',price:1200,w:2,src:'chest',d:100},
+ ngoclam:{n:'Ngọc lam đáy vực',z:'abyss',price:2400,w:1,src:'chest',d:130},
+ vuongmien2:{n:'Vương miện Thủy Thần',z:'abyss',price:5000,w:3,src:'chest',d:140}};
 const tzone=k=>TRES[k].z||'reef';
 const TREK=Object.keys(TRES);
 const itemInfo=id=>CREA[id]||TRES[id];
@@ -134,7 +148,11 @@ const MISS=[
  {id:'j1',z:'jelly',t:'catch',k:'sualuoc',n:3,r:450,n0:'Bắt 3 sứa lược'},
  {id:'j2',z:'jelly',t:'scan',k:'suahop',n:1,r:450,n0:'Quét sứa hộp'},
  {id:'j3',z:'jelly',t:'depth',n:75,r:1100,n0:'Lặn tới 75 m ở Rừng Sứa'},
- {id:'j4',z:'jelly',t:'tag',k:'suabom',n:1,r:1700,n0:'Gắn thẻ sứa bờm sư tử'}];
+ {id:'j4',z:'jelly',t:'tag',k:'suabom',n:1,r:1700,n0:'Gắn thẻ sứa bờm sư tử'},
+ {id:'a1',z:'abyss',t:'catch',k:'cuayeti',n:2,r:700,n0:'Bắt 2 cua lông trắng'},
+ {id:'a2',z:'abyss',t:'scan',k:'caanko',n:1,r:600,n0:'Quét cá cần câu'},
+ {id:'a3',z:'abyss',t:'depth',n:140,r:1800,n0:'Chạm đáy vực 140 m'},
+ {id:'a4',z:'abyss',t:'tag',k:'mucthan',n:1,r:2500,n0:'Gắn thẻ mực khổng lồ'}];
 
 // Khu vực (Prototype 0.1 mới có Rạn San Hô; các vùng khác đã khai báo điều kiện để mở sau)
 const ZONES={
@@ -143,6 +161,6 @@ const ZONES={
  cave:{n:'Vực Đá Ngầm',w:170,h:86,need:{tank:2},d:'15–70 m'},
  wreck:{n:'Tàu Đắm',w:190,h:74,need:{suit:2},d:'40–65 m'},
  jelly:{n:'Rừng Sứa',w:180,h:86,need:{suit:3},d:'50–78 m'},
- abyss:{n:'Vực Thẳm',need:{suit:4},soon:1,d:'90–200 m'}};
+ abyss:{n:'Vực Thẳm',w:150,h:156,need:{suit:5},d:'20–148 m'}};
 const ZONEK=Object.keys(ZONES);
 const DAY_LEN=600,NIGHT_FROM=.72;   // một ngày dưới biển = 10 phút; 28% cuối là đêm

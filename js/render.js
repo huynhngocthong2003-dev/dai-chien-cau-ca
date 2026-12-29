@@ -80,12 +80,12 @@ function render(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.x
  for(const p of netPeersArr())if(p.land)drawDiver(x,p,cx,cy,Math.max(0,NT.mem.findIndex(m=>m.id===p.id))%4,p.name);
  if(D.land)drawDiver(x,D,cx,cy,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);
  // ---- ánh sáng: tối dần theo độ sâu, đèn lặn soi sáng ----
- let amb=clamp(1-depthM(G.cam.y)/62,.06,1)*(night?.45:1);if(W.zone==='cave'&&G.cam.x>40*T)amb=Math.min(amb,clamp(1-(depthM(G.cam.y)-10)/12,.035,1));if(W.hull){const H=W.hull,c=G.cam;if(c.x>H.x0-40&&c.x<H.x1+40&&c.y>H.y0&&c.y<H.y1)amb=Math.min(amb,.06)}if(amb<.98){DX.globalCompositeOperation='source-over';DX.clearRect(0,0,VW,VH);DX.fillStyle=`rgba(3,10,26,${(1-amb)*.94})`;DX.fillRect(0,Math.max(0,sy),VW,VH);
+ let amb=clamp(1-depthM(G.cam.y)/62,.06,1)*(night?.45:1);if(W.zone==='cave'&&G.cam.x>40*T)amb=Math.min(amb,clamp(1-(depthM(G.cam.y)-10)/12,.035,1));if(W.zone==='abyss'&&depthM(G.cam.y)>40)amb=Math.min(amb,clamp(.06-(depthM(G.cam.y)-40)/1200,.02,.06));if(W.hull){const H=W.hull,c=G.cam;if(c.x>H.x0-40&&c.x<H.x1+40&&c.y>H.y0&&c.y<H.y1)amb=Math.min(amb,.06)}if(amb<.98){DX.globalCompositeOperation='source-over';DX.clearRect(0,0,VW,VH);DX.fillStyle=`rgba(3,10,26,${(1-amb)*.94})`;DX.fillRect(0,Math.max(0,sy),VW,VH);
   DX.globalCompositeOperation='destination-out';const lr=eqv('suit').lamp;for(const p of allDivers()){const r=p===D?lr:90,vx=p.vx||0,vy=p.vy||0,mv=Math.hypot(vx,vy),ta=mv>10&&!p.land?Math.atan2(vy,vx):((p.dir||1)<0?Math.PI:0);
    let a=p._la==null?ta:p._la,da=((ta-a+Math.PI*3)%(Math.PI*2))-Math.PI;a+=da*Math.min(1,G.dt*8||.15);p._la=a;
    const H=lightSprite(Math.round(r*.32));DX.drawImage(H,p.x-cx-H.width/2,p.y-cy-H.height/2);
    const C=coneSprite(r);DX.save();DX.translate(p.x-cx+Math.cos(a)*6,p.y-cy-2+Math.sin(a)*6);DX.rotate(a);DX.drawImage(C,0,-C.height/2);DX.restore()}
-  for(const c of W.cr)if(CREA[c.k].glow){const L=lightSprite(22);DX.drawImage(L,c.x-cx-22,c.y-cy-22)}for(const d of W.deco)if(d.k==='crys'){const L=lightSprite(24);DX.drawImage(L,d.x*T+8-cx-24,d.y*T-cy-30)}
+  for(const c of W.cr)if(CREA[c.k].glow){const L=lightSprite(22);DX.drawImage(L,c.x-cx-22,c.y-cy-22)}for(const d of W.deco)if(d.k==='vent'&&W.zone==='abyss'){const L=lightSprite(40);DX.drawImage(L,d.x*T+8-cx-40,d.y*T-cy-46)}else if(d.k==='crys'){const L=lightSprite(24);DX.drawImage(L,d.x*T+8-cx-24,d.y*T-cy-30)}
   if(W.air)for(const a of W.air){const L=lightSprite(44);DX.drawImage(L,(a.x0+a.x1)/2-cx-44,a.y-cy-40)}
   for(const d of W.deco)if(d.k==='vent'){const L=lightSprite(14);DX.drawImage(L,d.x*T+8-cx-14,d.y*T-cy-18)}
   x.drawImage(DARK,0,0);for(const c of W.cr)if(CREA[c.k].glow&&onScreen(c.x,c.y)){x.save();x.globalCompositeOperation='lighter';x.drawImage(glowSprite(),c.x-cx-16|0,c.y-cy-18|0);x.restore()}}
