@@ -40,7 +40,7 @@ const tdOnStall=()=>qStalls().some(b=>qSlots(b.id).some(s=>s&&HERB.includes(s.id
  r[1]+=`<div class="tdh">Bán thảo dược ở quầy, chiều tối cô ghé mua</div>${rows}`;r[2]=1;return r}}
 $('#pn').addEventListener('click',e=>{if(PN!=='tramxa')return;const t=e.target.closest('[data-td]');if(!t||t.disabled)return;const B=BAI.find(b=>b.id===t.dataset.td),T=tdS();
  if(!B||!(T.sp[B.id]>0)||S.gold<B.price)return;if(!addItem(B.id,1)){toast('Túi đầy rồi.');return}S.gold-=B.price;T.sp[B.id]--;sfx('coin');toast('Đã mua '+B.n+'.');save();ui.draw()});
-{const st=document.createElement('style');st.textContent='.tdh{font-size:11px;opacity:.75;margin:4px 0 2px;text-align:center}.tdr small .g{color:#2e8a2a;font-weight:700}.tdr{padding:2px 0}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.tdh{font-size:11px;opacity:.75;margin:4px 0 2px;text-align:center}.tdr small .g{color:#7ae08a;font-weight:700}.tdr{padding:2px 0}';document.head.appendChild(st)}
 // ---- biểu tượng
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){const B=BAI.find(b=>b.id===k);if(!B)return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);
  if(k==='caogung'){P(x,3,5,10,9,'#8a5a2c');P(x,4,6,8,7,'#c88a3a');P(x,3,4,10,2,'#5a3a1c');P(x,5,8,6,3,'#ffd23f')}

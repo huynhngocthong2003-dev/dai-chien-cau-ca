@@ -51,7 +51,7 @@ async function bbVisit(id,n){if(BB.own||BB.busy)return;if(G.zz){toast('Đang ng�
  ui.close();ui.fadeMap();sfx('down');bbBar();toast('Đang thăm vườn của '+BB.vis.n+'. Đi ra khỏi vườn là về.')}
 function bbBack(){if(!BB.own)return;const own=BB.own;BB.own=null;BB.vis=null;bbSwap(own);bbBar();ui.fadeMap();G.place=null;if(!G.maps[S.map]){S.map='farm';S.px=6.5;S.py=8.2}initNpcs();toast('Đã về.')}
 function bbBar(){let b=$('#bbv');const q=$('#hdq');if(q)q.style.visibility=BB.vis?'hidden':'';if(!BB.vis){if(b)b.remove();return}
- if(!b){b=document.createElement('div');b.id='bbv';b.style.cssText='position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;background:#f4e4c8;border:2px solid #3a1e0c;padding:3px 4px 3px 10px;font:bold 13px sans-serif;color:#3a1e0c;white-space:nowrap';
+ if(!b){b=document.createElement('div');b.id='bbv';b.style.cssText='position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;background:#1e4670;border:2px solid #4a2e10;padding:3px 4px 3px 10px;font:bold 13px sans-serif;color:#f4d488;white-space:nowrap';
   document.body.appendChild(b);b.onclick=e=>{if(e.target.closest('button')){sfx('ui');bbBack()}}}
  b.innerHTML=`<span>Vườn ${esc(BB.vis.n)}</span><button class="sb">Về nhà</button>`}
 

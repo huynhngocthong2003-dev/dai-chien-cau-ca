@@ -18,7 +18,7 @@ const zzPeers=()=>zzOn()?Object.values(NET.peers).filter(P=>performance.now()-P.
   if(S.min<NIGHT_SLEEP)q='Còn sớm. Chợp mắt 4 tiếng?';else if(zzOn()&&zzPeers().length)q='Đi ngủ? Mọi người trên máy chủ cùng ngủ thì mới sang ngày mới.'}return f(q,yes)}}
 // ---- chờ mọi người cùng ngủ
 const zzEl=document.createElement('div');zzEl.id='zzc';zzEl.className='wood';zzEl.hidden=true;document.body.appendChild(zzEl);
-{const st=document.createElement('style');st.textContent=`#zzc{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 16px;z-index:7;text-align:center;color:#3a1e0c;font-size:14px;min-width:220px}
+{const st=document.createElement('style');st.textContent=`#zzc{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 16px;z-index:7;text-align:center;color:#f4d488;font-size:14px;min-width:220px}
 #zzc b{display:block;font-size:16px;margin-bottom:3px}#zzc button{margin-top:7px}#zzdim{position:fixed;inset:0;background:rgba(10,14,40,.55);z-index:5;pointer-events:none}`;document.head.appendChild(st)}
 const zzDim=document.createElement('div');zzDim.id='zzdim';zzDim.hidden=true;document.body.appendChild(zzDim);
 function zzStart(go){G.zz={go,t:0};zzDim.hidden=false;zzEl.hidden=false;zzCard();if(typeof netPos==='function')netPos(1);toast('Bạn đã lên giường. Chờ mọi người cùng ngủ...')}

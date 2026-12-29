@@ -20,7 +20,7 @@ for(const k of[...Object.keys(WEAP),...Object.keys(BOWS),'dua_phep']){const I=IT
  const rows=own.map(k=>{const l=wLv(k),U=WUPC[l];return`<div class="sr">${img(k)}<div><b>${esc(ITEMS[k].n)}</b><small>Sát thương ${(WEAP[k]||BOWS[k]).dmg}${U?' · lên +'+(l+1)+': '+wupNeed(l):' · tối đa'}</small></div><button class="sb" data-wup="${k}" ${U&&wupCan(l)?'':'disabled'}>${U?'Nâng':'Tối đa'}</button></div>`}).join('')||'<p class="dim">Mang kiếm hoặc cung trong túi tới đây để nâng cấp.</p>';
  return['Lò rèn Chú Ba',tb(3)+rows,1]}}
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('[data-wup]');if(!t||t.disabled)return;wupDo(t.dataset.wup)});
-{const st=document.createElement('style');st.textContent='#pn small .g{color:#2e8a2a;font-weight:700}#pn small .r{color:#b8301a}#pn .wn{white-space:nowrap}#pn .wn img,#pn .wn canvas{vertical-align:-3px;margin-right:2px}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#pn small .g{color:#7ae08a;font-weight:700}#pn small .r{color:#ff8a7a}#pn .wn{white-space:nowrap}#pn .wn img,#pn .wn canvas{vertical-align:-3px;margin-right:2px}';document.head.appendChild(st)}
 // biểu tượng: gỗ lim, đũa phép
 {const f=drawIcon;drawIcon=function(x,k,X,Y,Sz){if(k!=='golim'&&k!=='dua_phep')return f(x,k,X,Y,Sz);x.save();x.translate(X,Y);x.scale(Sz/16,Sz/16);
  if(k==='golim'){P(x,2,5,12,7,'#5a2a14');P(x,2,5,12,1,'#7a3a1c');P(x,12,5,2,7,'#a8643a');P(x,13,7,1,3,'#6a341a');P(x,4,8,6,1,'#3a1a0a')}

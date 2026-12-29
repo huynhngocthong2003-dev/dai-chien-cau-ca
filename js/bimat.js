@@ -114,5 +114,5 @@ PANELS.bimat=()=>{bmInit();const R=[...S.bm.read].sort((a,b)=>a-b);
  return['Sổ chuyện nhà ngoại',R.length?'<div class="cols c3">'+R.map(i=>`<div class="sr"><div><b>${esc(BM[i].t)}</b></div><button class="sb" data-bmr="${i}">Đọc</button></div>`).join('')+'</div>'+(BM[S.bm.ch]?'<p class="dim">Chuyện vẫn chưa hết...</p>':''):'<p class="dim">Chưa có gì.</p>',1]};
 $('#pn').addEventListener('click',e=>{if(PN!=='bimat')return;const t=e.target.closest('[data-bmr]');if(!t)return;const i=+t.dataset.bmr,c=BM[i];if(!c)return;
  const st=S.bm.alt&&S.bm.alt[i]&&c.alt?c.alt:c.st;ui.close();bmRun(st)});
-{const st=document.createElement('style');st.textContent='.let.bmk b{color:#7a1a1a}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.let.bmk b{color:#ff8a7a}';document.head.appendChild(st)}
 GOALS.push({k:'bmsau',n:'Đánh gục Sáu Thẹo trong đêm đột kích',t:s=>s.st&&s.st.sautheo>=1},{k:'bmhet',n:'Biết hết chuyện nhà ngoại',t:s=>s.bm&&s.bm.ch>=BM.length});

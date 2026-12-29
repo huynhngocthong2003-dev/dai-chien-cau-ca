@@ -44,11 +44,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bars{display:flex;flex-direction:column;gap:3px;margin-top:4px}
 #bars .br{display:flex;align-items:center;gap:5px}
 #bars .br .pi{width:16px;height:16px;flex:none}
-#bars .bb{flex:1;height:9px;background:#3a2414;border:2px solid #3a1e0c;box-shadow:inset 0 1px 0 #1a0c04}
+#bars .bb{flex:1;height:9px;background:#0e2238;border:2px solid #4a2e10;box-shadow:inset 0 1px 0 #4a2e10}
 #bars .bb i{display:block;height:100%;transition:width .3s}
-#runb{position:absolute;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:conic-gradient(#e6a850 var(--p,100%),#8a6a4a 0);border:3px solid #3a1e0c;box-shadow:0 3px 0 #1a0c04;display:grid;place-items:center;touch-action:none;padding:0}
+#runb{position:absolute;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:conic-gradient(#d8a850 var(--p,100%),#123052 0);border:3px solid #4a2e10;box-shadow:0 3px 0 #4a2e10;display:grid;place-items:center;touch-action:none;padding:0}
 #runb .pi{width:30px;height:30px}
-#runb.on{background:conic-gradient(#ffd23f var(--p,100%),#c4823e 0);box-shadow:0 0 0 3px #ffd23f88,0 3px 0 #1a0c04}
+#runb.on{background:conic-gradient(#d8a850 var(--p,100%),#123052 0);box-shadow:0 0 0 3px #a8762a88,0 3px 0 #4a2e10}
 #runb.cd .pi{opacity:.5}
 @media (pointer:coarse){#runb{right:66px;bottom:122px}}
 @media (pointer:coarse) and (max-height:430px){#runb{right:62px;bottom:96px;width:50px;height:50px}}

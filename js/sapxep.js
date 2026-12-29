@@ -26,7 +26,7 @@ UIICON.sx=x=>{P(x,5,16,22,3,'#8a5a32');P(x,7,19,3,8,'#6e4628');P(x,22,19,3,8,'#6
  $('#sxb').addEventListener('click',e=>{e.stopPropagation();sfx('ui');sxToggle()})}}
 {const f=hudU;hudU=function(){f();const b=document.getElementById('sxb');if(b){b.hidden=!sxMap();b.classList.toggle('on',!!G.sx)}}}
 addEventListener('keydown',e=>{if(mode!=='play'||e.target.tagName==='INPUT'||PN)return;if(e.key.toLowerCase()==='x'){e.preventDefault();sxToggle()}});
-{const css=document.createElement('style');css.textContent='#sxb.on{outline:3px solid #ffd23f;outline-offset:-3px}';document.head.appendChild(css)}
+{const css=document.createElement('style');css.textContent='#sxb.on{outline:3px solid #a8762a;outline-offset:-3px}';document.head.appendChild(css)}
 // vẽ: khung vàng quanh đồ xếp được, ô xanh chỗ đặt được, đồ đang nhấc nhấp nháy
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!G.sx||m!==sxMap())return;const P=G.sx.pick;
  D.push([1e6,9,x=>{x.save();x.lineWidth=1;

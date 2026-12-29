@@ -138,8 +138,8 @@ function ngDrawP(x,p){if(p.k==='ten'){const a=Math.atan2(p.vy,p.vx);x.save();x.t
 
 // ---- chip phép lực
 {const f=hudU;hudU=function(){const r=f.apply(this,arguments);try{const c=$('#clock');if(!c||S.nghe!=='phap')return r;let e=$('#hmp');if(!e){e=document.createElement('div');e.id='hmp';c.appendChild(e)}const t='Phép lực '+Math.floor(ngS().mp)+'/'+ngMpMax();if(e.textContent!==t)e.textContent=t}catch(e){}return r}}
-{const st=document.createElement('style');st.textContent=`#hmp{font-size:11px;font-weight:700;color:#6a3a9a;text-align:right;line-height:1.2}
-.ngb{height:6px;background:#d8c8a8;border:1px solid #5a3a20;margin:3px 0}.ngb i{display:block;height:100%;background:#5aa83c}.ngh{margin-bottom:4px}.ngh small{display:block}
+{const st=document.createElement('style');st.textContent=`#hmp{font-size:11px;font-weight:700;color:#f4f0e0;text-align:right;line-height:1.2}
+.ngb{height:6px;background:#163454;border:1px solid #6a4618;margin:3px 0}.ngb i{display:block;height:100%;background:#5aa83c}.ngh{margin-bottom:4px}.ngh small{display:block}
 .ngel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ngel button{display:flex;flex-direction:column;align-items:flex-start;padding:4px 8px}.ngel small{font-size:11px;opacity:.8}`;document.head.appendChild(st)}
 
 // ---- biểu tượng: cung, mũi tên, phép

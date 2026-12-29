@@ -1,0 +1,48 @@
+/* ===== Bộ giao diện chung Làng Biển (theo Deep Diver): khung đồng thau có đinh tán, nền kính xanh than, chữ kem ===== */
+body{font:600 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f4f0e0}
+.wood,#dlg{background:
+  radial-gradient(circle at 9px 9px,#f4d488 1.5px,#6a4618 2.5px,transparent 3px),
+  radial-gradient(circle at calc(100% - 9px) 9px,#f4d488 1.5px,#6a4618 2.5px,transparent 3px),
+  radial-gradient(circle at 9px calc(100% - 9px),#f4d488 1.5px,#6a4618 2.5px,transparent 3px),
+  radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#f4d488 1.5px,#6a4618 2.5px,transparent 3px),
+  linear-gradient(#163454,#0e2238);
+ border:3px solid #4a2e10;border-radius:2px;color:#f4f0e0;
+ box-shadow:inset 0 0 0 2px #d8a850,inset 0 0 0 4px #a8762a,inset 0 0 0 5px #4a2e10,0 3px 0 rgba(3,10,26,.7)}
+#dlg.ev{background-color:#1e4670}
+.pt{color:#f4d488;text-shadow:0 2px 0 #6a4618;border-bottom-color:#a8762a}
+.pt .x{background:#b85a44;color:#f4f0e0;border:2px solid #4a2224;box-shadow:inset 0 2px 0 #e88a6a,inset 0 -2px 0 #7a3424}
+h4,.tb h3,#dlg b,#plc b{color:#f4d488}
+.dim,.rc small,.sr small,.bp small,.nr small,.inf small,.si small{color:#a8c4dc}
+/* nút */
+.sb{background:#d8a850;color:#2c1a14;border:2px solid #6a4618;border-radius:0;box-shadow:inset 0 2px 0 #f4d488,inset 0 -3px 0 #a8762a;text-shadow:none}
+.sb:active{box-shadow:inset 0 -1px 0 #a8762a}
+.sb.alt{background:#1e4670;color:#f4f0e0;box-shadow:inset 0 2px 0 #34a8dc,inset 0 -3px 0 #163454}
+.sb:disabled{filter:none;opacity:.45}
+.wb{background:#163454;border:3px solid #4a2e10;box-shadow:inset 2px 2px 0 #d8a850,inset -2px -2px 0 #a8762a,0 3px 0 rgba(3,10,26,.7)}
+/* tab có đinh tán */
+.tabs button{--rv:#6a4618;background:radial-gradient(circle at 5px 50%,var(--rv) 1.5px,transparent 2px),radial-gradient(circle at calc(100% - 5px) 50%,var(--rv) 1.5px,transparent 2px),#8a5e22;
+ color:#f4dca0;border:2px solid #4a2e10;box-shadow:inset 0 2px 0 #c49040,inset 0 -2px 0 #6a4618;text-shadow:0 1px 0 #4a2e10}
+.tabs button.on{--rv:#a8762a;background-color:#f4d488;color:#2c1a14;border-color:#4a2e10;box-shadow:inset 0 2px 0 #fff4d0,inset 0 -2px 0 #d8a850;text-shadow:none}
+/* ô đồ, thanh công cụ */
+.sl,.hs{background:#163454;border:2px solid #0e2238;box-shadow:inset 0 2px 0 #1e4670}
+.sl.hb{background:#1e4670;border-color:#a8762a}
+.sl.pick,.hs.on,.looks canvas.on{border-color:#ffd860;box-shadow:0 0 0 2px #d8a850;background:#1e4670}
+.sl.got{background:#1e5a3a;border-color:#4ac070}.sl.can{background:#1e4670;border-color:#ffd860;box-shadow:0 0 0 2px #d8a850}
+.hs em{color:#a8c4dc}
+.inf,.bd,.si,.bq,.chl{background:#163454;border-color:#a8762a;color:#f4f0e0}.bd.ok{background:#1e5a3a;border-color:#4ac070}
+.rc,.sr,.nr,.bp{border-bottom-color:#1e4670}.gl,.clr{border-bottom-color:#6a4618}
+.bar{background:#0e2238;border-color:#6a4618}.bar i{background:#4ac070}
+.nd.no{color:#ff8a7a}.nmsg{color:#ff8a7a}.rk{color:#f4d488}
+/* ô nhập */
+#nm,.nf input,#chi{background:#0e2238;color:#f4f0e0;border:2px solid #6a4618;box-shadow:inset 0 2px 0 #071634;border-radius:0}
+#nm::placeholder,.nf input::placeholder,#chi::placeholder{color:#6a8aa8}
+/* HUD cảm ứng: cần điều khiển và nút hành động đồng thau */
+#joy{background:rgba(14,34,56,.3);border:3px dashed rgba(216,168,80,.6)}
+#joy i{background:radial-gradient(circle at 40% 35%,#f4d488,#d8a850 55%,#a8762a);border:3px solid #6a4618;box-shadow:inset 0 -4px 0 #a8762a}
+#actb{background:radial-gradient(circle at 40% 35%,#f4d488,#d8a850 55%,#a8762a);border:3px solid #6a4618;box-shadow:inset 0 -6px 0 #a8762a,0 3px 0 rgba(3,10,26,.7)}
+/* thông báo */
+.ts{background:#0e2238;color:#f4f0e0;border:2px solid #a8762a;border-radius:0;box-shadow:inset 0 2px 0 #163454,0 2px 0 rgba(14,34,56,.6)}
+.ts.lv{background:#0e2238;color:#ffd860;border-color:#f4d488}
+#title .memw{background:#0e2238dd;color:#f4d488;border:2px solid #a8762a;border-radius:0}
+/* màn thấp: tên và mô tả món trong cửa hàng giữ một dòng để bảng không cuộn */
+@media (max-height:430px){#pn .sr>div>b,#pn .sr>div>small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

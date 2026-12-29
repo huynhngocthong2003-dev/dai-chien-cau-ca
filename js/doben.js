@@ -42,7 +42,7 @@ $('#pn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(!id||!DUR_T.includes(id)||durW(id)===0){if(b)b.remove();el.classList.remove('hong');return}
  if(!b){b=document.createElement('i');b.className='du';b.innerHTML='<i></i>';el.appendChild(b)}const p=durLeft(id)/durMax(id),k=(p*100|0)+'';
  if(b.dataset.k!==k){b.dataset.k=k;const q=b.firstChild;q.style.width=Math.max(4,p*100)+'%';q.style.background=p>.5?'#5ad85a':p>.2?'#f0c030':'#e84a3a'}el.classList.toggle('hong',p<=0)})}}
-document.head.insertAdjacentHTML('beforeend','<style>.hs .du{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#2a1a10;border-radius:1px}.hs .du i{display:block;height:100%}.hs.hong .pi{opacity:.4;filter:grayscale(1)}.sr small.bad{color:#c0301a}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.hs .du{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#0e2238;border-radius:1px}.hs .du i{display:block;height:100%}.hs.hong .pi{opacity:.4;filter:grayscale(1)}.sr small.bad{color:#ff8a7a}</style>');
 // ---- bản lưu cũ: đồ mới tinh
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(S&&r!==false){S.wear=S.wear||{};S.wearLv=S.wearLv||{}}return r}});
 // ---- túi: ghi độ bền khi chọn công cụ

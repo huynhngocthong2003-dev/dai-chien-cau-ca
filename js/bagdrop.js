@@ -9,8 +9,8 @@ if(!RECIPES.some(r=>r.id==='ruonggo'))RECIPES.unshift({id:'ruonggo',n:'Rương g
 
 // 2) Nút Túi đồ nằm ngay trên thanh công cụ (cuối dãy ô)
 {const css=document.createElement('style');css.textContent=`
-#hot .hbg{position:relative;width:46px;height:46px;margin-left:5px;background:#f2d9a4;border:2px solid #3a1e0c;display:grid;place-items:center;
- box-shadow:inset 0 0 0 2px #c4823e,inset 0 -5px 0 #d8b070;cursor:pointer}
+#hot .hbg{position:relative;width:46px;height:46px;margin-left:5px;background:#163454;border:2px solid #4a2e10;display:grid;place-items:center;
+ box-shadow:inset 0 0 0 2px #a8762a,inset 0 -5px 0 #a8762a;cursor:pointer}
 #hot .hbg:active{transform:translateY(1px)}
 #hot .hs{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #hot .hs.hold{border-color:#e83a1a;box-shadow:0 0 0 2px #e83a1a;animation:hbHold .55s linear}

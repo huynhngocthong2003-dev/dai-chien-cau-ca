@@ -69,14 +69,14 @@ UIICON.more=x=>{for(let i=0;i<3;i++){P(x,6,7+i*7,20,4,'#3a1e0c');P(x,7,8+i*7,18,
 {const f=hudU;hudU=function(){f();const mo=document.getElementById('hmore');if(!mo)return;if(mo.querySelector('.hdl'))mo.hidden=false;const mb=document.getElementById('hmb');if(mb)mb.classList.toggle('dot',[...mo.children].some(b=>b.classList.contains('new')||b.querySelector('.badge:not([hidden]),.dot')))}}
 addEventListener('pointerdown',e=>{const mo=document.getElementById('hmore');if(mo&&!mo.hidden&&!e.target.closest('#hbtn'))mo.hidden=true},true);
 document.head.insertAdjacentHTML('beforeend',`<style>
-#hmore{position:absolute;left:0;top:56px;display:flex;flex-wrap:wrap;gap:6px;width:max-content;max-width:calc(100vw - 230px);padding:6px;background:#3a1e0ccc;border:2px solid #1a0c04}
+#hmore{position:absolute;left:0;top:56px;display:flex;flex-wrap:wrap;gap:6px;width:max-content;max-width:calc(100vw - 230px);padding:6px;background:#0e2238cc;border:2px solid #4a2e10}
 #hmore[hidden]{display:none}
-#hmb.dot::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#e8384a;border:1px solid #fff}
+#hmb.dot::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#e8384a;border:1px solid #d8a850}
 #hmb{position:relative}
 .ddw{display:flex;gap:8px;align-items:flex-start;justify-content:center}
-#ddmap{image-rendering:pixelated;border:2px solid #3a1e0c;flex:none}
+#ddmap{image-rendering:pixelated;border:2px solid #4a2e10;flex:none}
 .ddl{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:220px;flex:none}
-.ddb{display:flex;align-items:center;gap:4px;text-align:left;font-size:11px;line-height:1.1;padding:3px 4px;background:#f2d9a4;border:1px solid #8a4e22;border-radius:2px;color:#3a1e0c}
-.ddb i{font-style:normal;font-weight:800;min-width:15px;height:15px;display:grid;place-items:center;background:#fff4d8;border:1px solid #3a1e0c;border-radius:50%;font-size:9px}
-.ddb.on{background:#ffd23f}
+.ddb{display:flex;align-items:center;gap:4px;text-align:left;font-size:11px;line-height:1.1;padding:3px 4px;background:#163454;border:1px solid #6a4618;border-radius:2px;color:#f4d488}
+.ddb i{font-style:normal;font-weight:800;min-width:15px;height:15px;display:grid;place-items:center;background:#1e4670;border:1px solid #4a2e10;border-radius:50%;font-size:9px}
+.ddb.on{background:#d8a850}
 </style>`);

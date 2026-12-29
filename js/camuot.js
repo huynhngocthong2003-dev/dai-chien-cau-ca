@@ -58,7 +58,7 @@ function cuCure(msg){S.cam=null;S.lanh=0;if(msg)toast(msg,'lv')}
 // ---- chip trạng thái dưới đồng hồ
 {const f=hudU;hudU=function(){const r=f.apply(this,arguments);try{const c=$('#clock');if(!c)return r;let e=$('#hstt');if(!e){e=document.createElement('div');e.id='hstt';c.appendChild(e)}
  const u=Math.round(S.uot||0),t=S.cam?'Bị cảm':u>=5?'Ướt '+u+'%':'';if(e.textContent!==t){e.textContent=t;e.className=S.cam?'cam':'';e.hidden=!t}}catch(e){}return r}}
-{const st=document.createElement('style');st.textContent='#hstt{font-size:11px;font-weight:700;color:#2a5a9a;text-align:right;line-height:1.2}#hstt.cam{color:#b8301a}#hstt[hidden]{display:none}.bsl{display:flex;gap:8px;align-items:center}.bsl canvas{width:48px;height:48px;image-rendering:pixelated;flex:none}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#hstt{font-size:11px;font-weight:700;color:#f4f0e0;text-align:right;line-height:1.2}#hstt.cam{color:#ff8a7a}#hstt[hidden]{display:none}.bsl{display:flex;gap:8px;align-items:center}.bsl canvas{width:48px;height:48px;image-rendering:pixelated;flex:none}';document.head.appendChild(st)}
 
 // ---- trạm xá: bác sĩ đứng ngoài cửa, bấm vào cửa hoặc bác sĩ để khám
 function bsNear(){if(S.map!=='lang'||!bsOpen())return false;return Math.hypot(S.px-TX()-3.4,S.py-TY()-3.8)<1.3}

@@ -44,7 +44,7 @@ function nmBuild(){const T=NMP.t,L=nmCheck();if(!T||!L)return nmCancel();if(L.so
   if(typeof chunkDirty==='function')chunkDirty(m,x,y)}
  S.st.wall=(S.st.wall||0)+walls;S.st.nhamau=(S.st.nhamau||0)+1;NMP.t=null;nmBar();sfx('lv');G.shake=.2;toast('Đã dựng '+T.n+'!','lv');save()}
 function nmBar(){let b=$('#nmb');if(!NMP.t){if(b)b.remove();return}
- if(!b){b=document.createElement('div');b.id='nmb';b.style.cssText='position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:center;background:#f4e4c8;border:2px solid #3a1e0c;padding:3px 4px 3px 10px;font:bold 13px sans-serif;color:#3a1e0c;white-space:nowrap';
+ if(!b){b=document.createElement('div');b.id='nmb';b.style.cssText='position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:center;background:#1e4670;border:2px solid #4a2e10;padding:3px 4px 3px 10px;font:bold 13px sans-serif;color:#f4d488;white-space:nowrap';
   document.body.appendChild(b);b.onclick=e=>{const t=e.target.closest('button');if(!t)return;sfx('ui');t.dataset.nm==='ok'?nmBuild():nmCancel()}}
  b.innerHTML=`<span>${esc(NMP.t.n)}</span><button class="sb" data-nm="ok">Dựng</button><button class="sb alt" data-nm="x">Thôi</button>`}
 {const f=update;update=function(dt){f(dt);if(NMP.t&&(S.map!=='hoang'||mode!=='play'))nmCancel()}}

@@ -33,11 +33,11 @@ let duSig='';{const f=hudU;hudU=function(){f();try{if(mode!=='play'||!S)return;c
   if(!b){b=document.createElement('span');b.className='dut';b.innerHTML='<i></i>';el.appendChild(b)}const p=duGet(s.id)/duMax(s.id);const x=b.firstChild;x.style.width=Math.round(p*100)+'%';x.style.background=p>.5?'#5aa83c':p>.2?'#e8a030':'#d8302a';b.classList.toggle('hong',p<=0)})}catch(e){}}}
 if(typeof HNM!=='undefined'){const f=hudU;hudU=function(){const k0=HNM.k;f();try{if(HNM.k!==k0&&HNM.el&&HNM.el.classList.contains('on')){const s=S.inv[S.sel];if(s&&DU_BASE[s.id])HNM.el.textContent+=' · bền '+duGet(s.id)+'/'+duMax(s.id)}}catch(e){}}}
 document.head.insertAdjacentHTML('beforeend',`<style>
-.hs .dut{position:absolute;left:4px;right:4px;bottom:3px;height:4px;background:#2a1a10;border:1px solid #1a0c04;pointer-events:none}
+.hs .dut{position:absolute;left:4px;right:4px;bottom:3px;height:4px;background:#0e2238;border:1px solid #4a2e10;pointer-events:none}
 .hs .dut i{display:block;height:100%}
 .hs .dut.hong{background:#d8302a;animation:dub 1s infinite}
 @keyframes dub{50%{opacity:.4}}
-#pn .dub{display:inline-block;width:60px;height:6px;background:#2a1a10;vertical-align:0;border:1px solid #1a0c04}
+#pn .dub{display:inline-block;width:60px;height:6px;background:#0e2238;vertical-align:0;border:1px solid #4a2e10}
 #pn .dub i{display:block;height:100%}
 </style>`);
 // túi: ghi độ bền khi chọn vũ khí

@@ -23,12 +23,12 @@ function hdStop(){S.hd.done=1;hdCard();toast('Đã tắt hướng dẫn. Bật l
 // thẻ
 const hdEl=document.createElement('div');hdEl.id='hdq';hdEl.className='wood';hdEl.hidden=true;document.body.appendChild(hdEl);
 {const st=document.createElement('style');st.textContent=`
-#hdq{position:fixed;top:8px;padding:5px 9px 6px;z-index:6;font-size:13px;line-height:1.28;color:#3a1e0c}
-#hdq .h{display:flex;align-items:center;gap:6px;font-weight:700;color:#8a4e22;font-size:11px;margin-bottom:1px}
-#hdq .h span{flex:1}#hdq .h i{display:block;width:44px;height:4px;background:#c89a5a}#hdq .h i b{display:block;height:100%;background:#5a9a3a}
+#hdq{position:fixed;top:8px;padding:5px 9px 6px;z-index:6;font-size:13px;line-height:1.28;color:#f4d488}
+#hdq .h{display:flex;align-items:center;gap:6px;font-weight:700;color:#f4f0e0;font-size:11px;margin-bottom:1px}
+#hdq .h span{flex:1}#hdq .h i{display:block;width:44px;height:4px;background:#123052}#hdq .h i b{display:block;height:100%;background:#5a9a3a}
 #hdq button{padding:0 7px;font-size:11px;line-height:17px;min-height:0}
 .hs.hdl,.wb.hdl,#actb.hdl{animation:hdp 1s infinite}
-@keyframes hdp{0%,100%{box-shadow:0 0 0 2px #ffcc33}50%{box-shadow:0 0 0 5px #ffe680,0 0 12px #fff2a0}}
+@keyframes hdp{0%,100%{box-shadow:0 0 0 2px #a8762a}50%{box-shadow:0 0 0 5px #d8a850,0 0 12px #d8a850}}
 @media (max-height:430px){#hdq{font-size:12px;top:6px}}
 `;document.head.appendChild(st)}
 function hdCard(){if(!hdOn()){hdEl.hidden=true;hdHl(null);return}const H=S.hd,s=HD[H.b];

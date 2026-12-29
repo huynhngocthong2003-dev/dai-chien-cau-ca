@@ -56,8 +56,8 @@ function busRide(up,done){const el=document.createElement('div');el.id='busride'
   if(t>=D)return finish();raf=requestAnimationFrame(frame)}
  addEventListener('resize',fit);raf=requestAnimationFrame(frame)}
 document.head.insertAdjacentHTML('beforeend',`<style>
-#busride{position:fixed;inset:0;z-index:45;background:#000;touch-action:none}
+#busride{position:fixed;inset:0;z-index:45;background:#0e2238;touch-action:none}
 #busride canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
-#busride .brt{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff4d8e8;border:2px solid #3a1e0c;padding:3px 12px;font-weight:800;font-size:14px;color:#3a1e0c}
+#busride .brt{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1e4670e8;border:2px solid #4a2e10;padding:3px 12px;font-weight:800;font-size:14px;color:#f4d488}
 #busride .brs{position:absolute;right:12px;bottom:10px;font-size:11px;color:#fff;opacity:.7}
 </style>`);
