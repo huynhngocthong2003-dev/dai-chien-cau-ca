@@ -89,7 +89,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-cx]
  ui.draw()});
 function applyOpt(){document.body.classList.toggle('left',!!S.opt.left)}
 // HUD
-function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);mmDraw();const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
+function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);mmDraw();tutTick();const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
  $('#o2b').style.width=f*100+'%';$('#o2b').className=f<.1?'bad':f<.25?'mid':'';$('#o2t').textContent='OXY '+Math.round(f*100)+'%';
  $('#hpb').style.width=hp*100+'%';gaugeDraw(dep,mx);
  $('#wt').textContent=bagW()+'/'+eqv('net').v;$('#gold').textContent=fmt(S.money);
@@ -101,7 +101,32 @@ function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);mmDraw();co
 // màn hình bắt đầu
 function titleInit(){const t=$('#title');document.body.classList.add('ttl');$('#tf1').src=iconURL('cahe');$('#tf2').src=iconURL('cathia');
  t.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx('ui');t.style.display='none';G.title=0;document.body.classList.remove('ttl');if(b.dataset.t==='room')ui.open('room');else introTips()})}
-function introTips(){if(localStorage.getItem('dd_intro'))return;localStorage.setItem('dd_intro','1');setTimeout(()=>toast('Kéo nửa trái màn hình để bơi. Nút Lưới/Lao để bắt cá, giữ Quét để nghiên cứu.'),400);setTimeout(()=>toast('Theo dõi oxy góc trái. Về căn cứ (bên trái mặt nước) để bán và nâng cấp.'),4000)}
+function introTips(){if(localStorage.getItem('dd_intro')){if(typeof S.tut==='number'&&S.tut<99)tutStart();return}localStorage.setItem('dd_intro','1');if(S.tut!==99&&!(S.sold>0)){S.tut=S.tut||0;tutStart()}}
+// ---- hướng dẫn lần đầu: từng bước, vòng sáng trỏ vào nút, làm xong tự sang bước sau ----
+const sumC=f=>Object.values(S.codex).reduce((a,c)=>a+(c[f]||0),0),bagN=()=>D.bag.reduce((a,b)=>a+b.n,0);
+const TUT=[
+ {t:'Kéo nửa trái màn hình để bơi',at:'joy',ok:b=>Math.hypot(D.x-b.x,D.y-b.y)>40},
+ {t:'Lặn xuống sâu 5 m',at:'#gw',ok:()=>depthM(D.y)>=5},
+ {t:'Tới gần cá, giữ nút Quét để nghiên cứu',at:'#bsc',ok:b=>sumC('scan')>b.sc},
+ {t:'Đổi sang lưới nếu cần, bấm Lưới để bắt cá nhỏ',at:'#bc',ok:b=>bagN()>b.bag||sumC('caught')>b.ca},
+ {t:'Oxy giảm dần. Bơi lên mặt nước để nạp lại',at:'.bar.o2',ok:()=>atSurface()},
+ {t:'Về căn cứ theo bản đồ, tới cửa bấm Vào',at:'#mm',ok:()=>!!G.hall,skip:()=>W.zone!=='reef'},
+ {t:'Tới Quầy thu mua để bán đồ',at:'#bc',ok:b=>S.sold>b.sold||!D.bag.length&&G.hall&&ui.k==='base'}];
+let TB=null,_tutT=0;
+function tutStart(){if(!$('#coach')){const c=document.createElement('div');c.id='coach';c.innerHTML='<b id="cn"></b><span id="ct"></span><button id="cx">Bỏ qua</button>';document.body.appendChild(c);
+  const r=document.createElement('div');r.id='tring';document.body.appendChild(r);
+  $('#cx').addEventListener('click',()=>{S.tut=99;tutEnd();save()})}
+ tutSet(S.tut||0)}
+function tutSet(i){while(i<TUT.length&&TUT[i].skip&&TUT[i].skip())i++;S.tut=i;if(i>=TUT.length){S.tut=99;tutEnd();toast('Xong hướng dẫn. Nâng cấp đồ để lặn sâu hơn.','lv');sfx('lv');save();return}
+ TB={x:D.x,y:D.y,sc:sumC('scan'),ca:sumC('caught'),bag:bagN(),sold:S.sold};$('#cn').textContent=(i+1)+'/'+TUT.length;$('#ct').textContent=TUT[i].t;$('#coach').classList.remove('pop');void $('#coach').offsetWidth;$('#coach').classList.add('pop');_tutT=-1}
+function tutEnd(){TB=null;for(const id of['coach','tring']){const e=$('#'+id);if(e)e.remove()}}
+function tutTick(){if(!TB||G.title||S.tut>=TUT.length)return;const st=TUT[S.tut];const c=$('#coach'),r=$('#tring');
+ const hide=!!ui.k;c.style.visibility=hide?'hidden':'';
+ if(st.ok(TB)){sfx('ui');tutSet(S.tut+1);save();return}
+ if(G.t-_tutT<.25)return;_tutT=G.t;let R;
+ if(st.at==='joy')R={x:innerWidth*.2-34,y:innerHeight*.6-34,w:68,h:68};else{const e=document.querySelector(st.at);if(e&&e.getClientRects().length){const b=e.getBoundingClientRect();R={x:b.left-5,y:b.top-5,w:b.width+10,h:b.height+10}}}
+ if(!R||hide||st.at==='#bc'&&S.tut===6&&!G.hall){r.style.display='none';return}
+ r.style.display='block';r.classList.toggle('joy',st.at==='joy');r.classList.toggle('sq',st.at==='#mm'||st.at==='.bar.o2');Object.assign(r.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px'})}
 
 // bản đồ nhỏ: vùng quanh thợ lặn, chỉ hiện phần đã khám phá; chạm để phóng to
 let _mmT=0,_mmBig=0;

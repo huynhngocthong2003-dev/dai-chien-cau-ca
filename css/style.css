@@ -156,3 +156,17 @@ body.ttl #mm,body.hall #mm{visibility:hidden}
 .info{font-size:14px;font-weight:600}.info b{font-weight:800}.hi{width:14px;height:14px}
 #btns button{font-size:12px;text-shadow:0 2px 0 #0e2238,2px 0 0 #0e2238,-2px 0 0 #0e2238,0 -1px 0 #0e2238,1px 1px 0 #0e2238,-1px 1px 0 #0e2238}
 #btns .lg .bl{font-size:16px}
+
+/* hướng dẫn lần đầu: khung chỉ dẫn giữa đáy màn hình + vòng sáng trỏ nút */
+#coach{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:min(400px,46vw);padding:6px 6px 6px 8px;background:#0e2238;border:2px solid #d8a850;box-shadow:inset 0 2px 0 #1e4670,0 0 0 2px #6a4618,0 3px 0 2px rgba(14,34,56,.6);color:#f4f0e0;font-size:13px;font-weight:600;line-height:1.25;z-index:40;pointer-events:none}
+#coach #cn{font:16px/1 Tiny5,system-ui;color:#f4d488;flex:none}
+#coach #ct{flex:1}
+#coach #cx{pointer-events:auto;flex:none;font:inherit;font-size:11px;color:#dcb878;background:#163454;border:1px solid #a8762a;padding:4px 6px;cursor:pointer}
+#coach.pop{animation:cpop .35s steps(4)}@keyframes cpop{from{transform:translateX(-50%) translateY(10px);opacity:0}}
+#tring{position:fixed;z-index:39;pointer-events:none;border-radius:50%;border:3px solid #ffd860;box-shadow:0 0 0 2px #6a4618,0 0 14px #ffd860;animation:tpul .9s steps(3) infinite}
+#tring.joy::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#f4f0e0;box-shadow:0 0 0 2px #0e2238;animation:tdrag 1.4s ease-in-out infinite}
+@keyframes tpul{50%{transform:scale(1.12);opacity:.75}}
+@keyframes tdrag{0%,15%{transform:none}60%,80%{transform:translate(30px,10px)}}
+@media (prefers-reduced-motion:reduce){#tring,#tring.joy::after,#coach.pop{animation:none}}
+body.hall #coach{bottom:auto;top:44px}
+#tring.sq{border-radius:4px}
