@@ -34,7 +34,7 @@ function mkRows(){const dim=t=>`<p class="dim">${t}</p>`;
  if(MK.sub===0){const L=MK.found?[MK.found]:MK.list,P=Math.max(1,Math.ceil(L.length/6));MK.pg=Math.min(MK.pg,P-1);
   h+=`<div class="row mkc"><input id="mkcode" maxlength="6" placeholder="Mã bán riêng" value="${esc(MK.code)}" autocomplete="off">${mkBtn('find','Tìm')}${MK.found?mkBtn('clr','Bỏ mã'):''}${P>1?`<span class="mkpg">${mkBtn('pg','&lt;',MK.pg<1,'data-a="-1"')}<span>${MK.pg+1}/${P}</span>${mkBtn('pg','&gt;',MK.pg>=P-1,'data-a="1"')}</span>`:''}</div>`;
   h+=L.length?`<div class="mkl">${L.slice(MK.pg*6,MK.pg*6+6).map(m=>mkRow(m,'buy')).join('')}</div>`:dim('Chợ đang vắng. Bày món của bạn ở mục Bán.');
-  return h+`<p class="dim mkt">Mua bằng Xu trong ví, món vào kho chung. Người bán nhận 95%.</p>`}
+  return h+`<p class="dim mkt">Mua bằng Xu trong ví, món vào kho chung. Người bán nhận ${100-Math.round((typeof mkFee==='function'?mkFee():.05)*100)}%.</p>`}
  if(MK.sub===2)return h+(MK.mine.length?`<div class="mkl">${MK.mine.slice(0,6).map(m=>mkRow(m,'cancel')).join('')}</div>`:dim('Chưa bày món nào.'))+`<p class="dim mkt">Quá 3 ngày chưa bán, món tự về kho. Món bán riêng: đưa mã cho bạn để họ tìm.</p>`;
  const ch=Object.entries((LBB.st&&LBB.st.chest)||{}).filter(([k,n])=>n>0&&MK.px[k]);
  if(MK.sel&&!ch.some(([k])=>k===MK.sel))MK.sel=null;
@@ -45,7 +45,7 @@ function mkRows(){const dim=t=>`<p class="dim">${t}</p>`;
  const n=(LBB.st.chest||{})[MK.sel]|0;MK.q=Math.max(1,Math.min(MK.q,n,20));const v=mkVal(MK.sel,MK.q),lo=mkLo(v),hi=mkHi(v);if(!MK.p||MK.last!==MK.sel+'|'+MK.q){MK.p=v;MK.last=MK.sel+'|'+MK.q}MK.p=Math.max(lo,Math.min(hi,MK.p));
  const st=Math.max(1,Math.round(v*.1));
  h+=`<div class="row mkf"><b class="mkn1">${esc(mkName(MK.sel))}</b><span class="lbl">SL</span>${mkBtn('q','-',MK.q<=1,'data-a="-1"')}<b>${MK.q}</b>${mkBtn('q','+',MK.q>=Math.min(n,20),'data-a="1"')}<span class="lbl">Giá</span>${mkBtn('p','-',MK.p<=lo,`data-a="${-st}"`)}<b>${fmt(MK.p)} Xu</b>${mkBtn('p','+',MK.p>=hi,`data-a="${st}"`)}</div>
- <div class="row mkf">${mkBtn('priv',MK.priv?'Bán riêng: bật':'Bán riêng: tắt')}${mkBtn('sell','Bày bán',MK.mine.length>=10)}<span class="dim">Nhận ${fmt(MK.p-Math.round(MK.p*.05))} Xu khi bán · giá ${lo}–${hi}</span></div>`;
+ <div class="row mkf">${mkBtn('priv',MK.priv?'Bán riêng: bật':'Bán riêng: tắt')}${mkBtn('sell','Bày bán',MK.mine.length>=10)}<span class="dim">Nhận ${fmt(MK.p-Math.round(MK.p*(typeof mkFee==='function'?mkFee():.05)))} Xu khi bán · giá ${lo}–${hi}</span></div>`;
  return h}
 document.addEventListener('input',e=>{if(e.target.id==='mkcode')MK.code=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')},true);
 document.addEventListener('click',e=>{const b=e.target.closest('#pn [data-mk]');if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.mk,a=b.dataset.a;sfx('ui');

@@ -50,7 +50,7 @@ function bankRows(){const st=LBB.st,dim=t=>`<p class="dim">${t}</p>`;
  <div class="slots lbs">${bag||'<div class="sl e"></div>'}</div>${bag?'':dim('Túi trống. Lặn bắt cá, tìm kho báu rồi gửi về làng.')}
  <div class="lbk"><b>Đồ từ làng</b><span class="dim">${m}</span></div>
  <div class="slots lbs">${(boats+fd)||'<div class="sl e"></div>'}</div>${boats||fd?'':dim('Chưa có. Ở Vườn Quê, ra Bến thuyền gửi món ăn ra khơi.')}`}
-{const lr=langRows;langRows=function(){const seg=['Hồ sơ','Ví','Kho','Chợ'].map((t,i)=>`<button class="b sm ${LBB.v===i?'on':''}" data-lbv="${i}">${t}</button>`).join('');
- return`<div class="row lbseg">${seg}</div>`+(LBB.v===3&&typeof mkRows==='function'?mkRows():LBB.v?bankRows():lr())}}
+{const lr=langRows;langRows=function(){const seg=['Hồ sơ','Ví','Kho','Chợ','Làng'].map((t,i)=>`<button class="b sm ${LBB.v===i?'on':''}" data-lbv="${i}">${t}</button>`).join('');
+ return`<div class="row lbseg">${seg}</div>`+(LBB.v===4&&typeof vilRows==='function'?vilRows():LBB.v===3&&typeof mkRows==='function'?mkRows():LBB.v?bankRows():lr())}}
 document.addEventListener('click',e=>{const v=e.target.closest('#pn [data-lbv]');if(v){LBB.v=+v.dataset.lbv;if(LBB.v&&CL.user&&G.t-LBB.at>5)lbBankLoad();ui.draw();sfx('ui');return}
  const b=e.target.closest('#pn [data-lbb]');if(!b||b.disabled)return;const k=b.dataset.lbb,a=b.dataset.a;lbDo(k,k==='eat'||k==='boat'?a:+a)},true);

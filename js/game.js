@@ -217,7 +217,7 @@ function fxUpdate(dt){for(const f of G.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f
 const onScreen=(x,y)=>Math.abs(x-G.cam.x)<(VW/2+40)&&Math.abs(y-G.cam.y)<(VH/2+40);
 
 // ---------- bán, nâng cấp, nhiệm vụ ----------
-const priceOf=k=>Math.round(((itemInfo(k)||{}).price||0)*(typeof newsPrice==='function'?newsPrice(k):1)*(typeof boatPr==='function'?boatPr(k):1));
+const priceOf=k=>Math.round(((itemInfo(k)||{}).price||0)*(typeof newsPrice==='function'?newsPrice(k):1)*(typeof boatPr==='function'?boatPr(k):1)*(typeof vilPr==='function'?vilPr(k):1));
 function sellAll(){if(!D.bag.length){toast('Túi trống.');return}let v=0;for(const b of D.bag)v+=priceOf(b.k)*b.n;D.bag=[];S.sold+=v;missAdd('sell',null,v);
  const share=netShare(v);S.money+=share;toast('Bán được '+fmt(v)+' vàng'+(share!==v?' (chia đều, phần bạn '+fmt(share)+')':'')+'.','lv');sfx('coin');save()}
 function toAq(k){if(!CREA[k])return;const it=D.bag.find(b=>b.k===k);if(!it)return;S.aq[k]=(S.aq[k]||0)+it.n;D.bag=D.bag.filter(b=>b!==it);toast('Đã thả '+it.n+' '+CREA[k].n+' vào hồ.','lv');sfx('catch');save()}
