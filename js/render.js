@@ -121,7 +121,7 @@ function drawDiver(x,p,cx,cy,pc,label){const X=p.x-cx,Y=p.y-cy;if(X<-40||X>VW+40
 else if(p.land){const wk=Math.abs(vx)>6;anim=wk?'walk':'stand';fr=wk?((G.t*9)|0)%6:((G.t*3)|0)%4}
  else if(mv>8){const fast=mv>eqv('fins').v*.85;anim=fast?'fast':'swim';dir=clamp(Math.round(Math.atan2(vy,Math.abs(vx)+.01)/(Math.PI/4)),-2,2);fr=((G.t*(fast?14:10))|0)%6}
  const tool=anim==='idle'?(p.act==='scan'?'scan':p.tool||'net'):null;
- const s=diverFrame(pc,dir,face,anim,fr,tool,p===D&&G.t-G.lastHurt<.12);x.drawImage(s,X-s.ax|0,Y-s.ay|0);
+ const lk=p.look!=null?p.look:(S.look|0),s=diverFrame(netOn()?pc:-1,dir,face,anim,fr,tool,p===D&&G.t-G.lastHurt<.12,lk);x.drawImage(s,X-s.ax|0,Y-s.ay|0);
  if(p.act==='scan'){const sa=p.scanA!=null?p.scanA:(face>0?0:Math.PI),ca=Math.cos(sa),sn=Math.sin(sa);x.save();x.globalCompositeOperation='lighter';x.fillStyle=`rgba(255,216,74,${.24+.1*Math.sin(G.t*12)})`;x.translate(X,Y-4);x.beginPath();x.moveTo(ca*12,sn*12);x.lineTo(ca*80-sn*24,sn*80+ca*24);x.lineTo(ca*80+sn*24,sn*80-ca*24);x.fill();x.restore()}
  if(down)lbl('CỨU!',X,Y-14,{c:'#ff5a4a',s:6,min:13});
  if(label)lbl(label,X,Y-16,{s:5,min:11})}

@@ -3,12 +3,12 @@
 // Hướng: góc thân -90 (lên) .. 90 (xuống) theo bước 45 độ, quay phải; quay trái = lật ngang.
 // Hoạt họa: swim 6 khung, fast 6 khung, idle 4 khung, shoot 3, catch 3, down 4.
 const DV_SIZE=44;
-function diverParts(th,anim,fr,pc,tool){const u=[Math.cos(th),Math.sin(th)],bk=[Math.sin(th),-Math.cos(th)];
+function diverParts(th,anim,fr,pc,tool,lk){const u=[Math.cos(th),Math.sin(th)],bk=[Math.sin(th),-Math.cos(th)];
  const C=[DV_SIZE/2+2*u[0],DV_SIZE/2+2*u[1]];
  const W=(s,k)=>[C[0]+s*u[0]+k*bk[0],C[1]+s*u[1]+k*bk[1]];
  const seg=(a,b,r0,r1,o)=>{const A=W(...a),B=W(...b);return Object.assign({seg:[A[0],A[1],B[0],B[1]],r0,r1},o)};
  const el=(s,k,rx,ry,o,da=0)=>{const A=W(s,k);return Object.assign({ell:[A[0],A[1],rx,ry,th+da]},o)};
- const PR=RAMP[PCOL[pc]],far={off:1};const parts=[];
+ const LK=LOOKS[lk|0]||LOOKS[0],PR=pc<0?lookRamp(lk|0,'shirt'):RAMP[PCOL[pc]],SK=lookRamp(lk|0,'skin'),HR=lookRamp(lk|0,'hair'),far={off:1};const parts=[];
  const WK=anim==='walk'||anim==='stand',n=anim==='idle'||anim==='stand'?4:anim==='down'?4:6,ph=fr/n*Math.PI*2;
  // ---- chân: góc so với trục thân (dương = về phía bụng) ----
  let A=.32,base=.08,bend=.2,fb=.4;if(anim==='fast'){A=.42;fb=.55}if(anim==='idle'){A=.14;base=.22;bend=.22;fb=.25}if(anim==='down'){A=.05;base=.6;bend=.7;fb=.1}
@@ -33,7 +33,9 @@ function diverParts(th,anim,fr,pc,tool){const u=[Math.cos(th),Math.sin(th)],bk=[
  parts.push(seg([-2.6,3.9],[5,3.9],2.1,2.1,{ramp:RAMP.tank,z:6,g:'tank',pat:(uu)=>uu>.55&&uu<.7?{r:PR}:null}));
  parts.push(seg([5.4,4.1],[6.6,4.1],1,.8,{ramp:RAMP.dark,z:6.1,g:'tank'}));
  parts.push(el(10.2,.3,3.7,3.5,{ramp:RAMP.suit,z:7,g:'head'}));
- parts.push(el(12.2,-1.2,1.8,2.2,{ramp:RAMP.skin,z:8,g:'face'}));
+ parts.push(el(12.2,-1.2,1.8,2.2,{ramp:SK,z:8,g:'face'}));
+ parts.push(el(8.4,2.9,2.4,1.7,{ramp:HR,z:6.9,g:'hair',outline:RAMP.dark},-.5));
+ if(LK.long)parts.push(seg([7.6,3.6],[3.4,6.2+Math.sin(ph)*.8],1.7,.9,{ramp:HR,z:6.8,g:'pony',outline:RAMP.dark}));
  parts.push(el(13,.5,2,2.2,{ramp:RAMP.glass,z:9,g:'mask',outline:RAMP.dark,pat:(uu,v)=>uu<-.05&&uu>-.6&&v<-.15&&v>-.7?'#e8fcff':null}));
  parts.push(seg([11.2,1.8],[8.2,1.8],.7,.7,{ramp:RAMP.dark,z:8.5,g:'head',noLine:true}));
  parts.push(seg([12.4,-2.9],[14,-2.7],1,1,{ramp:RAMP.dark,z:10,g:'reg'}));
@@ -57,9 +59,9 @@ function diverParts(th,anim,fr,pc,tool){const u=[Math.cos(th),Math.sin(th)],bk=[
    parts.push(el(hand[0]+5.5+open*.8,hand[1]-.2,open*.55,open,{ramp:RAMP.algae,z:9.1,g:'net',outline:RAMP.dark,pat:(uu,v,px,py)=>{const q=uu*uu+v*v;if(q>.62)return null;return((Math.floor(px)+Math.floor(py))%2===0)?{r:RAMP.algae,i:2}:'skip'}}))}
   else if(t==='scan'){parts.push(seg([hand[0]-.5,hand[1]],[hand[0]+3,hand[1]],1.6,1.6,{ramp:RAMP.dark,z:9,g:'tool'}));parts.push(el(hand[0]+3.4,hand[1],.8,1.2,{ramp:RAMP.yellow,z:9.1,g:'tool',flat:1}))}}
  return{parts,C}}
-// pc: màu người chơi 0..3 ; dir: -2..2 (góc = dir*45 độ) ; face: 1 phải, -1 trái
-function diverFrame(pc,dir,face,anim,fr,tool,hurt){const key='dv'+pc+dir+face+anim+fr+(tool||'')+(hurt?1:0);return cache(key,()=>{
- if(hurt){const b=diverFrame(pc,dir,face,anim,fr,tool,0),r=tintSolid(b,'#ff5a4a'),[o,x]=mkCv(b.width+2,b.height+2);for(const[a,c]of[[0,1],[2,1],[1,0],[1,2]])x.drawImage(r,a,c);x.drawImage(b,1,1);o.ax=b.ax+1;o.ay=b.ay+1;return o}
- if(face<0){const b=diverFrame(pc,dir,1,anim,fr,tool,0),o=flipX(b);o.ax=b.width-b.ax;o.ay=b.ay;return o}
- const th=anim==='walk'||anim==='stand'?-Math.PI/2:anim==='down'?1.15:anim==='idle'?-.26:dir*Math.PI/4;const{parts,C}=diverParts(th,anim,fr,pc,tool);
+// pc: màu người chơi 0..3 (-1: lặn một mình, viền theo màu áo) ; lk: ngoại hình 0..3 ; dir: -2..2 (góc = dir*45 độ) ; face: 1 phải, -1 trái
+function diverFrame(pc,dir,face,anim,fr,tool,hurt,lk){lk=lk|0;const key='dv'+pc+'_'+lk+dir+face+anim+fr+(tool||'')+(hurt?1:0);return cache(key,()=>{
+ if(hurt){const b=diverFrame(pc,dir,face,anim,fr,tool,0,lk),r=tintSolid(b,'#ff5a4a'),[o,x]=mkCv(b.width+2,b.height+2);for(const[a,c]of[[0,1],[2,1],[1,0],[1,2]])x.drawImage(r,a,c);x.drawImage(b,1,1);o.ax=b.ax+1;o.ay=b.ay+1;return o}
+ if(face<0){const b=diverFrame(pc,dir,1,anim,fr,tool,0,lk),o=flipX(b);o.ax=b.width-b.ax;o.ay=b.ay;return o}
+ const th=anim==='walk'||anim==='stand'?-Math.PI/2:anim==='down'?1.15:anim==='idle'?-.26:dir*Math.PI/4;const{parts,C}=diverParts(th,anim,fr,pc,tool,lk);
  const c=pxRender(DV_SIZE,DV_SIZE,parts);c.ax=C[0]+1;c.ay=C[1]+1;return c})}

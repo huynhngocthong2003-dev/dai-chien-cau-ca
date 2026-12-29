@@ -3,7 +3,7 @@
 const ui={k:null,tab:0,open(k,t=0){this.k=k;this.tab=t;$('#pn').style.display='flex';sfx('ui');this.draw()},close(){this.k=null;$('#pn').style.display='none'},
  draw(){if(!this.k)return;const f=PANELS[this.k];if(!f)return;const[tt,body,tabs]=f(this.tab);
   $('#pn').innerHTML=`<div class="box"><div class="hd ${tabs&&tabs.length>5?'many':''}"><b>${tt}</b>${tabs?`<div class="tabs">${tabs.map((t,i)=>`<button data-tab="${i}" class="${i===this.tab?'on':''}">${t}</button>`).join('')}</div>`:''}<button class="x" data-close>Đóng</button></div><div class="bd">${body}</div></div>`;chartPaint()}};
-const diverURL=i=>cache('dvu'+i,()=>{const s=diverFrame(i,0,1,'idle',0,'net',0),[c,x]=mkCv(s.width,s.height);x.drawImage(s,0,0);return c.toDataURL()});
+const diverURL=(i,lk)=>cache('dvu'+i+'_'+(lk|0),()=>{const s=diverFrame(i,0,1,'idle',0,'net',0,lk|0),[c,x]=mkCv(s.width,s.height);x.drawImage(s,0,0);return c.toDataURL()});
 const ic=(id,c='')=>`<img class="ic ${c}" src="${iconURL(id)}" alt="">`;
 const PANELS={};
 // ô túi đồ 32x32 có số lượng, giá dưới ô
@@ -69,12 +69,12 @@ function aqDraw(){const cv=$('#aqcv');if(!cv)return;const x=cv.getContext('2d'),
 PANELS.base=t=>[G.zone==='reef'?'Căn cứ ven biển':'Ghe chở hàng',[sellRows,upRows,missRows,codexRows,zoneRows,aqRows][t](),['Bán','Nâng cấp','Nhiệm vụ','Sổ tay','Ra khơi','Hồ cá']];
 PANELS.bag=t=>{const w=bagW(),cap=eqv('net').v;const bag=slots(D.bag,1);
  const eq=`<div class="grid g1">${EQK.map(k=>`<div class="up"><img class="ic" src="${uiIconURL(k)}" alt=""><b>${EQUIP[k].n}</b><span class="dim">Cấp ${S.eq[k]+1}: ${eqv(k).v} ${EQUIP[k].u}</span></div>`).join('')}</div>`;
- const set=`<div class="row"><label>Tên thợ lặn <input id="nm" maxlength="16" value="${esc(S.name)}"></label><button class="b" data-name>Lưu tên</button></div><div class="row"><span>Nút bên tay trái</span><button class="b alt" data-left>${S.opt.left?'Đang bật':'Đang tắt'}</button></div><div class="row"><span>Nhạc nền</span><button class="b alt" data-mus>${S.opt.mus!==0?'Đang bật':'Đang tắt'}</button></div><p class="dim">Máy tính: WASD bơi · Space bắt/mở · Q đổi dụng cụ · E quét · B túi · R đường về</p>`;
+ const set=`<div class="row"><label>Tên thợ lặn <input id="nm" maxlength="16" value="${esc(S.name)}"></label><button class="b" data-name>Lưu tên</button></div><div class="row"><span>Ngoại hình</span>${LOOKS.map((_,i)=>`<button class="lkb ${(S.look|0)===i?'on':''}" data-look="${i}"><img src="${diverURL(-1,i)}" alt=""></button>`).join('')}</div><div class="row"><span>Nút bên tay trái</span><button class="b alt" data-left>${S.opt.left?'Đang bật':'Đang tắt'}</button></div><div class="row"><span>Nhạc nền</span><button class="b alt" data-mus>${S.opt.mus!==0?'Đang bật':'Đang tắt'}</button></div><p class="dim">Máy tính: WASD bơi · Space bắt/mở · Q đổi dụng cụ · E quét · B túi · R đường về</p>`;
  return['Túi đồ · '+w+'/'+cap,[bag+'<p class="dim">Đồ trong túi chưa an toàn: ngất dưới biển sẽ mất một nửa. Về căn cứ bán để giữ.</p>',codexRows(),missRows(),eq,set][t],['Túi','Sổ tay','Nhiệm vụ','Thiết bị','Cài đặt']]};
 PANELS.room=()=>{if(!netOn()){const busy=NT.st==='join';return['Chơi cùng bạn bè',`<div class="row"><label>Tên <input id="nm" maxlength="16" value="${esc(S.name)}"></label></div>
  <div class="row"><button class="b" data-mk ${busy?'disabled':''}>Tạo phòng mới</button><span class="dim">hoặc</span><input id="code" maxlength="6" placeholder="MÃ PHÒNG" style="text-transform:uppercase;width:96px"><button class="b" data-join ${busy?'disabled':''}>Vào phòng</button></div>
  <p class="dim">${busy?'Đang kết nối...':NT.st==='err'?'Không kết nối được, thử lại sau.':'Tối đa 4 người. Tạo phòng rồi gửi mã 6 ký tự cho bạn bè.'}</p>`]}
- const me=isHost(),L=[0,1,2,3].map(i=>{const m=NT.mem[i];if(!m)return'<div class="pc e"><span class="dim">Chỗ trống</span></div>';const st=i===0?['host','Chủ phòng']:m.r?['ok','Sẵn sàng']:['wait','Đang chờ'];return`<div class="pc" style="--pc:${SUITC[i]}"><img class="pv" src="${diverURL(i)}" alt=""><b>${esc(m.n||'?')}${m.id===NT.id?' (bạn)':''}</b><span class="dim"><img class="hi" src="${uiIconURL(st[0])}" alt="">${st[1]}</span></div>`}).join('');
+ const me=isHost(),L=[0,1,2,3].map(i=>{const m=NT.mem[i];if(!m)return'<div class="pc e"><span class="dim">Chỗ trống</span></div>';const st=i===0?['host','Chủ phòng']:m.r?['ok','Sẵn sàng']:['wait','Đang chờ'];return`<div class="pc" style="--pc:${SUITC[i]}"><img class="pv" src="${diverURL(i,m.l)}" alt=""><b>${esc(m.n||'?')}${m.id===NT.id?' (bạn)':''}</b><span class="dim"><img class="hi" src="${uiIconURL(st[0])}" alt="">${st[1]}</span></div>`}).join('');
  return['Phòng '+NT.code,`<div class="grid g4">${L}</div><div class="row"><span>Chia chiến lợi phẩm:</span>${[['deu','Chia đều'],['rieng','Ai bắt nấy giữ']].map(([k,t])=>`<button class="b ${NT.mode===k?'':'alt'}" data-mode="${k}" ${me?'':'disabled'}>${t}</button>`).join('')}</div>
  <div class="row">${me?'<button class="b" data-go>Bắt đầu lặn</button>':`<button class="b ${NT.ready?'':'alt'}" data-ready>${NT.ready?'Đã sẵn sàng':'Sẵn sàng'}</button>`}<button class="b alt" data-leave>Rời phòng</button></div>
  <p class="dim">Gửi mã <b>${NT.code}</b> cho bạn bè. Cùng bắt cá lớn, ai ngất thì tới gần giữ nút Cứu.</p>`]};
@@ -85,6 +85,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-cx]
  else if('name' in d||'mk' in d||'join' in d){const v=($('#nm')||{}).value;if(v&&v.trim())S.name=v.trim().slice(0,16);save();
   if('mk' in d)netJoin(roomCode());else if('join' in d)netJoin(($('#code')||{}).value);else toast('Đã lưu tên.')}
  else if('left' in d){S.opt.left=S.opt.left?0:1;applyOpt();save()}
+ else if(d.look!=null){S.look=+d.look;save();if(netOn()&&NT.ch)NT.ch.track(netMeta())}
  else if('mus' in d){S.opt.mus=S.opt.mus===0?1:0;save()}
  else if('ready' in d)netSetReady();else if(d.mode)netSetMode(d.mode);else if('go' in d)return netStart();else if('leave' in d){netLeave();ui.close();return}
  ui.draw()});
@@ -101,7 +102,7 @@ function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);mmDraw();tu
 
 // màn hình bắt đầu
 function titleInit(){const t=$('#title');document.body.classList.add('ttl');$('#tf1').src=iconURL('cahe');$('#tf2').src=iconURL('cathia');
- t.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx('ui');t.style.display='none';G.title=0;document.body.classList.remove('ttl');if(b.dataset.t==='room')ui.open('room');else introTips()})}
+ t.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx('ui');t.style.display='none';G.title=0;document.body.classList.remove('ttl');if(b.dataset.t==='room')ui.open('room');else if(navigator.webdriver)introTips();else boatScene('go',introTips)})}
 function introTips(){if(localStorage.getItem('dd_intro')){if(typeof S.tut==='number'&&S.tut<99)tutStart();return}localStorage.setItem('dd_intro','1');if(S.tut!==99&&!(S.sold>0)){S.tut=S.tut||0;tutStart()}}
 // ---- hướng dẫn lần đầu: từng bước, vòng sáng trỏ vào nút, làm xong tự sang bước sau ----
 const sumC=f=>Object.values(S.codex).reduce((a,c)=>a+(c[f]||0),0),bagN=()=>D.bag.reduce((a,b)=>a+b.n,0);

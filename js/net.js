@@ -24,7 +24,7 @@ async function netJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();NT.mem=Object.entries(st).map(([k,v])=>Object.assign({id:k},v[0]||{})).sort((a,b)=>(a.t-b.t)||(a.id<b.id?-1:1));
    const me=NT.mem.findIndex(m=>m.id===NT.id);if(me>=4){toast('Phòng đã đủ 4 người.','bad');netLeave();return}
    const h0=NT.host;NT.host=NT.mem[0]&&NT.mem[0].id;if(h0&&h0!==NT.host&&NT.host===NT.id)toast('Bạn trở thành chủ phòng.');
-   for(const m of NT.mem)if(m.id!==NT.id){const p=NT.peers[m.id]||(NT.peers[m.id]={id:m.id,x:0,y:0,tx:0,ty:0,dir:1,fr:0,seen:-99,sess:-1});p.name=m.n;p.col=m.c;p.ready=m.r}
+   for(const m of NT.mem)if(m.id!==NT.id){const p=NT.peers[m.id]||(NT.peers[m.id]={id:m.id,x:0,y:0,tx:0,ty:0,dir:1,fr:0,seen:-99,sess:-1});p.name=m.n;p.col=m.c;p.ready=m.r;p.look=m.l|0}
    for(const id in NT.peers)if(!NT.mem.some(m=>m.id===id))delete NT.peers[id];
    const host=NT.mem[0];if(host&&host.mode)NT.mode=host.mode;ui.draw()})
   .on('broadcast',{event:'p'},({payload:q})=>{const p=NT.peers[q.from];if(!p)return;Object.assign(p,{tx:q.x,ty:q.y,vx:q.vx,vy:q.vy,dir:q.d,state:q.s,land:q.l,tool:q.tl,act:q.a,sess:q.se,seen:G.t});if(p.seen0==null){p.seen0=1;p.x=q.x;p.y=q.y}})
@@ -41,7 +41,7 @@ async function netJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0
   .on('broadcast',{event:'state'},({payload:e})=>{if(e.to!==NT.id||e.from!==NT.host)return;startDive(NT.seed,e.se,e.z);Object.assign(G.sessSt,e.ss||{});ui.draw()})
   .subscribe(async st=>{if(st==='SUBSCRIBED'){NT.st='ok';await ch.track(netMeta());setTimeout(()=>{if(!netOn())return;if(isHost()){startDive(NT.seed,(Date.now()/1000|0)%100000);}else netSend('hello',{})},700);toast('Đã vào phòng '+code+'.','lv');ui.draw()}
    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){NT.st='err';toast('Không kết nối được máy chủ phòng.','bad');ui.draw()}})}
-const netMeta=()=>({n:S.name,c:NT.mem.length?NT.mem.findIndex(m=>m.id===NT.id):0,t:NT.joinT,r:NT.ready,mode:NT.mode});
+const netMeta=()=>({n:S.name,l:S.look|0,c:NT.mem.length?NT.mem.findIndex(m=>m.id===NT.id):0,t:NT.joinT,r:NT.ready,mode:NT.mode});
 async function netLeave(quiet){if(NT.ch){try{await NT.ch.untrack();await NT.sb.removeChannel(NT.ch)}catch(e){}NT.ch=null}const was=NT.st==='ok';NT.st='';NT.code='';NT.peers={};NT.mem=[];NT.host=null;
  if(was&&!quiet){startDive(S.seed,(Date.now()/1000|0)%100000);toast('Đã rời phòng, về đại dương của bạn.')}if(typeof ui!=='undefined')ui.draw()}
 function netSetReady(){NT.ready=NT.ready?0:1;if(NT.ch)NT.ch.track(netMeta());ui.draw()}

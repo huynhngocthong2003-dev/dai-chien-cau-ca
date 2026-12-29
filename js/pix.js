@@ -32,6 +32,10 @@ const RAMP={
  kelp:['#f4d870','#e0b040','#a8802a','#6a5418','#3a2e10'],
 };
 const PCOL=['p0','p1','p2','p3'];
+// ngoại hình chung với Vườn Quê (cùng 4 nhân vật): da, tóc, màu áo (viền đồ lặn khi lặn một mình), tóc dài
+const LOOKS=[{skin:'#f0c8a0',hair:'#3a2418',shirt:'#3f8a5a'},{skin:'#e8b896',hair:'#1a1a1a',shirt:'#c84a3a',long:1},{skin:'#d8a070',hair:'#6a3a1a',shirt:'#3a6ac8'},{skin:'#f4d0b0',hair:'#a85a2a',shirt:'#e8b83a',long:1}];
+function shadeRamp(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=k=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k)))).map(v=>v.toString(16).padStart(2,'0')).join('');return[f(1.35),h,f(.72),f(.5)]}
+const lookRamp=(i,k)=>cache('lr'+i+k,()=>shadeRamp(LOOKS[i][k]));
 const LIGHT=(()=>{const v=[0,-.78,.62],l=Math.hypot(...v);return v.map(a=>a/l)})();
 const RGBC={};const rgbOf=h=>RGBC[h]||(RGBC[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
 // độ sáng 0..1 -> chỉ số trong dải (0 là sáng nhất)
