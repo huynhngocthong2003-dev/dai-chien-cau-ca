@@ -9,17 +9,16 @@ revoke all on public.lb_meta from anon, authenticated;
 insert into public.lb_meta(k,v) values ('salt', md5(random()::text || clock_timestamp()::text || random()::text))
   on conflict (k) do nothing;
 
--- phiên bản = các phần đã chạy: 1 = A1 hồ sơ, 2 = A2 ví và kho, 3 = B0 số liệu
+-- phiên bản = các phần đã chạy: 1 = A1 hồ sơ, 2 = A2 ví và kho, 3 = B0 số liệu, 4 = B1 món quán
 create or replace function public.lb_version() returns int
-language sql stable security definer set search_path = public as $$
-  select case
-    when to_regprocedure('public.lb_stat_add(text,integer,integer,integer)') is not null
-     and to_regprocedure('public.lb_bank_get(text)') is not null
-     and to_regprocedure('public.lb_profile_get()') is not null then 3
-    when to_regprocedure('public.lb_bank_get(text)') is not null
-     and to_regprocedure('public.lb_profile_get()') is not null then 2
-    when to_regprocedure('public.lb_profile_get()') is not null then 1
-    else 0 end $$;
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if to_regprocedure('public.lb_profile_get()') is null then return 0; end if;
+  if to_regprocedure('public.lb_bank_get(text)') is null then return 1; end if;
+  if to_regprocedure('public.lb_stat_add(text,integer,integer,integer)') is null then return 2; end if;
+  if not exists(select 1 from lb_items where id='vq:qh_chaonhim') then return 3; end if;
+  return 4;
+end $$;
 revoke all on function public.lb_version() from public;
 grant execute on function public.lb_version() to anon, authenticated;
 
