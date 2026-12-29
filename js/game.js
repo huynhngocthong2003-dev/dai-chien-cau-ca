@@ -26,7 +26,7 @@ function missAdd(t,k,n=1){dailyAdd(t,k,n);for(const M of MISS){const st=S.miss[M
 function startDive(seed,sess,zone){zone=ZONES[zone]&&!ZONES[zone].soon?zone:'reef';G.zone=zone;genWorld(zone==='reef'?seed:(seed^strSeed(zone))>>>0,zone);genLoose(sess);G.sess=sess;G.sessSt={opened:{},oys:{},loose:{},hatch:{}};
  D={x:13*T,y:WL*T+6,vx:0,vy:0,o2:eqv('tank').v,hp:eqv('suit').hp,dir:1,tool:'net',bag:D?D.bag:(S.bag||[]),state:'swim',land:0,downT:0,cd:0,fr:0,ft:0,act:null,actT:0};
  G.hall=null;W.cr=[];W.nextId=1;if(isHost())popInit();G.proj=[];G.fx=[];G.guide=null;
- W.expTotal=0;W.expSet=new Set(S.seed===seed&&zone==='reef'?S.exp:[]);G.curWarn=0;G.zbest=0;G.tagC=null;for(let y=WL;y<W.h;y+=4)for(let x=0;x<W.w;x+=4)if(W.at(x,y)===0)W.expTotal++}
+ W.expTotal=0;W.expSet=new Set(S.seed===seed&&zone==='reef'?S.exp:[]);G.curWarn=0;G.zbest=0;G.tagC=null;p2Place();for(let y=WL;y<W.h;y+=4)for(let x=0;x<W.w;x+=4)if(W.at(x,y)===0)W.expTotal++}
 const atSurface=()=>D.y<WL*T+10;
 const STAND=20;function gTop(px){const tx=clamp(Math.floor(px/T),0,W.w-1);let y=0;while(y<W.h&&!SOLID[W.at(tx,y)])y++;y*=T;return onPier(px)&&y>PIER_Y?PIER_Y:y}
 // cầu tàu ở căn cứ (vẽ ở render.js drawBase): mặt ván đứng được, x 160..394

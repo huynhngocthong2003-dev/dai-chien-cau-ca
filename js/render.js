@@ -12,7 +12,7 @@ function lblFlush(){const cv=$('#tx');if(!cv)return;const dpr=Math.min(3,deviceP
  for(const[t,X,Y,o]of LBL){const fs=Math.max((o.s||6)*kx*1.05,(o.min||12)*dpr);x.font=`bold ${fs|0}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;const al=o.a||'center';x.textAlign=al;
   const px=X*kx,py=Y*ky,tw=x.measureText(t).width;if(o.bg){const pad=fs*.45,l=al==='center'?px-tw/2:px;x.fillStyle=o.bg;x.fillRect(l-pad|0,py-fs*.95|0,tw+pad*2|0,fs*1.25|0);x.strokeStyle='#a8762a';x.lineWidth=Math.max(1,dpr);x.strokeRect((l-pad|0)+.5,(py-fs*.95|0)+.5,tw+pad*2|0,fs*1.25|0)}
   x.strokeStyle=o.o||'#0e2238';x.lineWidth=Math.max(2,fs*.22);x.strokeText(t,px,py);x.fillStyle=o.c||'#f4f0e0';x.fillText(t,px,py)}}
-function render(){LBL.length=0;render0();lblFlush()}
+function render(){LBL.length=0;render0();if(!G.title)p2Draw(CX);lblFlush()}
 function render0(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-VH/2),night=isNight();
  const sy=WL*T-cy;                                  // mặt nước trên màn hình
  // ---- lớp 1: màu nước theo độ sâu (bảng màu Style Guide), bầu trời ----
@@ -97,7 +97,7 @@ function render0(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.
   for(const c of W.cr)if(CREA[c.k].glow){const L=lightSprite(22);DX.drawImage(L,c.x-cx-22,c.y-cy-22)}for(const d of W.deco)if(d.k==='vent'&&W.zone==='abyss'){const L=lightSprite(40);DX.drawImage(L,d.x*T+8-cx-40,d.y*T-cy-46)}else if(d.k==='crys'){const L=lightSprite(24);DX.drawImage(L,d.x*T+8-cx-24,d.y*T-cy-30)}
   if(W.air)for(const a of W.air){const L=lightSprite(44);DX.drawImage(L,(a.x0+a.x1)/2-cx-44,a.y-cy-40)}
   for(const d of W.deco)if(d.k==='vent'){const L=lightSprite(14);DX.drawImage(L,d.x*T+8-cx-14,d.y*T-cy-18)}
-  x.drawImage(DARK,0,0);for(const c of W.cr)if(CREA[c.k].glow&&onScreen(c.x,c.y)){x.save();x.globalCompositeOperation='lighter';x.drawImage(glowSprite(),c.x-cx-16|0,c.y-cy-18|0);x.restore()}}
+  p2Light(DX,cx,cy);x.drawImage(DARK,0,0);for(const c of W.cr)if(CREA[c.k].glow&&onScreen(c.x,c.y)){x.save();x.globalCompositeOperation='lighter';x.drawImage(glowSprite(),c.x-cx-16|0,c.y-cy-18|0);x.restore()}}
  x.drawImage(vignette(),0,0);
  // cảnh báo áp suất / oxy thấp: viền đỏ
  const o2f=D.o2/eqv('tank').v,pr=depthM(D.y)>eqv('suit').v;if((o2f<.25&&!atSurface())||pr||G.t-G.lastHurt<.3){x.strokeStyle=`rgba(240,60,60,${.35+.25*Math.sin(G.t*8)})`;x.lineWidth=4;x.strokeRect(2,2,VW-4,VH-4)}}
