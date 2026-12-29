@@ -115,3 +115,5 @@ body.ttl #hud,body.ttl #btns,body.ttl #roomb,body.ttl #joy{visibility:hidden}
 #aqcv{width:100%;height:auto;max-height:96px;image-rendering:pixelated;border:2px solid #0e2238;display:block}
 .row.aqr{margin:3px 0 1px;gap:6px;font-size:11px}.slots.s8 .sl{cursor:pointer}
 @media (max-width:760px){#pn .hd.many>b{display:none}}
+
+body.hall #bt,body.hall #bsc{display:none}

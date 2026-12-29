@@ -25,12 +25,12 @@ function missAdd(t,k,n=1){for(const M of MISS){const st=S.miss[M.id]||(S.miss[M.
 // ---------- chuyến lặn ----------
 function startDive(seed,sess,zone){zone=ZONES[zone]&&!ZONES[zone].soon?zone:'reef';G.zone=zone;genWorld(zone==='reef'?seed:(seed^strSeed(zone))>>>0,zone);genLoose(sess);G.sess=sess;G.sessSt={opened:{},oys:{},loose:{}};
  D={x:13*T,y:WL*T+6,vx:0,vy:0,o2:eqv('tank').v,hp:eqv('suit').hp,dir:1,tool:'net',bag:D?D.bag:(S.bag||[]),state:'swim',land:0,downT:0,cd:0,fr:0,ft:0,act:null,actT:0};
- W.cr=[];W.nextId=1;if(isHost())popInit();G.proj=[];G.fx=[];G.guide=null;
+ G.hall=null;W.cr=[];W.nextId=1;if(isHost())popInit();G.proj=[];G.fx=[];G.guide=null;
  W.expTotal=0;W.expSet=new Set(S.seed===seed&&zone==='reef'?S.exp:[]);G.curWarn=0;G.zbest=0;G.tagC=null;for(let y=WL;y<W.h;y+=4)for(let x=0;x<W.w;x+=4)if(W.at(x,y)===0)W.expTotal++}
 const atSurface=()=>D.y<WL*T+10;
 const STAND=20;function gTop(px){const tx=clamp(Math.floor(px/T),0,W.w-1);let y=0;while(y<W.h&&!SOLID[W.at(tx,y)])y++;return y*T}
 const atBase=()=>atSurface()&&D.x<24*T;
-function playerUpdate(dt){if(D.state==='down'){D.downT-=dt;D.vx*=.9;D.vy=lerp(D.vy,-12,dt);moveBody(D,dt);if(D.downT<=0)faintReturn();return}
+function playerUpdate(dt){if(G.hall){D.vx=D.vy=0;return}if(D.state==='down'){D.downT-=dt;D.vx*=.9;D.vy=lerp(D.vy,-12,dt);moveBody(D,dt);if(D.downT<=0)faintReturn();return}
  const sp=eqv('fins').v,ax=IN.x*sp,ay=IN.y*sp;
  D.vx=lerp(D.vx,ax,Math.min(1,dt*4));D.vy=lerp(D.vy,ay,Math.min(1,dt*4));
  if(Math.abs(IN.x)<.05&&Math.abs(IN.y)<.05)D.vy=lerp(D.vy,Math.sin(G.t*1.6)*4,dt*2);  // lơ lửng
@@ -61,7 +61,7 @@ function moveBody(b,dt){const r=5;const tx=b.x+b.vx*dt;if(!solidAt(tx+Math.sign(
  b.x=clamp(b.x,T+6,(W.w-1)*T-6)}
 function goDown(){if(D.state==='down')return;D.state='down';const mates=netMates();D.downT=mates?20:2.5;sfx('hurt');
  toast(mates?'Bạn ngất! Đồng đội có 20 giây để tới cứu.':'Bạn ngất đi...','bad');netEv({a:'down'})}
-function faintReturn(){const lost=[];for(const b of D.bag){const n=Math.floor(b.n/2+(Math.random()<.5&&b.n%2?1:0));if(n>0){b.n-=n;lost.push(n+' '+itemInfo(b.k).n)}}D.bag=D.bag.filter(b=>b.n>0);
+function faintReturn(){G.hall=null;const lost=[];for(const b of D.bag){const n=Math.floor(b.n/2+(Math.random()<.5&&b.n%2?1:0));if(n>0){b.n-=n;lost.push(n+' '+itemInfo(b.k).n)}}D.bag=D.bag.filter(b=>b.n>0);
  D.state='swim';D.land=0;D.x=13*T;D.y=WL*T+6;D.vx=D.vy=0;D.o2=eqv('tank').v;D.hp=eqv('suit').hp;G.warn={};
  toast('Được đưa về mặt nước.'+(lost.length?' Mất: '+lost.slice(0,3).join(', ')+'.':''),'bad');netEv({a:'up'});save()}
 function revive(by){if(D.state!=='down')return;D.state='swim';D.o2=Math.max(D.o2,eqv('tank').v*.3);D.hp=Math.max(D.hp,eqv('suit').hp*.3);G.warn={};toast((by||'Đồng đội')+' đã cứu bạn!','lv');sfx('lv');netEv({a:'up'})}
@@ -160,8 +160,20 @@ function nearInteract(){const px=D.x,py=D.y,ss=G.sessSt;
  for(const ch of W.chests)if(!ss.opened[ch.id]&&!chestShut(ch.id)&&dist(ch.x*T+8,ch.y*T+10,px,py)<26)return{k:'chest',o:ch};
  for(const q of W.oys)if(!ss.oys[q.id]&&!oysShut(q.id)&&dist(q.x*T+8,q.y*T+12,px,py)<22)return{k:'oys',o:q};
  for(const l of W.loose)if(!ss.loose[l.id]&&dist(l.x,l.y,px,py)<20)return{k:'loose',o:l};return null}
-function actLabel(){if(!D||D.state==='down')return'...';const n=nearInteract();if(n)return{rescue:'Cứu',chest:'Mở',oys:'Cạy',loose:'Nhặt'}[n.k];return D.tool==='net'?'Lưới':'Bắn'}
+// ---- sảnh căn cứ: vào nhà, đi tới từng quầy ----
+const HALL={w:430,door:46,st:[{x:28,k:'door',lb:'Ra',n:'Cửa ra'},{x:84,k:'sell',lb:'Bán',tab:0,n:'Quầy thu mua'},{x:150,k:'up',lb:'Nâng cấp',tab:1,n:'Xưởng thiết bị'},{x:208,k:'miss',lb:'Nhiệm vụ',tab:2,n:'Bảng nhiệm vụ'},{x:260,k:'book',lb:'Sổ tay',tab:3,n:'Kệ sổ tay'},{x:330,k:'aq',lb:'Hồ cá',tab:5,n:'Bể cá trưng bày'},{x:398,k:'map',lb:'Ra khơi',tab:4,n:'Hải đồ'}]};
+const atDoor=()=>D.land&&W.zone==='reef'&&Math.abs(D.x-HALL.door)<14;
+function hallNear(){if(!G.hall)return null;let b=null;for(const s of HALL.st){const d=Math.abs(s.x-G.hall.x);if(d<24&&(!b||d<Math.abs(b.x-G.hall.x)))b=s}return b}
+function enterHall(){G.hall={x:40,vx:0,dir:1};D.vx=D.vy=0;sfx('ui')}
+function exitHall(){G.hall=null;D.land=1;D.x=HALL.door;D.dir=1;sfx('ui')}
+function hallUpdate(dt){const h=G.hall;h.vx=lerp(h.vx,IN.x*52,Math.min(1,dt*10));h.x=clamp(h.x+h.vx*dt,14,HALL.w-14);if(IN.x>.1)h.dir=1;else if(IN.x<-.1)h.dir=-1;
+ D.o2=eqv('tank').v;D.hp=eqv('suit').hp;
+ if(IN.tap.catch){const s=hallNear();if(s){if(s.k==='door')exitHall();else ui.open('base',s.tab)}}
+ if(IN.tap.surface)ui.open('base');if(IN.tap.bag)ui.open('bag')}
+function actLabel(){if(!D||D.state==='down')return'...';if(G.hall){const s=hallNear();return s?s.lb:'...'}if(atDoor())return'Vào';const n=nearInteract();if(n)return{rescue:'Cứu',chest:'Mở',oys:'Cạy',loose:'Nhặt'}[n.k];return D.tool==='net'?'Lưới':'Bắn'}
 function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
+ if(G.hall){hallUpdate(dt);return}
+ if(IN.tap.catch&&atDoor()){enterHall();return}
  if(IN.tap.tool){D.tool=D.tool==='net'?'gun':'net';toast(D.tool==='net'?'Cầm lưới: bắt sinh vật đã bị gây mê hoặc cá nhỏ.':'Cầm súng lao gây mê: bắn cho sinh vật ngất.');sfx('ui')}
  const n=nearInteract();
  // giữ nút để mở rương, cạy trai, cứu đồng đội

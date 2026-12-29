@@ -72,11 +72,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-cx]
  ui.draw()});
 function applyOpt(){document.body.classList.toggle('left',!!S.opt.left)}
 // HUD
-function hudUpdate(){const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
+function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
  $('#o2b').style.width=f*100+'%';$('#o2b').className=f<.1?'bad':f<.25?'mid':'';$('#o2t').textContent='OXY '+Math.round(f*100)+'%';
  $('#hpb').style.width=hp*100+'%';$('#dep').textContent=dep.toFixed(0)+'/'+mx+' m';$('#dep').className=dep>mx?'bad':dep>mx-5?'mid':'';const span=mx+20;$('#dgz').style.left=(mx/span*100)+'%';$('#dgm').style.left=clamp(dep/span,0,1)*100+'%';
  $('#wt').textContent=bagW()+'/'+eqv('net').v;$('#gold').textContent=fmt(S.money);$('#lvl').textContent='Cấp '+lvOf(S.xp);
- const lb=actLabel();setBtn('#bc',lb,{'Cứu':'help','Mở':'open','Cạy':'pry','Nhặt':'take','Lưới':'net','Bắn':'gun'}[lb]||'net',lb==='Cứu'?'danger':'catch');
+ const lb=actLabel();setBtn('#bc',lb,{'Cứu':'help','Mở':'open','Cạy':'pry','Nhặt':'take','Lưới':'net','Bắn':'gun','Vào':'home','Ra':'home','...':'home'}[lb]||(G.hall?'open':'net'),lb==='Cứu'?'danger':'catch');
  setBtn('#bt',D.tool==='net'?'Lưới':'Lao',D.tool==='net'?'net':'gun');setBtn('#bsc','Quét','scan');setBtn('#bb','Túi','bag');
  setBtn('#bs',atBase()?(G.zone==='reef'?'Căn cứ':'Ghe'):'Về',atBase()?'home':'up',atBase()?'glow':'small');
  const rb=netOn()?NT.code+' · '+(netMates()+1)+'/4':'Phòng';if($('#roomb').textContent!==rb)$('#roomb').textContent=rb;
