@@ -72,3 +72,4 @@ a.sb{text-decoration:none;display:inline-block}
 .lbcard .boat i:nth-child(1){left:2px;right:2px;bottom:0;height:4px;background:#a8762a;border-radius:0 0 6px 6px}.lbcard .boat i:nth-child(2){left:10px;bottom:4px;width:1px;height:10px;background:#f4d488}.lbcard .boat i:nth-child(3){left:11px;bottom:5px;width:0;height:0;border-left:8px solid #f4f0e0;border-top:8px solid transparent}
 .lbwv .lbw{gap:6px;flex-wrap:nowrap;align-items:center}.lbwv .lbw .lbl{min-width:30px}
 .lbwv .sb{padding:4px 8px;font-size:12px;white-space:nowrap}.lbwv .lbc{overflow:hidden}
+.lbwarn{margin:2px 0 4px;padding:3px 8px;font-size:11px;color:#ffd0a0;background:#4a1e1e;border:1px solid #c8603a;border-radius:3px}
