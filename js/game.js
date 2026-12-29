@@ -108,7 +108,7 @@ function crUpdate(dt){const night=isNight();
   if(C.dmg&&p&&c.cd<=0&&pd<(C.len*.5+6)&&(C.ai!=='puff'||c.s==='puff')&&!(C.ai==='hide'&&c.s==='buried')){c.cd=C.ai==='apex'?2.5:1.6;hurtDiver(p,C.dmg,C.n)}
   crStep(c,dt)}
  // sinh lại cho đủ số, sinh vật đêm rút khi trời sáng
- G.popT=(G.popT||0)-dt;if(G.popT<=0){G.popT=4;for(const k of CREK){const C=CREA[k];const want=C.big?1:(C.ai==='school'?4*C.cnt:C.ai==='shy'?2:3);const have=W.cr.filter(c=>c.k===k).length;
+ G.popT=(G.popT||0)-dt;if(G.popT<=0){G.popT=4;for(const k of CREK){const C=CREA[k];if(C.big&&G.sessSt.bigGone&&G.sessSt.bigGone[k])continue;const want=C.big?1:(C.ai==='school'?4*C.cnt:C.ai==='shy'?2:3);const have=W.cr.filter(c=>c.k===k).length;
   if(zoneOf(k)!==W.zone)continue;if(C.night&&!night){W.cr=W.cr.filter(c=>c.k!==k||onScreen(c.x,c.y));continue}if(have<want&&Math.random()<.35)spawnGroup(k)}}}
 function crStep(c,dt){const C=CREA[c.k],cu=current();const cv=cu.s===2&&C.sz===1&&C.ai!=='static'&&C.ai!=='cling'?cu.v*.7:0;const nx=c.x+(c.vx+cv)*dt,ny=c.y+c.vy*dt;if(!solidAt(nx,c.y)&&nx>T*2&&nx<(W.w-2)*T)c.x=nx;else{c.vx=-c.vx*.5;c.tx=null}
  if(!solidAt(c.x,ny)&&ny>WL*T+6)c.y=ny;else{c.vy=-c.vy*.3;c.ty=null}if(Math.abs(c.vx)>3)c.dir=c.vx>0?1:-1}
@@ -129,7 +129,7 @@ function hostHandle(a,o,from,pos){const ss=G.sessSt;if(!pos)return;
   if(C.hp>0&&c.stun<=0)return hostEv({a:'nocatch',to:from,r:C.n+' còn khỏe, bắn lao gây mê trước.'});
   if(c.hide>0||c.s==='in')return hostEv({a:'nocatch',to:from,r:C.n+' đã lẩn vào chỗ nấp.'});
   if(C.ai==='puff'&&c.s==='puff'&&c.stun<=0)return hostEv({a:'nocatch',to:from,r:'Cá nóc đang phồng gai, đợi nó xẹp.'});
-  W.cr.splice(i,1);return hostEv({a:'caught',to:from,k:c.k,cid:c.id,by:pos.name,x:c.x,y:c.y})}
+  W.cr.splice(i,1);if(C.big)(ss.bigGone||(ss.bigGone={}))[c.k]=1;return hostEv({a:'caught',to:from,k:c.k,cid:c.id,by:pos.name,x:c.x,y:c.y})}
  if(a==='hatch'){const q=W.hatch&&W.hatch.find(z=>z.id===o.id);if(!q||ss.hatch[q.id]||dist(q.cx,q.cy,pos.x,pos.y)>48)return;ss.hatch[q.id]=1;return hostEv({a:'hatch',id:q.id,to:from,by:pos.name})}
  if(a==='chest'){const ch=W.chests.find(q=>q.id===o.id);if(!ch||ss.opened[ch.id]||chestShut(ch.id)||dist(ch.x*T+8,ch.y*T+8,pos.x,pos.y)>48)return;ss.opened[ch.id]=1;
   const d=ch.y-WL,r=rng(W.seed+G.sess*13+strSeed(ch.id)),cand=TREK.filter(k=>TRES[k].src==='chest'&&tzone(k)===W.zone&&d>=TRES[k].d);for(let i=0;i<4;i++)r();

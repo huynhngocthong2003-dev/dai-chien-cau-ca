@@ -4,11 +4,11 @@
 
 // Thiết bị: 5 cấp mỗi loại. p = giá nâng cấp lên cấp đó.
 const EQUIP={
- tank:{n:'Bình oxy',u:'giây oxy',lv:[{v:90},{v:130,p:600},{v:180,p:1500},{v:240,p:3500},{v:320,p:7000},{v:420,p:12000}]},
- suit:{n:'Bộ đồ lặn',u:'m sâu tối đa',lv:[{v:22,hp:100,lamp:60},{v:36,hp:120,lamp:80,p:800},{v:50,hp:140,lamp:100,p:2000},{v:65,hp:170,lamp:120,p:4500},{v:85,hp:200,lamp:150,p:9000},{v:150,hp:240,lamp:180,p:18000}]},
- fins:{n:'Chân vịt',u:'tốc độ bơi',lv:[{v:72},{v:84,p:500},{v:96,p:1400},{v:108,p:3000},{v:122,p:6000}]},
- gun:{n:'Súng lao gây mê',u:'sức gây mê',lv:[{v:20,cd:.9},{v:30,cd:.8,p:700},{v:42,cd:.7,p:1800},{v:56,cd:.6,p:4000},{v:75,cd:.5,p:8000}]},
- net:{n:'Lưới và túi',u:'sức chứa',lv:[{v:12,sz:1},{v:18,sz:2,p:600},{v:26,sz:2,p:1600},{v:36,sz:3,p:3800},{v:50,sz:3,p:7500}]}};
+ tank:{n:'Bình oxy',u:'giây oxy',lv:[{v:90},{v:130,p:600},{v:180,p:3000},{v:240,p:10500},{v:320,p:28000},{v:420,p:60000}]},
+ suit:{n:'Bộ đồ lặn',u:'m sâu tối đa',lv:[{v:22,hp:100,lamp:60},{v:36,hp:120,lamp:80,p:800},{v:50,hp:140,lamp:100,p:4000},{v:65,hp:170,lamp:120,p:13500},{v:85,hp:200,lamp:150,p:36000},{v:150,hp:240,lamp:180,p:90000}]},
+ fins:{n:'Chân vịt',u:'tốc độ bơi',lv:[{v:72},{v:84,p:500},{v:96,p:2800},{v:108,p:9000},{v:122,p:24000}]},
+ gun:{n:'Súng lao gây mê',u:'sức gây mê',lv:[{v:20,cd:.9},{v:30,cd:.8,p:700},{v:42,cd:.7,p:3600},{v:56,cd:.6,p:12000},{v:75,cd:.5,p:32000}]},
+ net:{n:'Lưới và túi',u:'sức chứa',lv:[{v:12,sz:1},{v:18,sz:2,p:600},{v:26,sz:2,p:3200},{v:36,sz:3,p:11400},{v:50,sz:3,p:30000}]}};
 const EQK=Object.keys(EQUIP);
 
 // Sinh vật. sz: cỡ (lưới cấp sz trở lên mới bắt được). hp: sức chịu gây mê (0 = bắt ngay bằng lưới).
