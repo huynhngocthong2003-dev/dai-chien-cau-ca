@@ -113,7 +113,7 @@ else if(p.land){const wk=Math.abs(vx)>6;anim=wk?'walk':'stand';fr=wk?((G.t*9)|0)
  else if(mv>8){const fast=mv>eqv('fins').v*.85;anim=fast?'fast':'swim';dir=clamp(Math.round(Math.atan2(vy,Math.abs(vx)+.01)/(Math.PI/4)),-2,2);fr=((G.t*(fast?14:10))|0)%6}
  const tool=anim==='idle'?(p.act==='scan'?'scan':p.tool||'net'):null;
  const s=diverFrame(pc,dir,face,anim,fr,tool,p===D&&G.t-G.lastHurt<.12);x.drawImage(s,X-s.ax|0,Y-s.ay|0);
- if(p.act==='scan'){x.save();x.globalCompositeOperation='lighter';x.fillStyle=`rgba(255,216,74,${.14+.08*Math.sin(G.t*12)})`;x.beginPath();x.moveTo(X+face*12,Y-4);x.lineTo(X+face*62,Y-20);x.lineTo(X+face*62,Y+12);x.fill();x.restore()}
+ if(p.act==='scan'){const sa=p.scanA!=null?p.scanA:(face>0?0:Math.PI),ca=Math.cos(sa),sn=Math.sin(sa);x.save();x.globalCompositeOperation='lighter';x.fillStyle=`rgba(255,216,74,${.24+.1*Math.sin(G.t*12)})`;x.translate(X,Y-4);x.beginPath();x.moveTo(ca*12,sn*12);x.lineTo(ca*80-sn*24,sn*80+ca*24);x.lineTo(ca*80+sn*24,sn*80-ca*24);x.fill();x.restore()}
  if(down){x.fillStyle='#ff5a4a';x.font='bold 6px sans-serif';x.textAlign='center';x.fillText('CỨU!',X|0,Y-14|0);x.textAlign='left'}
  if(label){x.font='5px sans-serif';x.textAlign='center';x.fillStyle='#18203a';x.fillText(label,X+1|0,Y-15|0);x.fillStyle='#f4f0e0';x.fillText(label,X|0,Y-16|0);x.textAlign='left'}}
 // căn cứ ven biển: nhà gỗ mái ngói, cầu tàu, ghe, thuyền thúng

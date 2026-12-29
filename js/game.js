@@ -192,7 +192,7 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
   else{D.cd=.6;D.act='catch';D.actT=.35;sfx('net');const c=frontCreature(46);G.fx.push({k:'net',x:D.x+D.dir*22,y:D.y,t:0,d:.35,dir:D.dir});
    if(c){const C=CREA[c.k];if(bagW()+C.w>eqv('net').v){toast('Túi đầy! Về căn cứ bán bớt.','bad');return}hostReq('catch',{cid:c.id,sz:eqv('net').sz})}}}
  // quét: giữ nút Quét gần sinh vật
- if(IN.hold.scan){const c=frontCreature(80,1);if(IN.tap.scan){G.pingT=4;G.ping=[...W.chests.filter(q=>!G.sessSt.opened[q.id]&&!chestShut(q.id)),...W.oys.filter(q=>!G.sessSt.oys[q.id]&&!oysShut(q.id))].map(q=>[q.x*T+8,q.y*T+8]).concat(W.loose.filter(l=>!G.sessSt.loose[l.id]).map(l=>[l.x,l.y])).filter(([x,y])=>dist(x,y,D.x,D.y)<190);sfx('scan')}
+ if(IN.hold.scan){const mvS=Math.hypot(IN.x,IN.y)>.25;D.scanA=mvS?Math.atan2(IN.y,IN.x):(D.dir>0?0:Math.PI);if(mvS&&Math.abs(IN.x)>.1)D.dir=IN.x>0?1:-1;const c=frontCreature(80,1,D.scanA);if(IN.tap.scan){G.pingT=4;G.ping=[...W.chests.filter(q=>!G.sessSt.opened[q.id]&&!chestShut(q.id)),...W.oys.filter(q=>!G.sessSt.oys[q.id]&&!oysShut(q.id))].map(q=>[q.x*T+8,q.y*T+8]).concat(W.loose.filter(l=>!G.sessSt.loose[l.id]).map(l=>[l.x,l.y])).filter(([x,y])=>dist(x,y,D.x,D.y)<190);sfx('scan')}
   D.act='scan';if(c&&CREA[c.k].tag){G.scanId=null;G.tagC=c.tagged?null:c;cdx(c.k).seen=1;G.tagT=(G.tagT||0)-dt;if(G.tagT<=0&&!c.tagged){G.tagT=.2;hostReq('tag',{cid:c.id})}}else if(c){G.tagC=null;if(G.scanId!==c.id){G.scanId=c.id;G.scanT=0}G.scanT+=dt;if(G.scanT>=1.1){G.scanT=0;G.scanId=null;IN.hold.scan=0;const cd=cdx(c.k);cd.seen=1;
    if(cd.scan<3){cd.scan++;gainXp(15+CREA[c.k].sz*10);toast('Quét '+CREA[c.k].n+' ('+cd.scan+'/3): '+(cd.scan===3?CREA[c.k].tip:'giá bán '+fmt(CREA[c.k].price||0)+' vàng'),'lv')}else toast(CREA[c.k].n+': đã nghiên cứu đủ.');
    missAdd('scan',c.k);missAdd('scan','all');sfx('lv');save()}}else{G.scanT=0;G.scanId=null;G.tagC=null}}else{G.scanT=0;G.scanId=null;G.tagC=null;if(D.act==='scan')D.act=null}
@@ -200,7 +200,8 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
  // đường về
  if(IN.tap.surface){if(atBase()){ui.open('base');return}const p=pathToSurface(D.x,D.y);if(p){G.guide=p;G.guideT=14;toast(atSurface()?'Bơi sang trái về căn cứ.':'Theo vệt sáng để lên mặt nước.')}else toast('Không tìm được đường lên!','bad')}
  if(IN.tap.bag)ui.open('bag')}
-function frontCreature(r,any){let b=null,bd=1e9;for(const c of W.cr){const dx=c.x-D.x,dy=c.y-D.y,d=Math.hypot(dx,dy)-(CREA[c.k].big&&any?CREA[c.k].len*.4:0);if(d>r)continue;if(!any&&dx*D.dir<-6)continue;const s=d-(dx*D.dir>0?10:0);if(s<bd){bd=s;b=c}}
+function frontCreature(r,any,ang){let b=null,bd=1e9;for(const c of W.cr){const dx=c.x-D.x,dy=c.y-D.y,d=Math.hypot(dx,dy)-(CREA[c.k].big&&any?CREA[c.k].len*.4:0);if(d>r)continue;if(!any&&dx*D.dir<-6)continue;
+  let s=d-(dx*D.dir>0?10:0);if(ang!=null){let da=Math.abs(Math.atan2(dy,dx)-ang);if(da>Math.PI)da=Math.PI*2-da;if(da>.6&&d>18)continue;s=d+da*40}if(s<bd){bd=s;b=c}}
  if(b)cdx(b.k).seen=1;return b}
 function projUpdate(dt){for(const q of G.proj){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(solidAt(q.x,q.y)||q.t>.55){q.dead=1;continue}
  for(const c of W.cr){const C=CREA[c.k];if(Math.abs(c.x-q.x)<C.len*.5+3&&Math.abs(c.y-q.y)<8){q.dead=1;if(q.own){hostReq('hit',{cid:c.id,d:q.dmg});sfx('hit')}break}}}
