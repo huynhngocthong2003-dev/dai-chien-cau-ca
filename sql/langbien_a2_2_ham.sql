@@ -120,6 +120,7 @@ grant execute on function public.lb_bank_get(text), public.lb_deposit(text,int),
   public.lb_put(text,text,int), public.lb_take(text,text,int) to authenticated;
 
 notify pgrst, 'reload schema';
-select case when (select count(*) from pg_proc where proname in ('lb_bank_get','lb_deposit','lb_withdraw','lb_put','lb_take'))=5
+select case when not exists(select 1 from pg_stat_user_tables where schemaname='public' and relname='dd_save' and n_live_tup>0) then 'SAI CO SO DU LIEU: chuyen sang du an cua game'
+  when (select count(*) from pg_proc where proname in ('lb_bank_get','lb_deposit','lb_withdraw','lb_put','lb_take'))=5
   then 'PHAN 2 OK' else 'PHAN 2 THIEU' end as ket_qua,
   (select count(*) from pg_proc where proname in ('lb_bank_get','lb_deposit','lb_withdraw','lb_put','lb_take')) as so_ham;
