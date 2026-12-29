@@ -53,3 +53,6 @@ Góc nhìn giữ nguyên theo lối chơi; thống nhất mọi thứ còn lại
 - Mỗi GĐ có một tệp SQL riêng, chỉ tạo bảng mới tiền tố `lb_`; người dùng tự chạy.
 - Không sửa bảng `vq_`/`dd_` đang chạy; bản lưu cũ giữ nguyên.
 - Chỉ dùng khóa công khai.
+
+
+29/12/2026: A2 và B0 đã chạy trên máy chủ thật, lb_version() = 3. Thử vòng đầy đủ bằng tài khoản thử: gửi/rút Xu, gửi ngọc trai sang Vườn Quê, gửi trà gừng sang Deep Diver và ăn, đều đạt.

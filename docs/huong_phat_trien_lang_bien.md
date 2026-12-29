@@ -47,7 +47,7 @@ Bốn nguyên tắc cho mọi tính năng mới:
 Thứ tự theo giá trị trên công sức. Mỗi giai đoạn có thước đo để biết đã xong.
 
 ### GĐ B0: Nền móng (làm ngay, khoảng 1 tuần)
-**Trạng thái 29/12/2026:** đã có `sql/langbien_b0.sql`, game tự dò phiên bản máy chủ và báo tên tệp còn thiếu, số liệu ẩn danh theo ngày (xem bằng `select * from lb_stat_day order by day desc, game;`). Đăng nhập một lần cho cả hai game **hoãn**: tạo phiên đăng nhập mới cần hàm chạy trên máy chủ với khóa bí mật, mà dự án chỉ dùng khóa công khai; còn chuyền mã đăng nhập qua đường dẫn thì có thể bị lộ.
+**Trạng thái 29/12/2026:** XONG trên máy chủ thật (phiên bản 3, A2 thử vòng đầy đủ đạt). Đã có `sql/langbien_b0.sql`, game tự dò phiên bản máy chủ và báo tên tệp còn thiếu, số liệu ẩn danh theo ngày (xem bằng `select * from lb_stat_day order by day desc, game;`). Đăng nhập một lần cho cả hai game **hoãn**: tạo phiên đăng nhập mới cần hàm chạy trên máy chủ với khóa bí mật, mà dự án chỉ dùng khóa công khai; còn chuyền mã đăng nhập qua đường dẫn thì có thể bị lộ.
 - **Hoàn tất A2 trên máy chủ thật** và thử một vòng đủ.
 - **Phiên bản máy chủ**: hàm `lb_version()` trả số phiên bản SQL. Game tự báo "Máy chủ cần chạy bản X" kèm tên tệp, thay vì lỗi khó hiểu. Gộp SQL thành các tệp đánh số (`001_...sql`, `002_...sql`), mỗi tệp tự kiểm tra đúng cơ sở dữ liệu.
 - **Đo lường tối thiểu, ẩn danh**: bảng `lb_stats_day` đếm theo ngày: số người chơi, phiên, tiền sinh ra, tiền bị rút, món bán nhiều nhất. Không lưu email, không theo dõi cá nhân.
