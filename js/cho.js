@@ -24,7 +24,7 @@ async function mkDo(fn,args,ok){if(MK.busy)return;MK.busy=1;mkRedraw();
  try{const d=await mkRpc(fn,args);if(d&&d.xu!=null)LBB.st=d;MK.err='';ok&&ok(d);sfx(MK_DD?'coin':'coin')}
  catch(e){MK.err=mkErr(e);toast(MK.err,'bad');sfx('no')}
  MK.busy=0;MK.at=0;await mkLoad()}
-function mkRow(m,act){return`<div class="mkr">${mkIcon(m.item)}<span class="mkn"><b>${esc(mkName(m.item))}${m.qty>1?' x'+m.qty:''}</b><small>${act==='cancel'?(m.code?'Mã '+m.code+' · ':'')+'còn '+m.left+' giờ':esc(m.name)}</small></span><span class="mkp">${fmt(m.price)} Xu</span>${act==='cancel'?mkBtn('cancel','Thu về',0,`data-id="${m.id}"`):mkBtn('buy','Mua',LBB.st&&LBB.st.xu<m.price,`data-id="${m.id}"`)}</div>`}
+function mkRow(m,act){return`<div class="mkr">${mkIcon(m.item)}<span class="mkn"><b>${esc(mkName(m.item))}${m.qty>1?' x'+m.qty:''}</b><small>${act==='cancel'?(m.code?'Mã '+m.code+' · ':'')+'còn '+m.left+' giờ':esc(m.name)}</small></span><span class="mkp">${fmt(m.price)} Xu</span>${act==='cancel'?mkBtn('cancel','Thu về',0,`data-id="${m.id}"`):m.mine?'<span class="dim">Của bạn</span>':mkBtn('buy','Mua',LBB.st&&LBB.st.xu<m.price,`data-id="${m.id}"`)}</div>`}
 function mkRows(){const dim=t=>`<p class="dim">${t}</p>`;
  if(!LBX.user())return dim('Đăng nhập (cùng tài khoản ở hai game) để vào chợ.');
  if(typeof LBV!=='undefined'&&LBV.v!=null&&LBV.v<6)return dim('Máy chủ chưa bật chợ. Chủ game cần chạy sql/langbien_b3.sql.');
