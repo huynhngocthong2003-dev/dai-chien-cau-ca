@@ -22,7 +22,7 @@ if(typeof LB_FOOD!=='undefined')for(const k in QH_DISH)LB_FOOD.add(k);
 const QHS={x:SEA.x-4.5,y:PIER[0]-1.2};
 const qhInit=()=>{S.qh=S.qh||{xp:0,day:-1,done:[],n:0}};
 const qhLv=()=>{qhInit();let l=1;for(let i=1;i<QH_LV.length;i++)if(S.qh.xp>=QH_LV[i])l=i+1;return l};
-const qhOpen=()=>hour()>=QH_OPEN&&hour()<QH_CLOSE;
+const qhOpen=()=>hour()>=QH_OPEN&&hour()<(typeof vilOn==='function'&&vilOn('haidang')?23:QH_CLOSE);
 // khách theo ngày: cùng ngày thì cùng thực đơn; món cấp cao hiếm hơn
 function qhOrders(day,lv){const ks=Object.keys(QH_DISH).filter(k=>QH_DISH[k].lv<=lv),n=Math.min(5,2+lv),out=[];
  let s=(day*2654435761+lv*97)>>>0;const rnd=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};
@@ -30,7 +30,7 @@ function qhOrders(day,lv){const ks=Object.keys(QH_DISH).filter(k=>QH_DISH[k].lv<
   if(i===0){const vq=ks.filter(k=>QH_DISH[k].sea.some(x=>!x.startsWith('hs_')));if(!vq.includes(ks[j]))j=ks.indexOf(vq[Math.floor(rnd()*vq.length)])}
   for(let t=0;t<ks.length&&out.filter(x=>x===ks[j]).length>=2;t++)j=(j+1)%ks.length;out.push(ks[j])}
  return out}
-const qhPay=(k,lv)=>Math.round(ITEMS[k].price*(1.3+lv*.1));
+const qhPay=(k,lv)=>Math.round(ITEMS[k].price*(1.3+lv*.1)*(typeof vilOn==='function'&&vilOn('bencang')?1.1:1));
 function qhToday(){qhInit();const lv=qhLv();if(S.qh.day!==S.days){S.qh.day=S.days;S.qh.done=[];S.qh.lv=lv}return qhOrders(S.days,S.qh.lv||lv)}
 function qhSeaPick(k){const D=QH_DISH[k];let best=null;for(const i of D.sea){const c=countItem(i);if(c>=D.sn&&(!best||c>countItem(best)))best=i}return best}
 const qhCan=k=>qhLv()>=QH_DISH[k].lv&&qhSeaPick(k)&&Object.entries(QH_DISH[k].need).every(([i,n])=>countItem(i)>=n);
