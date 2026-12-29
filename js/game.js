@@ -50,7 +50,7 @@ function playerUpdate(dt){if(G.hall){D.vx=D.vy=0;return}if(D.state==='down'){D.d
  const dep=depthM(D.y),tank=eqv('tank').v,hpM=eqv('suit').hp;
  const pk=inAir(D.x,D.y);if(pk&&!G.pkMsg){G.pkMsg=1;toast('Túi khí! Nạp lại oxy.','lv')}if(!pk)G.pkMsg=0;
  if(atSurface()||pk){D.o2=Math.min(tank,D.o2+40*dt);D.hp=Math.min(hpM,D.hp+8*dt);G.warn={}}
- else{const R=1+mv/sp*.35+dep*.006,mk=S.meal&&S.meal.t>0?S.meal.r:1;if(mk<1){S.meal.t-=dt;if(S.meal.t<=0){S.meal=null;toast('Hết no. Oxy tụt như thường.')}}D.o2-=R*dt*mk;const f=D.o2/tank;for(const w of[.5,.25,.1])if(f<w&&!G.warn[w]){G.warn[w]=1;toast('Oxy còn '+Math.round(w*100)+'%'+(w<=.1?'! Lên ngay!':''),'bad');sfx('warn')}}
+ else{const R=1+mv/sp*.35+dep*.006,mk=S.meal&&S.meal.t>0?S.meal.r:1;if(mk<1){S.meal.t-=dt;if(S.meal.t<=0){S.meal=null;toast('Hết no. Oxy tụt như thường.')}}D.o2-=R*dt*mk*(typeof newsO2==='function'?newsO2():1);const f=D.o2/tank;for(const w of[.5,.25,.1])if(f<w&&!G.warn[w]){G.warn[w]=1;toast('Oxy còn '+Math.round(w*100)+'%'+(w<=.1?'! Lên ngay!':''),'bad');sfx('warn')}}
  // áp suất
  const mx=eqv('suit').v;if(dep>mx){D.hp-=(dep-mx)*1.2*dt;if(!G.warn.p){G.warn.p=1;toast('Quá sâu cho bộ đồ lặn ('+mx+' m)! Áp suất đang ép.','bad');sfx('warn')}}else if(dep<mx-2)G.warn.p=0;
  if(dep>S.best){S.best=Math.floor(dep);missAdd('depth',null,S.best)}if(W.zone!=='reef'&&dep>=(G.zbest||0)+1){G.zbest=Math.floor(dep);missAdd('depth',null,G.zbest)}
@@ -217,7 +217,7 @@ function fxUpdate(dt){for(const f of G.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f
 const onScreen=(x,y)=>Math.abs(x-G.cam.x)<(VW/2+40)&&Math.abs(y-G.cam.y)<(VH/2+40);
 
 // ---------- bán, nâng cấp, nhiệm vụ ----------
-const priceOf=k=>(itemInfo(k)||{}).price||0;
+const priceOf=k=>Math.round(((itemInfo(k)||{}).price||0)*(typeof newsPrice==='function'?newsPrice(k):1));
 function sellAll(){if(!D.bag.length){toast('Túi trống.');return}let v=0;for(const b of D.bag)v+=priceOf(b.k)*b.n;D.bag=[];S.sold+=v;missAdd('sell',null,v);
  const share=netShare(v);S.money+=share;toast('Bán được '+fmt(v)+' vàng'+(share!==v?' (chia đều, phần bạn '+fmt(share)+')':'')+'.','lv');sfx('coin');save()}
 function toAq(k){if(!CREA[k])return;const it=D.bag.find(b=>b.k===k);if(!it)return;S.aq[k]=(S.aq[k]||0)+it.n;D.bag=D.bag.filter(b=>b!==it);toast('Đã thả '+it.n+' '+CREA[k].n+' vào hồ.','lv');sfx('catch');save()}

@@ -209,3 +209,4 @@ body.hall #coach{bottom:auto;top:44px}
 .lbcard .boat i:nth-child(1){left:2px;right:2px;bottom:0;height:4px;background:#a8762a;border-radius:0 0 6px 6px}.lbcard .boat i:nth-child(2){left:10px;bottom:4px;width:1px;height:10px;background:#f4d488}.lbcard .boat i:nth-child(3){left:11px;bottom:5px;width:0;height:0;border-left:8px solid #f4f0e0;border-top:8px solid transparent}
 .lbwv .lbw{gap:6px;flex-wrap:nowrap;align-items:center}.lbwv .lbw .lbl{min-width:30px}
 .lbwarn{margin:2px 0 4px;padding:3px 8px;font-size:11px;color:#ffd0a0;background:#4a1e1e;border:1px solid #c8603a;border-radius:3px}
+.tbn{display:flex;gap:8px;align-items:baseline;margin:0 0 5px;padding:3px 8px;background:#0e2a44;border-left:3px solid #e8b830;border-radius:2px;font-size:12px;line-height:1.3}.tbn b{color:#f4d488;white-space:nowrap}.tbn span{color:#d8e4ee}
