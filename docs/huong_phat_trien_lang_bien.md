@@ -1,0 +1,132 @@
+# Hướng phát triển Làng Biển (Vườn Quê + Deep Diver)
+
+Cập nhật: 29/12/2026. Tài liệu này thay cho phần "sau A2" của `lo_trinh_lang_bien.md`.
+
+## 1. Hiện trạng
+
+**Vườn Quê** (114 mô-đun): trồng trọt, câu cá, hái lượm, khai mỏ, nấu ăn, chăn nuôi, xây nhà, rừng hoang, săn bắn, thú cưng, lễ hội, chợ và lái buôn, chơi mạng (trò chuyện, phòng, đấu), an toàn trò chuyện, bản lưu dự phòng. Rất rộng.
+
+**Deep Diver**: lặn 8 hướng, 3 vùng biển, khoảng 60 sinh vật và 30 kho báu, căn cứ, 5 thiết bị nâng cấp, nhiệm vụ ngày, nhật ký, chơi chung 4 người, lưu đám mây, bảng xếp hạng, nhiệm vụ tuần. Gọn nhưng ít nội dung dài hạn.
+
+**Làng Biển**: đồ họa chung (A0), thuyền qua lại và hồ sơ chung (A1, đã chạy thật), ví Xu Làng, kho chung và Thẻ Làng Biển (A2, code xong, máy chủ thật chưa có SQL).
+
+### Điểm mạnh
+- Bản sắc rõ: làng chài Việt, chữ Việt, món Việt. Ít game làm được.
+- Hai game bù nhau: Vườn Quê chậm và rộng, Deep Diver nhanh và có rủi ro.
+- Nền máy chủ đã có: tài khoản chung, lưu đám mây, hàm SQL an toàn.
+
+### Điểm yếu
+- Vườn Quê quá nhiều tính năng mở cùng lúc, người mới dễ ngợp.
+- Deep Diver chơi vài giờ là hết mục tiêu.
+- Bản lưu nằm ở máy người chơi, sửa được. Tiền sinh ra không giới hạn.
+- Chưa đo được gì: không biết người chơi bỏ ở đâu, tiền tăng nhanh cỡ nào.
+- Chạy SQL bằng tay dễ nhầm chỗ (A2 mất 5 lần thử). Game không tự biết máy chủ thiếu gì.
+- Mỗi game đăng nhập riêng vì hai artifact khác địa chỉ.
+
+## 2. Rút ra từ tìm hiểu
+
+1. **Game "ấm áp" giữ người bằng sự nhẹ nhõm, không bằng áp lực.** Người chơi quay lại vì game là "game thứ hai" trong tuần, không bắt họ xếp lịch theo game. Không hẹn giờ phạt, không mất đồ vì vắng mặt.
+2. **Vòng "kiếm ban ngày, tiêu ban đêm" rất cuốn.** Lặn kiếm hàng rồi về bán ở quán, mỗi lần lặn làm quán mạnh hơn, quán có tiền thì lặn sâu hơn. Làng Biển có sẵn vòng này nhờ hai game: đây nên là bản sắc chính.
+3. **Bản đồ cố định, tài nguyên đổi theo ngày** cho người chơi lý do quay lại chỗ quen mà vẫn thấy mới.
+4. **Kinh tế cần "vòi" có giới hạn và "cống" thật sự.** Phí tính theo phần trăm vẫn có tác dụng khi người chơi giàu lên, phí cố định thì không. Chuyển tiền giữa người chơi không rút tiền ra, chỉ phí chợ, sửa đồ, đồ hao mòn mới rút. Lạm phát và giảm phát đều làm người chơi bỏ.
+5. **Sự kiện mùa nên dùng lại khuôn**: thêm lớp áo theo mùa cho hoạt động có sẵn, lên lịch trước, tránh dồn dập.
+6. **Thị trường game ấm áp năm 2026 rất đông** (gần 3.000 game trên Steam). Muốn được nhớ cần một thứ người khác không có: làng chài Việt, hai game nối nhau.
+
+## 3. Tầm nhìn
+
+> Một làng chài Việt. Sáng ra khơi lặn biển, chiều về làng nấu nướng và họp chợ, tối cả làng cùng góp sức xây bến cảng.
+
+Bốn nguyên tắc cho mọi tính năng mới:
+1. **Nối hai game**: tính năng nào cũng nên làm đồ của game này có ích ở game kia.
+2. **Không ép**: không phạt vì vắng mặt, sự kiện lặp lại năm sau, đồ sự kiện chỉ để trang trí.
+3. **Làm chung**: có mục tiêu cả làng cùng góp, không chỉ đua với nhau.
+4. **Chất Việt**: món ăn, lễ hội, tên gọi, cảnh vật Việt.
+
+## 4. Lộ trình
+
+Thứ tự theo giá trị trên công sức. Mỗi giai đoạn có thước đo để biết đã xong.
+
+### GĐ B0: Nền móng (làm ngay, khoảng 1 tuần)
+- **Hoàn tất A2 trên máy chủ thật** và thử một vòng đủ.
+- **Phiên bản máy chủ**: hàm `lb_version()` trả số phiên bản SQL. Game tự báo "Máy chủ cần chạy bản X" kèm tên tệp, thay vì lỗi khó hiểu. Gộp SQL thành các tệp đánh số (`001_...sql`, `002_...sql`), mỗi tệp tự kiểm tra đúng cơ sở dữ liệu.
+- **Đo lường tối thiểu, ẩn danh**: bảng `lb_stats_day` đếm theo ngày: số người chơi, phiên, tiền sinh ra, tiền bị rút, món bán nhiều nhất. Không lưu email, không theo dõi cá nhân.
+- **Đăng nhập một lần cho cả hai game**: khi đi thuyền sang game kia, mang theo mã đăng nhập dùng một lần, ngắn hạn, để khỏi gõ lại mật khẩu. Cần kiểm tra an toàn kỹ trước khi làm.
+- Thước đo: có số liệu 7 ngày đầu; chạy SQL mới không cần hỏi lại lần nào.
+
+### GĐ B1: Quán Hải Sản Làng (vòng cốt lõi, 2 tuần)
+Gộp A4 "Đầu bếp hải sản" lên trước vì đây là vòng "kiếm và tiêu" ở mục 2.
+- Ở Vườn Quê mở **Quán Hải Sản** cạnh bến: nấu món từ cá Deep Diver gửi về (Lẩu cá mú, Mực nướng, Bào ngư hấp).
+- Mỗi chiều có **khách gọi món** theo ngày. Trả đủ món thì được thưởng và quán lên cấp. Không đủ cũng không bị phạt.
+- Khách hôm sau gọi những món cần cá hiếm, tạo lý do để lặn chỗ đó.
+- Món ăn của quán gửi ra khơi được, cho thợ lặn ăn để lặn lâu hơn (đã có ở A2).
+- Thước đo: hơn 30% người chơi Vườn Quê có tài khoản dùng tới kho chung mỗi tuần.
+
+### GĐ B2: Biển đổi theo ngày (Deep Diver, 2 tuần)
+- Bản đồ giữ nguyên, nhưng mỗi ngày có **"tin biển"**: luồng cá di cư, xác tàu mới lộ, vùng nước đục. Bảng tin ở căn cứ và ở Bến thuyền.
+- **Vùng thứ 4: Rừng tảo bẹ**, sinh vật mới phục vụ món của quán.
+- **Thợ đóng thuyền** (A4): gỗ và thép Vườn Quê đóng thuyền tốt hơn, mở điểm lặn xa hơn.
+- Hoàn tất Phase 4 Deep Diver: cài lên màn hình chính (PWA), giảm nóng máy, thử tay trên iPhone.
+- Thước đo: người chơi Deep Diver quay lại ngày thứ 7 nhiều hơn trước.
+
+### GĐ B3: Chợ chung (A3, 2 tuần)
+- Bày hàng ký gửi, máy chủ giữ đồ và Xu, mua bán trong một giao dịch.
+- **Phí chợ 5% theo giá bán**, giá sàn và giá trần theo món.
+- Trao đổi trực tiếp hai bên cùng xác nhận. Dùng lại danh sách chặn của Vườn Quê.
+- Thước đo: tiền rút qua phí và cống lớn hơn hoặc bằng 70% tiền sinh ra mỗi tuần (đo bằng số liệu B0).
+
+### GĐ B4: Làng cùng xây (cộng đồng, 3 tuần)
+- **Công trình làng**: bến cảng, hải đăng, chợ đêm. Mọi người chơi góp đồ và Xu. Xong thì cả làng được lợi chung, ví dụ hải đăng giúp nhìn xa hơn khi lặn đêm.
+- Mở rộng **nhiệm vụ tuần** của Deep Diver thành nhiệm vụ làng cần nhiều nghề cùng góp.
+- **Bảng nghề chung**: người giỏi nhất mỗi nghề, theo tuần.
+- Thước đo: hơn 40% người chơi tuần có góp vào công trình.
+
+### GĐ B5: Lễ hội theo lịch Việt (lặp mỗi năm)
+Dùng chung một khuôn sự kiện (2 tuần, nhiệm vụ riêng, đồ trang trí, không ảnh hưởng sức mạnh):
+- **Tết**: gói bánh chưng, đua ghe ở Biển Lặng.
+- **Lễ hội cầu ngư**, lễ truyền thống của làng chài: rước thuyền, lặn tìm vật phẩm lễ.
+- **Trung thu**: lồng đèn, lặn đêm có đèn.
+- Thước đo: số người chơi trong tuần lễ hội cao hơn tuần thường.
+
+### Song song: Vườn Quê gọn lại
+- **7 ngày đầu mở dần tính năng**: ngày 1 trồng và câu, ngày 2 nấu ăn, ngày 3 ra biển và gặp bến thuyền... Tính năng chưa mở thì ẩn khỏi menu.
+- Gom các menu trùng nhau, giảm tệp nhỏ lẻ, đo thời gian tải trên iPhone SE.
+
+## 5. Kinh tế: vòi và cống
+
+| Vòi (sinh tiền) | Giới hạn | Cống (rút tiền) |
+|---|---|---|
+| Bán nông sản, cá, kho báu cho NPC | giá cố định, cá hiếm có hạn theo ngày | Phí chợ 5% (B3) |
+| Nhiệm vụ ngày, tuần | số lượng cố định | Rút Xu chỉ được 90% |
+| Quán hải sản (B1) | khách có hạn mỗi ngày | Sửa và nâng thiết bị |
+| Gửi vàng vào ví | 200 Xu mỗi ngày | Góp công trình làng (B4) |
+| | | Món ăn tiêu hao, đồ trang trí lễ hội |
+
+Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) trước mỗi lần chỉnh giá.
+
+## 6. Không làm lúc này
+- **Nạp tiền thật, quảng cáo**: chưa cần, lại kéo theo quy định thanh toán và làm mất cảm giác nhẹ nhõm.
+- **Game thứ ba**: làm sâu hai game đang có trước.
+- **Hẹn giờ phạt, cây chết khi vắng mặt, mất chuỗi đăng nhập**: trái nguyên tắc "không ép".
+- **Đấu xếp hạng ăn tiền**: dễ gây mâu thuẫn, gian lận.
+
+## 7. Rủi ro
+| Rủi ro | Cách giảm |
+|---|---|
+| Sửa bản lưu để in tiền | Trần mỗi ngày ở máy chủ (đã có), đo tiền sinh ra (B0), dần chuyển đồ giá trị lên máy chủ giữ |
+| Chạy SQL nhầm | Phiên bản máy chủ và tệp tự kiểm tra (B0) |
+| Vườn Quê nặng, nóng máy | Mở dần tính năng, đo hiệu năng mỗi bản |
+| Ít người chơi, chợ vắng | Chợ có NPC mua dự phòng; công trình làng vẫn tiến dù ít người |
+| Deep Diver chưa công khai | Công khai trước B1, vì quán hải sản cần người chơi qua lại hai game |
+
+## Nguồn tham khảo
+- [The Second Game Strategy: Designing F2P Economies That Don't Burn Players Out](https://adriancrook.com/?p=8248)
+- [The calm and charm of cosy games in a chaotic world](https://uxdesign.cc/the-calm-and-charm-of-cosy-games-in-a-chaotic-world-7f29dbd8f4d9)
+- [2026 was an abysmal year for cozy gaming (Kotaku)](https://kotaku.com/2026-was-an-abysmal-year-for-cozy-gaming-2001012324)
+- [Cozy Games Are Starting To Repeat Live Service's Mistake](https://recognizingpatterns.substack.com/p/cozy-games-are-starting-to-repeat)
+- [Games like Dave the Diver: vòng ngày và đêm](https://gamegeeker.com/games-like/games-like-dave-the-diver?market=US)
+- [Dive or Die: Children of Rain review](https://bloody-disgusting.com/video-games/3960186/dive-or-die-children-of-rain-review-the-punishing-difficulty-overshadows-the-addictive-qualities/)
+- [The F-Words Of MMOs: Faucets (Game Developer)](https://gamedeveloper.com/design/the-f-words-of-mmos-faucets)
+- [Gold sink (Wikipedia)](https://en.wikipedia.org/wiki/Gold_sink)
+- [How virtual economies handle inflation in modern sandbox MMOs](https://www.tentonhammer.com/articles/how-virtual-economies-handle-inflation-in-modern-sandbox-mmos)
+- [How Seasonal Events Boost Player Retention](https://adriancrook.com/?p=7998)
+- [How to drive up your revenues with seasonal events (GameRefinery)](https://gamerefinery.com/drive-up-your-revenues-with-seasonal-events)
