@@ -44,7 +44,7 @@ const CSPEC={
  camuhang:{L:9,H:2.4,prof:[1,2.2,2.4,1.8,.9],ramp:RCV.pink,tail:{type:'fork',len:2.6,h:2.2},dor:{u0:.35,u1:.7,h:.9},eye:{u:.12,v:.2,r:.45},pat:(u,v)=>v>.35?{r:RCV.pink,i:0}:null},
  cacoc:{L:13,H:5.2,prof:[3.6,5,5.2,4,1.6],ramp:RCV.frog,tail:{type:'round',len:3,h:2.6},dor:{u0:.35,u1:.85,h:1.8},anal:{u0:.6,u1:.85,h:1.4},pect:{u:.4,l:3.4,w:1.8,off:1},eye:{u:.16,v:.35,r:.9},
   pat:(u,v,px,py)=>hashf(Math.floor(px/2),Math.floor(py/2),31)<.3?{r:RCV.frog,i:3}:hashf(Math.floor(px),Math.floor(py),32)<.1?{r:RCV.frog,i:0}:null},
- tomhum:'special',cuanhen:'special',giunlua:'special',mucdom:'special',chinhhang:'special',
+ tomhum:'special',bachtuockl:'special',cuanhen:'special',giunlua:'special',mucdom:'special',chinhhang:'special',
  cuada:'special',cangua:'special',mucnang:'special',nhimbien:'special',caduoidien:'special',baongu:'special',
 cadia:{L:15,H:4.8,prof:[1.4,4.2,4.8,3.8,1.4],ramp:RAMP.yellow,belly:{t:.45,r:'silver'},tail:{type:'fork',len:3.4,h:3},dor:{u0:.15,u1:.85,h:1.8,r:'kelp',pat:(u,v,px)=>Math.floor(px)%2?{o:1}:null},anal:{u0:.5,u1:.85,h:1.4},pect:{u:.3},eye:{u:.1,v:.2,r:1.05},
   pat:(u,v,px,py)=>u<.14&&v<.2&&v>-.5?{r:RAMP.dark,i:1}:v<.35&&hashf(Math.floor(px/1.5),Math.floor(py/1.5),12)<.16?{r:RAMP.yellow,i:3}:null},
@@ -72,7 +72,16 @@ function fishSprite(k,fr,st){const S=CSPEC[k],tail=S.tail?S.tail.len:2,w=Math.ce
  return pxRender(w,Math.max(h,cy*2+2),ps.map(p=>S.off&&p.g==='body'?Object.assign(p,{off:S.off}):p))}
 // ---- các loài có dáng riêng ----
 function specialSprite(k,fr,st){const ph=fr/4*Math.PI*2,P=[];let w=20,h=12;
- if(k==='tomhum'){w=32;h=16;const cy=9,R=RCV.lob,sp=(u,v,px,py)=>hashf(Math.floor(px),Math.floor(py),33)<.16?{r:R,i:0}:null;
+ if(k==='bachtuockl'){w=64;h=40;const R=['#ffc8b0','#f0a080','#c86a50','#8a3a2a','#4a1a14'],bite=st==='bite',mx=48,my=14;
+  const spot=(u,v,px,py)=>hashf(Math.floor(px/2),Math.floor(py/2),51)<.22?{r:R,i:3}:v<-.4?{r:R,i:0}:null;
+  // 8 tua: gốc dưới thân, cong về phía sau; khi chộp thì 2 tua trước vươn thẳng tới trước
+  for(let i=0;i<8;i++){const far=i%2,base=mx-6+i*.8,n=7;let px=base,py=my+7,a=Math.PI*(.62+i*.06),len=bite&&i<2?5.8:4.2;
+   for(let j=0;j<n;j++){const wv=Math.sin(ph+i*.9+j*.7)*.35;if(bite&&i<2)a=lerp(a,-.15+i*.25,.35);else a+=wv*.4+(j>3?.18:0);const nx=px+Math.cos(a)*len,ny=py+Math.sin(a)*len*.8,r0=2.6*(1-j/n)+.5,r1=2.6*(1-(j+1)/n)+.4;
+    P.push({seg:[px,py,nx,ny],r0,r1,ramp:R,off:far,z:far?1:6,g:'t'+i,pat:(u,v)=>v>.3&&j%1===0?{r:R,i:0}:null});px=nx;py=Math.min(h-2,ny)}}
+  P.push({ell:[mx,my,11,8.5,-.35],ramp:R,z:5,g:'m',pat:spot});
+  P.push({ell:[mx-8,my+3,4,3],ramp:R,z:5.5,g:'hd'});
+  for(const[ex,ey]of[[mx-7,my+1],[mx-3,my+3]])P.push({ell:[ex,ey,1.5,1.3],ramp:['#fff4b0','#f0d070','#c8a040','#6a5018'],z:7,g:'e'+ex},{seg:[ex-.8,ey,ex+.8,ey],r0:.45,r1:.45,ramp:[DK,DK],flat:0,z:8,g:'p'+ex,noOutline:true})}
+ else if(k==='tomhum'){w=32;h=16;const cy=9,R=RCV.lob,sp=(u,v,px,py)=>hashf(Math.floor(px),Math.floor(py),33)<.16?{r:R,i:0}:null;
   for(let i=0;i<4;i++){const x0=15+i*1.6,a=Math.sin(ph+i*1.4)*.8;P.push({seg:[x0,cy+1.5,x0-1+a,cy+5],r0:.5,r1:.4,ramp:R,off:1,z:2,g:'lg'+i})}
   for(const[x0,rx,ry]of[[11,2.6,2.6],[7.4,2.2,2.3],[4.4,1.8,2]])P.push({ell:[x0,cy+.3,rx,ry],ramp:R,z:4,g:'ab'+x0,pat:sp});
   P.push({poly:[[3,cy],[0,cy-2.6],[0,cy+3],[3,cy+1.4]],ramp:R,off:1,z:3,g:'fan'});
@@ -164,7 +173,7 @@ function specialSprite(k,fr,st){const ph=fr/4*Math.PI*2,P=[];let w=20,h=12;
   const hp=pts[0],mo=st==='bite'?1.4:.6;P.push({poly:[[hp[0]-2,hp[1]+.6],[hp[0]+3,hp[1]+.2+mo],[hp[0]+2,hp[1]+2.2+mo],[hp[0]-3,hp[1]+2]],ramp:RAMP.cream,z:6,g:'jaw',pat:net});
   P.push({ell:[hp[0]-1.2,hp[1]-1.4,.85,.85],ramp:EYEW,z:7,g:'eye'},{ell:[hp[0]-1,hp[1]-1.4,.5,.5],ramp:[DK,DK],flat:0,z:8,g:'p',noOutline:true})}
  const c=pxRender(w,h,st==='stun'?xformParts(P,w/2,h/2,.45):P);return c}
-const CREA_SPECIAL=new Set(['tomhum','cuanhen','giunlua','mucdom','chinhhang','cuada','cadUoi','tomtit','mucong','bachtuoc','ruabien','suatrang','luonvan','cangua','mucnang','nhimbien','caduoidien','baongu']);
+const CREA_SPECIAL=new Set(['bachtuockl','tomhum','cuanhen','giunlua','mucdom','chinhhang','cuada','cadUoi','tomtit','mucong','bachtuoc','ruabien','suatrang','luonvan','cangua','mucnang','nhimbien','caduoidien','baongu']);
 function puffSprite(fr){const P=[],c=12,ph=fr/4*Math.PI*2;for(let i=0;i<16;i++){const a=i/16*Math.PI*2;P.push({seg:[c+Math.cos(a)*7,c+Math.sin(a)*7,c+Math.cos(a)*10.2,c+Math.sin(a)*10.2],r0:.6,r1:.3,ramp:RAMP.cream,z:3,g:'sp'+i})}
  P.push({ell:[c,c,8,8],ramp:RAMP.sand,z:5,g:'b',pat:(u,v,px,py)=>v>.35?{r:RAMP.cream}:hashf(Math.floor(px/2),Math.floor(py/2),5)<.25?{r:RAMP.wood,i:3}:null});
  P.push({ell:[c+4,c-2,2.1,2.1],ramp:EYEW,z:7,g:'e'},{ell:[c+4.6,c-2,1.2,1.3],ramp:[DK,DK],flat:0,z:8,g:'p',noOutline:true,pat:(u,v)=>u<-.2&&v<-.2?'#fff4d0':null});

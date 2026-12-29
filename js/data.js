@@ -48,6 +48,7 @@ Object.assign(CREA,{
  giunlua:{n:'Giun lửa',z:'cave',sz:1,hp:0,w:1,price:120,d:[35,70],ai:'static',sp:0,cnt:2,len:10,glow:1,c:['#f0803a','#ffd890','#5a2010'],tip:'Phát sáng cam trên vách hang. Lông gai làm rát da khi chạm.',dmg:6},
  mucdom:{n:'Mực đom đóm',z:'cave',sz:1,hp:0,w:1,price:160,d:[45,70],ai:'school',sp:34,cnt:4,len:10,glow:1,c:['#6ac8ff','#d8f4ff','#1a4a8a'],tip:'Đàn mực nhỏ nhấp nháy ánh xanh trong bóng tối.'},
  cacoc:{n:'Cá cóc hang',z:'cave',sz:2,hp:26,w:2,price:440,d:[38,70],ai:'ambush',sp:50,cnt:1,len:14,c:['#8a6a4a','#c8a070','#2a1a10'],tip:'Nằm im như hòn đá, đong đưa mồi câu trên đầu.'},
+ bachtuockl:{n:'Bạch tuộc khổng lồ',z:'cave',sz:3,hp:240,w:9,price:3400,d:[56,72],ai:'giant',tag:1,sp:14,cnt:1,len:50,big:1,c:['#b85a44','#f0a080','#4a1a14'],tip:'Ẩn trong khoang sâu nhất, vươn tua dài chộp cá nhỏ. Bắn lao cho ngất rồi quăng lưới lớn, hoặc giữ nút Quét để gắn thẻ rồi thả.'},
  chinhhang:{n:'Cá chình hang',z:'cave',sz:2,hp:34,w:3,price:480,d:[40,70],ai:'ambush',sp:64,cnt:1,len:30,c:['#5a6a7a','#a8b8c8','#1a2028'],tip:'Thò đầu khỏi hốc đá rồi lao ra rất nhanh.'}});
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
@@ -69,7 +70,12 @@ const TRES={
  chuongdong:{n:'Chuông đồng ghe cổ',z:'kelp',price:360,w:2,src:'chest',d:0},
  denbao:  {n:'Đèn bão thợ lặn xưa',z:'kelp',price:520,w:2,src:'chest',d:20},
  hophophach:{n:'Hộp hổ phách',z:'kelp',price:1400,w:2,src:'chest',d:36},
- tuongcamu:{n:'Tượng cá mú bằng đồng',z:'kelp',price:2600,w:3,src:'chest',d:40}};
+ tuongcamu:{n:'Tượng cá mú bằng đồng',z:'kelp',price:2600,w:3,src:'chest',d:40},
+ manhgom:{n:'Mảnh gốm men lam',z:'cave',price:160,w:1,src:'floor',d:0},
+ amdong:{n:'Ấm đồng cổ',z:'cave',price:420,w:2,src:'chest',d:0},
+ kiemgi:{n:'Thanh kiếm gỉ sét',z:'cave',price:780,w:2,src:'chest',d:30},
+ chuoiluuly:{n:'Chuỗi ngọc lưu ly',z:'cave',price:1600,w:1,src:'chest',d:45},
+ tuongbt:{n:'Tượng bạch tuộc vàng',z:'cave',price:3000,w:3,src:'chest',d:55}};
 const tzone=k=>TRES[k].z||'reef';
 const TREK=Object.keys(TRES);
 const itemInfo=id=>CREA[id]||TRES[id];
@@ -88,7 +94,11 @@ const MISS=[
  {id:'k1',z:'kelp',t:'catch',k:'cadia',n:5,r:300,n0:'Bắt 5 cá dìa'},
  {id:'k2',z:'kelp',t:'catch',k:'cangua',n:1,r:450,n0:'Tìm và bắt 1 cá ngựa'},
  {id:'k3',z:'kelp',t:'depth',n:45,r:700,n0:'Lặn tới 45 m ở Rừng Tảo'},
- {id:'k4',z:'kelp',t:'tag',k:'camukl',n:1,r:1200,n0:'Gắn thẻ cá mú khổng lồ'}];
+ {id:'k4',z:'kelp',t:'tag',k:'camukl',n:1,r:1200,n0:'Gắn thẻ cá mú khổng lồ'},
+ {id:'v1',z:'cave',t:'catch',k:'tomhum',n:2,r:400,n0:'Bắt 2 tôm hùm gai'},
+ {id:'v2',z:'cave',t:'scan',k:'mucdom',n:1,r:350,n0:'Quét mực đom đóm'},
+ {id:'v3',z:'cave',t:'depth',n:65,r:900,n0:'Lặn tới 65 m ở Vực Đá Ngầm'},
+ {id:'v4',z:'cave',t:'tag',k:'bachtuockl',n:1,r:1400,n0:'Gắn thẻ bạch tuộc khổng lồ'}];
 
 // Khu vực (Prototype 0.1 mới có Rạn San Hô; các vùng khác đã khai báo điều kiện để mở sau)
 const ZONES={

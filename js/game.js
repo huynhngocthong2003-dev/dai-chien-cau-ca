@@ -92,7 +92,7 @@ function crUpdate(dt){const night=isNight();
    case'giant':{if(c.tagged&&c.t>0&&p){c.s='flee';crMove(c,dt,c.x+(c.x-p.x)*3,c.y-10,sp*2.2);break}
     c.gt=(c.gt??6)-dt;if(c.gt<=0&&c.s!=='bite'){c.s='bite';c.gt=1.1;for(const q of W.cr)if(q!==c&&CREA[q.k].sz===1&&dist(q.x,q.y,c.x+c.dir*26,c.y)<50){q.vx+=(c.x+c.dir*26-q.x)*2;q.vy+=(c.y-q.y)*2}}else if(c.s==='bite'&&c.gt<=0){c.s='idle';c.gt=6+Math.random()*4}
     if(c.s!=='bite')wander(140,26);else{c.vx*=.95;c.vy*=.95}
-    const sc=c.scn?Object.keys(c.scn).filter(id=>G.t-c.scn[id]<.45):[];if(!c.tagged){if(sc.length){c.tagP=(c.tagP||0)+dt/(6/(1+(sc.length-1)*2/3));if(c.tagP>=1){c.tagP=1;c.tagged=1;c.t=4;hostEv({a:'tagged',cid:c.id,ids:sc,names:sc.map(id=>id===myId()?S.name:(NT.peers[id]||{}).name||'?')})}}else c.tagP=Math.max(0,(c.tagP||0)-dt/12)}break}
+    const sc=c.scn?Object.keys(c.scn).filter(id=>G.t-c.scn[id]<.45):[];if(!c.tagged){if(sc.length){c.tagP=(c.tagP||0)+dt/(6/(1+(sc.length-1)*2/3));if(c.tagP>=1){c.tagP=1;c.tagged=1;c.t=4;hostEv({a:'tagged',cid:c.id,k:c.k,ids:sc,names:sc.map(id=>id===myId()?S.name:(NT.peers[id]||{}).name||'?')})}}else c.tagP=Math.max(0,(c.tagP||0)-dt/12)}break}
    case'guard':if(p&&pd<52){c.s='guard';c.dir=p.x>c.x?1:-1;crMove(c,dt,p.x,p.y,sp*(pd>22?.7:.1))}else{c.s='idle';wander(50,14)}break;
    case'patrol':if(p&&pd<(C.night?70:55)&&c.st>0){c.s='flee';flee();if(C.ink&&!c.inked){c.inked=1;fxInk(c.x,c.y)}}else{c.s='idle';c.inked=0;wander(80,24)}break;
    case'hide':if(c.s==='buried'){c.vx*=.8;c.vy*=.8;if(C.zap&&p&&pd<26&&c.cd<=0){c.cd=2;hurtDiver(p,C.dmg,C.n);fxZap(c.x,c.y)}if(p&&pd<32){c.s='flee';c.t=2}}else if(c.s==='flee'){flee();if(c.t<=0){c.s='settle';c.t=5}}else{wander(60,6);c.vy+=20*dt;if(c.t<=0){c.s='buried';c.t=999}}break;
@@ -132,7 +132,7 @@ function hostHandle(a,o,from,pos){const ss=G.sessSt;if(!pos)return;
   W.cr.splice(i,1);return hostEv({a:'caught',to:from,k:c.k,cid:c.id,by:pos.name,x:c.x,y:c.y})}
  if(a==='chest'){const ch=W.chests.find(q=>q.id===o.id);if(!ch||ss.opened[ch.id]||chestShut(ch.id)||dist(ch.x*T+8,ch.y*T+8,pos.x,pos.y)>48)return;ss.opened[ch.id]=1;
   const d=ch.y-WL,r=rng(W.seed+G.sess*13+strSeed(ch.id)),cand=TREK.filter(k=>TRES[k].src==='chest'&&tzone(k)===W.zone&&d>=TRES[k].d);
-  const loot=[cand[Math.floor(r()*cand.length)]||'labandong'];if(r()<.6)loot.push(W.zone==='kelp'?'xautien':'xuvang');if(ch.wreck&&r()<.5)loot.push(cand[Math.floor(r()*cand.length)]);
+  const loot=[cand[Math.floor(r()*cand.length)]||'labandong'];if(r()<.6)loot.push(W.zone==='kelp'?'xautien':W.zone==='cave'?'manhgom':'xuvang');if(ch.wreck&&r()<.5)loot.push(cand[Math.floor(r()*cand.length)]);
   return hostEv({a:'chest',id:ch.id,to:from,by:pos.name,loot})}
  if(a==='oys'){const q=W.oys.find(z=>z.id===o.id);if(!q||ss.oys[q.id]||oysShut(q.id)||dist(q.x*T+8,q.y*T+8,pos.x,pos.y)>40)return;ss.oys[q.id]=1;
   return hostEv({a:'oys',id:q.id,to:from,k:Math.random()<.15?'ngocden':'ngoctrai'})}
@@ -142,9 +142,9 @@ function applyEv(e){const mine=e.to===myId(),ss=G.sessSt;
  if(e.a==='caught'){W.cr=W.cr.filter(c=>c.id!==e.cid);fxCatch(e.x,e.y);if(!mine){toast(e.by+' bắt được '+CREA[e.k].n+'!');return}
   bagAdd(e.k);const c=cdx(e.k);c.caught++;c.seen=1;missAdd('catch',e.k);gainXp(CREA[e.k].big?120:10+CREA[e.k].sz*6);toast('Bắt được '+CREA[e.k].n+'!','lv');sfx('catch');save()}
  else if(e.a==='nocatch'){if(mine){toast(e.r);sfx('no')}}
- else if(e.a==='tagged'){const c=W.cr.find(q=>q.id===e.cid);if(c){c.tagged=1;c.tagP=1}fxCatch(c?c.x:D.x,c?c.y:D.y);const ids=e.ids||[];if(!ids.includes(myId())){toast((e.names||[]).join(', ')+' đã gắn thẻ '+CREA.camukl.n+'!');return}
-  const cd=cdx('camukl'),first=!cd.tag;cd.tag=(cd.tag||0)+1;cd.seen=1;cd.scan=3;const r=first?1500:300;S.money+=r;S.badge=S.badge||{};S.badge.camukl=1;missAdd('tag','camukl');gainXp(first?200:40);
-  toast((first?'Gắn thẻ thành công! Huy hiệu Cá Mú Khổng Lồ, +':'Gắn thẻ lại, +')+fmt(r)+' vàng.'+(ids.length>1?' Cùng '+(ids.length-1)+' bạn.':''),'lv');sfx('coin');save()}
+ else if(e.a==='tagged'){const c=W.cr.find(q=>q.id===e.cid);if(c){c.tagged=1;c.tagP=1}fxCatch(c?c.x:D.x,c?c.y:D.y);const ids=e.ids||[];const tk=e.k||(c&&c.k)||'camukl';if(!ids.includes(myId())){toast((e.names||[]).join(', ')+' đã gắn thẻ '+CREA[tk].n+'!');return}
+  const cd=cdx(tk),first=!cd.tag;cd.tag=(cd.tag||0)+1;cd.seen=1;cd.scan=3;const r=first?(tk==='bachtuockl'?1800:1500):300;S.money+=r;S.badge=S.badge||{};S.badge[tk]=1;missAdd('tag',tk);gainXp(first?200:40);
+  toast((first?'Gắn thẻ thành công! Huy hiệu '+CREA[tk].n+', +':'Gắn thẻ lại, +')+fmt(r)+' vàng.'+(ids.length>1?' Cùng '+(ids.length-1)+' bạn.':''),'lv');sfx('coin');save()}
  else if(e.a==='chest'){ss.opened[e.id]=1;if(!netOn()||mine)S.chests[e.id]=Date.now();if(!mine){toast(e.by+' mở được rương kho báu!');return}
   for(const k of e.loot)bagAdd(k);S.st.chest++;missAdd('treasure','chest');for(const k of e.loot)missAdd('treasure',k);gainXp(30);toast('Rương có: '+e.loot.map(k=>TRES[k].n).join(', '),'lv');sfx('chest');save()}
  else if(e.a==='oys'){ss.oys[e.id]=1;S.oys[e.id]=Date.now();if(!mine)return;bagAdd(e.k);missAdd('treasure',e.k);gainXp(12);toast('Con trai có '+TRES[e.k].n+'!','lv');sfx('chest');save()}
