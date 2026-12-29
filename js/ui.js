@@ -93,9 +93,8 @@ function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);mmDraw();co
  $('#o2b').style.width=f*100+'%';$('#o2b').className=f<.1?'bad':f<.25?'mid':'';$('#o2t').textContent='OXY '+Math.round(f*100)+'%';
  $('#hpb').style.width=hp*100+'%';gaugeDraw(dep,mx);
  $('#wt').textContent=bagW()+'/'+eqv('net').v;$('#gold').textContent=fmt(S.money);
- const lb=actLabel();setBtn('#bc',lb,{'Cứu':'help','Mở':'open','Cạy':'pry','Nhặt':'take','Lưới':'net','Bắn':'gun','Vào':'home','Ra':'home','...':'home'}[lb]||(G.hall?'open':'net'),lb==='Cứu'?'danger':lb==='Mở'||lb==='Nhặt'?'scan':lb==='Cạy'?'glow':'catch');
+ const lb=actLabel();setBtn('#bc',lb,{'Cứu':'help','Mở':'open','Cạy':'pry','Nhặt':'take','Lưới':'net','Bắn':'gun','Vào':'home','Ghe':'home','Ra':'home','...':'home'}[lb]||(G.hall?'open':'net'),lb==='Cứu'?'danger':lb==='Mở'||lb==='Nhặt'?'scan':lb==='Cạy'||lb==='Ghe'?'glow':'catch');
  setBtn('#bt','Đổi',D.tool==='net'?'gun':'net');setBtn('#bsc','Quét','scan');setBtn('#bb','Túi','bag');
- setBtn('#bs',atBase()?(G.zone==='reef'?'Căn cứ':'Ghe'):'Về',atBase()?'home':'up',atBase()?'glow':'small');
  const rb=netOn()?NT.code+' · '+(netMates()+1)+'/4':'Phòng';if($('#roomb').textContent!==rb)$('#roomb').textContent=rb;
  const ring=$('#ring');const pr=G.tagC?(G.tagC.tagP||0):G.holdK?G.holdT/(G.holdK==='rescue'?1.4:G.holdK==='chest'?.9:.6):G.scanId?G.scanT/1.1:0;ring.style.display=pr>0?'block':'none';if(pr>0)ring.style.background=`conic-gradient(#ffd860 ${pr*360}deg,rgba(14,34,56,.5) 0)`;}
 

@@ -175,10 +175,11 @@ function hallUpdate(dt){const h=G.hall;h.vx=lerp(h.vx,IN.x*52,Math.min(1,dt*10))
  D.o2=eqv('tank').v;D.hp=eqv('suit').hp;
  if(IN.tap.catch){const s=hallNear();if(s){if(s.k==='door')exitHall();else ui.open('base',s.tab)}}
  if(IN.tap.surface)ui.open('base');if(IN.tap.bag)ui.open('bag')}
-function actLabel(){if(!D||D.state==='down')return'...';if(G.hall){const s=hallNear();return s?s.lb:'...'}if(atDoor())return'Vào';const n=nearInteract();if(n)return{rescue:'Cứu',chest:'Mở',oys:'Cạy',hatch:'Cạy',loose:'Nhặt'}[n.k];return D.tool==='net'?'Lưới':'Bắn'}
+function actLabel(){if(!D||D.state==='down')return'...';if(G.hall){const s=hallNear();return s?s.lb:'...'}if(atDoor())return'Vào';if(atBase()&&W.zone!=='reef')return'Ghe';const n=nearInteract();if(n)return{rescue:'Cứu',chest:'Mở',oys:'Cạy',hatch:'Cạy',loose:'Nhặt'}[n.k];return D.tool==='net'?'Lưới':'Bắn'}
 function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
  if(G.hall){hallUpdate(dt);return}
  if(IN.tap.catch&&atDoor()){enterHall();return}
+ if(IN.tap.catch&&atBase()&&W.zone!=='reef'){ui.open('base');return}
  if(IN.tap.tool){D.tool=D.tool==='net'?'gun':'net';toast(D.tool==='net'?'Cầm lưới: bắt sinh vật đã bị gây mê hoặc cá nhỏ.':'Cầm súng lao gây mê: bắn cho sinh vật ngất.');sfx('ui')}
  const n=nearInteract();
  // giữ nút để mở rương, cạy trai, cứu đồng đội

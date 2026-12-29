@@ -127,15 +127,14 @@ else if(p.land){const wk=Math.abs(vx)>6;anim=wk?'walk':'stand';fr=wk?((G.t*9)|0)
 // căn cứ ven biển: nhà gỗ mái ngói, cầu tàu, ghe, thuyền thúng
 function drawBase(x,cx,cy,sy){const gy=3*T-cy,wy=WL*T-cy;if(-cx>VW)return;
  if(W.zone!=='reef'){const bob=Math.round(Math.sin(G.t*1.5)*1.2),b=boatSprite();x.drawImage(b,40-cx|0,wy-22+bob|0);const th=thungSprite();x.drawImage(th,150-cx|0,wy-5+Math.round(Math.sin(G.t*1.8+1))|0);
-  if(atBase())lbl('Bấm nút Ghe',190-cx,wy-12,{c:'#ffd860',s:6,a:'left',min:13});return}
+  return}
  const h=houseSprite();x.drawImage(h,6-cx|0,gy-h.height+1|0);
  lbl('CĂN CỨ',46-cx,gy-h.height+28,{c:'#f4d488',s:6,o:'#4a2e10',min:12});
  drawTank(x,86-cx|0,gy-TKH|0);
  const cr=decoSprite('chest',0);x.drawImage(cr,156-cx|0,gy-cr.height+1|0);
  const pr=pierSprite();for(let X=130;X<380;X+=24)x.drawImage(pr,X-cx|0,wy-6|0);
  const bob=Math.round(Math.sin(G.t*1.5)*1.2),b=boatSprite();x.drawImage(b,300-cx|0,wy-22+bob|0);
- const th=thungSprite();x.drawImage(th,250-cx|0,wy-5+Math.round(Math.sin(G.t*1.8+1))|0);
- if(atBase())lbl('Bấm nút Căn cứ',170-cx,wy-12,{c:'#ffd860',s:6,a:'left',min:13})}
+ const th=thungSprite();x.drawImage(th,250-cx|0,wy-5+Math.round(Math.sin(G.t*1.8+1))|0);}
 function pxTank(){return cache('aq',()=>{const P0=[{poly:[[0,4],[20,4],[20,16],[0,16]],ramp:RAMP.glass,alpha:.75,z:1,flat:.7,pat:(u,v,px,py)=>py<6?{r:RAMP.glass,i:0}:null},{poly:[[0,15],[20,15],[20,17],[0,17]],ramp:RAMP.wood,z:2,flat:.6},{poly:[[0,3],[20,3],[20,4.5],[0,4.5]],ramp:RAMP.wood,z:2,flat:.8}];
  const c=pxRender(20,17,P0),[o,x]=mkCv(c.width,c.height);x.drawImage(c,0,0);x.drawImage(creaSprite('cahe',0,''),4,7);return o})}
 
