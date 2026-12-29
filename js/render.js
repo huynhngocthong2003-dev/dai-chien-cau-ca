@@ -101,7 +101,7 @@ function drawDiver(x,p,cx,cy,pc,label){const X=p.x-cx,Y=p.y-cy;if(X<-40||X>VW+40
  if(down)anim='down';
  else if(p.act==='attack'){anim='shoot';fr=p===D?clamp(2-Math.floor((D.actT||0)/.09),0,2):1}
  else if(p.act==='catch'){anim='catch';fr=p===D?clamp(2-Math.floor((D.actT||0)/.12),0,2):1}
-else if(p.land){dir=-2;anim='swim';fr=Math.abs(vx)>6?((G.t*8)|0)%6:0}
+else if(p.land){const wk=Math.abs(vx)>6;anim=wk?'walk':'stand';fr=wk?((G.t*9)|0)%6:((G.t*3)|0)%4}
  else if(mv>8){const fast=mv>eqv('fins').v*.85;anim=fast?'fast':'swim';dir=clamp(Math.round(Math.atan2(vy,Math.abs(vx)+.01)/(Math.PI/4)),-2,2);fr=((G.t*(fast?14:10))|0)%6}
  const tool=anim==='idle'?(p.act==='scan'?'scan':p.tool||'net'):null;
  const s=diverFrame(pc,dir,face,anim,fr,tool,p===D&&G.t-G.lastHurt<.12);x.drawImage(s,X-s.ax|0,Y-s.ay|0);
