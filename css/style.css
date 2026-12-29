@@ -64,17 +64,13 @@ body.left #hud{left:auto;right:calc(var(--sr) + 76px);top:44px}
 input{background:#0e2238;color:#f4f0e0;border:2px solid #6a4618;box-shadow:inset 0 2px 0 #071634;padding:3px 6px;font:13px system-ui;user-select:text;-webkit-user-select:text}
 .sw{display:inline-block;width:12px;height:12px;border:2px solid #6a4618}
 @media (max-height:400px){#pn .bd{gap:4px}.ic{width:20px;height:20px}.it,.up,.ms{padding:1px 5px}}
-/* phông tiêu đề pixel có dấu tiếng Việt: Tiny5 (SIL OFL 1.1, xem fonts/OFL-Tiny5.txt) */
-@font-face{font-family:Tiny5;src:url(../fonts/tiny5-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
-@font-face{font-family:Tiny5;src:url(../fonts/tiny5-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Tiny5;src:url(../fonts/tiny5-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-#pn .hd>b,#pn .tabs button,#pn .x,#roomb,.stamp,#title .logo,#title .sub,#title .big,#btns .lg .bl{font-family:Tiny5,system-ui;font-weight:400;-webkit-font-smoothing:none}
+#pn .hd>b,#pn .tabs button,#pn .x,#roomb,.stamp,#title .logo,#title .sub,#title .big,#btns .lg .bl{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;letter-spacing:0}
 #pn .hd>b{font-size:16px}#pn .tabs button,#pn .x,#roomb{font-size:16px;line-height:16px}#btns .lg .bl{font-size:16px}
 /* đồng hồ áp kế độ sâu */
 #hud{width:156px}
 #gw{position:absolute;left:164px;top:-4px;width:68px;height:68px;filter:drop-shadow(0 2px 0 rgba(14,34,56,.7))}
 #gcv{width:68px;height:68px;image-rendering:pixelated;display:block}
-#dep{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:16px/14px Tiny5,system-ui;color:#2c1a14;text-shadow:none;-webkit-font-smoothing:none}
+#dep{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:16px/14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2c1a14;text-shadow:none}
 #gw.mid{animation:gsh .18s steps(2) infinite}#gw.bad{animation:gsh .1s steps(2) infinite}#gw.bad #dep{color:#c83a3a}
 @keyframes gsh{to{transform:translate(1px,-1px)}}
 @media (prefers-reduced-motion:reduce){#gw.mid,#gw.bad{animation:none}}
@@ -127,7 +123,7 @@ body.hall #bt,body.hall #bsc{display:none}
 .uc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 6px;background:#163454;border:2px solid #6a4618;box-shadow:inset 0 2px 0 #1e4670,inset 0 -3px 0 #0e2238;min-width:0;text-align:center}
 .uc .ui{width:48px;height:48px;image-rendering:pixelated;background:#0e2238;border:2px solid #a8762a;box-shadow:inset 0 2px 0 #071634;padding:2px}
 .uc>b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.uc .uv{font-size:11px;color:#a8c4dc;white-space:nowrap}.uc .uv b{font:16px/14px Tiny5,system-ui;color:#f4f0e0;-webkit-font-smoothing:none}.uc .uv i{font:16px/14px Tiny5,system-ui;font-style:normal;color:#4ac070;-webkit-font-smoothing:none;margin-left:4px}.uc .uv i::before{content:"> ";color:#a8c4dc}
+.uc .uv{font-size:11px;color:#a8c4dc;white-space:nowrap}.uc .uv b{font:16px/14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f4f0e0}.uc .uv i{font:16px/14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;color:#4ac070;margin-left:4px}.uc .uv i::before{content:"> ";color:#a8c4dc}
 .uc .dim{font-size:10px;line-height:12px;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .uc .b{width:100%;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:auto}
 .uc .stamp{margin-top:auto;font-size:14px}.uc.mx{box-shadow:inset 0 2px 0 #1e4670,inset 0 -3px 0 #a8762a}
@@ -152,14 +148,14 @@ body.ttl #mm,body.hall #mm{visibility:hidden}
 #tx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 /* chữ HUD và nút to, viền đậm hơn cho dễ đọc */
 #hud{text-shadow:0 1px 0 #0e2238,1px 0 0 #0e2238,-1px 0 0 #0e2238,0 -1px 0 #0e2238,1px 1px 0 #0e2238}
-.bar.o2{height:18px}.bar span{font:16px/14px Tiny5,system-ui;-webkit-font-smoothing:none;letter-spacing:0;text-shadow:0 1px 0 #e8fcff}
+.bar.o2{height:18px}.bar span{font:16px/14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-shadow:0 1px 0 #e8fcff}
 .info{font-size:14px;font-weight:600}.info b{font-weight:800}.hi{width:14px;height:14px}
 #btns button{font-size:12px;text-shadow:0 2px 0 #0e2238,2px 0 0 #0e2238,-2px 0 0 #0e2238,0 -1px 0 #0e2238,1px 1px 0 #0e2238,-1px 1px 0 #0e2238}
 #btns .lg .bl{font-size:16px}
 
 /* hướng dẫn lần đầu: khung chỉ dẫn giữa đáy màn hình + vòng sáng trỏ nút */
 #coach{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:min(400px,46vw);padding:6px 6px 6px 8px;background:#0e2238;border:2px solid #d8a850;box-shadow:inset 0 2px 0 #1e4670,0 0 0 2px #6a4618,0 3px 0 2px rgba(14,34,56,.6);color:#f4f0e0;font-size:13px;font-weight:600;line-height:1.25;z-index:40;pointer-events:none}
-#coach #cn{font:16px/1 Tiny5,system-ui;color:#f4d488;flex:none}
+#coach #cn{font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f4d488;flex:none}
 #coach #ct{flex:1}
 #coach #cx{pointer-events:auto;flex:none;font:inherit;font-size:11px;color:#dcb878;background:#163454;border:1px solid #a8762a;padding:4px 6px;cursor:pointer}
 #coach.pop{animation:cpop .35s steps(4)}@keyframes cpop{from{transform:translateX(-50%) translateY(10px);opacity:0}}
@@ -173,3 +169,10 @@ body.hall #coach{bottom:auto;top:44px}
 .ms.sea{grid-column:1/-1;border-color:#d8a850}.ms.sea .mt{display:flex;flex-direction:column;gap:1px}
 .logp{display:flex;gap:10px;align-items:flex-start;padding:4px 2px}.logp p{margin:0;font-size:13px;line-height:1.45;color:#f4f0e0}.logp .ic{width:32px;height:16px;image-rendering:pixelated}.logp.end{flex-direction:column;gap:6px}.b.lk{opacity:.45}
 .grid.g6{grid-template-columns:repeat(6,1fr)}
+
+/* phông dễ đọc thay phông pixel: cỡ số cho vừa khung */
+#dep{font:800 13px/14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bar span{font:800 11px/14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-shadow:0 1px 0 #e8fcff}
+.uc .uv b,.uc .uv i{font-size:14px;font-weight:800}
+#coach #cn{font:800 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#pn .tabs button{font-size:12px}#pn .hd>b{font-size:14px}

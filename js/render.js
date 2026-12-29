@@ -130,7 +130,7 @@ function drawBase(x,cx,cy,sy){const gy=3*T-cy,wy=WL*T-cy;if(-cx>VW)return;
  if(W.zone!=='reef'){const bob=Math.round(Math.sin(G.t*1.5)*1.2),b=boatSprite();x.drawImage(b,40-cx|0,wy-22+bob|0);const th=thungSprite();x.drawImage(th,150-cx|0,wy-5+Math.round(Math.sin(G.t*1.8+1))|0);
   return}
  const h=houseSprite();x.drawImage(h,6-cx|0,gy-h.height+1|0);
- lbl('CĂN CỨ',46-cx,gy-h.height+28,{c:'#f4d488',s:6,o:'#4a2e10',min:12});
+ 
  drawTank(x,86-cx|0,gy-TKH|0);
  const cr=decoSprite('chest',0);x.drawImage(cr,156-cx|0,gy-cr.height+1|0);
  const pr=pierSprite();for(let X=130;X<380;X+=24)x.drawImage(pr,X-cx|0,wy-6|0);
