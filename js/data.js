@@ -41,6 +41,14 @@ const CREA={
  caduoidien:{n:'Cá đuối điện',z:'kelp',sz:2,hp:30,w:3,price:420,d:[36,50],ai:'hide',zap:1,sp:40,cnt:1,len:18,c:['#a8743e','#d8a86a','#2c1a14'],tip:'Vùi dưới cát ở đáy rừng. Lại quá gần sẽ bị chích điện.',dmg:12},
  baongu: {n:'Bào ngư',z:'kelp',sz:1,hp:0,w:1,price:520,d:[36,50],ai:'static',sp:0,cnt:1,len:12,c:['#8a84aa','#5ae0b0','#29273e'],tip:'Bám chặt vào đá ở đáy rừng. Vỏ óng ánh như cầu vồng.'},
  camukl: {n:'Cá mú khổng lồ',z:'kelp',sz:3,hp:260,w:10,price:3200,d:[38,50],ai:'giant',tag:1,sp:16,cnt:1,len:56,big:1,c:['#7a4e2a','#d8a86a','#2c1a14'],tip:'To gần bằng ba người, lượn chậm giữa các thân tảo. Bắn lao cho ngất rồi quăng lưới lớn để bắt, hoặc giữ nút Quét để gắn thẻ rồi thả.'}};
+Object.assign(CREA,{
+ camuhang:{n:'Cá mù hang',z:'cave',sz:1,hp:0,w:1,price:70,d:[30,70],ai:'school',sp:30,cnt:5,len:9,c:['#e8b8b8','#fff0f0','#8a5a6a'],tip:'Không có mắt, bơi theo đàn bằng cảm giác dòng nước.'},
+ tomhum:{n:'Tôm hùm gai',z:'cave',sz:2,hp:30,w:3,price:520,d:[35,70],ai:'walker',sp:16,cnt:1,len:18,c:['#a8502a','#e8a050','#3a1408'],tip:'Bò dọc đáy hang. Gai cứng, bắn lao cho ngất rồi mới bắt.',dmg:5},
+ cuanhen:{n:'Cua nhện',z:'cave',sz:2,hp:20,w:2,price:360,d:[40,70],ai:'walker',sp:12,cnt:1,len:20,c:['#c8784a','#f4c890','#4a2010'],tip:'Chân dài lêu nghêu, bò chậm trên đá.'},
+ giunlua:{n:'Giun lửa',z:'cave',sz:1,hp:0,w:1,price:120,d:[35,70],ai:'static',sp:0,cnt:2,len:10,glow:1,c:['#f0803a','#ffd890','#5a2010'],tip:'Phát sáng cam trên vách hang. Lông gai làm rát da khi chạm.',dmg:6},
+ mucdom:{n:'Mực đom đóm',z:'cave',sz:1,hp:0,w:1,price:160,d:[45,70],ai:'school',sp:34,cnt:4,len:10,glow:1,c:['#6ac8ff','#d8f4ff','#1a4a8a'],tip:'Đàn mực nhỏ nhấp nháy ánh xanh trong bóng tối.'},
+ cacoc:{n:'Cá cóc hang',z:'cave',sz:2,hp:26,w:2,price:440,d:[38,70],ai:'ambush',sp:50,cnt:1,len:14,c:['#8a6a4a','#c8a070','#2a1a10'],tip:'Nằm im như hòn đá, đong đưa mồi câu trên đầu.'},
+ chinhhang:{n:'Cá chình hang',z:'cave',sz:2,hp:34,w:3,price:480,d:[40,70],ai:'ambush',sp:64,cnt:1,len:30,c:['#5a6a7a','#a8b8c8','#1a2028'],tip:'Thò đầu khỏi hốc đá rồi lao ra rất nhanh.'}});
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
 
@@ -86,7 +94,7 @@ const MISS=[
 const ZONES={
  reef:{n:'Rạn San Hô',w:230,h:84,need:null,d:'0–60 m'},
  kelp:{n:'Rừng Tảo',w:200,h:62,need:{suit:1},d:'20–50 m'},
- cave:{n:'Vực Đá Ngầm',need:{tank:2},soon:1,d:'35–70 m'},
+ cave:{n:'Vực Đá Ngầm',w:170,h:86,need:{tank:2},d:'15–70 m'},
  wreck:{n:'Tàu Đắm',need:{suit:2},soon:1,d:'40–60 m'},
  jelly:{n:'Rừng Sứa',need:{suit:3},soon:1,d:'50–80 m'},
  abyss:{n:'Vực Thẳm',need:{suit:4},soon:1,d:'90–200 m'}};

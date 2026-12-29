@@ -39,13 +39,15 @@ function playerUpdate(dt){if(D.state==='down'){D.downT-=dt;D.vx*=.9;D.vy=lerp(D.
   if(g2>=D.y+STAND-T*1.05&&nx>T+6)D.x=nx;else D.vx=0;
   const g=gTop(D.x);if(g>WL*T+4){D.land=0;D.y=WL*T+2;sfx('splash')}else D.y=g-STAND}
  else{moveBody(D,dt);if(D.y<WL*T+2){D.y=WL*T+2;if(D.vy<0)D.vy=0}
+  if(W.air)for(const a of W.air)if(D.x>a.x0&&D.x<a.x1&&D.y<a.y+2&&D.y>a.top){D.y=a.y+2;if(D.vy<0)D.vy=0}
   if(D.y<WL*T+12&&Math.abs(IN.x)>.3){const ah=D.x+Math.sign(IN.x)*9,g=gTop(ah);if(g<=WL*T+4&&g>=WL*T-T*1.3){D.land=1;D.x=ah;D.y=g-STAND;D.vy=0}}}
  const cu=current();if(cu.s===2&&!atSurface()){const ox=cu.v*dt;if(!solidAt(D.x+ox+Math.sign(ox)*6,D.y))D.x=clamp(D.x+ox,T+6,(W.w-1)*T-6)}
  if(cu.s===1&&G.curWarn<2&&!G.curW){G.curW=1;G.curWarn++;toast('Hải lưu sắp tới!')}else if(cu.s!==1)G.curW=0;
  const mv=Math.hypot(D.vx,D.vy);D.ft+=dt*(1.5+mv/22);D.fr=(D.ft|0)%4;
  // oxy
  const dep=depthM(D.y),tank=eqv('tank').v,hpM=eqv('suit').hp;
- if(atSurface()){D.o2=Math.min(tank,D.o2+40*dt);D.hp=Math.min(hpM,D.hp+8*dt);G.warn={}}
+ const pk=inAir(D.x,D.y);if(pk&&!G.pkMsg){G.pkMsg=1;toast('Túi khí! Nạp lại oxy.','lv')}if(!pk)G.pkMsg=0;
+ if(atSurface()||pk){D.o2=Math.min(tank,D.o2+40*dt);D.hp=Math.min(hpM,D.hp+8*dt);G.warn={}}
  else{const R=1+mv/sp*.35+dep*.006;D.o2-=R*dt;const f=D.o2/tank;for(const w of[.5,.25,.1])if(f<w&&!G.warn[w]){G.warn[w]=1;toast('Oxy còn '+Math.round(w*100)+'%'+(w<=.1?'! Lên ngay!':''),'bad');sfx('warn')}}
  // áp suất
  const mx=eqv('suit').v;if(dep>mx){D.hp-=(dep-mx)*1.2*dt;if(!G.warn.p){G.warn.p=1;toast('Quá sâu cho bộ đồ lặn ('+mx+' m)! Áp suất đang ép.','bad');sfx('warn')}}else if(dep<mx-2)G.warn.p=0;
@@ -169,7 +171,8 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
    else{const add=n.k==='chest'?3:1;if(bagW()+add>eqv('net').v){toast('Túi đầy! Về căn cứ bán bớt.','bad');sfx('no');return}hostReq(n.k,{id:W2.id})}}
   return}
  G.holdT=0;G.holdK=null;
- if(IN.tap.catch&&D.cd<=0){if(D.tool==='gun'){const g=eqv('gun');D.cd=g.cd;D.act='attack';D.actT=.25;G.proj.push({x:D.x+D.dir*10,y:D.y+1,vx:D.dir*280+D.vx*.3,vy:D.vy*.3,t:0,own:1,dmg:g.v});sfx('shoot')}
+ if(IN.tap.catch&&D.cd<=0){if(D.tool==='gun'){const g=eqv('gun');D.cd=g.cd;D.act='attack';D.actT=.25;const mvA=Math.hypot(IN.x,IN.y)>.25&&!D.land,an=mvA?Math.atan2(IN.y,IN.x):(D.dir>0?0:Math.PI);if(mvA&&Math.abs(IN.x)>.1)D.dir=IN.x>0?1:-1;
+  const ca=Math.cos(an),sa=Math.sin(an);D.aimA=an;G.proj.push({x:D.x+ca*10,y:D.y+1+sa*10,vx:ca*280+D.vx*.3,vy:sa*280+D.vy*.3,t:0,own:1,dmg:g.v});sfx('shoot')}
   else{D.cd=.6;D.act='catch';D.actT=.35;sfx('net');const c=frontCreature(46);G.fx.push({k:'net',x:D.x+D.dir*22,y:D.y,t:0,d:.35,dir:D.dir});
    if(c){const C=CREA[c.k];if(bagW()+C.w>eqv('net').v){toast('Túi đầy! Về căn cứ bán bớt.','bad');return}hostReq('catch',{cid:c.id,sz:eqv('net').sz})}}}
  // quét: giữ nút Quét gần sinh vật

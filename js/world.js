@@ -5,7 +5,7 @@ const WL=5;                                   // hàng mặt nước
 const SOLID=new Uint8Array([0,1,1,1,0,0,1]);
 let W=null;                                   // thế giới hiện tại
 
-function genWorld(seed,zone='reef'){if(zone==='kelp')return genKelp(seed);const Z=ZONES[zone],w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
+function genWorld(seed,zone='reef'){if(zone==='kelp')return genKelp(seed);if(zone==='cave')return genCave(seed);const Z=ZONES[zone],w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
  const at=(x,y)=>x<0||y<0||x>=w||y>=h?1:t[y*w+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)t[y*w+x]=v};
  const nz=(x,f,s)=>noise1(x*f,seed+s);
  // đáy biển theo cột
@@ -75,6 +75,33 @@ function genKelp(seed){const Z=ZONES.kelp,w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rn
   if(v<.22)deco.push({k:'weed',x,y,v:2+Math.floor(r()*4),ph:r()*6});else if(v<.29)deco.push({k:'star',x,y,c:Math.floor(r()*3)});else if(v<.35)deco.push({k:'shell',x,y})}
  const oys=[];for(let i=0;i<10;i++){for(let k=0;k<20;k++){const x=22+Math.floor(r()*(w-35)),y=floorTop(x);if(y<0)continue;if(oys.some(o=>Math.abs(o.x-x)<4))continue;oys.push({id:'ko'+i,x,y:y-1});break}}
  W={seed,zone:'kelp',w,h,t,at,set,fl,deco,chests,oys,loose:[],floorTop,ent:[],cr:[],nextId:1,kelp};return W}
+// Vực Đá Ngầm: thềm cạn, giếng đá dẫn xuống ba khoang hang tối nối bằng đường hầm, có túi khí dưới trần
+function genCave(seed){const Z=ZONES.cave,w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=rng(seed);
+ const at=(x,y)=>x<0||y<0||x>=w||y>=h?1:t[y*w+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)t[y*w+x]=v};
+ const nz=(x,f,s)=>noise1(x*f,seed+s),fl=new Int16Array(w);
+ for(let x=0;x<w;x++){let f;if(x<14)f=lerp(12,16,x/14);else if(x<24)f=lerp(16,20,(x-14)/10);else if(x<40)f=20+nz(x,.2,1)*2;else f=22+nz(x,.1,2)*3;fl[x]=Math.round(f)}
+ for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=y<WL?4:y<fl[x]?0:1;if(((x===0||x===w-1)&&y>=WL)||y>=h-2)v=1;t[y*w+x]=v}
+ const dig=(cx,cy,rx,ry)=>{for(let x=Math.floor(cx-rx-1);x<=cx+rx+1;x++)for(let y=Math.floor(cy-ry-1);y<=cy+ry+1;y++){const q=((x-cx)/rx)**2+((y-cy)/ry)**2;if(q<1&&x>0&&x<w-1&&y>WL&&y<h-2)set(x,y,0)}};
+ const tunnel=(pts,rad)=>{for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let k=0;k<=n;k++){const u=k/n,x=lerp(a[0],b[0],u),y=lerp(a[1],b[1],u);dig(x,y+Math.sin(x*.4+seed)*.8,rad+nz(x+y,.3,5)*.8,rad)}}};
+ // khoang hang (tâm, bán kính) - độ sâu = y - WL
+ const ch=[[78,45,24,6.5],[134,52,20,7],[96,72,36,7.5]];
+ for(const[cx,cy,rx,ry]of ch){dig(cx,cy,rx,ry);for(let i=0;i<7;i++)dig(cx-rx+6+r()*(rx*2-12),cy+(r()-.5)*ry,3+r()*4,2+r()*2)}
+ tunnel([[44,21],[45,30],[48,38],[56,43]],2.4);          // giếng đá từ thềm cạn
+ tunnel([[100,46],[112,49],[122,50]],2.2);               // hầm nối khoang 1 - 2
+ tunnel([[148,55],[152,62],[146,68],[128,72]],2.3);      // hầm xuống khoang sâu
+ tunnel([[62,49],[60,58],[66,66],[72,70]],2);            // lối tắt hẹp khoang 1 - khoang sâu
+ // túi khí: vòm nhỏ trên trần mỗi khoang
+ const air=[];for(const[cx,cy,rx,ry]of ch){const ax=Math.round(cx+(r()-.5)*rx),top=Math.round(cy-ry-2);dig(ax,top+1,4.5,2.6);const wl=top+2;air.push({x0:(ax-4)*T,x1:(ax+5)*T,y:wl*T,top:(top-2)*T})}
+ const floorTop=x=>{for(let y=WL;y<h;y++)if(SOLID[at(x,y)]&&!SOLID[at(x,y-1)]&&at(x,y-1)===0)return y;return-1};
+ const floorsAt=x=>{const L=[];for(let y=WL+1;y<h;y++)if(SOLID[at(x,y)]&&at(x,y-1)===0)L.push(y);return L};
+ const ceilsAt=x=>{const L=[];for(let y=WL+1;y<h-1;y++)if(SOLID[at(x,y)]&&at(x,y+1)===0)L.push(y);return L};
+ const chests=[],deco=[],oys=[];let cid=0;
+ for(const[cx,cy,rx]of[[60,0,0],[90,0,0],[134,0,0],[80,0,0],[115,0,0]].map((q,i)=>i<2?[q[0],45]:i===2?[134,52]:[q[0],72])){let best=null;for(let x=cx-6;x<=cx+6;x++)for(const y of floorsAt(x))if(Math.abs(y-cy)<10&&(!best||Math.abs(x-cx)<Math.abs(best[0]-cx)))best=[x,y];if(best)chests.push({id:'c'+(cid++),x:best[0],y:best[1]-1})}
+ for(let x=12;x<w-4;x++){for(const y of floorsAt(x)){const v=r(),d=y-WL;if(d<18){if(v<.2)deco.push({k:'weed',x,y,v:2+Math.floor(r()*3),ph:r()*6});else if(v<.26)deco.push({k:'shell',x,y})}
+   else if(v<.07)deco.push({k:'crys',x,y,c:Math.floor(r()*2)});else if(v<.12)deco.push({k:'shell',x,y});else if(v<.15&&oys.length<8&&!oys.some(o=>Math.abs(o.x-x)<4))oys.push({id:'co'+oys.length,x,y:y-1})}
+  for(const y of ceilsAt(x))if(y-WL>16&&r()<.16)deco.push({k:'stal',x,y,v:1+Math.floor(r()*3)})}
+ W={seed,zone:'cave',w,h,t,at,set,fl,deco,chests,oys,loose:[],floorTop,ent:[],cr:[],nextId:1,kelp:[],air,dark:20};return W}
+const inAir=(px,py)=>W.air&&W.air.find(a=>px>a.x0&&px<a.x1&&py<a.y+12&&py>a.top);
 // hải lưu: theo đồng hồ chung nên mọi máy trong phòng thấy giống nhau. Chu kỳ 18 s: 2.5 s báo trước, 4 s dòng chảy.
 function current(){if(!W||W.zone!=='kelp')return{s:0,v:0};const tt=Date.now()/1000,n=Math.floor(tt/18),ph=tt-n*18,dir=hash2(n,7,W.seed)<.5?-1:1;
  if(ph<2.5)return{s:1,v:0,dir};if(ph<6.5){const k=Math.sin((ph-2.5)/4*Math.PI);return{s:2,v:dir*58*k,dir}}return{s:0,v:0,dir}}

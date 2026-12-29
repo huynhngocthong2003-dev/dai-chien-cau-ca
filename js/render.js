@@ -34,7 +34,10 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
    else if(d.k==='weed'){const s=weedSprite(d.v,((G.t*5+d.ph*8)|0)%8,0);x.drawImage(s,X-s.width/2+8|0,Y-s.height+1)}
   else if(d.k==='anem'){const s=anemSprite(((G.t*6+d.ph*4)|0)%4);x.drawImage(s,X+8-s.width/2|0,Y-s.height+2)}
   else if(d.k==='vent'){const s=decoSprite('vent',0);x.drawImage(s,X+8-s.width/2|0,Y-s.height+1);if(Math.random()<.04)G.fx.push({k:'bub',x:d.x*T+8,y:d.y*T-12,vx:0,vy:-14,t:0,d:3})}
+  else if(d.k==='crys'){const s=crysSprite(d.c);x.drawImage(s,X+8-s.width/2|0,Y-s.height+1)}
+  else if(d.k==='stal'){const s=stalSprite(d.v);x.drawImage(s,X+8-s.width/2|0,Y+T-1)}
   else{const s=decoSprite(d.k,d.c||0);x.drawImage(s,X+8-s.width/2|0,Y-s.height+1)}}
+ if(W.air)drawAir(x,cx,cy);
  if(W.kelp.length)drawKelp(x,cx,cy,0);
  // rương, con trai, đồ rơi
  const ss=G.sessSt;
@@ -52,7 +55,7 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  for(const p of netPeersArr())drawDiver(x,p,cx,cy,Math.max(0,NT.mem.findIndex(m=>m.id===p.id))%4,p.name);
  drawDiver(x,D,cx,cy,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);
  // đạn lao
- for(const q of G.proj){const s=q.vx>0?spearSprite():cache('spearL',()=>flipX(spearSprite()));x.drawImage(s,q.x-cx-s.width/2|0,q.y-cy-1|0)}
+ for(const q of G.proj){const s=spearSprite();x.save();x.translate(q.x-cx|0,q.y-cy|0);x.rotate(Math.atan2(q.vy,q.vx));x.drawImage(s,-s.width/2|0,-1);x.restore()}
  if(W.kelp.length)drawKelp(x,cx,cy,1);
  // ---- lớp 4: tiền cảnh (rong gần máy quay) ----
  x.save();x.globalAlpha=.75;for(let i=-1;i<VW/70+2;i++){const wx=Math.floor((cx*1.25)/70)+i,X=wx*70-cx*1.25+20;if(hash2(wx,0,11)<.5)continue;const fl=W.fl[clamp(Math.floor((X+cx)/T),0,W.w-1)];
@@ -76,22 +79,25 @@ function render(){const x=CX,cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-V
  for(const p of netPeersArr())if(p.land)drawDiver(x,p,cx,cy,Math.max(0,NT.mem.findIndex(m=>m.id===p.id))%4,p.name);
  if(D.land)drawDiver(x,D,cx,cy,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);
  // ---- ánh sáng: tối dần theo độ sâu, đèn lặn soi sáng ----
- const amb=clamp(1-depthM(G.cam.y)/62,.06,1)*(night?.45:1);if(amb<.98){DX.globalCompositeOperation='source-over';DX.clearRect(0,0,VW,VH);DX.fillStyle=`rgba(3,10,26,${(1-amb)*.94})`;DX.fillRect(0,Math.max(0,sy),VW,VH);
+ let amb=clamp(1-depthM(G.cam.y)/62,.06,1)*(night?.45:1);if(W.zone==='cave'&&G.cam.x>40*T)amb=Math.min(amb,clamp(1-(depthM(G.cam.y)-10)/12,.035,1));if(amb<.98){DX.globalCompositeOperation='source-over';DX.clearRect(0,0,VW,VH);DX.fillStyle=`rgba(3,10,26,${(1-amb)*.94})`;DX.fillRect(0,Math.max(0,sy),VW,VH);
   DX.globalCompositeOperation='destination-out';const lr=eqv('suit').lamp;for(const p of allDivers()){const r=p===D?lr:90,vx=p.vx||0,vy=p.vy||0,mv=Math.hypot(vx,vy),ta=mv>10&&!p.land?Math.atan2(vy,vx):((p.dir||1)<0?Math.PI:0);
    let a=p._la==null?ta:p._la,da=((ta-a+Math.PI*3)%(Math.PI*2))-Math.PI;a+=da*Math.min(1,G.dt*8||.15);p._la=a;
    const H=lightSprite(Math.round(r*.32));DX.drawImage(H,p.x-cx-H.width/2,p.y-cy-H.height/2);
    const C=coneSprite(r);DX.save();DX.translate(p.x-cx+Math.cos(a)*6,p.y-cy-2+Math.sin(a)*6);DX.rotate(a);DX.drawImage(C,0,-C.height/2);DX.restore()}
-  for(const c of W.cr)if(CREA[c.k].glow){const L=lightSprite(22);DX.drawImage(L,c.x-cx-22,c.y-cy-22)}for(const d of W.deco)if(d.k==='vent'){const L=lightSprite(14);DX.drawImage(L,d.x*T+8-cx-14,d.y*T-cy-18)}
+  for(const c of W.cr)if(CREA[c.k].glow){const L=lightSprite(22);DX.drawImage(L,c.x-cx-22,c.y-cy-22)}for(const d of W.deco)if(d.k==='crys'){const L=lightSprite(24);DX.drawImage(L,d.x*T+8-cx-24,d.y*T-cy-30)}
+  if(W.air)for(const a of W.air){const L=lightSprite(44);DX.drawImage(L,(a.x0+a.x1)/2-cx-44,a.y-cy-40)}
+  for(const d of W.deco)if(d.k==='vent'){const L=lightSprite(14);DX.drawImage(L,d.x*T+8-cx-14,d.y*T-cy-18)}
   x.drawImage(DARK,0,0);for(const c of W.cr)if(CREA[c.k].glow&&onScreen(c.x,c.y)){x.save();x.globalCompositeOperation='lighter';x.drawImage(glowSprite(),c.x-cx-16|0,c.y-cy-18|0);x.restore()}}
  x.drawImage(vignette(),0,0);
  // cảnh báo áp suất / oxy thấp: viền đỏ
  const o2f=D.o2/eqv('tank').v,pr=depthM(D.y)>eqv('suit').v;if((o2f<.25&&!atSurface())||pr||G.t-G.lastHurt<.3){x.strokeStyle=`rgba(240,60,60,${.35+.25*Math.sin(G.t*8)})`;x.lineWidth=4;x.strokeRect(2,2,VW-4,VH-4)}}
 // màu nước theo độ sâu (mốc của Style Guide)
+const WSTOPC=[[0,'#5ac0d8'],[10,'#3a90b0'],[20,'#1e5a80'],[35,'#12304e'],[55,'#0a1c34'],[90,'#060e20'],[200,'#02060e']];
 const WSTOPK=[[0,'#7ad8c8'],[10,'#4ab8a8'],[25,'#2e8a88'],[40,'#1a5a60'],[55,'#123e48'],[90,'#0c2652'],[140,'#071634'],[200,'#030a1a']];
 const WSTOP=[[0,'#5fd0f0'],[10,'#34a8dc'],[25,'#2380c0'],[40,'#1a5e9c'],[60,'#13407a'],[90,'#0c2652'],[140,'#071634'],[200,'#030a1a']];
 function mixCol(a,b,k){const A=rgbOf(a[0]==='#'?a:'#000000'),B=rgbOf(b);return'#'+[0,1,2].map(i=>Math.round(A[i]+(B[i]-A[i])*k).toString(16).padStart(2,'0')).join('')}
 const WCC={};
-function waterCol(d,night){const kz=W&&W.zone==='kelp',WS=kz?WSTOPK:WSTOP,key=(d|0)+(night?'n':'')+(kz?'k':'');if(WCC[key])return WCC[key];let i=0;while(i<WS.length-2&&WS[i+1][0]<d)i++;const[a0,c0]=WS[i],[a1,c1]=WS[i+1];let c=mixCol(c0,c1,clamp((d-a0)/(a1-a0),0,1));if(night)c=mixCol(c,'#071634',.55);return WCC[key]=c}
+function waterCol(d,night){const kz=W&&W.zone==='kelp',cz=W&&W.zone==='cave',WS=kz?WSTOPK:cz?WSTOPC:WSTOP,key=(d|0)+(night?'n':'')+(kz?'k':cz?'c':'');if(WCC[key])return WCC[key];let i=0;while(i<WS.length-2&&WS[i+1][0]<d)i++;const[a0,c0]=WS[i],[a1,c1]=WS[i+1];let c=mixCol(c0,c1,clamp((d-a0)/(a1-a0),0,1));if(night)c=mixCol(c,'#071634',.55);return WCC[key]=c}
 function vignette(){return cache('vig'+VW+'x'+VH,()=>{const[c,x]=mkCv(VW,VH),g=x.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(3,10,26,0)');g.addColorStop(1,'rgba(3,10,26,.45)');x.fillStyle=g;x.fillRect(0,0,VW,VH);return c})}
 function glowSprite(){return cache('glw',()=>{const[c,x]=mkCv(32,32),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(122,244,255,.45)');g.addColorStop(1,'rgba(122,244,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return c})}
 // thợ lặn: chọn khung vẽ sẵn theo 8 hướng, không xoay ảnh
@@ -99,7 +105,7 @@ function drawDiver(x,p,cx,cy,pc,label){const X=p.x-cx,Y=p.y-cy;if(X<-40||X>VW+40
  const vx=p.vx||0,vy=p.vy||0,mv=Math.hypot(vx,vy),down=p.state==='down',face=(p.dir||1)<0?-1:1;
  let anim='idle',dir=0,fr=((G.t*6)|0)%4;
  if(down)anim='down';
- else if(p.act==='attack'){anim='shoot';fr=p===D?clamp(2-Math.floor((D.actT||0)/.09),0,2):1}
+ else if(p.act==='attack'){anim='shoot';{const a=p===D&&D.aimA!=null?D.aimA:Math.atan2(vy,vx),ax=Math.cos(a),ay=Math.sin(a);if(p===D||mv>20)dir=clamp(Math.round(Math.atan2(ay,Math.abs(ax)+.01)/(Math.PI/4)),-2,2)}fr=p===D?clamp(2-Math.floor((D.actT||0)/.09),0,2):1}
  else if(p.act==='catch'){anim='catch';fr=p===D?clamp(2-Math.floor((D.actT||0)/.12),0,2):1}
 else if(p.land){const wk=Math.abs(vx)>6;anim=wk?'walk':'stand';fr=wk?((G.t*9)|0)%6:((G.t*3)|0)%4}
  else if(mv>8){const fast=mv>eqv('fins').v*.85;anim=fast?'fast':'swim';dir=clamp(Math.round(Math.atan2(vy,Math.abs(vx)+.01)/(Math.PI/4)),-2,2);fr=((G.t*(fast?14:10))|0)%6}
@@ -155,3 +161,12 @@ function drawTank(x,X,Y){const iw=TKW-4,ih=TKH-6;x.save();x.beginPath();x.rect(X
 const CONEC={};function coneSprite(r){return CONEC[r]||(CONEC[r]=(()=>{const L=Math.round(r*1.9),h=Math.round(L*1.0);const[c,x]=mkCv(L,h);
  const g=x.createRadialGradient(0,h/2,0,0,h/2,L);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');
  x.fillStyle=g;x.beginPath();x.moveTo(0,h/2-3);x.lineTo(L,h/2-L*.42);x.lineTo(L,h/2+L*.42);x.lineTo(0,h/2+3);x.closePath();x.fill();return c})())}
+
+// ---- Vực Đá Ngầm: tinh thể phát sáng, nhũ đá, túi khí ----
+function crysSprite(c){return cache('crys'+c,()=>{const R=c?RAMP.glow:['#f0d8ff','#c8a0f0','#9070d0','#5a40a0','#2a1a5a'],P0=[];
+ for(const[x0,h,a]of[[5,9,-.25],[9,13,.05],[13,7,.35],[7,5,-.6]]){const tx=x0+Math.sin(a)*h,ty=16-Math.cos(a)*h;P0.push({poly:[[x0-1.6,16],[x0+1.6,16],[tx+1,ty+1.5],[tx,ty],[tx-1,ty+1.5]],ramp:R,z:h,pat:(u,v)=>u<-.2?{r:R,i:0}:null})}
+ return pxRender(18,17,P0)})}
+function stalSprite(v){return cache('stal'+v,()=>{const h=6+v*4,w=4+v*2,[c,x]=mkCv(w+2,h);for(let y=0;y<h;y++){const ww=Math.max(1,Math.round(w*(1-y/h)));const x0=Math.round((w+2-ww)/2);P(x,x0,y,ww,1,RAMP.rock[2]);P(x,x0,y,1,1,RAMP.rock[1]);if(ww>2)P(x,x0+ww-1,y,1,1,RAMP.rock[3])}P(x,Math.round((w+2)/2)-1,h-1,1,1,'#9ae4ff');return c})}
+function drawAir(x,cx,cy){for(const a of W.air){const X0=a.x0-cx,X1=a.x1-cx;if(X1<-10||X0>VW+10)continue;
+ for(let tx=Math.floor(a.x0/T);tx<Math.ceil(a.x1/T);tx++)for(let ty=Math.floor(a.top/T);ty<Math.ceil(a.y/T);ty++)if(!SOLID[W.at(tx,ty)]){const yb=Math.min((ty+1)*T,a.y);x.fillStyle='#3a5468';x.fillRect(tx*T-cx,ty*T-cy,T,yb-ty*T)}
+ for(let px=Math.floor(a.x0);px<a.x1;px+=2){if(SOLID[W.at(Math.floor(px/T),Math.floor((a.y-1)/T))])continue;const o=Math.sin(G.t*3+px*.2)>.3?1:0;P(x,px-cx|0,a.y-cy-1+o|0,2,1,'#bfeaff')}}}
