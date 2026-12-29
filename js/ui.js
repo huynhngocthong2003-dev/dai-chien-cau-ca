@@ -153,7 +153,7 @@ let TB=0;function bindTouch(){if(TB)return;TB=1;const J=joy(),knob=J.querySelect
 const LOOKS=[{skin:'#f0c8a0',hair:'#3a2418',shirt:'#3f8a5a',pants:'#3a4a6a'},{skin:'#e8b896',hair:'#1a1a1a',shirt:'#c84a3a',pants:'#4a3a2a',long:1},{skin:'#d8a070',hair:'#6a3a1a',shirt:'#3a6ac8',pants:'#2a3a2a',hat:1},{skin:'#f4d0b0',hair:'#a85a2a',shirt:'#e8b83a',pants:'#5a4a7a',long:1}];
 let tLook=0,tPace='vua';
 function showTitle(){mode='title';$('#hud').hidden=true;$('#pn').hidden=true;$('#dlg').hidden=true;const T=$('#title');T.hidden=false;
- T.innerHTML=`<div class="logo">Vườn Quê</div><div class="sub">Làng Sen Hạ · một mùa xuân mới</div><div class="tb wood">
+ T.innerHTML=`<div class="lbb">Làng Biển</div><div class="logo">Vườn Quê</div><div class="sub">Làng Sen Hạ · một mùa xuân mới</div><div class="tb wood">
  ${hasSave()?'<button class="sb big" data-cont>Chơi tiếp</button>':''}<button class="sb big${hasSave()?' alt':''}" data-new>Ván mới</button></div>`;
  T.onclick=e=>{if(e.target.closest('[data-cont]')){if(loadGame())startPlay();return}if(e.target.closest('[data-new]'))newForm()}}
 function newForm(){const T=$('#title');T.innerHTML=`<div class="tb wood form"><h3>Bạn là ai?</h3><input id="nm" maxlength="12" placeholder="Tên của bạn" value="">
