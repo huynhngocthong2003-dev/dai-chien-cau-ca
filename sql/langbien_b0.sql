@@ -18,7 +18,8 @@ begin
   if to_regprocedure('public.lb_stat_add(text,integer,integer,integer)') is null then return 2; end if;
   if not exists(select 1 from lb_items where id='vq:qh_chaonhim') then return 3; end if;
   if not exists(select 1 from lb_items where id='vq:ghe3') then return 4; end if;
-  return 5;
+  if to_regprocedure('public.lb_mk_buy(text,bigint,text)') is null then return 5; end if;
+  return 6;
 end $$;
 revoke all on function public.lb_version() from public;
 grant execute on function public.lb_version() to anon, authenticated;

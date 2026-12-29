@@ -2,7 +2,7 @@
 // ================= LÀNG BIỂN B0: phiên bản máy chủ + số liệu ẩn danh (sql/langbien_b0.sql) =================
 const LBX={game:'dd',sb:()=>clSb(),user:()=>!!CL.user,money:()=>S.money|0,playing:()=>!G.title,redraw:()=>{if(ui.k==='base')ui.draw()}};
 // ---- phiên bản máy chủ: game tự dò máy chủ đã chạy những tệp SQL nào ----
-const LB_NEED=5,LB_FILES=[['sql/langbien_a1.sql'],['sql/langbien_a2_1_bang.sql','sql/langbien_a2_2_ham.sql'],['sql/langbien_b0.sql'],['sql/langbien_b1.sql'],['sql/langbien_b2.sql']];
+const LB_NEED=6,LB_FILES=[['sql/langbien_a1.sql'],['sql/langbien_a2_1_bang.sql','sql/langbien_a2_2_ham.sql'],['sql/langbien_b0.sql'],['sql/langbien_b1.sql'],['sql/langbien_b2.sql'],['sql/langbien_b3.sql']];
 const LBV={v:null,at:0,busy:0};
 const no202=r=>!(r.error&&(r.error.code==='PGRST202'||/schema cache/i.test(r.error.message||'')));
 async function lbVer(){const sb=LBX.sb();if(!sb||LBV.busy)return;LBV.busy=1;LBV.at=Date.now();
