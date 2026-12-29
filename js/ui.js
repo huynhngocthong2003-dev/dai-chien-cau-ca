@@ -89,7 +89,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-cx]
  ui.draw()});
 function applyOpt(){document.body.classList.toggle('left',!!S.opt.left)}
 // HUD
-function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
+function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);mmDraw();const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
  $('#o2b').style.width=f*100+'%';$('#o2b').className=f<.1?'bad':f<.25?'mid':'';$('#o2t').textContent='OXY '+Math.round(f*100)+'%';
  $('#hpb').style.width=hp*100+'%';gaugeDraw(dep,mx);
  $('#wt').textContent=bagW()+'/'+eqv('net').v;$('#gold').textContent=fmt(S.money);
@@ -103,3 +103,27 @@ function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);const tank=
 function titleInit(){const t=$('#title');document.body.classList.add('ttl');$('#tf1').src=iconURL('cahe');$('#tf2').src=iconURL('cathia');
  t.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx('ui');t.style.display='none';G.title=0;document.body.classList.remove('ttl');if(b.dataset.t==='room')ui.open('room');else introTips()})}
 function introTips(){if(localStorage.getItem('dd_intro'))return;localStorage.setItem('dd_intro','1');setTimeout(()=>toast('Kéo nửa trái màn hình để bơi. Nút Lưới/Lao để bắt cá, giữ Quét để nghiên cứu.'),400);setTimeout(()=>toast('Theo dõi oxy góc trái. Về căn cứ (bên trái mặt nước) để bán và nâng cấp.'),4000)}
+
+// bản đồ nhỏ: vùng quanh thợ lặn, chỉ hiện phần đã khám phá; chạm để phóng to
+let _mmT=0,_mmBig=0;
+function mmDraw(){const cv=$('#mm');if(!cv||!W||!W.expSet)return;if(G.t-_mmT<.2)return;_mmT=G.t;
+ const TW=_mmBig?120:60,TH=_mmBig?68:34;if(cv.width!==TW){cv.width=TW;cv.height=TH}
+ const x=cv.getContext('2d'),img=x.createImageData(TW,TH),d=img.data;
+ const ptx=Math.floor(D.x/T),pty=Math.floor(D.y/T),x0=clamp(ptx-(TW>>1),0,Math.max(0,W.w-TW)),y0=clamp(pty-(TH>>1),0,Math.max(0,W.h-TH));
+ const col=(i,h)=>{const n=parseInt(h.slice(1),16);d[i]=n>>16;d[i+1]=n>>8&255;d[i+2]=n&255;d[i+3]=255};
+ const seen=(tx,ty)=>ty<WL+2||W.expSet.has((tx>>2)+','+(ty>>2));
+ for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){const tx=x0+i,ty=y0+j,k=(j*TW+i)*4;
+  if(tx>=W.w||ty>=W.h){col(k,'#071634');continue}
+  if(ty<WL){col(k,'#5fd0f0');continue}
+  const sol=SOLID[W.at(tx,ty)];
+  if(!seen(tx,ty)&&!(sol&&(seen(tx-1,ty)||seen(tx+1,ty)||seen(tx,ty-1)||seen(tx,ty+1)))){col(k,(i+j)%2?'#0a1730':'#0c1a34');continue}
+  if(sol){const edge=!SOLID[W.at(tx,ty-1)]||!SOLID[W.at(tx-1,ty)]||!SOLID[W.at(tx+1,ty)];col(k,edge?'#c8a868':'#4a4668');continue}
+  const f=clamp((ty-WL)/Math.max(1,W.h-WL),0,1);col(k,f<.25?'#2a7ec0':f<.5?'#1a5e9c':f<.75?'#14466e':'#0e2a4a')}
+ if(W.air)for(const a of W.air){const ay=Math.floor(a.y/T)-y0;for(let tx=Math.floor(a.x0/T);tx<=Math.floor(a.x1/T);tx++){const i=tx-x0;if(i>=0&&i<TW&&ay>=0&&ay<TH&&seen(tx,ay+y0))col((ay*TW+i)*4,'#8af0ff')}}
+ x.putImageData(img,0,0);
+ // căn cứ / ghe: trong khung thì vẽ nhà, ngoài khung thì mũi tên ở mép
+ const bx=12-x0,by=WL-1-y0;if(bx>=1&&bx<TW-1&&by>=1&&by<TH){P(x,bx-2,by-1,5,1,'#b85a44');P(x,bx-1,by,3,2,'#f4dca0')}
+ else{const ex=clamp(bx,1,TW-3),ey=clamp(by,1,TH-3),bl=G.t%1<.6;if(bl){P(x,ex,ey,2,2,'#ffd860');P(x,ex+(bx<1?-1:2),ey,1,2,'#ffd860')}}
+ for(const p of netPeersArr()){const i=Math.floor(p.x/T)-x0,j=Math.floor(p.y/T)-y0;if(i>=0&&i<TW&&j>=0&&j<TH)P(x,i,j,2,2,SUITC[p.col||0]||'#f4f0e0')}
+ const pi=ptx-x0,pj=pty-y0;P(x,pi-1,pj-1,3,3,'#0e2238');P(x,pi,pj,1,1,G.t%.8<.5?'#fff4d0':'#ff8a2a');P(x,pi-1,pj,1,1,'#ff8a2a');P(x,pi+1,pj,1,1,'#ff8a2a');P(x,pi,pj-1,1,1,'#ff8a2a');P(x,pi,pj+1,1,1,'#ff8a2a')}
+document.addEventListener('DOMContentLoaded',()=>{const m=$('#mm');if(m)m.addEventListener('click',()=>{_mmBig=_mmBig?0:1;m.classList.toggle('big',!!_mmBig);_mmT=-1;sfx('ui')})});

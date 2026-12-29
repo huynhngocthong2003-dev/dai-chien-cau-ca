@@ -141,3 +141,18 @@ body.hall #bt,body.hall #bsc{display:none}
 .zm.sel img:first-child{border-color:#f4d488;box-shadow:0 0 0 2px #4a2e10,0 0 0 4px #f4d488}
 .zm.here::after{content:"";position:absolute;left:50%;top:17px;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px dashed #b83a2a;border-radius:50%;pointer-events:none}
 .zi{display:flex;align-items:center;gap:8px;padding:2px 0 0}.zi .zt{width:56px;height:30px;image-rendering:pixelated;border:2px solid #6a4618}.zi b{font-size:13px}.zi .b,.zi>span:last-child{margin-left:auto}
+
+/* bản đồ nhỏ: dưới nút Phòng, viền đồng */
+#mm{position:fixed;right:var(--sr);top:40px;width:120px;height:68px;image-rendering:pixelated;border:2px solid #6a4618;box-shadow:0 0 0 2px #d8a850,0 0 0 4px #6a4618,0 3px 0 4px rgba(14,34,56,.6);background:#0c1a34;cursor:pointer}
+#mm.big{width:240px;height:136px}
+body.left #mm{right:auto;left:calc(var(--sa) + 4px);top:8px}
+body.ttl #mm,body.hall #mm{visibility:hidden}
+
+/* lớp chữ nét trên cảnh */
+#tx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+/* chữ HUD và nút to, viền đậm hơn cho dễ đọc */
+#hud{text-shadow:0 1px 0 #0e2238,1px 0 0 #0e2238,-1px 0 0 #0e2238,0 -1px 0 #0e2238,1px 1px 0 #0e2238}
+.bar.o2{height:18px}.bar span{font:16px/14px Tiny5,system-ui;-webkit-font-smoothing:none;letter-spacing:0;text-shadow:0 1px 0 #e8fcff}
+.info{font-size:14px;font-weight:600}.info b{font-weight:800}.hi{width:14px;height:14px}
+#btns button{font-size:12px;text-shadow:0 2px 0 #0e2238,2px 0 0 #0e2238,-2px 0 0 #0e2238,0 -1px 0 #0e2238,1px 1px 0 #0e2238,-1px 1px 0 #0e2238}
+#btns .lg .bl{font-size:16px}
