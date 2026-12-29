@@ -39,7 +39,7 @@ function playerUpdate(dt){if(G.hall){D.vx=D.vy=0;return}if(D.state==='down'){D.d
  if(IN.x>.1)D.dir=1;else if(IN.x<-.1)D.dir=-1;
  if(D.land){const ws=46,nx=D.x+IN.x*ws*dt,g2=gTop(nx+Math.sign(IN.x)*4);D.vx=IN.x*ws;D.vy=0;
   if(g2>=D.y+STAND-T*1.05&&nx>T+6)D.x=nx;else D.vx=0;
-  const g=gTop(D.x);if(g>WL*T+4){D.land=0;D.y=WL*T+2;sfx('splash')}else D.y=g-STAND}
+  const g=gTop(D.x);if(g>WL*T+4||onPier(D.x)&&IN.y>.55){D.land=0;D.y=WL*T+(g>WL*T+4?2:6);D.vy=30;sfx('splash')}else D.y=g-STAND}
  else{moveBody(D,dt);if(D.y<WL*T+2){D.y=WL*T+2;if(D.vy<0)D.vy=0}
   if(W.air)for(const a of W.air)if(D.x>a.x0&&D.x<a.x1&&D.y<a.y+2&&D.y>a.top){D.y=a.y+2;if(D.vy<0)D.vy=0}
   if(D.y<WL*T+12&&Math.abs(IN.x)>.3){const ah=D.x+Math.sign(IN.x)*9,g=gTop(ah);if(g<=WL*T+4&&g>=WL*T-T*1.3&&(!onPier(D.x)||IN.x<0)){D.land=1;D.x=ah;D.y=g-STAND;D.vy=0}}}
