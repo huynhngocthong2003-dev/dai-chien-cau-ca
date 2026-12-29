@@ -55,7 +55,7 @@ Thứ tự theo giá trị trên công sức. Mỗi giai đoạn có thước đ
 - Thước đo: có số liệu 7 ngày đầu; chạy SQL mới không cần hỏi lại lần nào.
 
 ### GĐ B1: Quán Hải Sản Làng (vòng cốt lõi, 2 tuần)
-**Trạng thái 29/12/2026:** đã làm ở Vườn Quê (`js/quanhs.js`): quán cạnh cầu tàu, 10 món, 5 cấp quán, khách theo ngày (14 đến 22 giờ), món đầu mỗi ngày luôn nấu được bằng cá câu ở Biển Lặng, gợi ý món ngày mai. Món quán gửi ra khơi được sau khi chạy `sql/langbien_b1.sql` (phiên bản máy chủ 4).
+**Trạng thái 29/12/2026:** đã làm ở Vườn Quê (`js/quanhs.js`): quán cạnh cầu tàu, 10 món, 5 cấp quán, khách theo ngày (14 đến 22 giờ), món đầu mỗi ngày luôn nấu được bằng cá câu ở Biển Lặng, gợi ý món ngày mai. Món quán gửi ra khơi được: `sql/langbien_b1.sql` đã chạy trên máy chủ thật (phiên bản 4), thử thật nấu Tôm hùm nướng bơ ở Vườn Quê, gửi ra khơi, ăn ở Deep Diver đều đạt.
 Gộp A4 "Đầu bếp hải sản" lên trước vì đây là vòng "kiếm và tiêu" ở mục 2.
 - Ở Vườn Quê mở **Quán Hải Sản** cạnh bến: nấu món từ cá Deep Diver gửi về (Lẩu cá mú, Mực nướng, Bào ngư hấp).
 - Mỗi chiều có **khách gọi món** theo ngày. Trả đủ món thì được thưởng và quán lên cấp. Không đủ cũng không bị phạt.
