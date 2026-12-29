@@ -43,13 +43,14 @@ function bankRows(){const st=LBB.st,dim=t=>`<p class="dim">${t}</p>`;
  <span class="dim">Hôm nay còn gửi ${st.dep_left} Xu, rút ${st.wd_left} Xu. Gửi ${XU_IN} vàng được 1 Xu, rút 1 Xu được ${XU_OUT} vàng.</span></div></div>`;
  const food=Object.entries(st.chest||{}).filter(([k])=>k.startsWith('vq:')).map(([k,n])=>[k.slice(3),n]).filter(([k])=>LB_VQFOOD[k]);
  const bag=D.bag.map((b,i)=>`<div class="sl" data-lbb="put" data-a="${i}" title="${esc(itemInfo(b.k).n)}">${ic(b.k)}<i>${b.n}</i></div>`).join('');
+ const boats=Object.entries(st.chest||{}).filter(([k])=>/^vq:ghe[123]$/.test(k)).map(([k,n])=>`<div class="sl" data-lbb="boat" data-a="${k.slice(6)}" title="${esc(BOATS[+k.slice(6)].n)}"><img class="ic" src="${boatURL(+k.slice(6))}" alt=""><i>${n}</i></div>`).join('');
  const fd=food.slice(0,10).map(([k,n])=>`<div class="sl" data-lbb="eat" data-a="${k}" title="${esc(LB_VQFOOD[k][0])}"><img class="ic" src="${foodURL(k)}" alt=""><i>${n}</i></div>`).join('');
  const m=S.meal&&S.meal.t>0?`Đang no: <b>${esc(S.meal.n)}</b>, oxy tụt chậm hơn ${Math.round((1-S.meal.r)*100)}% thêm ${Math.ceil(S.meal.t/60)} phút lặn.`:'Chưa ăn gì. Bấm một món từ làng để ăn trước khi lặn.';
  return`<div class="lbk"><b>Gửi về làng</b><span class="dim">bấm ô gửi 1 món · còn ${fmt(st.put_left)} giá trị hôm nay</span></div>
  <div class="slots lbs">${bag||'<div class="sl e"></div>'}</div>${bag?'':dim('Túi trống. Lặn bắt cá, tìm kho báu rồi gửi về làng.')}
- <div class="lbk"><b>Đồ ăn từ làng</b><span class="dim">${m}</span></div>
- <div class="slots lbs">${fd||'<div class="sl e"></div>'}</div>${fd?'':dim('Chưa có. Ở Vườn Quê, ra Bến thuyền gửi món ăn ra khơi.')}`}
+ <div class="lbk"><b>Đồ từ làng</b><span class="dim">${m}</span></div>
+ <div class="slots lbs">${(boats+fd)||'<div class="sl e"></div>'}</div>${boats||fd?'':dim('Chưa có. Ở Vườn Quê, ra Bến thuyền gửi món ăn ra khơi.')}`}
 {const lr=langRows;langRows=function(){const seg=['Hồ sơ','Ví','Kho'].map((t,i)=>`<button class="b sm ${LBB.v===i?'on':''}" data-lbv="${i}">${t}</button>`).join('');
  return`<div class="row lbseg">${seg}</div>`+(LBB.v?bankRows():lr())}}
 document.addEventListener('click',e=>{const v=e.target.closest('#pn [data-lbv]');if(v){LBB.v=+v.dataset.lbv;if(LBB.v&&CL.user&&G.t-LBB.at>5)lbBankLoad();ui.draw();sfx('ui');return}
- const b=e.target.closest('#pn [data-lbb]');if(!b||b.disabled)return;const k=b.dataset.lbb,a=b.dataset.a;lbDo(k,k==='eat'?a:+a)},true);
+ const b=e.target.closest('#pn [data-lbb]');if(!b||b.disabled)return;const k=b.dataset.lbb,a=b.dataset.a;lbDo(k,k==='eat'||k==='boat'?a:+a)},true);
