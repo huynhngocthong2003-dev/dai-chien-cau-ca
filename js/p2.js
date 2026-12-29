@@ -48,7 +48,9 @@ function p2Place(){W.logs=[];W.sig=null;const L=LOGS.filter(l=>l.z===W.zone);con
  if(W.zone==='abyss'){let best=null;for(let x=Math.floor(W.w*.4);x<W.w-4;x++)for(let y=W.h-3;y>WL;y--)if(free(x,y)){if(!best||y>best.y)best={x,y};break}
   if(best)W.sig={x:best.x*T+8,y:best.y*T+4}}}
 let _sigT=0,_sigMsg=0;
-function p2Tick(dt){if(!W||!D||G.title||G.hall||D.state==='down')return;S.logs=S.logs||[];
+let _murkW=0;
+function p2Tick(dt){if(!W||!D||G.title)return;const mk=murk();G.murk=Math.max(0,mk);if(mk===-1&&!_murkW&&!G.hall){_murkW=1;toast('Nước sắp đục, tầm nhìn sẽ giảm.')}else if(mk!==-1)_murkW=0;
+ if(G.hall||D.state==='down')return;S.logs=S.logs||[];
  if(W.logs)for(const o of W.logs){if(S.logs.includes(o.id))continue;if(Math.hypot(o.x-D.x,o.y-D.y)<16){S.logs.push(o.id);G.logSel=o.id;sfx('lv');gainXp(80);save();ui.open('log')}}
  if(W.sig){const d=Math.hypot(W.sig.x-D.x,W.sig.y-D.y);_sigT-=dt;if(d<420&&_sigT<=0){_sigT=8;sigBeep(1-d/420)}
   if(d<26){if(S.logs.length>=LOGS.length&&!S.ending){S.ending=1;S.money+=20000;gainXp(2000);save();ui.open('end')}else if(S.logs.length<LOGS.length&&!_sigMsg){_sigMsg=1;toast('Tín hiệu lặp lại: ba dài, một ngắn. Cần ghép đủ nhật ký ('+S.logs.length+'/'+LOGS.length+').')}}else _sigMsg=0}}
@@ -58,6 +60,7 @@ function logSprite(){return cache('logtube',()=>{const[o,x]=mkCv(12,6);P(x,1,1,1
 function sigSprite(){return cache('sigstone',()=>{const[o,x]=mkCv(20,16);const c=['#163454','#1e4670','#3a8ab8','#7af0ff'];
  P(x,4,6,12,10,c[0]);P(x,2,9,16,7,c[0]);P(x,6,3,8,4,c[1]);P(x,5,7,10,7,c[1]);P(x,7,5,5,8,c[2]);P(x,9,4,2,9,c[3]);P(x,6,10,1,3,c[3]);P(x,13,8,1,4,c[3]);return o})}
 function p2Draw(x){if(!W||G.hall)return;const cx=Math.round(G.cam.x-VW/2),cy=Math.round(G.cam.y-VH/2);
+ if(G.murk>0){const sy=WL*T-cy;x.fillStyle=`rgba(200,190,140,${.35*G.murk})`;for(let i=0;i<70;i++){const px=((hash2(i,1,9)*VW*1.5+G.t*(4+hash2(i,2,9)*6)-cx*.3)%(VW+20)+VW+20)%(VW+20)-10,py=((hash2(i,3,9)*VH+Math.sin(G.t*.7+i)*6-cy*.3)%VH+VH)%VH;if(py>sy)x.fillRect(px|0,py|0,1,1)}}
  if(W.logs)for(const o of W.logs){if(S.logs&&S.logs.includes(o.id))continue;const X=o.x-cx,Y=o.y-cy+Math.round(Math.sin(G.t*2+o.id))|0;if(X<-20||X>VW+20||Y<-20||Y>VH+20)continue;
   x.save();x.globalCompositeOperation='lighter';x.globalAlpha=.5+.3*Math.sin(G.t*4);x.drawImage(glowSprite(),X-16|0,Y-18|0);x.restore();x.drawImage(logSprite(),X-6|0,Y-3|0)}
  if(W.sig){const X=W.sig.x-cx,Y=W.sig.y-cy;if(X>-80&&X<VW+80&&Y>-80&&Y<VH+80){const ph=(G.t%8)/8;x.save();x.globalCompositeOperation='lighter';

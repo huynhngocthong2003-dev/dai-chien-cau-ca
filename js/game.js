@@ -81,7 +81,7 @@ function crMove(c,dt,tx,ty,sp){const dx=tx-c.x,dy=ty-c.y,l=Math.hypot(dx,dy)||1;
 function crUpdate(dt){const night=isNight();
  for(const c of W.cr){const C=CREA[c.k];c.t-=dt;c.cd=Math.max(0,c.cd-dt);c.fr=((G.t*(4+Math.hypot(c.vx,c.vy)/10)+c.id)|0)%2;
   if(c.stun>0){c.stun-=dt;c.vx*=.9;c.vy=lerp(c.vy,6,dt);if(c.stun<=0){c.st=Math.max(1,C.hp*.5);c.s='flee';c.t=3}crStep(c,dt);continue}
-  const[p,pd]=nearestDiver(c.x,c.y);const sp=C.sp;
+  const[p,pd0]=nearestDiver(c.x,c.y),pd=pd0*(1+.7*(G.murk||0));const sp=C.sp;  // nước đục: cá nhận ra thợ lặn muộn hơn
   const flee=()=>{if(!p)return;crMove(c,dt,c.x+(c.x-p.x)*3,c.y+(c.y-p.y)*2,sp*1.7)};
   const wander=(rx,ry)=>{if(c.t<=0||c.tx==null){c.tx=c.hx+(Math.random()-.5)*rx*2;c.ty=c.hy+(Math.random()-.5)*ry*2;c.t=2+Math.random()*3}crMove(c,dt,c.tx,c.ty,sp*.5)};
   switch(C.ai){

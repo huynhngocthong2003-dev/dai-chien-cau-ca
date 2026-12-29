@@ -180,8 +180,12 @@ function genAbyss(seed){const Z=ZONES.abyss,w=Z.w,h=Z.h,t=new Uint8Array(w*h),r=
 function openHatch(id){const q=W.hatch&&W.hatch.find(z=>z.id===id);if(!q)return;G.sessSt.hatch[id]=1;for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j++)W.set(q.x+i,q.y+j,0)}
 const inAir=(px,py)=>W.air&&W.air.find(a=>px>a.x0&&px<a.x1&&py<a.y+12&&py>a.top);
 // hải lưu: theo đồng hồ chung nên mọi máy trong phòng thấy giống nhau. Chu kỳ 18 s: 2.5 s báo trước, 4 s dòng chảy.
-function current(){if(!W||W.zone!=='kelp')return{s:0,v:0};const tt=Date.now()/1000,n=Math.floor(tt/18),ph=tt-n*18,dir=hash2(n,7,W.seed)<.5?-1:1;
- if(ph<2.5)return{s:1,v:0,dir};if(ph<6.5){const k=Math.sin((ph-2.5)/4*Math.PI);return{s:2,v:dir*58*k,dir}}return{s:0,v:0,dir}}
+// hải lưu: Rừng Tảo mỗi 18 giây (mạnh), Tàu Đắm mỗi 30 giây (dài hơn, yếu hơn)
+function current(){if(!W||(W.zone!=='kelp'&&W.zone!=='wreck'))return{s:0,v:0};const wk=W.zone==='wreck',P=wk?30:18,L=wk?6:4,V=wk?44:58;const tt=Date.now()/1000,n=Math.floor(tt/P),ph=tt-n*P,dir=hash2(n,7,W.seed)<.5?-1:1;
+ if(ph<2.5)return{s:1,v:0,dir};if(ph<2.5+L){const k=Math.sin((ph-2.5)/L*Math.PI);return{s:2,v:dir*V*k,dir}}return{s:0,v:0,dir}}
+// nước đục: Rạn San Hô, Rừng Tảo, Tàu Đắm, mỗi 4 phút một đợt 60 giây; -1 = sắp tới (báo trước 10 giây)
+function murk(){if(!W||!['reef','kelp','wreck'].includes(W.zone))return 0;const P=240,ph=(Date.now()/1000+hash2(3,5,W.seed)*P)%P;
+ if(ph<150)return ph>140?-1:0;const f=ph-150;return f<8?f/8:f>52?Math.max(0,(60-f)/8):1}
 
 function solidAt(px,py){return SOLID[W.at(Math.floor(px/T),Math.floor(py/T))]}
 const depthM=py=>Math.max(0,(py-WL*T)/T);
