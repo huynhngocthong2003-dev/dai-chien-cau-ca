@@ -1,0 +1,16 @@
+{
+  "name": "Deep Diver",
+  "short_name": "Deep Diver",
+  "description": "Game lặn biển pixel: bắt cá, mò kho báu, nâng đồ nghề, lặn chung với bạn bè. Nối với Vườn Quê qua Làng Biển.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#06182a",
+  "theme_color": "#0a2a44",
+  "icons": [
+    {"src": "icons/i192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/i512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
