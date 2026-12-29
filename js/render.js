@@ -57,6 +57,7 @@ function render0(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.
  for(const c of W.cr){const X=c.x-cx,Y=c.y-cy;if(X<-50||X>VW+50||Y<-30||Y>VH+30)continue;const C=CREA[c.k];
   let st=c.stun>0?'stun':C.ai==='camo'&&c.s==='hide'?'hide':c.k==='canoc'&&c.s==='puff'?'puff':c.k==='bachtuoc'&&c.s==='hide'?'hide':C.ai==='hide'&&c.s==='buried'?'hide':C.ai==='giant'&&c.s==='bite'?'bite':c.s==='flee'?'flee':'';const s=creaSprite(c.k,c.stun>0?0:c.fr,st);
   x.save();if(c.s==='in'||c.hide>0)x.globalAlpha=.25;else if(C.ai==='camo'&&c.s==='hide'&&c.stun<=0)x.globalAlpha=dist(c.x,c.y,D.x,D.y)<60?.8:.4;x.translate(X|0,Y|0);if(c.dir<0&&C.ai!=='drift')x.scale(-1,1);x.drawImage(s,-s.width/2|0,-s.height/2|0);x.restore();
+  if(C.rare&&((G.t*3+c.id)%1)<.5){const a=(G.t*2+c.id)%6.28;P(x,X+Math.cos(a)*10|0,Y+Math.sin(a*1.7)*5|0,1,1,'#fff4d0');P(x,X-Math.cos(a)*8|0,Y-Math.sin(a)*4-2|0,1,1,C.tint)}
   if(c.stun>0){for(let i=0;i<3;i++){const a=G.t*4+i*2.1;P(x,X+Math.cos(a)*6|0,Y-s.height/2-3+Math.sin(a)*2|0,2,2,'#fff6a0')}}
   if(C.tag){if(c.tagged){const tx=X-c.dir*8|0,ty=Y-s.height/2+3|0;P(x,tx,ty,3,4,'#ffd84a');P(x,tx,ty+4,1,2,'#e0a422')}else if(c.tagP>0){P(x,X-14|0,Y-s.height/2-5|0,28,3,'#18203a');P(x,X-13|0,Y-s.height/2-4|0,26*c.tagP|0,1,'#7af4ff')}}
   if(C.hp>0&&c.st<C.hp&&c.st>0&&c.stun<=0){P(x,X-8|0,Y-s.height/2-4|0,16,2,'#18203a');P(x,X-8|0,Y-s.height/2-4|0,16*c.st/C.hp|0,2,'#ffd860')}}

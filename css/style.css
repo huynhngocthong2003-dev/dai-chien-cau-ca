@@ -170,3 +170,4 @@ body.ttl #mm,body.hall #mm{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#tring,#tring.joy::after,#coach.pop{animation:none}}
 body.hall #coach{bottom:auto;top:44px}
 #tring.sq{border-radius:4px}
+.ms.sea{grid-column:1/-1;border-color:#d8a850}.ms.sea .mt{display:flex;flex-direction:column;gap:1px}

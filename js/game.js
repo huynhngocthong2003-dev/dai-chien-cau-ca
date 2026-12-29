@@ -17,7 +17,7 @@ const cdx=k=>S.codex[k]||(S.codex[k]={seen:0,scan:0,caught:0});
 const isNight=()=>((Date.now()/1000)%DAY_LEN)/DAY_LEN>NIGHT_FROM;
 const bagW=()=>D.bag.reduce((a,b)=>a+itemW(b.k)*b.n,0);
 function bagAdd(k,n=1){const it=D.bag.find(b=>b.k===k);if(it)it.n+=n;else D.bag.push({k,n})}
-function missAdd(t,k,n=1){for(const M of MISS){const st=S.miss[M.id]||(S.miss[M.id]={p:0});if(st.done||M.t!==t)continue;if(M.z&&t==='depth'&&W.zone!==M.z)continue;
+function missAdd(t,k,n=1){dailyAdd(t,k,n);for(const M of MISS){const st=S.miss[M.id]||(S.miss[M.id]={p:0});if(st.done||M.t!==t)continue;if(M.z&&t==='depth'&&W.zone!==M.z)continue;
  if(t==='depth'){st.p=Math.max(st.p,n|0)}else if(t==='scan'&&M.k==='all'){st.p=Object.values(S.codex).filter(c=>c.scan>0).length}
  else{const ok=M.k==null||M.k===k||(Array.isArray(M.k)&&M.k.includes(k));if(!ok)continue;st.p+=n}
  if(st.p>=M.n){st.done=1;toast('Xong nhiệm vụ: '+M.n0+'. Về căn cứ nhận thưởng.','lv')}}}
@@ -69,7 +69,7 @@ function faintReturn(){G.hall=null;const lost=[];for(const b of D.bag){const n=M
 function revive(by){if(D.state!=='down')return;D.state='swim';D.o2=Math.max(D.o2,eqv('tank').v*.3);D.hp=Math.max(D.hp,eqv('suit').hp*.3);G.warn={};toast((by||'Đồng đội')+' đã cứu bạn!','lv');sfx('lv');netEv({a:'up'})}
 
 // ---------- sinh vật (chỉ chủ phòng chạy AI) ----------
-function popInit(){const r=rng(W.seed+G.sess*31);for(const k of CREK){if(zoneOf(k)!==W.zone)continue;const C=CREA[k];const groups=C.big?1:C.ai==='school'?4:C.ai==='shy'?2:3;for(let g=0;g<groups;g++)spawnGroup(k,r)}}
+function popInit(){const r=rng(W.seed+G.sess*31);for(const k of CREK){if(zoneOf(k)!==W.zone)continue;const C=CREA[k];if(C.season!=null&&(C.season!==seasonNow()||r()>.4)){G.sessSt.rareGone=1;continue}const groups=C.big||C.rare?1:C.ai==='school'?4:C.ai==='shy'?2:3;for(let g=0;g<groups;g++)spawnGroup(k,r)}}
 function spawnGroup(k,r=Math.random){const C=CREA[k],floor=['hide','walker','burrow','ambush','static'].includes(C.ai);let pt=null;
  if(C.ai==='cling'&&W.kelp.length){const L=W.kelp.filter(q=>{const d=q.y/T-WL;return d-q.len*.5>=C.d[0]-4&&d-q.len*.5<=C.d[1]});if(L.length){const q=L[(r()*L.length)|0],u=.25+r()*.4;pt=[q.x+2,q.y-q.len*T*u];}}
  if(k==='cahe'){const A=W.deco.filter(d=>d.k==='anem');if(A.length){const a=A[(r()*A.length)|0];pt=[a.x*T+8,a.y*T-6]}}
@@ -110,7 +110,7 @@ function crUpdate(dt){const night=isNight();
   if(C.dmg&&p&&c.cd<=0&&pd<(C.len*.5+6)&&(C.ai!=='puff'||c.s==='puff')&&!(C.ai==='hide'&&c.s==='buried')){c.cd=C.ai==='apex'?2.5:1.6;hurtDiver(p,C.dmg,C.n)}
   crStep(c,dt)}
  // sinh lại cho đủ số, sinh vật đêm rút khi trời sáng
- G.popT=(G.popT||0)-dt;if(G.popT<=0){G.popT=4;for(const k of CREK){const C=CREA[k];if(C.big&&G.sessSt.bigGone&&G.sessSt.bigGone[k])continue;const want=C.big?1:(C.ai==='school'?4*C.cnt:C.ai==='shy'?2:3);const have=W.cr.filter(c=>c.k===k).length;
+ G.popT=(G.popT||0)-dt;if(G.popT<=0){G.popT=4;for(const k of CREK){const C=CREA[k];if(C.big&&G.sessSt.bigGone&&G.sessSt.bigGone[k])continue;if(C.rare&&(C.season!==seasonNow()||G.sessSt.rareGone))continue;const want=C.big||C.rare?1:(C.ai==='school'?4*C.cnt:C.ai==='shy'?2:3);const have=W.cr.filter(c=>c.k===k).length;
   if(zoneOf(k)!==W.zone)continue;if(C.night&&!night){W.cr=W.cr.filter(c=>c.k!==k||onScreen(c.x,c.y));continue}if(have<want&&Math.random()<.35)spawnGroup(k)}}}
 function crStep(c,dt){const C=CREA[c.k],cu=current();const cv=cu.s===2&&C.sz===1&&C.ai!=='static'&&C.ai!=='cling'?cu.v*.7:0;const nx=c.x+(c.vx+cv)*dt,ny=c.y+c.vy*dt;if(!solidAt(nx,c.y)&&nx>T*2&&nx<(W.w-2)*T)c.x=nx;else{c.vx=-c.vx*.5;c.tx=null}
  if(!solidAt(c.x,ny)&&ny>WL*T+6)c.y=ny;else{c.vy=-c.vy*.3;c.ty=null}if(Math.abs(c.vx)>3)c.dir=c.vx>0?1:-1}
@@ -131,7 +131,7 @@ function hostHandle(a,o,from,pos){const ss=G.sessSt;if(!pos)return;
   if(C.hp>0&&c.stun<=0)return hostEv({a:'nocatch',to:from,r:C.n+' còn khỏe, bắn lao gây mê trước.'});
   if(c.hide>0||c.s==='in')return hostEv({a:'nocatch',to:from,r:C.n+' đã lẩn vào chỗ nấp.'});
   if(C.ai==='puff'&&c.s==='puff'&&c.stun<=0)return hostEv({a:'nocatch',to:from,r:'Cá nóc đang phồng gai, đợi nó xẹp.'});
-  W.cr.splice(i,1);if(C.big)(ss.bigGone||(ss.bigGone={}))[c.k]=1;return hostEv({a:'caught',to:from,k:c.k,cid:c.id,by:pos.name,x:c.x,y:c.y})}
+  W.cr.splice(i,1);if(C.big)(ss.bigGone||(ss.bigGone={}))[c.k]=1;if(C.rare)ss.rareGone=1;return hostEv({a:'caught',to:from,k:c.k,cid:c.id,by:pos.name,x:c.x,y:c.y})}
  if(a==='hatch'){const q=W.hatch&&W.hatch.find(z=>z.id===o.id);if(!q||ss.hatch[q.id]||dist(q.cx,q.cy,pos.x,pos.y)>48)return;ss.hatch[q.id]=1;return hostEv({a:'hatch',id:q.id,to:from,by:pos.name})}
  if(a==='chest'){const ch=W.chests.find(q=>q.id===o.id);if(!ch||ss.opened[ch.id]||chestShut(ch.id)||dist(ch.x*T+8,ch.y*T+8,pos.x,pos.y)>48)return;ss.opened[ch.id]=1;
   const d=ch.y-WL,r=rng(W.seed+G.sess*13+strSeed(ch.id)),cand=TREK.filter(k=>TRES[k].src==='chest'&&tzone(k)===W.zone&&d>=TRES[k].d);for(let i=0;i<4;i++)r();

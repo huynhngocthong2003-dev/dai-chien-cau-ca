@@ -226,6 +226,7 @@ function puffSprite(fr){const P=[],c=12,ph=fr/4*Math.PI*2;for(let i=0;i<16;i++){
  P.push({ell:[c-8.2,c,1.4,2.6+Math.sin(ph)*.6],ramp:RAMP.sand,z:4,g:'t'});return pxRender(24,24,P)}
 // fr 0..3, st: '', 'flee', 'stun', 'hide', 'puff', 'bite'
 function creaSprite(k,fr,st){fr=(fr|0)%4;return cache('cr'+k+fr+(st||''),()=>{
+ if(CREA[k]&&CREA[k].base){const s=creaSprite(CREA[k].base,fr,st),[o,x]=mkCv(s.width,s.height);x.drawImage(s,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=.55;x.fillStyle=CREA[k].tint;x.fillRect(0,0,s.width,s.height);x.globalAlpha=.35;x.globalCompositeOperation='lighter';x.drawImage(s,0,0);return o}
  if(k==='canoc'&&st==='puff')return puffSprite(fr);
  if(k==='camukl'&&st==='bite'){const s=fishSprite(k,fr,''),[o,x]=mkCv(s.width,s.height);x.drawImage(s,0,0);const mx=s.width-6,my=Math.round(s.height/2)+2;x.fillStyle=RAMP.wood[3];x.fillRect(mx-1,my-4,6,9);x.fillStyle=DK;x.fillRect(mx,my-3,5,7);x.fillStyle='#5a2020';x.fillRect(mx+1,my-1,3,3);return o}
  if(CREA_SPECIAL.has(k))return specialSprite(k,fr,st);

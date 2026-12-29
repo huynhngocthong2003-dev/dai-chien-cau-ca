@@ -42,13 +42,13 @@ const CREA={
  baongu: {n:'Bào ngư',z:'kelp',sz:1,hp:0,w:1,price:520,d:[36,50],ai:'static',sp:0,cnt:1,len:12,c:['#8a84aa','#5ae0b0','#29273e'],tip:'Bám chặt vào đá ở đáy rừng. Vỏ óng ánh như cầu vồng.'},
  camukl: {n:'Cá mú khổng lồ',z:'kelp',sz:3,hp:260,w:10,price:3200,d:[38,50],ai:'giant',tag:1,sp:16,cnt:1,len:56,big:1,c:['#7a4e2a','#d8a86a','#2c1a14'],tip:'To gần bằng ba người, lượn chậm giữa các thân tảo. Bắn lao cho ngất rồi quăng lưới lớn để bắt, hoặc giữ nút Quét để gắn thẻ rồi thả.'}};
 Object.assign(CREA,{
- camuhang:{n:'Cá mù hang',z:'cave',sz:1,hp:0,w:1,price:70,d:[30,70],ai:'school',sp:30,cnt:5,len:9,c:['#e8b8b8','#fff0f0','#8a5a6a'],tip:'Không có mắt, bơi theo đàn bằng cảm giác dòng nước.'},
- tomhum:{n:'Tôm hùm gai',z:'cave',sz:2,hp:30,w:3,price:520,d:[35,70],ai:'walker',sp:16,cnt:1,len:18,c:['#a8502a','#e8a050','#3a1408'],tip:'Bò dọc đáy hang. Gai cứng, bắn lao cho ngất rồi mới bắt.',dmg:5},
- cuanhen:{n:'Cua nhện',z:'cave',sz:2,hp:20,w:2,price:360,d:[40,70],ai:'walker',sp:12,cnt:1,len:20,c:['#c8784a','#f4c890','#4a2010'],tip:'Chân dài lêu nghêu, bò chậm trên đá.'},
- giunlua:{n:'Giun lửa',z:'cave',sz:1,hp:0,w:1,price:120,d:[35,70],ai:'static',sp:0,cnt:2,len:10,glow:1,c:['#f0803a','#ffd890','#5a2010'],tip:'Phát sáng cam trên vách hang. Lông gai làm rát da khi chạm.',dmg:6},
- mucdom:{n:'Mực đom đóm',z:'cave',sz:1,hp:0,w:1,price:160,d:[45,70],ai:'school',sp:34,cnt:4,len:10,glow:1,c:['#6ac8ff','#d8f4ff','#1a4a8a'],tip:'Đàn mực nhỏ nhấp nháy ánh xanh trong bóng tối.'},
- cacoc:{n:'Cá cóc hang',z:'cave',sz:2,hp:26,w:2,price:440,d:[38,70],ai:'ambush',sp:50,cnt:1,len:14,c:['#8a6a4a','#c8a070','#2a1a10'],tip:'Nằm im như hòn đá, đong đưa mồi câu trên đầu.'},
- bachtuockl:{n:'Bạch tuộc khổng lồ',z:'cave',sz:3,hp:240,w:9,price:3400,d:[56,72],ai:'giant',tag:1,sp:14,cnt:1,len:50,big:1,c:['#b85a44','#f0a080','#4a1a14'],tip:'Ẩn trong khoang sâu nhất, vươn tua dài chộp cá nhỏ. Bắn lao cho ngất rồi quăng lưới lớn, hoặc giữ nút Quét để gắn thẻ rồi thả.'},
+ camuhang:{n:'Cá mù hang',z:'cave',sz:1,hp:0,w:1,price:90,d:[30,70],ai:'school',sp:30,cnt:5,len:9,c:['#e8b8b8','#fff0f0','#8a5a6a'],tip:'Không có mắt, bơi theo đàn bằng cảm giác dòng nước.'},
+ tomhum:{n:'Tôm hùm gai',z:'cave',sz:2,hp:30,w:3,price:700,d:[35,70],ai:'walker',sp:16,cnt:1,len:18,c:['#a8502a','#e8a050','#3a1408'],tip:'Bò dọc đáy hang. Gai cứng, bắn lao cho ngất rồi mới bắt.',dmg:5},
+ cuanhen:{n:'Cua nhện',z:'cave',sz:2,hp:20,w:2,price:490,d:[40,70],ai:'walker',sp:12,cnt:1,len:20,c:['#c8784a','#f4c890','#4a2010'],tip:'Chân dài lêu nghêu, bò chậm trên đá.'},
+ giunlua:{n:'Giun lửa',z:'cave',sz:1,hp:0,w:1,price:160,d:[35,70],ai:'static',sp:0,cnt:2,len:10,glow:1,c:['#f0803a','#ffd890','#5a2010'],tip:'Phát sáng cam trên vách hang. Lông gai làm rát da khi chạm.',dmg:6},
+ mucdom:{n:'Mực đom đóm',z:'cave',sz:1,hp:0,w:1,price:220,d:[45,70],ai:'school',sp:34,cnt:4,len:10,glow:1,c:['#6ac8ff','#d8f4ff','#1a4a8a'],tip:'Đàn mực nhỏ nhấp nháy ánh xanh trong bóng tối.'},
+ cacoc:{n:'Cá cóc hang',z:'cave',sz:2,hp:26,w:2,price:590,d:[38,70],ai:'ambush',sp:50,cnt:1,len:14,c:['#8a6a4a','#c8a070','#2a1a10'],tip:'Nằm im như hòn đá, đong đưa mồi câu trên đầu.'},
+ bachtuockl:{n:'Bạch tuộc khổng lồ',z:'cave',sz:3,hp:240,w:9,price:4590,d:[56,72],ai:'giant',tag:1,sp:14,cnt:1,len:50,big:1,c:['#b85a44','#f0a080','#4a1a14'],tip:'Ẩn trong khoang sâu nhất, vươn tua dài chộp cá nhỏ. Bắn lao cho ngất rồi quăng lưới lớn, hoặc giữ nút Quét để gắn thẻ rồi thả.'},
  // ---- Tàu Đắm (z:'wreck')
  casonda:{n:'Cá sơn đá',z:'wreck',sz:1,hp:0,w:1,price:90,d:[38,62],ai:'school',sp:30,cnt:4,len:11,c:['#d8402a','#ffb0a0','#5a1410'],tip:'Mắt to, đỏ rực, đi thành đàn nhỏ quanh mạn tàu.'},
  cachimden:{n:'Cá chim đen',z:'wreck',sz:1,hp:0,w:1,price:140,d:[38,60],ai:'school',sp:28,cnt:3,len:12,c:['#3a3a4a','#8a8aa0','#12121a'],tip:'Thân dẹt cao, lượn chậm trên boong tàu.'},
@@ -76,7 +76,16 @@ Object.assign(CREA,{
  giunong:{n:'Giun ống khổng lồ',z:'abyss',sz:1,hp:0,w:2,price:340,d:[130,150],ai:'static',sp:0,cnt:2,len:12,c:['#e8e0d0','#e83a3a','#5a1010'],tip:'Mọc thành bụi quanh miệng phun nhiệt dưới đáy vực.'},
  cuayeti:{n:'Cua lông trắng',z:'abyss',sz:2,hp:16,w:2,price:680,d:[130,150],ai:'walker',sp:10,cnt:2,len:14,c:['#f0ece4','#ffffff','#8a8478'],tip:'Càng phủ lông trắng, sống quanh miệng phun nhiệt.'},
  mucthan:{n:'Mực khổng lồ',z:'abyss',sz:3,hp:340,w:14,price:5200,d:[110,145],ai:'giant',tag:1,sp:16,cnt:1,len:66,big:1,dmg:8,c:['#c84a3a','#f0a080','#4a1410'],tip:'Mắt to bằng cái đĩa, hai xúc tu dài chộp mồi. Giữ nút Quét để gắn thẻ từ xa, hoặc bắn ngất rồi quăng lưới lớn.'},
- chinhhang:{n:'Cá chình hang',z:'cave',sz:2,hp:34,w:3,price:480,d:[40,70],ai:'ambush',sp:64,cnt:1,len:30,c:['#5a6a7a','#a8b8c8','#1a2028'],tip:'Thò đầu khỏi hốc đá rồi lao ra rất nhanh.'}});
+ chinhhang:{n:'Cá chình hang',z:'cave',sz:2,hp:34,w:3,price:650,d:[40,70],ai:'ambush',sp:64,cnt:1,len:30,c:['#5a6a7a','#a8b8c8','#1a2028'],tip:'Thò đầu khỏi hốc đá rồi lao ra rất nhanh.'}});
+// cá hiếm theo mùa (theo tháng thật): mỗi mùa một loài ánh màu, chỉ 1 con mỗi lượt lặn, giá cao
+const SEASONS=['Xuân','Hạ','Thu','Đông'];
+for(const [k,base,n,price,tint,season,tip] of [
+ ['cahekim','cahe','Cá hề ánh kim',900,'#ffd040',0,'Chỉ gặp vào mùa Xuân. Vảy ánh vàng như đồng xu mới.'],
+ ['canguangoc','cangua','Cá ngựa ngọc',2600,'#7af0c8',1,'Chỉ gặp vào mùa Hạ. Thân trong như ngọc bích.'],
+ ['caboploa','cabop','Cá bớp vảy lửa',3400,'#ff7a3a',2,'Chỉ gặp vào mùa Thu. Sọc cam rực như than hồng.'],
+ ['mucdomtim','mucdom','Mực đom đóm tím',2200,'#c070ff',3,'Chỉ gặp vào mùa Đông. Nhấp nháy ánh tím giữa hang tối.']])
+ CREA[k]=Object.assign({},CREA[base],{n,price,cnt:1,base,tint,season,rare:1,tip});
+const seasonNow=()=>Math.floor(new Date().getMonth()/3);
 const CREK=Object.keys(CREA);
 const zoneOf=k=>CREA[k].z||'reef';
 
@@ -98,11 +107,11 @@ const TRES={
  denbao:  {n:'Đèn bão thợ lặn xưa',z:'kelp',price:520,w:2,src:'chest',d:20},
  hophophach:{n:'Hộp hổ phách',z:'kelp',price:1400,w:2,src:'chest',d:36},
  tuongcamu:{n:'Tượng cá mú bằng đồng',z:'kelp',price:2600,w:3,src:'chest',d:40},
- manhgom:{n:'Mảnh gốm men lam',z:'cave',price:160,w:1,src:'floor',d:0},
- amdong:{n:'Ấm đồng cổ',z:'cave',price:420,w:2,src:'chest',d:0},
- kiemgi:{n:'Thanh kiếm gỉ sét',z:'cave',price:780,w:2,src:'chest',d:30},
- chuoiluuly:{n:'Chuỗi ngọc lưu ly',z:'cave',price:1600,w:1,src:'chest',d:45},
- tuongbt:{n:'Tượng bạch tuộc vàng',z:'cave',price:3000,w:3,src:'chest',d:55},
+ manhgom:{n:'Mảnh gốm men lam',z:'cave',price:220,w:1,src:'floor',d:0},
+ amdong:{n:'Ấm đồng cổ',z:'cave',price:570,w:2,src:'chest',d:0},
+ kiemgi:{n:'Thanh kiếm gỉ sét',z:'cave',price:1050,w:2,src:'chest',d:30},
+ chuoiluuly:{n:'Chuỗi ngọc lưu ly',z:'cave',price:2160,w:1,src:'chest',d:45},
+ tuongbt:{n:'Tượng bạch tuộc vàng',z:'cave',price:4050,w:3,src:'chest',d:55},
  xubac:{n:'Đồng xu bạc',z:'wreck',price:180,w:1,src:'floor',d:0},
  ongnhom:{n:'Ống nhòm đồng',z:'wreck',price:480,w:2,src:'chest',d:0},
  kinhlucphan:{n:'Kính lục phân',z:'wreck',price:900,w:2,src:'chest',d:44},
