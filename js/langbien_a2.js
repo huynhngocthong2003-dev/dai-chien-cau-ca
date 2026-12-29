@@ -49,7 +49,7 @@ function bankRows(){const st=LBB.st,dim=t=>`<p class="dim">${t}</p>`;
  <div class="grid g10">${fd||'<div class="sl"></div>'}</div>${fd?'':dim('Túi chưa có món ăn nấu sẵn. Nấu ở bếp rồi mang ra đây.')}
  <div class="lbk"><b>Nhận từ biển</b><span class="dim">bấm để lấy 1 vào túi · bỏ thùng hàng để bán</span></div>
  <div class="grid g10">${sea||'<div class="sl"></div>'}</div>${sea?'':dim('Chưa có. Ở Deep Diver, vào tab Về làng > Kho để gửi cá và kho báu về.')}`}
-{const f=PANELS.benthuyen;PANELS.benthuyen=()=>{const r=f();const seg=['Hồ sơ','Ví','Kho'].map((t,i)=>`<button class="sb ${LBB.v===i?'on':''}" data-lbv="${i}">${t}</button>`).join('');
- return[r[0],`<div class="row lbseg">${seg}</div>`+(LBB.v?bankRows():r[1])]}}
-document.addEventListener('click',e=>{const v=e.target.closest('#pn [data-lbv]');if(v){e.stopPropagation();LBB.v=+v.dataset.lbv;if(LBB.v&&NET.user&&Date.now()-LBB.at>5000)lbBankLoad();ui.draw();sfx('ui');return}
+{const f=PANELS.benthuyen;PANELS.benthuyen=()=>{const r=f();const seg=['Hồ sơ','Ví','Kho','Xưởng'].map((t,i)=>`<button class="sb ${LBB.v===i?'on':''}" data-lbv="${i}">${t}</button>`).join('');
+ return[r[0],`<div class="row lbseg">${seg}</div>`+(LBB.v===3&&typeof xuongRows==='function'?xuongRows():LBB.v?bankRows():r[1])]}}
+document.addEventListener('click',e=>{const v=e.target.closest('#pn [data-lbv]');if(v){e.stopPropagation();LBB.v=+v.dataset.lbv;if(LBB.v&&LBB.v<3&&NET.user&&Date.now()-LBB.at>5000)lbBankLoad();ui.draw();sfx('ui');return}
  const b=e.target.closest('#pn [data-lbb]');if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.lbb,a=b.dataset.a;lbDo(k,k==='dep'||k==='wd'?+a:a)},true);

@@ -2,7 +2,7 @@
 // ================= LÀNG BIỂN B0: phiên bản máy chủ + số liệu ẩn danh (sql/langbien_b0.sql) =================
 const LBX={game:'vq',sb:()=>NET.sb,user:()=>!!NET.user,money:()=>S&&S.gold|0,playing:()=>mode==='play',redraw:()=>{if(PN==='benthuyen')ui.draw()}};
 // ---- phiên bản máy chủ: game tự dò máy chủ đã chạy những tệp SQL nào ----
-const LB_NEED=4,LB_FILES=[['sql/langbien_a1.sql'],['sql/langbien_a2_1_bang.sql','sql/langbien_a2_2_ham.sql'],['sql/langbien_b0.sql'],['sql/langbien_b1.sql']];
+const LB_NEED=5,LB_FILES=[['sql/langbien_a1.sql'],['sql/langbien_a2_1_bang.sql','sql/langbien_a2_2_ham.sql'],['sql/langbien_b0.sql'],['sql/langbien_b1.sql'],['sql/langbien_b2.sql']];
 const LBV={v:null,at:0,busy:0};
 const no202=r=>!(r.error&&(r.error.code==='PGRST202'||/schema cache/i.test(r.error.message||'')));
 async function lbVer(){const sb=LBX.sb();if(!sb||LBV.busy)return;LBV.busy=1;LBV.at=Date.now();

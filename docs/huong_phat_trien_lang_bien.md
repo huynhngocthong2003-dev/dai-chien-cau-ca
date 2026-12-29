@@ -64,7 +64,7 @@ Gộp A4 "Đầu bếp hải sản" lên trước vì đây là vòng "kiếm v�
 - Thước đo: hơn 30% người chơi Vườn Quê có tài khoản dùng tới kho chung mỗi tuần.
 
 ### GĐ B2: Biển đổi theo ngày (Deep Diver, 2 tuần)
-**Trạng thái 29/12/2026:** XONG phần Tin biển (`js/tinbien.js`, dùng chung hai game): mỗi ngày một tin trong 5 loại (cá di cư, chợ làng thu mua, sóng dạt kho báu, biển lặng, nước ấm), hiện ở tab Nhiệm vụ của Deep Diver và Bến thuyền của Vườn Quê. Ghi chú: Deep Diver đã có sẵn vùng Rừng Tảo, nên mục "vùng thứ 4" bỏ. Còn lại: thợ đóng thuyền, cài lên màn hình chính.
+**Trạng thái 29/12/2026:** XONG phần Tin biển (`js/tinbien.js`, dùng chung hai game): mỗi ngày một tin trong 5 loại (cá di cư, chợ làng thu mua, sóng dạt kho báu, biển lặng, nước ấm), hiện ở tab Nhiệm vụ của Deep Diver và Bến thuyền của Vườn Quê. Ghi chú: Deep Diver đã có sẵn vùng Rừng Tảo, nên mục "vùng thứ 4" bỏ. XONG thợ đóng thuyền: tab Xưởng ở Bến thuyền Vườn Quê đóng Ghe gỗ, Thuyền máy, Tàu lưới (gỗ, đá, thỏi kim loại, tiền), gửi ra khơi; Deep Diver nhận thì khoang thêm 4/8/14, cá bán thêm 0/5/10% (`js/ghe.js`, `js/xuongghe.js`, `sql/langbien_b2.sql`, phiên bản máy chủ 5). Còn lại: cài lên màn hình chính.
 - Bản đồ giữ nguyên, nhưng mỗi ngày có **"tin biển"**: luồng cá di cư, xác tàu mới lộ, vùng nước đục. Bảng tin ở căn cứ và ở Bến thuyền.
 - **Vùng thứ 4: Rừng tảo bẹ**, sinh vật mới phục vụ món của quán.
 - **Thợ đóng thuyền** (A4): gỗ và thép Vườn Quê đóng thuyền tốt hơn, mở điểm lặn xa hơn.

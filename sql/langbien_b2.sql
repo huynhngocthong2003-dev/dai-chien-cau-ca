@@ -1,0 +1,22 @@
+-- LÀNG BIỂN B2: thuyền đóng ở xưởng Vườn Quê gửi ra khơi được. Chạy SAU B1.
+insert into public.lb_items(id,src,price) values ('vq:ghe1','vq',900), ('vq:ghe2','vq',3600), ('vq:ghe3','vq',10800)
+on conflict (id) do update set src=excluded.src, price=excluded.price;
+
+-- phiên bản 5 = có thuyền
+create or replace function public.lb_version() returns int
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if to_regprocedure('public.lb_profile_get()') is null then return 0; end if;
+  if to_regprocedure('public.lb_bank_get(text)') is null then return 1; end if;
+  if to_regprocedure('public.lb_stat_add(text,integer,integer,integer)') is null then return 2; end if;
+  if not exists(select 1 from lb_items where id='vq:qh_chaonhim') then return 3; end if;
+  if not exists(select 1 from lb_items where id='vq:ghe3') then return 4; end if;
+  return 5;
+end $$;
+revoke all on function public.lb_version() from public;
+grant execute on function public.lb_version() to anon, authenticated;
+
+notify pgrst, 'reload schema';
+select case when not exists(select 1 from pg_stat_user_tables where schemaname='public' and relname='dd_save' and n_live_tup>0)
+  then 'SAI CO SO DU LIEU: chuyen sang du an cua game'
+  else 'B2 OK' end as ket_qua, public.lb_version() as phien_ban_may_chu;
