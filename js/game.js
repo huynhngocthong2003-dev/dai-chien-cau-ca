@@ -164,9 +164,9 @@ function nearInteract(){const px=D.x,py=D.y,ss=G.sessSt;
 const HALL={w:430,door:46,st:[{x:28,k:'door',lb:'Ra',n:'Cửa ra'},{x:84,k:'sell',lb:'Bán',tab:0,n:'Quầy thu mua'},{x:150,k:'up',lb:'Nâng cấp',tab:1,n:'Xưởng thiết bị'},{x:208,k:'miss',lb:'Nhiệm vụ',tab:2,n:'Bảng nhiệm vụ'},{x:260,k:'book',lb:'Sổ tay',tab:3,n:'Kệ sổ tay'},{x:330,k:'aq',lb:'Hồ cá',tab:5,n:'Bể cá trưng bày'},{x:398,k:'map',lb:'Ra khơi',tab:4,n:'Hải đồ'}]};
 const atDoor=()=>D.land&&W.zone==='reef'&&Math.abs(D.x-HALL.door)<14;
 function hallNear(){if(!G.hall)return null;let b=null;for(const s of HALL.st){const d=Math.abs(s.x-G.hall.x);if(d<24&&(!b||d<Math.abs(b.x-G.hall.x)))b=s}return b}
-function enterHall(){G.hall={x:40,vx:0,dir:1};D.vx=D.vy=0;sfx('ui')}
+function enterHall(){G.hall={x:40,y:4,vx:0,vy:0,dir:1};D.vx=D.vy=0;sfx('ui')}
 function exitHall(){G.hall=null;D.land=1;D.x=HALL.door;D.dir=1;sfx('ui')}
-function hallUpdate(dt){const h=G.hall;h.vx=lerp(h.vx,IN.x*52,Math.min(1,dt*10));h.x=clamp(h.x+h.vx*dt,14,HALL.w-14);if(IN.x>.1)h.dir=1;else if(IN.x<-.1)h.dir=-1;
+function hallUpdate(dt){const h=G.hall;h.vx=lerp(h.vx,IN.x*52,Math.min(1,dt*10));h.x=clamp(h.x+h.vx*dt,14,HALL.w-14);h.vy=lerp(h.vy||0,IN.y*36,Math.min(1,dt*10));h.y=clamp((h.y||0)+h.vy*dt,2,50);if(IN.x>.1)h.dir=1;else if(IN.x<-.1)h.dir=-1;
  D.o2=eqv('tank').v;D.hp=eqv('suit').hp;
  if(IN.tap.catch){const s=hallNear();if(s){if(s.k==='door')exitHall();else ui.open('base',s.tab)}}
  if(IN.tap.surface)ui.open('base');if(IN.tap.bag)ui.open('bag')}

@@ -172,7 +172,7 @@ function drawAir(x,cx,cy){for(const a of W.air){const X0=a.x0-cx,X1=a.x1-cx;if(X
  for(let px=Math.floor(a.x0);px<a.x1;px+=2){if(SOLID[W.at(Math.floor(px/T),Math.floor((a.y-1)/T))])continue;const o=Math.sin(G.t*3+px*.2)>.3?1:0;P(x,px-cx|0,a.y-cy-1+o|0,2,1,'#bfeaff')}}}
 
 // ---- sảnh căn cứ (bên trong nhà) ----
-function hallBg(){return cache('hallbg'+VH,()=>{const w=HALL.w,h=VH,[c,x]=mkCv(w,h),FY=h-34;
+function hallBg(){return cache('hallbg'+VH,()=>{const w=HALL.w,h=VH,[c,x]=mkCv(w,h),FY=h-54;
  for(let i=0;i<w;i+=8){P(x,i,0,8,FY,i%16?RAMP.wood[2]:RAMP.wood[1]);P(x,i,0,1,FY,RAMP.wood[3])}
  for(let i=0;i<w;i++)if(hash2(i,1,40)<.06)P(x,i,10+(hash2(i,2,40)*(FY-20)|0),1,2,RAMP.wood[3]);
  P(x,0,0,w,9,RAMP.wood[3]);P(x,0,8,w,2,RAMP.wood[4]);for(let i=12;i<w;i+=60)P(x,i,0,6,12,RAMP.wood[4]);
@@ -184,8 +184,8 @@ function hallBg(){return cache('hallbg'+VH,()=>{const w=HALL.w,h=VH,[c,x]=mkCv(w
  // cửa
  P(x,14,FY-50,28,50,RAMP.wood[4]);P(x,16,FY-48,24,48,RAMP.wood[1]);for(let i=0;i<3;i++)P(x,18+i*7,FY-45,5,42,RAMP.wood[2]);P(x,36,FY-26,2,2,RAMP.yellow[1]);
  // quầy thu mua
- {const X=84;P(x,X-6,FY-50,12,12,RAMP.skin[1]);P(x,X-7,FY-54,14,5,RAMP.brick[2]);P(x,X-9,FY-50,18,2,RAMP.brick[3]);P(x,X-3,FY-46,2,2,DK);P(x,X+2,FY-46,2,2,DK);P(x,X-2,FY-42,4,1,RAMP.brick[3]);
-  P(x,X-9,FY-38,18,14,'#3a7a8a');P(x,X-9,FY-38,18,2,'#5aa0b0');
+ {const X=80;P(x,X-3,FY-41,7,7,RAMP.skin[1]);P(x,X-3,FY-35,7,1,RAMP.skin[2]);P(x,X-4,FY-43,9,2,RAMP.brick[2]);P(x,X-6,FY-41,13,1,RAMP.brick[3]);P(x,X-1,FY-39,1,1,DK);P(x,X+2,FY-39,1,1,DK);P(x,X,FY-36,2,1,RAMP.brick[3]);
+  P(x,X-5,FY-34,11,8,'#3a7a8a');P(x,X-5,FY-34,11,1,'#5aa0b0');P(x,X-1,FY-34,3,3,'#f4ecd0');P(x,X-7,FY-32,2,5,'#3a7a8a');P(x,X+6,FY-32,2,5,'#3a7a8a');
   P(x,X-28,FY-26,56,26,RAMP.wood[2]);P(x,X-30,FY-28,60,4,RAMP.wood[1]);P(x,X-28,FY-24,56,1,RAMP.wood[3]);for(let i=0;i<3;i++)P(x,X-24+i*18,FY-20,14,16,RAMP.wood[3]);
   P(x,X+12,FY-36,2,8,RAMP.silver[2]);P(x,X+6,FY-36,14,2,RAMP.silver[2]);P(x,X+5,FY-35,5,2,RAMP.yellow[2]);P(x,X+16,FY-35,5,2,RAMP.yellow[2]);
   for(let i=0;i<3;i++){P(x,X-22+i*5,FY-32,4,4,RAMP.yellow[1]);P(x,X-22+i*5,FY-32,4,1,RAMP.yellow[0])}}
@@ -206,7 +206,7 @@ function hallBg(){return cache('hallbg'+VH,()=>{const w=HALL.w,h=VH,[c,x]=mkCv(w
   for(const[a,b]of[[-12,-56],[4,-52],[14,-62]]){P(x,X+a-1,FY+b-1,3,1,'#c8402a');P(x,X+a,FY+b-2,1,3,'#c8402a')}P(x,X-18,FY-74,6,6,'#5fd0f0');P(x,X+8,FY-72,10,4,'#5fd0f0');
   P(x,X-14,FY-28,28,28,RAMP.wood[2]);P(x,X-16,FY-30,32,3,RAMP.wood[1])}
  return c})}
-function drawHall(x){const FY=VH-34,ox=Math.max(0,(VW-HALL.w)/2|0),hx=clamp(G.hall.x-VW/2,0,Math.max(0,HALL.w-VW))|0,cx=hx-ox;
+function drawHall(x){const FY=VH-54,ox=Math.max(0,(VW-HALL.w)/2|0),hx=clamp(G.hall.x-VW/2,0,Math.max(0,HALL.w-VW))|0,cx=hx-ox;
  x.fillStyle='#1a1008';x.fillRect(0,0,VW,VH);x.drawImage(hallBg(),-cx,0);
  drawTank(x,330-32-cx,FY-22-TKH);
  // đèn treo ấm
@@ -215,4 +215,4 @@ function drawHall(x){const FY=VH-34,ox=Math.max(0,(VW-HALL.w)/2|0),hx=clamp(G.ha
  const s=hallNear();if(s){x.font='bold 7px sans-serif';x.textAlign='center';const ty=FY-(s.k==='door'?58:s.k==='map'?88:s.k==='miss'?86:s.k==='aq'?64:s.k==='up'?82:s.k==='book'?78:62);
   const tw=x.measureText(s.n).width+8;x.fillStyle='rgba(14,34,56,.85)';x.fillRect(s.x-cx-tw/2|0,ty-9,tw|0,11);x.fillStyle='#f4d488';x.fillText(s.n,s.x-cx|0,ty);x.textAlign='left';
   const by=ty+4+Math.round(Math.sin(G.t*5));P(x,s.x-cx-2,by,5,1,'#f4d488');P(x,s.x-cx-1,by+1,3,1,'#f4d488');P(x,s.x-cx,by+2,1,1,'#f4d488')}
- const h=G.hall;drawDiver(x,{x:h.x,y:FY-STAND+1,vx:h.vx,vy:0,land:1,dir:h.dir,state:'swim'},cx,0,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null)}
+ const h=G.hall;drawDiver(x,{x:h.x,y:FY-STAND+1+(h.y||0),vx:Math.hypot(h.vx,h.vy||0)*Math.sign(h.vx||1),vy:0,land:1,dir:h.dir,state:'swim'},cx,0,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null)}
