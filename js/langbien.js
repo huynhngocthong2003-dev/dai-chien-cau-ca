@@ -1,5 +1,8 @@
 'use strict';
 // ================= LÀNG BIỂN A1: thuyền về làng (Vườn Quê) + hồ sơ chung (cần sql/langbien_a1.sql) =================
+// chạy bên trong Vườn Quê (cùng một trang): về làng bằng cách đóng lớp phủ, không mở link
+const LB_EMB=(()=>{try{return window.parent!==window&&typeof window.parent.vqVeLang==='function'}catch(e){return false}})();
+document.addEventListener('click',e=>{if(!e.target.closest('[data-velang]'))return;e.stopPropagation();try{save()}catch(x){}try{if(typeof clPush==='function'&&CL.user)clPush()}catch(x){}setTimeout(()=>{try{CL.unsub&&CL.unsub.unsubscribe()}catch(x){}try{window.parent.vqVeLang()}catch(x){}},150)},true);
 const LB_URL={vq:'https://claude.ai/artifact/EC3YLB31Ea5Rk9Cqc8bS9t',dd:'https://claude.ai/artifact/2xnRPVYbBoma2YmXkDcuK8'};
 const LB_JOBS={farm:'Trồng trọt',fish:'Câu cá',forage:'Hái lượm',mine:'Khai mỏ',cook:'Nấu ăn',craft:'Chế tạo',jewel:'Kim hoàn',dive:'Lặn biển',boat:'Đóng thuyền'};
 const LB={prof:null,err:'',busy:0,at:-999};
@@ -20,7 +23,7 @@ function langRows(){const p=LB.prof,jobs=Object.assign({},p&&p.jobs||{},{dive:{l
  if(CL.user&&!LB.prof&&!LB.err&&G.t-LB.at>20)setTimeout(lbSync,0);
  return`<div class="row"><img class="pv lb" src="${diverURL(-1,S.look|0)}" alt=""><div class="lbh"><b>${esc(S.name)}</b><span class="dim">${st}</span></div></div>
  <div class="grid g3">${card}</div>
- <div class="row"><a class="b big lnk" href="${LB_URL.vq}#ve-lang" target="_blank" rel="noopener">Lên thuyền về làng</a><span class="dim">Mở Vườn Quê. Đồ trong túi lặn ở lại căn cứ.</span></div>`}
+ <div class="row">${LB_EMB?`<button class="b big" data-velang>Lên thuyền về làng</button>`:`<a class="b big lnk" href="${LB_URL.vq}#ve-lang" target="_blank" rel="noopener">Lên thuyền về làng</a>`}<span class="dim">${LB_EMB?'Về lại Vườn Quê.':'Mở Vườn Quê.'} Đồ trong túi lặn ở lại căn cứ.</span></div>`}
 {const base=PANELS.base;PANELS.base=t=>{const r=base(Math.min(t,5));if(G.zone!=='reef')return r;r[2]=r[2].concat('Về làng');if(t===6){r[1]=langRows()}return r}}
 // đi thuyền từ làng sang: bỏ màn tiêu đề, chạy cảnh ra khơi
 try{if(location.hash==='#ra-khoi'){history.replaceState(null,'',location.pathname+location.search);

@@ -2,7 +2,11 @@
 // ================= GIAI ĐOẠN 3: tài khoản, lưu đám mây, bảng xếp hạng, nhiệm vụ nhóm theo tuần =================
 // Cần chạy sql/deepdiver_online.sql một lần trong Supabase. Chỉ dùng khóa công khai (publishable) có sẵn trong net.js.
 const CL={sb:null,user:null,msg:'',busy:0,dirty:0,lastPush:-999,pushAt:null,conflict:null,top:{},topK:'best',topT:{},wk:null,wkT:-999,ready:null};
-function clSb(){if(CL.sb)return CL.sb;if(!window.supabase)return null;
+function clSb(){if(CL.sb)return CL.sb;
+ // chạy trong Vườn Quê: dùng chung phiên đăng nhập của Vườn Quê (cùng trang), khỏi đăng nhập lại
+ let P=null;try{if(window.parent!==window&&typeof window.parent.vqVeLang==='function'&&typeof window.parent.vqNet==='function'){const N=window.parent.vqNet();if(N&&N.sb)P=N}}catch(e){}
+ if(P){CL.sb=P.sb;CL.emb=1;if(P.user){CL.user=P.user;setTimeout(clPull,0)}const{data}=CL.sb.auth.onAuthStateChange((ev,ses)=>{try{const u=ses&&ses.user||null,was=CL.user&&CL.user.id;CL.user=u;if(u&&u.id!==was)clPull();if(ui.k==='room')ui.draw()}catch(e){}});CL.unsub=data&&data.subscription;return CL.sb}
+ if(!window.supabase)return null;
  CL.sb=window.supabase.createClient(NET_CFG.url,NET_CFG.key,{auth:{persistSession:true,storageKey:'dd_auth',autoRefreshToken:true}});
  CL.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user||null,was=CL.user&&CL.user.id;CL.user=u;if(u&&u.id!==was)clPull();if(ui.k==='room')ui.draw()});return CL.sb}
 const weekKey=()=>'W'+Math.floor((Date.now()/864e5+3)/7),WK_GOAL=3000,WK_TIER=[[.25,600],[.5,1500],[1,4000]];
@@ -24,7 +28,7 @@ async function clPull(){const sb=clSb();if(!sb||!CL.user)return;try{const{data,e
   if(!c||same||isEmpty(c)){CL.ready=1;if(!same&&!isEmpty(S))clPush(1);return}
   if(isEmpty(S)){clUse('cloud',c);return}
   CL.conflict={cloud:c,at:data.updated_at};toast('Có bản lưu trên mạng khác máy này. Mở Phòng > Tài khoản để chọn.');if(ui.k==='room')ui.draw()}catch(e){CL.msg=clErr(e);CL.ready=0;if(ui.k==='room')ui.draw()}}
-function clUse(which,c){if(which==='cloud'){c=c||CL.conflict.cloud;CL.noSave=1;localStorage.setItem(SAVE_KEY,JSON.stringify(c));CL.conflict=null;location.reload()}else{CL.conflict=null;CL.ready=1;clPush(1)}}
+function clUse(which,c){if(which==='cloud'){c=c||CL.conflict.cloud;CL.noSave=1;localStorage.setItem(SAVE_KEY,JSON.stringify(c));CL.conflict=null;if(CL.emb){try{history.replaceState(null,'',location.pathname+location.search+'#ra-khoi')}catch(e){}}location.reload()}else{CL.conflict=null;CL.ready=1;clPush(1)}}
 async function clPush(force){const sb=clSb();if(!sb||!CL.user||CL.conflict||!CL.ready)return;if(!force&&G.t-CL.lastPush<20)return;CL.lastPush=G.t;CL.dirty=0;
  try{S.bag=D?D.bag:S.bag;const nm=(S.name||'Thợ lặn').slice(0,24);
   const r1=await sb.from('dd_save').upsert({uid:CL.user.id,data:S,name:nm,money:Math.round(S.money),xp:S.xp|0,best:S.best|0});if(r1.error)throw r1.error;
@@ -73,3 +77,5 @@ function weekRows(){if(!CL.wk||G.t-CL.wkT>30)setTimeout(()=>clWeek(0),0);const w
 // nút bấm trong bảng (bắt riêng để không phải sửa bộ xử lý chung)
 document.addEventListener('click',e=>{const b=e.target.closest('#pn [data-auth],#pn [data-cuse],#pn [data-cpush],#pn [data-top],#pn [data-wk]');if(!b)return;const d=b.dataset;e.stopPropagation();sfx('ui');
  if(d.auth)clAuth(d.auth);else if(d.cuse)clUse(d.cuse);else if('cpush' in d){clPush(1)}else if(d.top){CL.topK=d.top;ui.draw()}else if(d.wk)wkClaim(+d.wk)},true);
+// chạy trong Vườn Quê: nhận ngay phiên đăng nhập của Vườn Quê
+try{if(window.parent!==window&&typeof window.parent.vqVeLang==='function')setTimeout(()=>{try{clSb()}catch(e){}},300)}catch(e){}
