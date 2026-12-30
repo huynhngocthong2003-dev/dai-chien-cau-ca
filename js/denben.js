@@ -126,7 +126,7 @@ function ccLeave(){G.ccT=1.2;goMap('cang',CC_DOOR.x,CC_DOOR.y+.5);S.dir=0}
 {const f=goMap;goMap=function(id,...a){if(id==='choca_in')ccEnsureIn();return f(id,...a)}}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(r!==false&&G.maps){delete G.maps.choca_in;if(S&&S.map==='choca_in')ccEnsureIn()}return r}});
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S)return;G.ccT=Math.max(0,(G.ccT||0)-dt);if(G.ccT)return;
- if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place&&Math.floor(S.px)===Math.floor(CC_DOOR.x)&&S.py<CC_DOOR.y+.15)ccEnter();
+ if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place&&Math.floor(S.px)===Math.floor(CC_DOOR.x)&&S.py<CC_DOOR.y+.15&&S.py>CC_DOOR.y-.6)ccEnter();
  else if(S.map==='choca_in'&&S.py>CCI_H-.62)ccLeave()}}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||S.map!=='choca_in')return f.apply(this,arguments);const[tx,ty]=frontTile(),o=curMap().obj[key(tx,ty)];
  const near=CCI_SELL.find(q=>Math.hypot(S.px-q[0],S.py-q[1])<2.2);if((o&&o.cc)||near){ui.open('choca',0);sfx('pick');return}return f.apply(this,arguments)}}
@@ -156,7 +156,7 @@ function qaLeave(){G.ccT=1.2;goMap('cang',QA_DOOR.x,QA_DOOR.y+.5);S.dir=0}
 {const f=goMap;goMap=function(id,...a){if(id==='quan_in')qaEnsureIn();return f(id,...a)}}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(r!==false&&G.maps){delete G.maps.quan_in;if(S&&S.map==='quan_in')qaEnsureIn()}return r}});
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S||G.ccT)return;
- if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place&&Math.floor(S.px)===Math.floor(QA_DOOR.x)&&S.py<QA_DOOR.y+.15)qaEnter();
+ if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place&&Math.floor(S.px)===Math.floor(QA_DOOR.x)&&S.py<QA_DOOR.y+.15&&S.py>QA_DOOR.y-.6)qaEnter();
  else if(S.map==='quan_in'&&S.py>QAI_H-.62)qaLeave()}}
 PANELS.quanben=()=>{const T=['Ăn tại quán','Mua mang về'],tabs=`<div class="tabs">${T.map((t,i)=>`<button class="${PNtab===i?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>`,eat=PNtab!==1;
  return['Quán ăn bến',tabs+`<div class="cols">${QA_MENU.map((id,i)=>`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}</b><small>+${ITEMS[id].e} sức</small></div><span>${img('coin','sm')}${fmt(eat?qaEat(id):qaBuy(id))}</span><button class="sb" data-qa="${i}">${eat?(ITEMS[id].t==='drink'||/^(nuoc|vecafe|tra|caphe)/.test(id)?'Uống':'Ăn'):'Mua'}</button></div>`).join('')}</div>`,1]};
@@ -202,7 +202,7 @@ function thLeave(){G.ccT=1.2;goMap('cang',TH_DOOR.x,TH_DOOR.y+.5);S.dir=0}
 {const f=goMap;goMap=function(id,...a){if(id==='th_in')thEnsureIn();return f(id,...a)}}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(r!==false&&G.maps){delete G.maps.th_in;if(S&&S.map==='th_in')thEnsureIn()}return r}});
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S||G.ccT)return;
- if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place&&Math.floor(S.px)===Math.floor(TH_DOOR.x)&&S.py<TH_DOOR.y+.15)thEnter();
+ if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place&&Math.floor(S.px)===Math.floor(TH_DOOR.x)&&S.py<TH_DOOR.y+.15&&S.py>TH_DOOR.y-.6)thEnter();
  else if(S.map==='th_in'&&S.py>THI_H-.62)thLeave()}}
 PANELS.thcang=()=>{const T=thState(),O=thOrders(),b=Math.round(thBonus()*100);
  return['Thương hội cảng',`<p class="dim">Chở hàng ra đảo: giao đủ hàng là nhận tiền ngay. Mỗi ngày 3 đơn mới. Uy tín <b>${T.rep}</b>${b?` (thưởng thêm ${b}%)`:''}, cứ 5 đơn tăng 5%, tối đa 30%.</p>`+
@@ -221,3 +221,49 @@ $('#pn').addEventListener('click',e=>{if(PN!=='thcang')return;const t=e.target.c
  D.push([TH_CLERK[1],9,c=>{drawPerson(c,TH_CLERK[0]*16,TH_CLERK[1]*16,look,0,0,0);if(Math.hypot(S.px-TH_CLERK[0],S.py-TH_CLERK[1])<2.2)phoBubble(c,TH_CLERK[0]*16,TH_CLERK[1]*16-30,'Anh Tư thư ký')}]);
  D.push([4.7,9,c=>{const X=6*16,Y=4*16;P(c,X+4,Y-1,10,7,'#f4f0e0');P(c,X+5,Y,8,1,'#8a8a8a');P(c,X+5,Y+2,6,1,'#8a8a8a');P(c,X+40,Y-3,4,6,'#2a2a2a');P(c,X+41,Y-6,1,3,'#f4f0e0');// giấy tờ, lọ mực
   cgSign(c,THI_W/2*16,1.2*16,'Thương hội cảng')}])}}
+// ================= CÁC NHÀ PHỐ Ở CẢNG: nhà nào cũng vào được =================
+// [x cửa, y trước cửa, tên, kiểu, người ở [tên, màu áo, tóc dài], câu nói]
+const CG_HOME=[
+ [4,8,'Nhà ông lão','gift',['Ông Năm','#8a7a5a',0],['Hồi trẻ ông lặn xuống tận xác tàu đắm ngoài khơi.','Biển hiền mà giận lên thì không ai cản nổi.','Thấy chim hải âu bay thấp là sắp mưa đó con.','Cái la bàn này theo ông bốn chục năm rồi.']],
+ [9,8,'Tiệm đồ câu','cau',['Chị Hai','#5a9a4a',1],['Mồi tươi mới về, cá cắn liền tay.','Câu đầu cầu tàu buổi sáng là trúng nhất.']],
+ [20,8,'Nhà trọ Hải Âu','tro',['Cô Tám','#c86a8a',1],['Mệt thì nằm nghỉ chút cho lại sức.','Phòng sạch, gió biển mát rượi.']],
+ [27,8,'Nhà thuyền trưởng','home',['Bà Ba','#3a6aa8',1],['Ông nhà tui đi biển ba ngày mới về.','Con gái tui đang học ở Phố Phú An.']],
+ [30,21,'Xưởng vá lưới','home',['Anh Sơn','#7a5a3a',0],['Một tấm lưới vá cả tuần mới xong.','Lưới cước bền hơn lưới gai nhiều.']],
+ [5,34,'Nhà ngư dân','home',['Chú Lộc','#2a4a8a',0],['Mai trời êm, chú ra khơi sớm.','Cá thu mùa này béo lắm.']],
+ [27,34,'Nhà cô bán cá','home',['Cô Út','#c85a5a',1],['Sáng nào cô cũng ra chợ từ bốn giờ.','Cá tươi là nhìn mắt cá trong veo.']]];
+const HI_W=9,HI_H=7,HI_DOOR=4;
+const hiNear=()=>S.map==='cang'?CG_HOME.findIndex(h=>Math.abs(S.px-(h[0]+.5))<1.3&&S.py>h[1]+.7&&S.py<h[1]+2.4):-1;
+function genHi(i){const H=CG_HOME[i],m=mkMap('nh_'+i,HI_W,HI_H);m.indoor=1;m.inner=1;m.cgh=i;m.farmable=()=>false;m.exits=[];m.places={};
+ m.t.fill(i%2?'h5':'h9');for(let x=0;x<HI_W;x++){m.set(x,0,[2,6].includes(x)?'h4':'h1');m.set(x,1,'h2');m.set(x,HI_H-1,'hb')}
+ for(let y=0;y<HI_H;y++){m.set(0,y,y<2?'h1':'hl');m.set(HI_W-1,y,y<2?'h1':'hr')}m.set(HI_DOOR,HI_H-1,'h7');m.set(HI_DOOR+1,HI_H-1,'h7');
+ const O={gift:[['ksach',1,2],['ghe',2,3],['ban',6,2],['chau',7,4]],cau:[['kehang',1,2],['kehang',2,2],['quaygo',4,3],['quaygo',5,3],['thungong',7,2],['barrel',7,4]],
+  tro:[['giuong',1,2],['giuong',1,4],['quaygo',5,3],['quaygo',6,3],['chau',7,2]],home:[['giuong',1,2],['tugo',3,2],['ban',6,3],['ghe',7,3],['chumnuoc',7,5]]}[H[3]];
+ for(const[o,x,y]of O)m.obj[key(x,y)]={k:o,fx:1};return m}
+function hiEnter(i){const id='nh_'+i;if(!G.maps[id])G.maps[id]=genHi(i);G.ccT=1.2;goMap(id,HI_DOOR+1,HI_H-1.35);S.dir=1;sfx('pick');toast(CG_HOME[i][2]);
+ const H=CG_HOME[i];if(H[3]==='gift'&&!(S.cgGift)){S.cgGift=1;setTimeout(()=>{if(addItem('moi',10))toast(H[4][0]+' tặng 10 mồi câu: "Ghé chơi hoài nghen con."')},500)}}
+function hiLeave(){const i=curMap().cgh,H=CG_HOME[i];G.ccT=1.2;goMap('cang',H[0]+.5,H[1]+1.2);S.dir=0}
+['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(r!==false&&G.maps){CG_HOME.forEach((h,i)=>delete G.maps['nh_'+i]);if(S&&/^nh_\d$/.test(S.map)){const i=+S.map.slice(3);G.maps[S.map]=genHi(i)}}return r}});
+{const f=goMap;goMap=function(id,...a){if(/^nh_\d$/.test(id)&&!G.maps[id])G.maps[id]=genHi(+id.slice(3));return f(id,...a)}}
+const HI_PPL=[4.5,3.2];// người ở đứng giữa phòng phía trên
+{const f=update;update=function(dt){f(dt);if(G.hiSay&&(G.hiSay.t-=dt)<=0)G.hiSay=null;if(mode!=='play'||G.pause||!S||G.ccT)return;
+ if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place){const i=CG_HOME.findIndex(h=>Math.floor(S.px)===h[0]&&S.py<h[1]+1.15&&S.py>h[1]+.5);if(i>=0)hiEnter(i)}
+ else if(/^nh_\d$/.test(S.map)&&S.py>HI_H-.62)hiLeave()}}
+PANELS.cgtro=()=>{const p=60;return['Nhà trọ Hải Âu',`<p class="dim">Nằm nghỉ hai tiếng, dậy là đầy sức. Mở cửa tới 8 giờ tối.</p><div class="sr">${img('coin')}<div><b>Nghỉ hai tiếng</b><small>Hồi đầy sức và máu</small></div><span>${img('coin','sm')}${p}</span><button class="sb" data-tro>Nghỉ</button></div>`,1]};
+const CAU_SELL=[['moi',10,40],['moi',30,110],['nuocloc',1,20]];
+PANELS.cgcau=()=>['Tiệm đồ câu',`<div class="cols">${CAU_SELL.map(([id,n,p],i)=>`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}${n>1?' x'+n:''}</b><small>${id==='moi'?'Gắn cần câu, cá cắn nhanh hơn':'Uống cho đỡ khát'}</small></div><span>${img('coin','sm')}${fmt(p)}</span><button class="sb" data-cau="${i}">Mua</button></div>`).join('')}</div>`,1];
+$('#pn').addEventListener('click',e=>{
+ if(PN==='cgtro'&&e.target.closest('[data-tro]')){e.stopPropagation();if(hour()>=20){toast('Tối rồi, về nhà ngủ nha.');sfx('no');return}if(S.gold<60){toast('Không đủ tiền.');sfx('no');return}
+  S.gold-=60;S.min+=120;S.energy=S.emax;if(S.hmax)S.hp=S.hmax;ui.close();sfx('down');toast('Ngủ một giấc ngon lành. Đầy sức rồi.');save();return}
+ const t=e.target.closest('[data-cau]');if(PN==='cgcau'&&t){e.stopPropagation();const[id,n,p]=CAU_SELL[+t.dataset.cau];if(S.gold<p){toast('Không đủ tiền.');sfx('no');return}if(!addItem(id,n)){sfx('no');return}S.gold-=p;sfx('coin');toast('Đã mua '+ITEMS[id].n+(n>1?' x'+n:'')+'.');save();ui.draw()}},true);
+{const f=act;act=function(){if(!G.fish&&!G.pause&&!G.place&&mode==='play'){
+  if(S.map==='cang'&&S.dir===1){const i=hiNear();if(i>=0){hiEnter(i);return}}
+  const m=curMap();if(m&&m.cgh!=null&&Math.hypot(S.px-HI_PPL[0],S.py-HI_PPL[1])<2.2){const H=CG_HOME[m.cgh];
+   if(H[3]==='tro'){ui.open('cgtro');sfx('pick');return}if(H[3]==='cau'){ui.open('cgcau');sfx('pick');return}
+   G.hiN=((G.hiN||0)+1)%H[5].length;G.hiSay={t:3.5,s:H[4][0]+': '+H[5][G.hiN]};sfx('pick');return}}
+ return f.apply(this,arguments)}}
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);
+ if(m.id==='cang'){const i=hiNear();if(i>=0)D.push([99,9,c=>cgSign(c,(CG_HOME[i][0]+.5)*16,(CG_HOME[i][1]+2.1)*16,'Vào '+CG_HOME[i][2])]);return}
+ if(m.cgh==null)return;const H=CG_HOME[m.cgh],look={skin:['#f0c8a0','#e8b896','#c89068'][m.cgh%3],hair:H[3]==='gift'?'#d8d0c0':'#2a1a12',shirt:H[4][1],pants:'#3a3a5a',hat:0,long:H[4][2]};
+ D.push([HI_PPL[1],9,c=>{drawPerson(c,HI_PPL[0]*16,HI_PPL[1]*16,look,0,0,0);
+  if(G.hiSay)phoBubble(c,HI_PPL[0]*16,HI_PPL[1]*16-30,G.hiSay.s);else if(Math.hypot(S.px-HI_PPL[0],S.py-HI_PPL[1])<2.2)phoBubble(c,HI_PPL[0]*16,HI_PPL[1]*16-30,H[4][0])}]);
+}}
