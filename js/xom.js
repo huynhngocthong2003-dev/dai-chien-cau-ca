@@ -121,7 +121,7 @@ PANELS.xnha=()=>{const i=XM.sel,H=XM.lots[i];
  if(!H)return['Đất trống',`<p class="dim">${NET.user?(XM.err?esc(XM.err):'Chưa có ai dọn tới. Người chơi khác đăng nhập ở nút Mạng thì nhà họ hiện ở đây.'):'Đăng nhập ở nút Mạng để thấy nhà hàng xóm.'}</p>`];
  const me=NET.user&&H.uid===NET.user.id,bug=H.crops.filter(c=>c[5]&&!XM.caught.has(H.uid+'|'+c[0])).length,dry=H.crops.filter(c=>!c[4]).length;
  const info=`<p class="dim">${me?'Nhà bạn':xAgo(H.upd)} · ngày thứ ${H.nv} ở làng · vườn ${H.crops.length} luống${bug?' · '+bug+' con sâu':''}${dry?' · '+dry+' luống khô':''}${H.cau?' · có cầu cá tra':''}</p>`;
- if(me)return['Nhà '+H.n,info+`<p class="dim">Hàng bạn bày ở Chợ làng hiện ở đây cho hàng xóm ghé mua.</p><div class="row c"><button class="sb" data-open="cho">Chợ làng</button></div>`];
+ if(me)return['Nhà '+H.n,info+`<p class="dim">Hàng bạn bày ở Chợ (mục Trong làng) hiện ở đây cho hàng xóm ghé mua.</p><div class="row c"><button class="sb" data-open="cho">Chợ</button></div>`];
  const fr=typeof BB!=='undefined'&&(BB.fr||[]).some(r=>r.id===H.uid&&r.ok),hh=hour(),dem=hh>=18||hh<2,ke=fr&&dem&&H.gi>=2;
  const keRow=`<div class="row c"><button class="sb alt" data-xke ${ke?'':'disabled'}>Ngủ ké</button><span class="dim">${!fr?'Chỉ ngủ ké được nhà bạn bè.':H.gi<2?'Nhà có '+H.gi+' giường, không dư chỗ.':!dem?'Từ 18:00 mới xin ngủ ké được.':'Nhà có '+H.gi+' giường, còn chỗ cho bạn.'}</span></div>`;
  const L=XM.shop[i];const rows=(L||[]).slice(0,6).map(r=>`<div class="rc">${img(r.item)}<div><b>${esc(ITEMS[r.item].n)}${r.n>1?' ×'+r.n:''}</b><small>${fmt(r.price)}đ</small></div><button class="sb" data-xbuy="${r.id}" ${S.gold<r.price?'disabled':''}>Mua</button></div>`).join('');
