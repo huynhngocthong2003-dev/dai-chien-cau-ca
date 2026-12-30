@@ -4,7 +4,7 @@ const LB_URL={vq:'https://claude.ai/artifact/EC3YLB31Ea5Rk9Cqc8bS9t',dd:'https:/
 const LB_JOBS={farm:'Trồng trọt',fish:'Câu cá',forage:'Hái lượm',mine:'Khai mỏ',cook:'Nấu ăn',craft:'Chế tạo',jewel:'Kim hoàn',dive:'Lặn biển',boat:'Đóng thuyền'};
 const LBP={prof:null,err:'',busy:0,at:0};
 const BOAT={x:SEA.x+2.6,y:PIER[1]-.6};
-const LB_DD_OPEN=0; // bật 1 khi artifact Deep Diver đã công khai, để người chơi Vườn Quê mở được
+const LB_DD_OPEN=1; // bật 1 khi artifact Deep Diver đã công khai, để người chơi Vườn Quê mở được
 const lookIdx=()=>{const L=S.look||{};const i=LOOKS.findIndex(o=>o.skin===L.skin&&o.hair===L.hair&&o.shirt===L.shirt);return i<0?0:i};
 const lbErr=e=>{const s=String(e&&e.message||e);return /does not exist|schema cache|Could not find/i.test(s)?'Máy chủ chưa bật hồ sơ chung (cần chạy sql/langbien_a1.sql).':'Lỗi: '+s.slice(0,80)};
 async function lbSync(){if(!NET.sb||!NET.user||LBP.busy||!S||!S.skills)return;LBP.busy=1;LBP.at=Date.now();
