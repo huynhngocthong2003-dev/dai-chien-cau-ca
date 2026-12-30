@@ -106,9 +106,34 @@ $('#pn').addEventListener('click',e=>{if(PN!=='choca')return;const t=e.target.cl
  if(t.dataset.ccb!=null){const[id,n,p]=CC_BUY[+t.dataset.ccb];if(S.gold<p){toast('Không đủ tiền.');sfx('no');return}if(!addItem(id,n)){sfx('no');return}S.gold-=p;sfx('coin');toast('Đã mua '+ITEMS[id].n+(n>1?' x'+n:'')+'.');save();ui.draw();return}
  const i=+t.dataset.ccs,s=S.inv[i];if(!s)return;const p=ccPrice(s.id);if(!p){toast('Chợ cá chỉ mua cá.');sfx('no');return}
  const id=s.id,n=s.n,v=p*n;ui.confirm(`Bán ${n>1?n+' ':''}${ITEMS[id].n} được ${fmt(v)}đ?`,()=>{const q=S.inv[i];if(!q||q.id!==id||q.n!==n)return;S.inv[i]=null;S.gold+=v;S.st.shipped=(S.st.shipped||0)+1;sfx('coin');toast('+'+fmt(v)+'đ');save();ui.open('choca',0)})},true);
-{const f=act;act=function(){if(!G.fish&&!G.pause&&!G.place&&mode==='play'&&ccNear()&&S.dir===1){ui.open('choca',0);sfx('pick');return}return f.apply(this,arguments)}}
+{const f=act;act=function(){if(!G.fish&&!G.pause&&!G.place&&mode==='play'&&ccNear()&&S.dir===1){ccEnter();return}return f.apply(this,arguments)}}
 // cô bán cá đứng trước cửa chợ, quầy cá
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id!=='cang')return;
  D.push([CC_DOOR.y+.3,9,c=>{const X=(CC_DOOR.x+2.4)*16,Y=(CC_DOOR.y+.3)*16;P(c,X-10,Y-6,20,8,'#8a5a2a');P(c,X-10,Y-6,20,1,'#c89a5a');P(c,X-9,Y-9,18,3,'#5ab8e0');
   for(let k=0;k<4;k++){P(c,X-8+k*4,Y-9,3,2,['#c8d0d8','#e8a080','#b8c0c8','#f0b0a0'][k])}P(c,X-9,Y+2,2,5,'#4e3020');P(c,X+7,Y+2,2,5,'#4e3020')}]);
- if(ccNear())D.push([99,9,c=>cgSign(c,CC_DOOR.x*16,(CC_DOOR.y+1.1)*16,'Bấm để vào chợ')])}}
+ if(ccNear())D.push([99,9,c=>cgSign(c,CC_DOOR.x*16,(CC_DOOR.y+1.1)*16,'Đi vào chợ')])}}
+// ---- bên trong Chợ cá
+const CCI_W=16,CCI_H=9,CCI_DOOR=7,CCI_ST=[[2,5],[10,13]],CCI_SELL=[[3.5,3.4,'Cô Sáu bán cá','#c85a5a'],[11.5,3.4,'Chú Bảy hải sản','#3a6a9a']];
+function genChoIn(){const m=mkMap('choca_in',CCI_W,CCI_H);m.indoor=1;m.inner=1;m.choca=1;m.farmable=()=>false;m.exits=[];m.places={};
+ m.t.fill('h9');for(let x=0;x<CCI_W;x++){m.set(x,0,[3,12].includes(x)?'h4':'h1');m.set(x,1,'h2');m.set(x,CCI_H-1,'hb')}
+ for(let y=0;y<CCI_H;y++){m.set(0,y,y<2?'h1':'hl');m.set(CCI_W-1,y,y<2?'h1':'hr')}m.set(CCI_DOOR,CCI_H-1,'h7');m.set(CCI_DOOR+1,CCI_H-1,'h7');
+ for(const[a,b]of CCI_ST)for(let x=a;x<=b;x++)m.obj[key(x,4)]={k:'thungkho',fx:1,cc:1};
+ for(const[o,x,y]of[['thungkho',1,2],['baogao',2,2],['baogao',13,2],['thungkho',14,2],['chumnuoc',1,6],['chumnuoc',14,6],['baogao',14,7],['thungkho',1,7],['chumnuoc',7,2],['chumnuoc',8,2]])m.obj[key(x,y)]={k:o,fx:1};
+ return m}
+function ccEnsureIn(){if(G.maps&&!G.maps.choca_in)G.maps.choca_in=genChoIn()}
+function ccEnter(){ccEnsureIn();G.ccT=1.2;goMap('choca_in',CCI_DOOR+1,CCI_H-1.35);S.dir=1;sfx('pick');if(!S.ccSeen){S.ccSeen=1;setTimeout(()=>toast('Đến quầy, bấm vào người bán để mua bán cá.'),400)}}
+function ccLeave(){G.ccT=1.2;goMap('cang',CC_DOOR.x,CC_DOOR.y+.5);S.dir=0}
+{const f=goMap;goMap=function(id,...a){if(id==='choca_in')ccEnsureIn();return f(id,...a)}}
+['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);if(r!==false&&G.maps){delete G.maps.choca_in;if(S&&S.map==='choca_in')ccEnsureIn()}return r}});
+{const f=update;update=function(dt){f(dt);if(mode!=='play'||G.pause||!S)return;G.ccT=Math.max(0,(G.ccT||0)-dt);if(G.ccT)return;
+ if(S.map==='cang'&&G.moving&&S.dir===1&&!G.place&&Math.floor(S.px)===Math.floor(CC_DOOR.x)&&S.py<CC_DOOR.y+.15)ccEnter();
+ else if(S.map==='choca_in'&&S.py>CCI_H-.62)ccLeave()}}
+{const f=act;act=function(){if(G.fish||G.pause||G.place||S.map!=='choca_in')return f.apply(this,arguments);const[tx,ty]=frontTile(),o=curMap().obj[key(tx,ty)];
+ const near=CCI_SELL.find(q=>Math.hypot(S.px-q[0],S.py-q[1])<2.2);if((o&&o.cc)||near){ui.open('choca',0);sfx('pick');return}return f.apply(this,arguments)}}
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id!=='choca_in')return;
+ for(const q of CCI_SELL){const look={skin:'#e8b896',hair:'#2a1a12',shirt:q[3],pants:'#3a3a5a',hat:0,long:/Cô/.test(q[2])?1:0};
+  D.push([q[1],9,c=>{drawPerson(c,q[0]*16,q[1]*16,look,0,0,0);if(Math.hypot(S.px-q[0],S.py-q[1])<2.2)phoBubble(c,q[0]*16,q[1]*16-30,q[2])}])}
+ D.push([4.95,9,c=>{for(const[a,b]of CCI_ST){const X=a*16,W=(b-a+1)*16,Y=4*16;P(c,X-1,Y-3,W+2,12,'#5a3a20');P(c,X,Y-2,W,9,'#d8f0f8');
+  for(let k=0;k<(b-a+1)*3;k++){const fx=X+3+k*5,col=['#a8b8c8','#e89a80','#c8d0d8','#f0c080','#9ab0c0'][k%5];P(c,fx,Y,4,2,col);P(c,fx+3,Y-1,1,4,col);P(c,fx,Y+3,4,2,['#c8d0d8','#a8b8c8','#e8a080'][k%3])}
+  P(c,X-1,Y+9,W+2,7,'#7a4e2a');P(c,X-1,Y+9,W+2,1,'#a8743e')}
+  cgSign(c,CCI_W/2*16,1.2*16,'Chợ cá Phú An')}])}}
