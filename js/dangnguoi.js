@@ -44,3 +44,25 @@ const DN_KIDS=[['Bé Na','#e86a8a','Anh chơi đuổi bắt với em không?'],[
  DN_KIDS.forEach((k,i)=>{const p=m.road[r()*m.road.length|0];G.cgN.push({i:200+i,x:p[0]+.5,y:p[1]+.6,dir:0,walk:0,path:null,t:r()*3,job:[k[0],k[1],k[2]],kid:1,
   look:{skin:DN_SKIN[r()*DN_SKIN.length|0],hair:DN_HAIR[r()*3|0],shirt:k[1],pants:['#3a4a6a','#c8b060','#2a2a3a'][i%3],kid:1,long:i%2?0:1,pony:i===2?1:0,cap:i===3?'#c83a3a':0},say:'',sayT:0})});
  G.cgN.dn=1}}
+// ---- nhân vật chính ở Làng: thêm chi tiết hợp nghề, giữ dáng cũ
+if(typeof NPCS!=='undefined'){const A=(k,o)=>{if(NPCS[k]&&NPCS[k].look)Object.assign(NPCS[k].look,o)};
+ A('batu',{apron:'#e8e0d0'});A('chuba',{apron:'#5a3a24',towel:1});A('utmay',{bag:'#c8783a'});A('cudo',{glass:1})}
+// ---- dân làng đi lại
+const LG_JOB=[['Bác nông dân','#6a8a3a','Mưa thuận gió hòa, năm nay lúa trúng.'],['Cô bán chè','#e86a8a','Chè đậu xanh nước cốt dừa nè con.'],['Chú xe ôm','#3a5a8a','Lên Phố hả? Đi xe buýt cho rẻ.'],
+ ['Bà bán xôi','#c8783a','Xôi gấc nóng hổi, ăn cho chắc bụng.'],['Thầy giáo làng','#f0f0f0','Học đi đôi với hành nghe con.'],['Anh bưu tá','#2a6a4a','Thư từ Phố gửi về nè, ký nhận giùm.'],
+ ['Chị hái rau','#5a9a4a','Rau muống bờ ao non mướt luôn.'],['Ông câu cá','#8a7a5a','Câu cá là tập tính nhẫn nại đó.'],['Anh thợ hồ','#c8a060','Đình làng sắp sửa lại mái ngói.'],
+ ['Cô thợ may','#9a4ac8','Tết này may áo mới cho cả nhà.'],['Bé Bin','#3a8ae8','Em đi thả diều ngoài đồng.',1],['Bé Su','#f0a040','Bé Tí là bạn thân của em đó!',1]];
+function lgNpcInit(){const m=G.maps&&G.maps.lang;if(!m||G.lgN&&G.lgN.m===m)return;const r=rng(6161),road=[];
+ for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++)if(['P','D'].includes(m.get(x,y))&&!solidAt(m,x,y))road.push([x,y]);m.lgRoad=road;if(!road.length)return;
+ G.lgN=LG_JOB.map((j,i)=>{const p=road[r()*road.length|0],L={skin:DN_SKIN[r()*DN_SKIN.length|0],hair:DN_HAIR[r()*DN_HAIR.length|0],shirt:j[1],pants:PANTS[r()*5|0],hat:0,long:0,kid:j[3]?1:0};
+  dnStyle(L,j[0],r);if(/nông dân|hái rau|câu cá/.test(j[0])&&!L.cap)L.hat=1;return{i,x:p[0]+.5,y:p[1]+.6,dir:0,walk:0,path:null,t:r()*3,job:j,look:L,say:'',sayT:0}});G.lgN.m=m}
+['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);G.lgN=null;return r}});
+{const f=update;update=function(dt){f(dt);try{if(mode!=='play'||!S||S.map!=='lang')return;if(!G.lgN)lgNpcInit();if(!G.lgN)return;const m=G.maps.lang,h=hour(),n=h<6||h>=21?0:h<7||h>=19?5:99;
+ G.lgN.forEach((q,i)=>{q.off=i>=n;if(q.off)return;if(q.sayT>0)q.sayT-=dt;if(q.stop>0){q.stop-=dt;q.walk=0;return}
+  if(!q.path||!q.path.length){q.t-=dt;q.walk=0;if(q.t>0)return;const p=m.lgRoad[Math.random()*m.lgRoad.length|0];q.path=bfs(m,Math.floor(q.x),Math.floor(q.y),p[0],p[1])||[];q.t=1.5+Math.random()*5;if(q.path.length>50)q.path=q.path.slice(0,50);return}
+  const[nx,ny]=q.path[0],tx=nx+.5,ty=ny+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=(q.look.kid?1.9:1.4)*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift()}else{q.x+=dx/d*sp;q.y+=dy/d*sp}
+  q.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);q.walk+=dt*8})}catch(e){}}}
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);try{if(m.id!=='lang'||!G.lgN)return;for(const q of G.lgN){if(q.off)continue;D.push([q.y,9,c=>{drawPerson(c,q.x*16,q.y*16,q.look,q.dir,q.walk,0);if(q.sayT>0)phoBubble(c,q.x*16,q.y*16-(q.look.kid?24:30),q.say)}])}}catch(e){}}}
+function lgNear(){if(S.map!=='lang'||!G.lgN)return null;const[dx,dy]=DIRV[S.dir],fx=S.px+dx*.7,fy=S.py+dy*.7;let b=null,bd=.9;for(const q of G.lgN){if(q.off)continue;const d=Math.hypot(q.x-fx,q.y-fy);if(d<bd){bd=d;b=q}}return b}
+{const f=act;act=function(){if(G.fish||G.pause||G.place||mode!=='play')return f.apply(this,arguments);const q=lgNear();
+ if(q){q.say=q.job[0]+': '+q.job[2];q.sayT=3.5;q.stop=3;q.dir=Math.abs(S.px-q.x)>Math.abs(S.py-q.y)?(S.px<q.x?2:3):(S.py<q.y?1:0);sfx('pick');return}return f.apply(this,arguments)}}
