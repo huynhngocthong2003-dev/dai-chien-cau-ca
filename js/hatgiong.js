@@ -32,11 +32,11 @@ function drawHgStall(x){const X=HG_ST[0][0]*16,Y=HG_ST[0][1]*16;
  // bầu cây con trên quầy
  for(const[a,c]of[[4,'#5aaa4a'],[11,'#7ad04a'],[18,'#4a9a3a'],[30,'#5aaa4a'],[37,'#8ad06a']]){P(x,X+a,Y-1,5,4,'#3a2a1a');P(x,X+a,Y-1,5,1,'#5a4430');P(x,X+a+2,Y-5,1,4,c);px(x,X+a+1,Y-4,c);px(x,X+a+3,Y-5,c)}
  // mái lá
- for(const a of[1,44])P(x,X+a,Y-22,3,24,'#6e4628');
- for(let i=0;i<8;i++){P(x,X-1+i*6.25|0,Y-26,7,7,i%2?'#8ab850':'#5a8a32');P(x,X-1+i*6.25|0,Y-26,7,1,'#ffffff44')}
- for(let i=0;i<8;i++){x.fillStyle=i%2?'#8ab850':'#5a8a32';x.beginPath();x.moveTo(X-1+i*6.25,Y-19);x.lineTo(X+2.5+i*6.25,Y-15);x.lineTo(X+6+i*6.25,Y-19);x.fill()}
+ for(const a of[1,44])P(x,X+a,Y-32,3,34,'#6e4628');
+ for(let i=0;i<8;i++){P(x,X-1+i*6.25|0,Y-36,7,7,i%2?'#8ab850':'#5a8a32');P(x,X-1+i*6.25|0,Y-36,7,1,'#ffffff44')}
+ for(let i=0;i<8;i++){x.fillStyle=i%2?'#8ab850':'#5a8a32';x.beginPath();x.moveTo(X-1+i*6.25,Y-29);x.lineTo(X+2.5+i*6.25,Y-25);x.lineTo(X+6+i*6.25,Y-29);x.fill()}
  // bảng hiệu: chồi non
- P(x,X+18,Y-34,12,9,'#f4e4c0');P(x,X+18,Y-34,12,1,'#6e4628');P(x,X+18,Y-26,12,1,'#6e4628');P(x,X+23,Y-31,2,5,'#4a8a3a');P(x,X+20,Y-32,3,2,'#5aaa4a');P(x,X+25,Y-33,3,2,'#5aaa4a')}
+ P(x,X+18,Y-44,12,9,'#f4e4c0');P(x,X+18,Y-44,12,1,'#6e4628');P(x,X+18,Y-36,12,1,'#6e4628');P(x,X+23,Y-41,2,5,'#4a8a3a');P(x,X+20,Y-42,3,2,'#5aaa4a');P(x,X+25,Y-43,3,2,'#5aaa4a')}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id==='lang')D.push([HG_ST[0][1]+.95,9,drawHgStall])}}
 
 // ---- hàng quý mỗi ngày

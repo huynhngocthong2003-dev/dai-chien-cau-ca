@@ -7,7 +7,7 @@ function ddPlaces(id){const L=[];
  if(id==='farm'){L.push(['Nhà mình',6.5,7.3,1],['Thùng bán hàng',11.5,7.3],['Giếng',13.5,7.3],['Chuồng gà',28.5,6.3,1]);const b=typeof barnB==='function'&&barnB();if(b)L.push(['Chuồng bò',b.x+3,b.y+3,1]);
   L.push(['Ra làng',39.3,14.5],['Cổng Miền Hoang',19,(typeof wGateY==='function'?wGateY():28)+1.3])}
  else if(id==='lang'){const P=(G.maps.lang&&G.maps.lang.places)||{};L.push(['Tạp hóa Bà Tư',11.5,11.3,1],['Lò rèn',23.5,11.3,1],['Đình làng',37.5,8.3,1],['Trạm xá',61.5,24.3,1],['Bến xe buýt',3.5,13.3],
-  ['Tiệm may',53.5,20.3,1],['Sạp cây giống',HG_ST[1][0]+.5,HG_ST[1][1]+1.3],['Khu vui chơi',39,22.3,1],['Chòi Bé Tí',3.5,6.3],['Nhà Anh Khoa',10.5,23.3,1],['Nhà Chú Ba',23.5,23.3,1],['Nhà Út Mây',52.5,11.3,1]);
+  ['Tiệm may',53.5,20.3,1,-1.2],['Sạp cây giống',HG_ST[1][0]+.5,HG_ST[1][1]+1.3],['Khu vui chơi',39,22.3,1],['Chòi Bé Tí',3.5,6.3],['Nhà Anh Khoa',10.5,23.3,1],['Nhà Chú Ba',23.5,23.3,1],['Nhà Út Mây',52.5,11.3,1]);
   if(P.benSong)L.push(['Bến câu cá',P.benSong[0]+.5,P.benSong[1]-2]);L.push(['Về vườn',.7,14.5],['Lên núi',65.3,14.5],['Lên Xóm Mới',LX(30)+1,.8])}
  else if(id==='nui')L.push(['Cửa hang mỏ',14.5,6.6],['Về làng',.7,14.5]);
  else if(id==='xom')L.push(['Về làng',31,24.3]);
@@ -52,7 +52,7 @@ function ddTarget(){const D=G.dd;if(!D||ddBusy())return null;if(D.map===S.map)re
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);try{
  // biển tên nhà: hiện khi lại gần
  if(m.id===S.map&&!m.indoor&&m.id!=='hoang'){for(const p of ddPlaces(m.id)){if(!p[3])continue;const d=Math.hypot(S.px-p[1],S.py-p[2]);if(d>11)continue;const a=Math.min(1,(11-d)/3);
-  D.push([p[2]+.2,9,x=>{x.save();x.globalAlpha=a;x.font='bold 7px sans-serif';const w=x.measureText(p[0]).width+8,X=p[1]*16,Y=(p[2]-2.3)*16;x.fillStyle='#3a1e0c';x.fillRect(X-w/2-1,Y-6,w+2,11);x.fillStyle='#f2d9a4';x.fillRect(X-w/2,Y-5,w,9);x.fillStyle='#3a1e0c';x.textAlign='center';x.textBaseline='middle';x.fillText(p[0],X,Y);x.restore()}])}}
+  D.push([p[2]+.2,9,x=>{x.save();x.globalAlpha=a;x.font='bold 7px sans-serif';const w=x.measureText(p[0]).width+8,X=p[1]*16,Y=(p[2]-2.3+(p[4]||0))*16;x.fillStyle='#3a1e0c';x.fillRect(X-w/2-1,Y-6,w+2,11);x.fillStyle='#f2d9a4';x.fillRect(X-w/2,Y-5,w,9);x.fillStyle='#3a1e0c';x.textAlign='center';x.textBaseline='middle';x.fillText(p[0],X,Y);x.restore()}])}}
  const T=ddTarget();if(!T||m.id!==S.map)return;
  D.push([999,9,x=>{const dx=T[0]-S.px,dy=T[1]-S.py,dist=Math.hypot(dx,dy),a=Math.atan2(dy,dx),pul=Math.sin(G.t*6)*2;
   if(G.dd.map===S.map&&dist<14){const X=T[0]*16,Y=T[1]*16-14-Math.abs(Math.sin(G.t*4))*5;x.fillStyle='#1a0c04';x.beginPath();x.moveTo(X-6,Y-7);x.lineTo(X+6,Y-7);x.lineTo(X,Y+3);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.moveTo(X-4,Y-6);x.lineTo(X+4,Y-6);x.lineTo(X,Y);x.fill()}

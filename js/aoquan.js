@@ -88,11 +88,11 @@ function drawAoStall(x){const X=LX(34)*16,Y=LY(18)*16;
  P(x,X+30,Y,2,2,'#c8ced8');P(x,X+33,Y,2,2,'#c8ced8');px(x,X+32,Y-1,'#c8ced8');px(x,X+32,Y+2,'#c8ced8');
  P(x,X+38,Y-1,4,3,'#ffffff');P(x,X+38,Y,4,1,'#e8384a');
  // mái che sọc
- for(const a of[1,44])P(x,X+a,Y-22,3,24,'#6e4628');
- for(let i=0;i<8;i++){P(x,X-1+i*6.25|0,Y-26,7,7,i%2?'#fff4dc':'#c8509a');P(x,X-1+i*6.25|0,Y-26,7,1,'#ffffff55')}
- for(let i=0;i<8;i++){x.fillStyle=i%2?'#fff4dc':'#c8509a';x.beginPath();x.moveTo(X-1+i*6.25,Y-19);x.lineTo(X+2.5+i*6.25,Y-15);x.lineTo(X+6+i*6.25,Y-19);x.fill()}
+ for(const a of[1,44])P(x,X+a,Y-32,3,34,'#6e4628');
+ for(let i=0;i<8;i++){P(x,X-1+i*6.25|0,Y-36,7,7,i%2?'#fff4dc':'#c8509a');P(x,X-1+i*6.25|0,Y-36,7,1,'#ffffff55')}
+ for(let i=0;i<8;i++){x.fillStyle=i%2?'#fff4dc':'#c8509a';x.beginPath();x.moveTo(X-1+i*6.25,Y-29);x.lineTo(X+2.5+i*6.25,Y-25);x.lineTo(X+6+i*6.25,Y-29);x.fill()}
  // bảng hiệu: cái áo
- P(x,X+18,Y-34,12,9,'#f4e4c0');P(x,X+18,Y-34,12,1,'#6e4628');P(x,X+18,Y-26,12,1,'#6e4628');P(x,X+21,Y-32,6,5,'#e0405a');P(x,X+19,Y-32,2,2,'#e0405a');P(x,X+27,Y-32,2,2,'#e0405a');P(x,X+23,Y-32,2,1,'#f4e4c0')}
+ P(x,X+18,Y-44,12,9,'#f4e4c0');P(x,X+18,Y-44,12,1,'#6e4628');P(x,X+18,Y-36,12,1,'#6e4628');P(x,X+21,Y-42,6,5,'#e0405a');P(x,X+19,Y-42,2,2,'#e0405a');P(x,X+27,Y-42,2,2,'#e0405a');P(x,X+23,Y-42,2,1,'#f4e4c0')}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id==='lang')D.push([LY(18)+.95,9,drawAoStall])}}
 
 // ---- bảng tiệm may
