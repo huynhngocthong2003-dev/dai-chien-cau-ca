@@ -131,7 +131,7 @@ function ccLeave(){G.ccT=1.2;goMap('cang',CC_DOOR.x,CC_DOOR.y+.5);S.dir=0}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||S.map!=='choca_in')return f.apply(this,arguments);const[tx,ty]=frontTile(),o=curMap().obj[key(tx,ty)];
  const near=CCI_SELL.find(q=>Math.hypot(S.px-q[0],S.py-q[1])<2.2);if((o&&o.cc)||near){ui.open('choca',0);sfx('pick');return}return f.apply(this,arguments)}}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id!=='choca_in')return;
- for(const q of CCI_SELL){const look={skin:'#e8b896',hair:'#2a1a12',shirt:q[3],pants:'#3a3a5a',hat:0,long:/Cô/.test(q[2])?1:0};
+ for(const q of CCI_SELL){const look={skin:'#e8b896',hair:'#2a1a12',shirt:q[3],pants:'#3a3a5a',hat:0,long:0,pony:/Cô/.test(q[2])?1:0,apron:'#e8e8e8',cap:/Chú/.test(q[2])?'#3a6a9a':0};
   D.push([q[1],9,c=>{drawPerson(c,q[0]*16,q[1]*16,look,0,0,0);if(Math.hypot(S.px-q[0],S.py-q[1])<2.2)phoBubble(c,q[0]*16,q[1]*16-30,q[2])}])}
  D.push([4.95,9,c=>{for(const[a,b]of CCI_ST){const X=a*16,W=(b-a+1)*16,Y=4*16;P(c,X-1,Y-3,W+2,12,'#5a3a20');P(c,X,Y-2,W,9,'#d8f0f8');
   for(let k=0;k<(b-a+1)*3;k++){const fx=X+3+k*5,col=['#a8b8c8','#e89a80','#c8d0d8','#f0c080','#9ab0c0'][k%5];P(c,fx,Y,4,2,col);P(c,fx+3,Y-1,1,4,col);P(c,fx,Y+3,4,2,['#c8d0d8','#a8b8c8','#e8a080'][k%3])}
@@ -173,7 +173,7 @@ $('#pn').addEventListener('click',e=>{if(PN!=='quanben')return;const t=e.target.
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);
  if(m.id==='cang'&&qaNear())D.push([99,9,c=>cgSign(c,QA_DOOR.x*16,(QA_DOOR.y+1.1)*16,'Đi vào quán')]);
  if(m.id!=='quan_in')return;
- QA_PPL.forEach((q,i)=>{const look={skin:['#e8b896','#f0c8a0','#c89068','#f0c8a0'][i],hair:['#4a4a4a','#2a1a12','#1a1410','#4a2a1a'][i],shirt:q[3],pants:'#3a3a5a',hat:i===2?1:0,long:i===0||i===3?1:0};
+ QA_PPL.forEach((q,i)=>{const look={skin:['#e8b896','#f0c8a0','#c89068','#f0c8a0'][i],hair:['#4a4a4a','#2a1a12','#1a1410','#4a2a1a'][i],shirt:q[3],pants:'#3a3a5a',hat:i===2?1:0,long:i===3?1:0,bun:i===0?1:0,apron:i===0?'#c84a4a':0,glass:i===1?1:0,bag:i===3?'#e8a030':0,scarf:i===2?1:0};
   D.push([q[1],9,c=>{drawPerson(c,q[0]*16,q[1]*16,look,q[4],0,0);
    if(i===0&&Math.hypot(S.px-q[0],S.py-q[1])<2.2)phoBubble(c,q[0]*16,q[1]*16-30,q[2]);
    if(G.qaSay&&G.qaSay.q===q)phoBubble(c,q[0]*16,q[1]*16-30,q[5])}])});
@@ -217,7 +217,7 @@ $('#pn').addEventListener('click',e=>{if(PN!=='thcang')return;const t=e.target.c
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);
  if(m.id==='cang'&&thNear())D.push([99,9,c=>cgSign(c,TH_DOOR.x*16,(TH_DOOR.y+1.1)*16,'Đi vào Thương hội')]);
  if(m.id!=='th_in')return;
- const look={skin:'#f0c8a0',hair:'#1a1410',shirt:'#f0f0f0',pants:'#2a2a3a',hat:0,long:0};
+ const look={skin:'#f0c8a0',hair:'#1a1410',shirt:'#f0f0f0',pants:'#2a2a3a',hat:0,long:0,glass:1,must:1};
  D.push([TH_CLERK[1],9,c=>{drawPerson(c,TH_CLERK[0]*16,TH_CLERK[1]*16,look,0,0,0);if(Math.hypot(S.px-TH_CLERK[0],S.py-TH_CLERK[1])<2.2)phoBubble(c,TH_CLERK[0]*16,TH_CLERK[1]*16-30,'Anh Tư thư ký')}]);
  D.push([4.7,9,c=>{const X=6*16,Y=4*16;P(c,X+4,Y-1,10,7,'#f4f0e0');P(c,X+5,Y,8,1,'#8a8a8a');P(c,X+5,Y+2,6,1,'#8a8a8a');P(c,X+40,Y-3,4,6,'#2a2a2a');P(c,X+41,Y-6,1,3,'#f4f0e0');// giấy tờ, lọ mực
   cgSign(c,THI_W/2*16,1.2*16,'Thương hội cảng')}])}}
@@ -263,7 +263,7 @@ $('#pn').addEventListener('click',e=>{
  return f.apply(this,arguments)}}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);
  if(m.id==='cang'){const i=hiNear();if(i>=0)D.push([99,9,c=>cgSign(c,(CG_HOME[i][0]+.5)*16,(CG_HOME[i][1]+2.1)*16,'Vào '+CG_HOME[i][2])]);return}
- if(m.cgh==null)return;const H=CG_HOME[m.cgh],look={skin:['#f0c8a0','#e8b896','#c89068'][m.cgh%3],hair:H[3]==='gift'?'#d8d0c0':'#2a1a12',shirt:H[4][1],pants:'#3a3a5a',hat:0,long:H[4][2]};
+ if(m.cgh==null)return;const H=CG_HOME[m.cgh],look={skin:['#f0c8a0','#e8b896','#c89068'][m.cgh%3],hair:H[3]==='gift'?'#d8d0c0':'#2a1a12',shirt:H[4][1],pants:'#3a3a5a',hat:0,long:H[4][2]};if(typeof dnStyle==='function'){if(!G.hiLook||G.hiLook.k!==m.cgh)G.hiLook={k:m.cgh,L:dnStyle(look,H[4][0]+' '+H[2],rng(77+m.cgh))};Object.assign(look,G.hiLook.L)}
  D.push([HI_PPL[1],9,c=>{drawPerson(c,HI_PPL[0]*16,HI_PPL[1]*16,look,0,0,0);
   if(G.hiSay)phoBubble(c,HI_PPL[0]*16,HI_PPL[1]*16-30,G.hiSay.s);else if(Math.hypot(S.px-HI_PPL[0],S.py-HI_PPL[1])<2.2)phoBubble(c,HI_PPL[0]*16,HI_PPL[1]*16-30,H[4][0])}]);
 }}
