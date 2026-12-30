@@ -91,6 +91,7 @@ Dùng chung một khuôn sự kiện (2 tuần, nhiệm vụ riêng, đồ trang
 - **Lễ hội cầu ngư**, lễ truyền thống của làng chài: rước thuyền, lặn tìm vật phẩm lễ.
 - **Trung thu**: lồng đèn, lặn đêm có đèn.
 - Thước đo: số người chơi trong tuần lễ hội cao hơn tuần thường.
+- XONG (js/lehoi.js, chung hai game, không cần SQL): lịch âm có sẵn 2026-2035. Tết (23 Chạp đến mùng 7), Cầu Ngư (khoảng 8 đến 22 tháng Hai âm), Trung Thu (mùng 8 đến 22 tháng Tám). Nút hội nằm cạnh các thẻ ở bảng Làng Biển; mỗi game 3 việc, một việc là gửi đồ sang game kia. Quà: Deep Diver treo dây đèn lồng, cờ hội hay đèn ông sao ở bến căn cứ (sáng ban đêm); Vườn Quê nhận chậu mai, lồng đèn, bánh. Chỉ trang trí, không thêm sức mạnh. Hội làng trong năm game của Vườn Quê (fest.js) vẫn giữ nguyên.
 
 ### Song song: Vườn Quê gọn lại
 - **7 ngày đầu mở dần tính năng**: ngày 1 trồng và câu, ngày 2 nấu ăn, ngày 3 ra biển và gặp bến thuyền... Tính năng chưa mở thì ẩn khỏi menu. XONG (js/modan.js): ngày 1 Vườn và Làng; ngày 2 Núi, bếp; ngày 3 Miền Hoang, bến thuyền, biển; ngày 4 Xóm Mới, bảng thiết kế; ngày 5 Phố, xe buýt, chơi mạng. Vùng chưa mở bị chặn ở lối vào, ẩn khỏi bản đồ; Sổ tay báo mai mở gì; Cài đặt có nút Mở hết tính năng; bản lưu cũ mở hết.
