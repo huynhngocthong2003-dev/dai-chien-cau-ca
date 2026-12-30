@@ -13,7 +13,8 @@ begin
   if not exists(select 1 from lb_items where id='vq:ghe3') then return 4; end if;
   if to_regprocedure('public.lb_mk_buy(text,bigint,text)') is null then return 5; end if;
   if to_regprocedure('public.lb_vil_give(text,text,integer,integer)') is null then return 6; end if;
-  return 7;
+  if to_regprocedure('public.lb_vq_claim(text)') is null then return 7; end if;
+  return 8;
 end $$;
 revoke all on function public.lb_version() from public;
 grant execute on function public.lb_version() to anon, authenticated;

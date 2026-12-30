@@ -83,7 +83,7 @@ Gộp A4 "Đầu bếp hải sản" lên trước vì đây là vòng "kiếm v�
 - Mở rộng **nhiệm vụ tuần** của Deep Diver thành nhiệm vụ làng cần nhiều nghề cùng góp.
 - **Bảng nghề chung**: người giỏi nhất mỗi nghề, theo tuần.
 - Thước đo: hơn 40% người chơi tuần có góp vào công trình.
-- XONG phần công trình (sql/langbien_b4.sql, js/langxay.js chung hai game): nút Làng. Ba công trình xây lần lượt cho cả máy chủ: Hải Đăng (lặn đêm sáng hơn, quán mở đến 23 giờ), Bến Cảng (cá bán +5%, khách quán +10%), Chợ Đêm (phí chợ 3%). Góp Xu, đồ biển (dd:), đồ làng (vq:) từ kho chung; bảng góp nhiều nhất tuần. Đã chạy trên máy chủ thật (bản 7), thử góp thật đạt. Chưa làm: nhiệm vụ làng nhiều nghề, bảng nghề chung theo tuần.
+- XONG phần công trình (sql/langbien_b4.sql, js/langxay.js chung hai game): nút Làng. Ba công trình xây lần lượt cho cả máy chủ: Hải Đăng (lặn đêm sáng hơn, quán mở đến 23 giờ), Bến Cảng (cá bán +5%, khách quán +10%), Chợ Đêm (phí chợ 3%). Góp Xu, đồ biển (dd:), đồ làng (vq:) từ kho chung; bảng góp nhiều nhất tuần. Đã chạy trên máy chủ thật (bản 7), thử góp thật đạt. XONG phần việc tuần (sql/langbien_b4b.sql, máy chủ bản 8; js/langviec.js chung hai game): mục Làng có ba thẻ con Công trình, Việc tuần, Bảng nghề. Mỗi tuần cả máy chủ làm một việc làng gồm bốn nghề: Lặn biển (đồ dd:), Thủy sản (vq:nc_), Săn bắn (vq:n_), Nấu ăn (món vq: khác); góp đồ từ kho chung theo giá gốc. Đủ bốn phần thì xong; ai góp từ 100 điểm nhận 10 Xu cộng 10 Xu mỗi nghề đã góp (tối đa 50), nhận được trong tuần đó và tuần sau. Bảng nghề: ba người góp nhiều nhất mỗi nghề trong tuần.
 
 ### GĐ B5: Lễ hội theo lịch Việt (lặp mỗi năm)
 Dùng chung một khuôn sự kiện (2 tuần, nhiệm vụ riêng, đồ trang trí, không ảnh hưởng sức mạnh):
