@@ -60,13 +60,13 @@ function ddTarget(){const D=G.dd;if(!D||ddBusy())return null;if(D.map===S.map)re
   const tx=T[2]+' · '+Math.round(dist)+'m';x.font='bold 7px sans-serif';const w=x.measureText(tx).width+8,LX0=S.px*16,LY0=S.py*16+10;x.fillStyle='rgba(26,12,4,.8)';x.fillRect(LX0-w/2,LY0-5,w,10);x.fillStyle='#ffd23f';x.textAlign='center';x.textBaseline='middle';x.fillText(tx,LX0,LY0)}])}catch(e){}}}
 // ---------- hàng nút gọn: Bản đồ, Sổ tay, Xây + nút Thêm ----------
 UIICON.more=x=>{for(let i=0;i<3;i++){P(x,6,7+i*7,20,4,'#3a1e0c');P(x,7,8+i*7,18,2,'#7a4a24')}};
-{const f=buildHud;buildHud=function(){f();const h=$('#hbtn');if(!h)return;const keep=['bando','book','build'];
+{const f=buildHud;buildHud=function(){f();const h=$('#hbtn');if(!h)return;const keep=['bando','book','build','net'],drop=['bag','bb'];
  const mo=document.createElement('div');mo.id='hmore';mo.hidden=true;
- for(const b of[...h.children]){const o=b.dataset.o;if(keep.includes(o))continue;mo.appendChild(b)}
+ for(const b of[...h.children]){const o=b.dataset.o;if(keep.includes(o))continue;if(drop.includes(o)){b.remove();continue}mo.appendChild(b)}
  for(const k of keep){const b=h.querySelector(`[data-o="${k}"]`);if(b)h.appendChild(b)}const bm=h.querySelector('[data-o="bando"]');if(bm)bm.title='Bản đồ (M)';
  h.insertAdjacentHTML('beforeend',`<button class="wb" id="hmb" title="Thêm">${img('more')}</button>`);h.appendChild(mo);
  $('#hmb').onclick=()=>{mo.hidden=!mo.hidden;sfx('ui')};mo.addEventListener('click',()=>setTimeout(()=>{mo.hidden=true},50))}}
-{const f=hudU;hudU=function(){f();const mo=document.getElementById('hmore');if(!mo)return;if(mo.querySelector('.hdl'))mo.hidden=false;const mb=document.getElementById('hmb');if(mb)mb.classList.toggle('dot',[...mo.children].some(b=>b.classList.contains('new')||b.querySelector('.badge:not([hidden]),.dot')))}}
+{const f=hudU;hudU=function(){f();const mo=document.getElementById('hmore');if(!mo)return;if(mo.querySelector('.hdl'))mo.hidden=false;const mb=document.getElementById('hmb');if(mb)mb.hidden=![...mo.children].some(b=>!b.hidden&&getComputedStyle(b).display!=='none');if(mb)mb.classList.toggle('dot',[...mo.children].some(b=>b.classList.contains('new')||b.querySelector('.badge:not([hidden]),.dot')))}}
 addEventListener('pointerdown',e=>{const mo=document.getElementById('hmore');if(mo&&!mo.hidden&&!e.target.closest('#hbtn'))mo.hidden=true},true);
 document.head.insertAdjacentHTML('beforeend',`<style>
 #hmore{position:absolute;left:0;top:56px;display:flex;flex-wrap:wrap;gap:6px;width:max-content;max-width:calc(100vw - 230px);padding:6px;background:#0e2238cc;border:2px solid #4a2e10}
