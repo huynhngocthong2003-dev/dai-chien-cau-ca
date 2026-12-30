@@ -64,3 +64,29 @@ function cgSign(c,X,Y,t){c.font='bold 6px system-ui,sans-serif';const w=Math.cei
   if(canGan())cgSign(c,X,Y-34,'Ra khơi')}]);
  D.push([16.9,9,c=>{cgSign(c,23*16,15*16,'Chợ cá');cgSign(c,6.5*16,15*16,'Thương hội cảng');cgSign(c,21*16,28*16,'Quán ăn bến')}])}}
 {const f=act;act=function(){if(!G.fish&&!G.pause&&!G.place&&canGan()){ui.open('benthuyen');sfx('pick');return}return f.apply(this,arguments)}}
+// ================= NGƯỜI QUA LẠI Ở CẢNG =================
+const CG_JOB=[['Phu khuân vác','#8a5a2a','Thùng này toàn cá đông lạnh, nặng muốn gãy lưng.',1],['Phu khuân vác','#6a6a4a','Tàu chiều nay chở gạo ra đảo đó.',1],
+ ['Ngư dân','#3a6a9a','Đêm qua trúng mẻ cá thu, mừng hết lớn.'],['Cô bán cá','#c85a5a','Cá mới lên bờ nè, tươi rói luôn.'],['Thuyền trưởng','#f0f0f0','Muốn ra khơi thì lên chiếc tàu đầu cầu giữa.',0,1],
+ ['Thủy thủ','#2a4a8a','Gió mùa này thổi mạnh, sóng to lắm.',0,1],['Bà bán nước','#9a7ac8','Nước mía, nước dừa đây, giải khát nè.'],['Anh vá lưới','#5a8a4a','Lưới rách một lỗ là cá chạy hết.'],
+ ['Nhà buôn hải sản','#c8a030','Tôm hùm giá lên rồi, bán được lời to.'],['Cậu bé bán báo','#a8a8a8','Báo đây! Bão xa khơi, tàu nhỏ nằm bờ!'],['Phu khuân vác','#7a3a2a','Hàng về ba thuyền liền, làm không kịp thở.',1],
+ ['Chú bảo vệ kho','#4a5a3a','Đêm nào chú cũng đi tuần dọc kè đá.',0,1],['Cô du khách','#3ac8c8','Biển ở đây xanh quá, chụp hình mỏi tay.'],['Ông lão kể chuyện','#8a7a5a','Hồi trẻ ông lặn xuống tận xác tàu đắm đó.']];
+const CG_CAU=[[62.5,7.6,'Câu cả buổi mới được con cá nục.'],[66.5,20.6,'Đứng yên chút, cá sắp cắn câu rồi.'],[60.5,33.6,'Câu cá là để ngồi nghĩ, không phải để ăn.'],[42.5,10.6,'Cá ở chân cầu nhiều hơn ngoài xa.']];
+function cgNpcInit(){const m=G.maps&&G.maps.cang;if(!m||G.cgN&&G.cgN.m===m)return;const r=rng(5151),road=[];
+ for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++)if((m.get(x,y)==='P'||m.get(x,y)==='S')&&!solidAt(m,x,y))road.push([x,y]);m.road=road;
+ const L=CG_JOB.map((j,i)=>{const p=road[r()*road.length|0];return{i,x:p[0]+.5,y:p[1]+.6,dir:0,walk:0,path:null,t:r()*3,job:j,box:j[3],look:{skin:SKINS[r()*5|0],hair:HAIRS[r()*5|0],shirt:j[1],pants:PANTS[r()*5|0],hat:j[4]?1:0,long:/Cô|Bà/.test(j[0])?1:0},say:'',sayT:0}});
+ CG_CAU.forEach((c,i)=>L.push({i:100+i,x:c[0],y:c[1],dir:i===3?1:3,walk:0,fix:1,job:['Người câu cá','#4a7aa8',c[2]],look:{skin:SKINS[(i*2)%5],hair:HAIRS[i%5],shirt:['#4a7aa8','#a85a3a','#5a9a4a','#c8a030'][i],pants:PANTS[i%5],hat:1,long:0},say:'',sayT:0}));
+ G.cgN=L;G.cgN.m=m}
+{const f=goMap;goMap=function(id,...a){const r=f(id,...a);if(id==='cang')cgNpcInit();return r}}
+['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);G.cgN=null;if(S&&S.map==='cang')cgNpcInit();return r}});
+{const f=update;update=function(dt){f(dt);try{if(mode!=='play'||!S||S.map!=='cang')return;if(!G.cgN)cgNpcInit();const m=G.maps.cang,h=hour(),n=h<5||h>=22?4:h<7||h>=20?9:99;
+ G.cgN.forEach((q,i)=>{q.off=!q.fix&&i>=n;if(q.off)return;if(q.sayT>0)q.sayT-=dt;if(q.fix)return;if(q.stop>0){q.stop-=dt;q.walk=0;return}
+  if(!q.path||!q.path.length){q.t-=dt;q.walk=0;if(q.t>0)return;const p=m.road[Math.random()*m.road.length|0];q.path=bfs(m,Math.floor(q.x),Math.floor(q.y),p[0],p[1])||[];q.t=1+Math.random()*4;if(q.path.length>60)q.path=q.path.slice(0,60);return}
+  const[nx,ny]=q.path[0],tx=nx+.5,ty=ny+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=(q.box?1.2:1.6)*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift()}else{q.x+=dx/d*sp;q.y+=dy/d*sp}
+  q.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);q.walk+=dt*8})}catch(e){}}}
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);try{if(m.id!=='cang'||!G.cgN)return;for(const q of G.cgN){if(q.off)continue;D.push([q.y,9,c=>{const X=q.x*16,Y=q.y*16;drawPerson(c,X,Y,q.look,q.dir,q.walk,0);
+  if(q.box){const b=Math.round(Math.sin(q.walk)*.6);P(c,X-6,Y-31+b,12,9,'#a8743e');P(c,X-6,Y-31+b,12,1,'#d8a850');P(c,X-6,Y-27+b,12,1,'#6e4628');P(c,X-1,Y-31+b,2,9,'#6e4628')}
+  if(q.fix){const s=q.dir===3?1:-1,tx=q.dir===1?X+2:X+s*22,ty=q.dir===1?Y-30:Y-24;c.strokeStyle='#5a3a20';c.lineWidth=1;c.beginPath();c.moveTo(X+s*4,Y-12);c.lineTo(tx,ty);c.stroke();
+   c.strokeStyle='rgba(240,240,240,.7)';c.beginPath();c.moveTo(tx,ty);c.lineTo(tx+(q.dir===1?0:s*2),ty+(q.dir===1?-8:22)+Math.sin(G.t*2+q.i)*1.5);c.stroke()}
+  if(q.sayT>0)phoBubble(c,X,Y-(q.box?38:30),q.say)}])}}catch(e){}}}
+function cgNear(){if(S.map!=='cang'||!G.cgN)return null;const[dx,dy]=DIRV[S.dir],fx=S.px+dx*.7,fy=S.py+dy*.7;let b=null,bd=1;for(const q of G.cgN){if(q.off)continue;const d=Math.hypot(q.x-fx,q.y-fy);if(d<bd){bd=d;b=q}}return b}
+{const f=act;act=function(){if(G.fish||G.pause||G.place||mode!=='play')return f();const q=cgNear();if(q){q.say=q.job[0]+': '+q.job[2];q.sayT=3.5;q.stop=3;if(!q.fix)q.dir=Math.abs(S.px-q.x)>Math.abs(S.py-q.y)?(S.px<q.x?2:3):(S.py<q.y?1:0);sfx('pick');return}return f()}}
