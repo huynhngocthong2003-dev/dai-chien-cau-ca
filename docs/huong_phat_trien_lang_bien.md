@@ -95,7 +95,7 @@ Dùng chung một khuôn sự kiện (2 tuần, nhiệm vụ riêng, đồ trang
 
 ### Song song: Vườn Quê gọn lại
 - **7 ngày đầu mở dần tính năng**: ngày 1 trồng và câu, ngày 2 nấu ăn, ngày 3 ra biển và gặp bến thuyền... Tính năng chưa mở thì ẩn khỏi menu. XONG (js/modan.js): ngày 1 Vườn và Làng; ngày 2 Núi, bếp; ngày 3 Miền Hoang, bến thuyền, biển; ngày 4 Xóm Mới, bảng thiết kế; ngày 5 Phố, xe buýt, chơi mạng. Vùng chưa mở bị chặn ở lối vào, ẩn khỏi bản đồ; Sổ tay báo mai mở gì; Cài đặt có nút Mở hết tính năng; bản lưu cũ mở hết.
-- Gom các menu trùng nhau, giảm tệp nhỏ lẻ, đo thời gian tải trên iPhone SE. ĐÃ GOM MENU (js/dandg.js): bỏ Túi đồ (đã có nút túi ở thanh công cụ) và Bạn bè (đã có trong Chơi mạng) khỏi menu Thêm; Chơi mạng ra hàng nút chính; nút Thêm tự ẩn khi không còn gì. Còn: Chợ làng (cũ) và Chợ chung (Làng Biển) trùng nhau, chờ chủ game chọn; giảm tệp, đo thời gian tải.
+- Gom các menu trùng nhau, giảm tệp nhỏ lẻ, đo thời gian tải trên iPhone SE. ĐÃ GOM MENU (js/dandg.js): bỏ Túi đồ (đã có nút túi ở thanh công cụ) và Bạn bè (đã có trong Chơi mạng) khỏi menu Thêm; Chơi mạng ra hàng nút chính; nút Thêm tự ẩn khi không còn gì. Còn: Chợ làng (cũ) và Chợ chung (Làng Biển) trùng nhau, chờ chủ game chọn; giảm tệp, đo thời gian tải. CẢNG PHÚ AN (js/denben.js): khu bản đồ riêng 70x46 nối mép đông Phố (đường y21-23), ba cầu tàu, chợ cá, thương hội, quán ăn, tàu Ra khơi mở bảng Bến thuyền; thẻ Cảng trong Bản đồ; thẻ Miền Hoang có nút dẫn đường tới Bến thuyền Biển Lặng, Quán Hải Sản, Hang Đá.
 
 - Tuyến thuyền hai chiều: Deep Diver đã công khai (30/12/2026), nút Ra khơi ở Bến thuyền Vườn Quê đã bật (LB_DD_OPEN=1).
 
