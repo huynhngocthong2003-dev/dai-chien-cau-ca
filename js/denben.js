@@ -90,3 +90,25 @@ function cgNpcInit(){const m=G.maps&&G.maps.cang;if(!m||G.cgN&&G.cgN.m===m)retur
   if(q.sayT>0)phoBubble(c,X,Y-(q.box?38:30),q.say)}])}}catch(e){}}}
 function cgNear(){if(S.map!=='cang'||!G.cgN)return null;const[dx,dy]=DIRV[S.dir],fx=S.px+dx*.7,fy=S.py+dy*.7;let b=null,bd=1;for(const q of G.cgN){if(q.off)continue;const d=Math.hypot(q.x-fx,q.y-fy);if(d<bd){bd=d;b=q}}return b}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||mode!=='play')return f();const q=cgNear();if(q){q.say=q.job[0]+': '+q.job[2];q.sayT=3.5;q.stop=3;if(!q.fix)q.dir=Math.abs(S.px-q.x)>Math.abs(S.py-q.y)?(S.px<q.x?2:3):(S.py<q.y?1:0);sfx('pick');return}return f()}}
+// ================= CHỢ CÁ: bán cá giá cao hơn tạp hóa, mua mồi và hải sản =================
+const CC_SEA=['canuc','muc','cathu','caduoibien','cangu','tomhum','camap','ghe'];
+const CC_BUY=[['moi',10,40],['tep',1,40],['canuc',1,80],['muc',1,180],['cathu',1,300]];// hải sản bán gấp đôi giá gốc, cao hơn giá thu mua cao nhất (x1.875)// món, số lượng, giá
+const CC_DOOR={x:22.5,y:21.3};
+function ccPool(){return Object.keys(ITEMS).filter(k=>ITEMS[k].t==='fish'&&ITEMS[k].price>0&&ITEMS[k].price<900)}
+function ccWant(){const P=ccPool(),r=rng(7000+(S.days|0)),L=[];while(L.length<3&&L.length<P.length){const k=P[r()*P.length|0];if(!L.includes(k))L.push(k)}return L}
+function ccPrice(id){const I=ITEMS[id];if(!I||I.t!=='fish'||!(I.price>0))return 0;return Math.round(I.price*(CC_SEA.includes(id)?1.25:1.1)*(ccWant().includes(id)?1.5:1))}
+const ccNear=()=>S.map==='cang'&&Math.abs(S.px-CC_DOOR.x)<1.3&&S.py>CC_DOOR.y-.6&&S.py<CC_DOOR.y+1.4;
+PANELS.choca=()=>{const T=['Bán cá','Mua'],tabs=`<div class="tabs">${T.map((t,i)=>`<button class="${PNtab===i?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>`;
+ if(PNtab===1)return['Chợ cá',tabs+`<div class="cols">${CC_BUY.map(([id,n,p],i)=>`<div class="sr">${img(id)}<div><b>${esc(ITEMS[id].n)}${n>1?' x'+n:''}</b><small>${ITEMS[id].t==='bait'?'Gắn cần câu, cá cắn nhanh hơn':'Hải sản tươi, về nấu ăn'}</small></div><span>${img('coin','sm')}${fmt(p)}</span><button class="sb" data-ccb="${i}">Mua</button></div>`).join('')}</div>`,1];
+ const W=ccWant(),g=S.inv.map((s,i)=>{const p=s&&ccPrice(s.id);return`<div class="sl ${p?'':'off'}" data-ccs="${i}">${s?img(s.id)+(s.n>1?`<b>${s.n}</b>`:''):''}</div>`}).join('');
+ return['Chợ cá',tabs+`<p class="dim">Hôm nay cần: <b>${W.map(k=>esc(ITEMS[k].n)).join(', ')}</b> (thêm 50%). Cá biển hơn tạp hóa 25%, cá đồng 10%.</p><p class="dim">Chạm con cá để bán cả chồng.</p><div class="grid g10 svg">${g}</div>`,1]};
+$('#pn').addEventListener('click',e=>{if(PN!=='choca')return;const t=e.target.closest('[data-ccb],[data-ccs]');if(!t)return;e.stopPropagation();
+ if(t.dataset.ccb!=null){const[id,n,p]=CC_BUY[+t.dataset.ccb];if(S.gold<p){toast('Không đủ tiền.');sfx('no');return}if(!addItem(id,n)){sfx('no');return}S.gold-=p;sfx('coin');toast('Đã mua '+ITEMS[id].n+(n>1?' x'+n:'')+'.');save();ui.draw();return}
+ const i=+t.dataset.ccs,s=S.inv[i];if(!s)return;const p=ccPrice(s.id);if(!p){toast('Chợ cá chỉ mua cá.');sfx('no');return}
+ const id=s.id,n=s.n,v=p*n;ui.confirm(`Bán ${n>1?n+' ':''}${ITEMS[id].n} được ${fmt(v)}đ?`,()=>{const q=S.inv[i];if(!q||q.id!==id||q.n!==n)return;S.inv[i]=null;S.gold+=v;S.st.shipped=(S.st.shipped||0)+1;sfx('coin');toast('+'+fmt(v)+'đ');save();ui.open('choca',0)})},true);
+{const f=act;act=function(){if(!G.fish&&!G.pause&&!G.place&&mode==='play'&&ccNear()&&S.dir===1){ui.open('choca',0);sfx('pick');return}return f.apply(this,arguments)}}
+// cô bán cá đứng trước cửa chợ, quầy cá
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(m.id!=='cang')return;
+ D.push([CC_DOOR.y+.3,9,c=>{const X=(CC_DOOR.x+2.4)*16,Y=(CC_DOOR.y+.3)*16;P(c,X-10,Y-6,20,8,'#8a5a2a');P(c,X-10,Y-6,20,1,'#c89a5a');P(c,X-9,Y-9,18,3,'#5ab8e0');
+  for(let k=0;k<4;k++){P(c,X-8+k*4,Y-9,3,2,['#c8d0d8','#e8a080','#b8c0c8','#f0b0a0'][k])}P(c,X-9,Y+2,2,5,'#4e3020');P(c,X+7,Y+2,2,5,'#4e3020')}]);
+ if(ccNear())D.push([99,9,c=>cgSign(c,CC_DOOR.x*16,(CC_DOOR.y+1.1)*16,'Bấm để vào chợ')])}}
