@@ -182,7 +182,7 @@ function personRaw(L,dir,fr,act){const[c,x]=mkCv(18,30);const sk=[shade(L.skin,-
  return c}
 function drawPerson(x,X,Y,L,dir,walk,act){const fr=walk?((walk*7|0)%4):0;const bob=fr%2?1:0;
  x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(X,Y,6.5,2.4,0,0,7);x.fill();
- x.drawImage(personSprite(L,dir,fr,act?1:0),Math.round(X)-10,Math.round(Y)-31-bob)}
+ const q=typeof K!=='undefined'&&K>0?K:1;x.drawImage(personSprite(L,dir,fr,act?1:0),Math.round(X*q)/q-10,Math.round(Y*q)/q-31-bob)}
 
 // ---- gà
 const CHKC={};

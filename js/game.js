@@ -182,7 +182,7 @@ function bfs(m,sx,sy,tx,ty){if(sx===tx&&sy===ty)return[];const W=m.w,prev=new In
 function npcU(dt){const m=G.maps.lang,here=S.map==='lang';for(const k in G.npc){const n=G.npc[k];if(n.map)continue;const pl=npcPlace(k);
  if(pl!==n.pl){n.pl=pl;const p=m.places[pl];if(!here){n.x=p[0]+.5;n.y=p[1]+.8;n.hid=!!p[2];n.path=null}else{n.hid=false;n.path=bfs(m,Math.floor(n.x),Math.floor(n.y),p[0],p[1])||[];if(!n.path.length){n.x=p[0]+.5;n.y=p[1]+.8}}}
  if(n.path&&n.path.length&&!n.talking){const[tx,ty]=n.path[0];const gx=tx+.5,gy=ty+.8,dx=gx-n.x,dy=gy-n.y,l=Math.hypot(dx,dy),sp=2.2*dt;
-  if(l<=sp){n.x=gx;n.y=gy;n.path.shift();if(!n.path.length){n.hid=!!m.places[n.pl][2];n.walk=0;n.dir=0}}else{n.x+=dx/l*sp;n.y+=dy/l*sp;n.walk+=dt;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}}
+  if(l<=sp){n.x=gx;n.y=gy;n.path.shift();if(!n.path.length){n.hid=!!m.places[n.pl][2];n.walk=0;n.dir=0}else{const[ux,uy]=n.path[0],ex=ux+.5-n.x,ey=uy+.8-n.y,el=Math.hypot(ex,ey)||1,r=Math.min(sp-l,el);n.x+=ex/el*r;n.y+=ey/el*r;n.walk+=dt;n.dir=Math.abs(ex)>Math.abs(ey)?(ex<0?2:3):(ey<0?1:0)}}else{n.x+=dx/l*sp;n.y+=dy/l*sp;n.walk+=dt;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}}
  else n.walk=0}}
 function npcNear(x,y){let best=null,bd=.95;for(const k in G.npc){const n=G.npc[k];if(n.hid||(n.map||'lang')!==S.map)continue;const d=Math.hypot(n.x-x,n.y-y);if(d<bd){bd=d;best=n}}return best}
 const hearts=k=>Math.min(10,Math.floor(S.rel[k].pts/250));

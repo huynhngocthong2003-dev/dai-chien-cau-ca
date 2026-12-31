@@ -81,7 +81,7 @@ function cgNpcInit(){const m=G.maps&&G.maps.cang;if(!m||G.cgN&&G.cgN.m===m)retur
 {const f=update;update=function(dt){f(dt);try{if(mode!=='play'||!S||S.map!=='cang')return;if(!G.cgN)cgNpcInit();const m=G.maps.cang,h=hour(),n=h<5||h>=22?4:h<7||h>=20?9:99;
  G.cgN.forEach((q,i)=>{q.off=!q.fix&&i>=n;if(q.off)return;if(q.sayT>0)q.sayT-=dt;if(q.fix)return;if(q.stop>0){q.stop-=dt;q.walk=0;return}
   if(!q.path||!q.path.length){q.t-=dt;q.walk=0;if(q.t>0)return;const p=m.road[Math.random()*m.road.length|0];q.path=bfs(m,Math.floor(q.x),Math.floor(q.y),p[0],p[1])||[];q.t=1+Math.random()*4;if(q.path.length>60)q.path=q.path.slice(0,60);return}
-  const[nx,ny]=q.path[0],tx=nx+.5,ty=ny+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=(q.box?1.2:1.6)*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift()}else{q.x+=dx/d*sp;q.y+=dy/d*sp}
+  const[nx,ny]=q.path[0],tx=nx+.5,ty=ny+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=(q.box?1.2:1.6)*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift();if(q.path.length){const[ux,uy]=q.path[0],ex=ux+.5-q.x,ey=uy+.6-q.y,el=Math.hypot(ex,ey)||1,r=Math.min(sp-d,el);q.x+=ex/el*r;q.y+=ey/el*r}}else{q.x+=dx/d*sp;q.y+=dy/d*sp}
   q.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);q.walk+=dt*8})}catch(e){}}}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);try{if(m.id!=='cang'||!G.cgN)return;for(const q of G.cgN){if(q.off)continue;D.push([q.y,9,c=>{const X=q.x*16,Y=q.y*16;drawPerson(c,X,Y,q.look,q.dir,q.walk,0);
   if(q.box){const b=Math.round(Math.sin(q.walk)*.6);P(c,X-6,Y-31+b,12,9,'#a8743e');P(c,X-6,Y-31+b,12,1,'#d8a850');P(c,X-6,Y-27+b,12,1,'#6e4628');P(c,X-1,Y-31+b,2,9,'#6e4628')}

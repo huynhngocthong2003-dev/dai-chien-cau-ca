@@ -8,14 +8,18 @@ SOLID_OBJ.quay=1;
 
 // ---- nhóm hàng, độ hiếm, nhu cầu trong ngày
 const QCAT={crop:'rau',fish:'ca',forage:'rung',animal:'trai',meat:'trai',food:'mon',artisan:'mon',heal:'mon',gem:'quy',trangsuc:'quy',loot:'khac',gear:'khac'};
-const QCN={rau:'Rau củ',ca:'Cá tôm',rung:'Đồ rừng',trai:'Trứng sữa thịt',mon:'Món ngon',quy:'Đồ quý',khac:'Đồ khác'};
-const qCat=id=>{const I=ITEMS[id];return I&&I.price>0?QCAT[I.t]||null:null};
+const QCN={khoang:'Khoáng sản',duoc:'Dược liệu',qua:'Trái cây',nong:'Hạt giống, mồi',rau:'Rau củ',ca:'Cá tôm',rung:'Đồ rừng',trai:'Trứng sữa thịt',mon:'Món ngon',quy:'Đồ quý',khac:'Đồ khác'};
+// mọi món có giá đều bày được; khoáng sản chỉ thợ rèn mua, thuốc quý chỉ thầy thuốc mua, trái cây thợ làm bánh thích
+const QDUOC=/linhchi|sam|nhung|tramhuong|thatdiep|lanhai|namhuong|gunggio|caogung|thuoc|hoamua/,QQUA=/duahau|dautay|sim|mamxoi|hatde|chuoi|cam|xoai|dua|man|oi|nho|tao|le|buoi|chanh/;
+const QCAT2={res:'khoang',tile:'khoang',use:'duoc',heal:'duoc',giong:'duoc',seed:'nong',bait:'nong',drink:'mon',place:'khac',junk:'khac',tool:'khac'};
+const qCat=id=>{const I=ITEMS[id];if(!I||!(I.price>0))return null;if(QDUOC.test(id)&&I.t!=='seed'&&I.t!=='food')return'duoc';if((I.t==='crop'||I.t==='forage')&&QQUA.test(id))return'qua';return QCAT[I.t]||QCAT2[I.t]||'khac'};
+const QSPEC=['khoang','duoc'];
 const QRAR=[[0,'Thường',1,'#7a6a50'],[60,'Khá',1.1,'#2e8a2a'],[200,'Hiếm',1.25,'#2a6ac8'],[600,'Quý',1.4,'#a03ac8']];
 function qRar(id){const I=ITEMS[id],p=I.price,c=qCat(id);let r=QRAR[0];for(const q of QRAR)if(p>=q[0])r=q;if(c==='quy'&&r[2]<1.25)r=QRAR[2];return r}
 const qDay=()=>(S.year||1)*1000+S.season*100+S.day;
-function qDem(){if(S.qd&&S.qd.d===qDay())return S.qd;const d=qDay(),cats=['rau','ca','rung','trai','mon','quy'],m={};
+function qDem(){if(S.qd&&S.qd.d===qDay())return S.qd;const d=qDay(),cats=['rau','ca','rung','trai','mon','quy','khoang','duoc','qua'],m={};
  cats.forEach((c,i)=>m[c]=Math.round((.85+hash2(d,i,5)*.35)*100)/100);
- const hot=cats[hash2(d,9,1)*6|0];let cold=cats[hash2(d,9,2)*6|0];if(cold===hot)cold=cats[(cats.indexOf(hot)+3)%6];
+ const hot=cats[hash2(d,9,1)*cats.length|0];let cold=cats[hash2(d,9,2)*cats.length|0];if(cold===hot)cold=cats[(cats.indexOf(hot)+4)%cats.length];m.nong=1;
  m[hot]=Math.round((1.35+hash2(d,9,3)*.25)*100)/100;m[cold]=Math.round((.65+hash2(d,9,4)*.1)*100)/100;m.khac=1;
  if(S.weather==='mua')m.ca=Math.max(.8,m.ca-.15);
  const pool=Object.keys(ITEMS).filter(k=>qCat(k)===hot&&ITEMS[k].price<1500);const star=pool.length?pool[hash2(d,11,7)*pool.length|0]:null;
@@ -103,7 +107,22 @@ const KH={
   hi:['Ê, bán gì đó?','Má sai con đi mua đồ.'],ok:['Lấy cái này!','Được, đưa đây.'],
   dat:['Mắc thấy mồ!','Hổng mua đâu.'],tra:['Bớt đi mà, bớt đi!','Nhiêu đây nè, bán hông?'],
   up:['Thôi được, thêm nè.','Ờ, thêm chút xíu.'],bo:['Thôi hổng mua nữa.','Đi đá banh đây.'],
-  chat:['Con câu được con cá lóc bự lắm, mà nó sổng mất.','Đêm trung thu con đi rước đèn nè.']}};
+  chat:['Con câu được con cá lóc bự lắm, mà nó sổng mất.','Đêm trung thu con đi rước đèn nè.']},
+ anhhung:{n:'Anh Hùng Lò Rèn',look:{skin:'#a87048',hair:'#1a1410',shirt:'#5a4a3a',pants:'#2a2420',beard:1},like:['khoang','quy'],gen:1.15,keo:.35,q:4,
+  hi:['Lò rèn đang cần quặng, có hông em?','Chú Ba sai anh đi gom sắt.'],ok:['Quặng tốt, anh lấy hết.','Được, đem về nung liền.'],
+  dat:['Giá này anh lên mỏ tự đào còn hơn.','Mắc quá, lò rèn lỗ mất.'],tra:['Anh lấy nhiều, bớt chút nha.','Anh trả nhiêu đây, sòng phẳng.'],
+  up:['Thôi được, anh thêm.','Em giữ giá ghê, anh chịu.'],bo:['Thôi anh qua mỏ đào.','Để bữa khác.'],
+  chat:['Thỏi vàng mà rèn nhẫn thì đẹp lắm.','Than đá cháy lâu hơn than củi nhiều.']},
+ colan:{n:'Cô Lan Thuốc Bắc',look:{skin:'#eec4a0',hair:'#2a1a14',shirt:'#8a5a9a',pants:'#3a2a3a',bun:1},like:['duoc','rung'],gen:1.2,keo:.45,q:3,
+  hi:['Có sâm hay linh chi không con?','Cô tìm vị thuốc quý.'],ok:['Thuốc tốt, cô lấy.','Vị này bốc thuốc hay lắm.'],
+  dat:['Giá này thuốc bắc phố còn rẻ hơn.','Cao quá con ơi.'],tra:['Cô mua làm thuốc cứu người, bớt chút.','Cô trả nhiêu đây nha.'],
+  up:['Ừ, cô thêm cho.','Thôi được, của quý mà.'],bo:['Cô đi tìm chỗ khác.','Để cô lên rừng tự hái.'],
+  chat:['Sâm ngọc linh phải mấy năm mới lớn.','Gừng gió nấu nước uống trị cảm hay lắm.']},
+ chimai:{n:'Chị Mai Tiệm Bánh',look:{skin:'#f0c8a0',hair:'#6a3a1a',shirt:'#f0d8a8',pants:'#a05a3a',long:1},like:['qua','trai'],gen:1.1,keo:.4,q:5,
+  hi:['Có trái cây ngọt không em?','Chị cần trứng sữa làm bánh.'],ok:['Thơm quá, chị lấy.','Làm bánh dâu là hết sảy.'],
+  dat:['Giá này bánh chị bán lỗ mất.','Mắc quá em ơi.'],tra:['Chị lấy nhiều, bớt chút nha.','Chị trả nhiêu đây được hông?'],
+  up:['Thôi chị thêm.','Ừ, trái ngon thì chịu.'],bo:['Chị qua chợ vậy.','Để mai chị ghé.'],
+  chat:['Bánh dưa hấu tiệm chị bán chạy lắm.','Sáng nào chị cũng nướng hai mẻ bánh.']}};
 const KHK=Object.keys(KH);
 const khLoy=k=>(S.khq&&S.khq[k])||0;
 const khPick=L=>L[Math.random()*L.length|0];
@@ -130,7 +149,7 @@ function khNext(k){const m=G.maps.lang;
  if(k.st==='ve'){k.map='lang';k.x=.6;k.st='dao';k.todo=Math.random()<.5?1:0;k.visit=0;khNext(k);return}
  if(k.st==='nha'){k.gone=1}}
 // chọn món muốn mua trên các quầy
-function khChoose(k){const K=KH[k.k];let best=null,bs=-1;for(const b of qStalls())qSlots(b.id).forEach((s,i)=>{if(!s)return;const c=qCat(s.id),f=qFair(s.id);
+function khChoose(k){const K=KH[k.k];let best=null,bs=-1;for(const b of qStalls())qSlots(b.id).forEach((s,i)=>{if(!s)return;const c=qCat(s.id),f=qFair(s.id);if(QSPEC.includes(c)&&!K.like.includes(c))return;
  const sc=(K.like.includes(c)?1.6:1)*(f/Math.max(1,s.p))*(.8+Math.random()*.4);if(sc>bs){bs=sc;best={b,i}}});return best}
 function khWill(k,id){const K=KH[k.k];return Math.max(ITEMS[id].price*QFLOOR,qFair(id)*K.gen*(1+khLoy(k.k)/400)*(K.like.includes(qCat(id))?1.15:1)*k.rnd)}
 function khArrive(k){const m=G.maps.farm,ch=khChoose(k);if(!ch){k.st='ve';khGo(k,39,14);return}
@@ -160,7 +179,7 @@ function khU(dt){if(!S||!G.maps.lang||!G.maps.farm)return;const P=khPlan(),h=hou
   if(k.st==='cho'){k.dir=1;k.t-=dt;const b=k.tg.b,s=qSlots(b.id)[k.tg.i];if(!s){k.st='ve';khGo(k,39,14);continue}
    if(!qSelfNear(b)||k.t<=0){if(qSeller(b.id))khSellerDeal(k,s);else khLeave(k,khPick(KH[k.k].bo))}continue}
   if(k.path&&k.path.length){const[tx,ty]=k.path[0],gx=tx+.5,gy=ty+.8,dx=gx-k.x,dy=gy-k.y,l=Math.hypot(dx,dy),sp=2*dt;
-   if(l<=sp){k.x=gx;k.y=gy;k.path.shift()}else{k.x+=dx/l*sp;k.y+=dy/l*sp;k.walk+=dt;k.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}continue}
+   if(l<=sp){k.x=gx;k.y=gy;k.path.shift();if(k.path.length){const[ux,uy]=k.path[0],ex=ux+.5-k.x,ey=uy+.8-k.y,el=Math.hypot(ex,ey)||1,r=Math.min(sp-l,el);k.x+=ex/el*r;k.y+=ey/el*r;k.walk+=dt;k.dir=Math.abs(ex)>Math.abs(ey)?(ex<0?2:3):(ey<0?1:0)}}else{k.x+=dx/l*sp;k.y+=dy/l*sp;k.walk+=dt;k.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}continue}
   k.walk=0;
   // tới cổng: đổi bản đồ
   if(k.st==='di'&&k.map==='lang'){k.map='farm';k.x=38.5;khArrive(k);continue}
