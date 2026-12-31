@@ -1,0 +1,20 @@
+# Deep Diver chạy bên trong Vườn Quê trên GitHub Pages (tại /vuon-que/dd/).
+# Mỗi khi nhánh này cập nhật → gọi workflow "Deploy web game" của nhánh main để build lại cả trang.
+name: Dang lai trang (Deep Diver)
+
+on:
+  push:
+    branches: [deep-diver]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Goi Deploy web game tren main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --repo "${{ github.repository }}" --ref main
