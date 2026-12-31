@@ -138,3 +138,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 - [How virtual economies handle inflation in modern sandbox MMOs](https://www.tentonhammer.com/articles/how-virtual-economies-handle-inflation-in-modern-sandbox-mmos)
 - [How Seasonal Events Boost Player Retention](https://adriancrook.com/?p=7998)
 - [How to drive up your revenues with seasonal events (GameRefinery)](https://gamerefinery.com/drive-up-your-revenues-with-seasonal-events)
+
+**Sửa lỗi trên bờ (Deep Diver):** bàn chân luôn chạm đất (kê theo điểm ảnh thấp nhất), bước đi gọn hơn; trên bờ bắn lao/vung lưới ở tư thế đứng, chĩa ngang ra trước; bấm xuống ở đầu cầu tàu (chỗ dưới là cát) thì tự dời ra chỗ nước gần nhất, lỡ kẹt trong đá/cát thì được đẩy ra; phím I/B bấm lần nữa đóng túi, Esc đóng mọi bảng.
