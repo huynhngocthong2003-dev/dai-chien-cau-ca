@@ -98,6 +98,7 @@ function render0(){if(G.hall)return drawHall(CX);const x=CX,cx=Math.round(G.cam.
   if(W.air)for(const a of W.air){const L=lightSprite(44);DX.drawImage(L,(a.x0+a.x1)/2-cx-44,a.y-cy-40)}
   for(const d of W.deco)if(d.k==='vent'){const L=lightSprite(14);DX.drawImage(L,d.x*T+8-cx-14,d.y*T-cy-18)}
   p2Light(DX,cx,cy);if(G.murk>0){x.fillStyle=`rgba(62,74,46,${.42*G.murk})`;x.fillRect(0,Math.max(0,sy),VW,VH)}x.drawImage(DARK,0,0);for(const c of W.cr)if(CREA[c.k].glow&&onScreen(c.x,c.y)){x.save();x.globalCompositeOperation='lighter';x.drawImage(glowSprite(),c.x-cx-16|0,c.y-cy-18|0);x.restore()}}
+ if(AIM.on&&AIM.v&&D.tool==='gun')drawAim(x,cx,cy);
  x.drawImage(vignette(),0,0);
  // cảnh báo áp suất / oxy thấp: viền đỏ
  const o2f=D.o2/eqv('tank').v,pr=depthM(D.y)>eqv('suit').v;if((o2f<.25&&!atSurface())||pr||G.t-G.lastHurt<.3){x.strokeStyle=`rgba(240,60,60,${.35+.25*Math.sin(G.t*8)})`;x.lineWidth=4;x.strokeRect(2,2,VW-4,VH-4)}}
@@ -227,3 +228,8 @@ function drawHall(x){const FY=VH-54,ox=Math.max(0,(VW-HALL.w)/2|0),hx=clamp(G.ha
   lbl(s.n,s.x-cx,ty,{c:'#f4d488',s:7,min:15,bg:'rgba(14,34,56,.9)'});
   const by=ty+4+Math.round(Math.sin(G.t*5));P(x,s.x-cx-2,by,5,1,'#f4d488');P(x,s.x-cx-1,by+1,3,1,'#f4d488');P(x,s.x-cx,by+2,1,1,'#f4d488')}
  const h=G.hall,HS=1.45,fx=h.x-cx,fy=FY+1+(h.y||0);x.save();x.translate(fx,fy);x.scale(HS,HS);x.translate(-fx,-fy);drawDiver(x,{x:h.x,y:FY-STAND+1+(h.y||0),vx:Math.hypot(h.vx,h.vy||0)*Math.sign(h.vx||1),vy:0,land:1,dir:h.dir,state:'swim'},cx,0,Math.max(0,netOn()?NT.mem.findIndex(m=>m.id===NT.id):0)%4,null);x.restore()}
+
+// vệt ngắm của súng lao khi kéo nút Bắn
+function drawAim(x,cx,cy){const[vx,vy]=AIM.v,X=D.x-cx,Y=D.y+(D.land?-4:1)-cy,L=150,ph=(G.t*40)%8;x.save();x.fillStyle='rgba(255,226,120,.9)';
+ for(let d=12+ph;d<L;d+=8){x.globalAlpha=.3+.6*(1-d/L);x.fillRect(X+vx*d-1|0,Y+vy*d-1|0,2,2)}
+ const ex=X+vx*L,ey=Y+vy*L;x.globalAlpha=.9;x.strokeStyle='#ffe278';x.lineWidth=1.5;x.beginPath();x.moveTo(ex-vx*6-vy*4,ey-vy*6+vx*4);x.lineTo(ex,ey);x.lineTo(ex-vx*6+vy*4,ey-vy*6-vx*4);x.stroke();x.restore()}

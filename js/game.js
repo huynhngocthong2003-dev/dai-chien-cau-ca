@@ -193,7 +193,7 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
    else{const add=n.k==='chest'?3:1;if(bagW()+add>eqv('net').v+(typeof boatCap==='function'?boatCap():0)){toast('Túi đầy! Về căn cứ bán bớt.','bad');sfx('no');return}hostReq(n.k,{id:W2.id})}}
   return}
  G.holdT=0;G.holdK=null;
- if(IN.tap.catch&&D.cd<=0){if(D.tool==='gun'){const g=eqv('gun');D.cd=g.cd;D.act='attack';D.actT=.25;const mvA=Math.hypot(IN.x,IN.y)>.25&&!D.land,an=mvA?Math.atan2(IN.y,IN.x):(D.dir>0?0:Math.PI);if(mvA&&Math.abs(IN.x)>.1)D.dir=IN.x>0?1:-1;
+ if(IN.tap.catch&&D.cd<=0){if(D.tool==='gun'){const g=eqv('gun');D.cd=g.cd;D.act='attack';D.actT=.25;const AV=IN.aimShot,mvA=!AV&&Math.hypot(IN.x,IN.y)>.25&&!D.land,an=AV?Math.atan2(AV[1],AV[0]):mvA?Math.atan2(IN.y,IN.x):(D.dir>0?0:Math.PI);if(AV&&Math.abs(AV[0])>.1)D.dir=AV[0]>0?1:-1;if(mvA&&Math.abs(IN.x)>.1)D.dir=IN.x>0?1:-1;
   const ca=Math.cos(an),sa=Math.sin(an);D.aimA=an;G.proj.push({x:D.x+ca*10,y:D.y+(D.land?-4:1)+sa*10,vx:ca*280+D.vx*.3,vy:sa*280+D.vy*.3,t:0,own:1,dmg:g.v});sfx('shoot')}
   else{D.cd=.6;D.act='catch';D.actT=.35;sfx('net');const c=frontCreature(46);G.fx.push({k:'net',x:D.x+D.dir*22,y:D.y,t:0,d:.35,dir:D.dir});
    if(c){const C=CREA[c.k];if(bagW()+C.w>eqv('net').v+(typeof boatCap==='function'?boatCap():0)){toast('Túi đầy! Về căn cứ bán bớt.','bad');return}hostReq('catch',{cid:c.id,sz:eqv('net').sz})}}}

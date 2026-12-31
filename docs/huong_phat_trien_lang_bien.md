@@ -144,3 +144,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 **Đũa phép đánh được (Vườn Quê):** cầm Đũa phép bấm đánh là bắn phép tấn công bậc 1 của hệ mình (trước đây phải cầm đúng ô phép mới bắn); viên phép to hơn, có quầng sáng nhấp nháy, vệt đuôi và tia lửa; lúc phóng chớp vòng sáng ở đầu đũa; trúng đích hay chạm tường thì nổ vòng sáng. Chưa theo nghề hoặc chưa qua thí luyện thì báo rõ lý do.
 
 **Đũa phép tự ghim quái (Vườn Quê):** cầm Đũa phép bấm nút là quả phép tự bay tới con quái/thú gần nhất trong khoảng 9 ô (mọi hướng, có vòng ngắm đỏ), giữ nút thì bắn liên tục; không cần kéo ngắm.
+
+**Kéo nút Bắn để ngắm súng lao (Deep Diver, điện thoại):** cầm súng lao, giữ nút Bắn rồi kéo về hướng muốn bắn: hiện vệt chấm vàng chỉ hướng, thợ lặn quay mặt theo, hình súng trong nút dịch theo tay; thả tay là bắn theo hướng đó (mọi góc). Chạm nhanh không kéo vẫn bắn thẳng như cũ. Đứng cạnh rương/con trai/cửa thì nút vẫn giữ để mở như trước.

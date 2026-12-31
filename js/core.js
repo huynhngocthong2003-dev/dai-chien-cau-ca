@@ -34,7 +34,7 @@ function inputFrame(){let x=(IN.keys.r?1:0)-(IN.keys.l?1:0),y=(IN.keys.d?1:0)-(I
  if(IN.joy&&IN.joy.on){const J=IN.joy,dx=J.x-J.ox,dy=J.y-J.oy,l=Math.hypot(dx,dy),R=J.R;if(l>6){const m=Math.min(1,l/R);x=dx/l*m;y=dy/l*m}}
  else{const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}}
  IN.x=x;IN.y=y}
-function inputEnd(){IN.tap={}}
+function inputEnd(){IN.tap={};IN.aimShot=null}
 // cần điều khiển nổi: chạm nửa trái màn hình
 function joyInit(el){const J=IN.joy={on:false,id:null,ox:0,oy:0,x:0,y:0,R:46};
  const base=$('#joy'),knob=$('#joyk');
@@ -49,11 +49,21 @@ function joyInit(el){const J=IN.joy={on:false,id:null,ox:0,oy:0,x:0,y:0,R:46};
  addEventListener('mousemove',e=>{if(J.on&&J.id==null){J.x=e.clientX;J.y=e.clientY;show()}});
  addEventListener('mouseup',()=>{if(J.on&&J.id==null){J.on=false;show()}})}
 // nút trên màn hình: data-btn="catch|scan|tool|bag|surface"
+// nút Bắn khi cầm súng lao: giữ rồi kéo để ngắm (vệt ngắm hiện ra), thả tay là bắn theo hướng kéo; chạm nhanh là bắn thẳng trước mặt
+const AIM={on:false,ox:0,oy:0,v:null};
+const aimMode=()=>typeof D!=='undefined'&&D&&D.tool==='gun'&&D.state!=='down'&&!G.hall&&!G.title&&!(typeof nearInteract==='function'&&nearInteract())&&!(typeof atDoor==='function'&&atDoor());
+function aimPt(e){const t=e.changedTouches?e.changedTouches[0]:e;return[t.clientX,t.clientY]}
 function btnInit(){for(const b of document.querySelectorAll('[data-btn]')){const k=b.dataset.btn;
- const dn=e=>{e.preventDefault();e.stopPropagation();if(!IN.hold[k])IN.tap[k]=1;IN.hold[k]=1;b.classList.add('on')};
- const up=e=>{e&&e.preventDefault();IN.hold[k]=0;b.classList.remove('on')};
+ const ic=()=>b.querySelector('.bi');
+ const dn=e=>{e.preventDefault();e.stopPropagation();if(k==='catch'&&aimMode()){const[x,y]=aimPt(e);Object.assign(AIM,{on:true,ox:x,oy:y,v:null});b.classList.add('on');return}
+  if(!IN.hold[k])IN.tap[k]=1;IN.hold[k]=1;b.classList.add('on')};
+ const mv=e=>{if(k!=='catch'||!AIM.on)return;e.preventDefault&&e.preventDefault();const[x,y]=aimPt(e),dx=x-AIM.ox,dy=y-AIM.oy,l=Math.hypot(dx,dy);AIM.v=l>14?[dx/l,dy/l]:null;if(AIM.v&&Math.abs(AIM.v[0])>.15&&typeof D!=='undefined'&&D)D.dir=AIM.v[0]>0?1:-1;
+  const m=Math.min(l,20)/(l||1),i=ic();if(i)i.style.transform=`translate(${dx*m}px,${dy*m}px)`};
+ const up=e=>{e&&e.preventDefault();if(k==='catch'&&AIM.on){AIM.on=false;IN.aimShot=AIM.v;AIM.v=null;IN.tap.catch=1;const i=ic();if(i)i.style.transform='';b.classList.remove('on');return}
+  IN.hold[k]=0;b.classList.remove('on')};
+ b.addEventListener('touchmove',mv,{passive:false});addEventListener('mousemove',mv);
  b.addEventListener('touchstart',dn,{passive:false});b.addEventListener('touchend',up);b.addEventListener('touchcancel',up);
- b.addEventListener('mousedown',dn);b.addEventListener('mouseup',up);b.addEventListener('mouseleave',()=>{if(IN.hold[k])up()})}}
+ b.addEventListener('mousedown',dn);b.addEventListener('mouseup',up);if(k==='catch')addEventListener('mouseup',e=>{if(AIM.on)up(e)});b.addEventListener('mouseleave',()=>{if(IN.hold[k])up()})}}
 
 // ---------- thông báo ngắn ----------
 function toast(msg,kind){const el=document.createElement('div');el.className='tst'+(kind?' '+kind:'');el.textContent=msg;const box=$('#toasts');box.appendChild(el);
