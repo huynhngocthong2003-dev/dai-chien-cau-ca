@@ -75,6 +75,17 @@ jobs:
           rm -rf .git .github sql PHAT_HANH.md
           test -f index.html && test -f js/game.js && test -f manifest.json && test -f sw.js
           echo "OK: Vuon Que tai /vuon-que/"
+      # Deep Diver chạy bên trong Vườn Quê (nút Ra khơi mở /vuon-que/dd/ trong lớp phủ), mã nguồn ở nhánh deep-diver.
+      - uses: actions/checkout@v4
+        with:
+          ref: deep-diver
+          path: apps/game-client/dist/vuon-que/dd
+      - name: "Deep Diver trong Vuon Que: don ban build"
+        run: |
+          cd apps/game-client/dist/vuon-que/dd
+          rm -rf .git .github .claude docs sql assets tools skills-lock.json
+          test -f index.html && test -f js/game.js && test -f js/p3.js
+          echo "OK: Deep Diver tai /vuon-que/dd/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/game-client/dist
