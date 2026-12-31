@@ -140,3 +140,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 - [How to drive up your revenues with seasonal events (GameRefinery)](https://gamerefinery.com/drive-up-your-revenues-with-seasonal-events)
 
 **Sửa lỗi trên bờ (Deep Diver):** bàn chân luôn chạm đất (kê theo điểm ảnh thấp nhất), bước đi gọn hơn; trên bờ bắn lao/vung lưới ở tư thế đứng, chĩa ngang ra trước; bấm xuống ở đầu cầu tàu (chỗ dưới là cát) thì tự dời ra chỗ nước gần nhất, lỡ kẹt trong đá/cát thì được đẩy ra; phím I/B bấm lần nữa đóng túi, Esc đóng mọi bảng.
+
+**Đũa phép đánh được (Vườn Quê):** cầm Đũa phép bấm đánh là bắn phép tấn công bậc 1 của hệ mình (trước đây phải cầm đúng ô phép mới bắn); viên phép to hơn, có quầng sáng nhấp nháy, vệt đuôi và tia lửa; lúc phóng chớp vòng sáng ở đầu đũa; trúng đích hay chạm tường thì nổ vòng sáng. Chưa theo nghề hoặc chưa qua thí luyện thì báo rõ lý do.

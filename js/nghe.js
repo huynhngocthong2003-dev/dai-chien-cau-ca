@@ -63,8 +63,12 @@ function mgNear(){return S.map==='hoang'&&Math.hypot(S.px-MAGE.x-3.2,S.py-MAGE.y
 // ---- gặp thầy
 {const f=useSpot;useSpot=function(sp){if(sp&&sp.k==='nhaphep'){if(!mgOpen()){toast('Cửa đóng im lìm. Nghe nói bà phù thủy chỉ tiếp khách khi trời tối.');return}G.ngAt='phap';ui.open('nghe');return}return f.apply(this,arguments)}}
 {const f=act;act=function(){if(G.fish||G.pause||G.place||mode!=='play')return f();if(mgNear()&&mgOpen()){G.ngAt='phap';ui.open('nghe');return}
- const it=selItem(),[fx,fy]=frontTile(),m=curMap();if(it&&(BOWS[it.id]||spOf(it.id))&&(npcNear(fx+.5,fy+.6)||m.spots.some(s=>s.x===fx&&s.y===fy)))return f();
- if(it&&BOWS[it.id])return ngShoot(it.id);const sp=it&&spOf(it.id);if(sp)return ngCast(sp[0],sp[1]);return f()}}
+ const it=selItem(),[fx,fy]=frontTile(),m=curMap();if(it&&(BOWS[it.id]||spOf(it.id)||it.id==='dua_phep')&&(npcNear(fx+.5,fy+.6)||m.spots.some(s=>s.x===fx&&s.y===fy)))return f();
+ if(it&&BOWS[it.id])return ngShoot(it.id);const sp=it&&spOf(it.id);if(sp)return ngCast(sp[0],sp[1]);
+ if(it&&it.id==='dua_phep')return ngWand();return f()}}
+// cầm đũa bấm đánh: bắn phép tấn công bậc 1 của hệ mình
+function ngWand(){const N=ngS();if(S.nghe!=='phap'||!N.el){toast('Đũa phép chỉ dùng được khi theo nghề Pháp sư.');sfx('no');return}
+ const id='phep_'+N.el+'_0';if(!N.thi||!(countItem(id)||(S.ngSp||[]).includes(id))){toast('Qua thí luyện ở Bà Lam để học phép đầu tiên.');sfx('no');return}return ngCast(N.el,0)}
 {const f=talkNpc;talkNpc=function(n){const it=selItem(),R=n&&S.rel[n.k],I=it&&ITEMS[it.id],gift=I&&!['tool','place','special','chick'].includes(I.t)&&R&&R.gift!==S.days,met=R&&R.met;const r=f.apply(this,arguments);
  if(n&&n.k==='anhkhoa'&&met&&!gift&&(S.nghe==='san'||!S.nghe&&S.ngOffer!==S.days)){if(!S.nghe)S.ngOffer=S.days;
   const go=()=>{if(G.dlgNext||!$('#dlg').hidden){setTimeout(go,150);return}G.ngAt='san';ui.open('nghe')};setTimeout(go,200)}return r}}
@@ -110,7 +114,7 @@ function ngCast(el,tr){if(G.atk>0)return;const N=ngS(),cost=SP_COST[tr];if(!coun
  const m=curMap(),l=ngLv(),[dx,dy]=DIRV[S.dir],[tx,ty]=frontTile(),E=ELS[el];G.atk=.45;G.swing=.25;
  const burst=(x,y,r,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,d=Math.random()*r;G.fx.push({k:'spark',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.7,vx:(Math.random()-.5)*3,vy:-Math.random()*3,t:0,d:.6,c:i%2?E.c:E.c2})}};
  let used=1;
- if(tr===0){NGP.push({m:S.map,k:'phep',el,x:S.px+dx*.4,y:S.py-.5+dy*.4,vx:dx*10,vy:dy*10,left:7,dmg:Math.round((12+l*2)*wm),pierce:1,hit:new Set()})}
+ if(tr===0){const x0=S.px+dx*.4,y0=S.py-.5+dy*.4;NGP.push({m:S.map,k:'phep',el,x:x0,y:y0,vx:dx*10,vy:dy*10,left:7,dmg:Math.round((12+l*2)*wm),pierce:1,hit:new Set(),tr:[]});G.fx.push({k:'ngring',x:x0,y:y0,t:0,d:.3,c:E.c});burst(x0,y0,.3,10)}
  else if(tr===2||tr===3&&['hoa','tho'].includes(el)){const r=tr===2?2.6:4.2,dmg=Math.round((tr===2?30+l*3:70+l*4)*wm);burst(S.px,S.py-.4,r,tr===2?30:60);ngHitArea(S.px,S.py-.4,r,dmg);G.shake=tr===3?.3:.12}
  else if(tr===3&&['kim','phong'].includes(el)){for(let i=0;i<8;i++){const a=i/8*6.283;NGP.push({m:S.map,k:'phep',el,x:S.px,y:S.py-.5,vx:Math.cos(a)*10,vy:Math.sin(a)*10,left:7,dmg:Math.round((42+l*3)*wm),pierce:3,hit:new Set()})}if(el==='phong')G.ngFast=40}
  else if(tr===1){used=ngUtil(el,m,tx,ty,burst)}
@@ -128,13 +132,18 @@ function ngUtil(el,m,tx,ty,burst){const[dx,dy]=DIRV[S.dir];const area=(r,ox,oy)=
 {const f=update;update=function(dt){f(dt);if(mode!=='play'||!S||G.pause)return;try{
  if(S.nghe==='phap'){const N=ngS();N.mp=Math.min(ngMpMax(),N.mp+dt*.5)}
  if(G.ngFast>0)G.ngFast-=dt;
- const m=curMap();for(let i=NGP.length-1;i>=0;i--){const p=NGP[i];if(p.m!==S.map){NGP.splice(i,1);continue}const st=Math.hypot(p.vx,p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.left-=st;
-  const t=m.get(Math.floor(p.x),Math.floor(p.y+.4));if(p.left<=0||t==='T'||t==='A'||m.solidB.has(key(Math.floor(p.x),Math.floor(p.y+.4)))){NGP.splice(i,1);continue}
-  for(const q of ngTargets()){if(q.hp<=0||p.hit.has(q)||Math.hypot(q.x-p.x,q.y-.35-p.y)>.65)continue;p.hit.add(q);G.ngMag=p.k==='phep';ngHit(q,p.crit&&Math.random()<.15?p.dmg*3:p.dmg);p.pierce--;if(p.pierce<=0){p.left=0;break}}}}catch(e){}}}
+ const m=curMap();for(let i=NGP.length-1;i>=0;i--){const p=NGP[i];if(p.m!==S.map){NGP.splice(i,1);continue}if(p.tr){p.tr.unshift([p.x,p.y]);if(p.tr.length>7)p.tr.pop();if(Math.random()<dt*30){const E=ELS[p.el];G.fx.push({k:'spark',x:p.x+(Math.random()-.5)*.25,y:p.y+(Math.random()-.5)*.25,vx:(Math.random()-.5)*1.5,vy:-Math.random()*1.5,t:0,d:.35,c:Math.random()<.5?E.c:E.c2})}}
+  const st=Math.hypot(p.vx,p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.left-=st;
+  const t=m.get(Math.floor(p.x),Math.floor(p.y+.4));if(p.left<=0||t==='T'||t==='A'||m.solidB.has(key(Math.floor(p.x),Math.floor(p.y+.4)))){if(p.k==='phep')ngPop(p);NGP.splice(i,1);continue}
+  for(const q of ngTargets()){if(q.hp<=0||p.hit.has(q)||Math.hypot(q.x-p.x,q.y-.35-p.y)>.65)continue;p.hit.add(q);G.ngMag=p.k==='phep';if(p.k==='phep')ngPop(p,1);ngHit(q,p.crit&&Math.random()<.15?p.dmg*3:p.dmg);p.pierce--;if(p.pierce<=0){p.left=0;break}}}}catch(e){}}}
 {const f=movePlayer;movePlayer=function(dt){return f(G.ngFast>0?dt*1.6:dt)}}
 {const f=sleep;sleep=function(...a){const r=f.apply(this,a);try{if(S.nghe==='phap'){ngS().mp=ngMpMax()}G.ngFast=0;NGP.length=0}catch(e){}return r}}
+function ngPop(p,big){const E=ELS[p.el],n=big?18:9;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=1.5+Math.random()*(big?4:2.5);G.fx.push({k:'spark',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.8,t:0,d:.45,c:i%2?E.c:E.c2})}G.fx.push({k:'ngring',x:p.x,y:p.y,t:0,d:big?.35:.25,c:E.c,big})}
 function ngDrawP(x,p){if(p.k==='ten'){const a=Math.atan2(p.vy,p.vx);x.save();x.translate(p.x*16,p.y*16);x.rotate(a);P(x,-7,0,11,1,'#8a5a2c');P(x,3,-1,3,3,'#c8ccd8');P(x,-8,-1,2,3,'#f4f0e8');x.restore();return}
- const E=ELS[p.el];x.globalAlpha=.35;x.fillStyle=E.c;x.beginPath();x.arc(p.x*16,p.y*16,7,0,7);x.fill();x.globalAlpha=1;x.fillStyle=E.c;x.beginPath();x.arc(p.x*16,p.y*16,4,0,7);x.fill();x.fillStyle=E.c2;x.fillRect(p.x*16-1,p.y*16-1,2,2)}
+ const E=ELS[p.el],X=p.x*16,Y=p.y*16,pl=.85+.15*Math.sin(G.t*30);
+ if(p.tr)p.tr.forEach(([a,b],i)=>{const k=1-i/p.tr.length;x.globalAlpha=.5*k;x.fillStyle=i%2?E.c2:E.c;x.beginPath();x.arc(a*16,b*16,1.5+4*k,0,7);x.fill()});
+ x.globalAlpha=.3;x.fillStyle=E.c;x.beginPath();x.arc(X,Y,11*pl,0,7);x.fill();x.globalAlpha=.6;x.beginPath();x.arc(X,Y,7.5*pl,0,7);x.fill();
+ x.globalAlpha=1;x.fillStyle=E.c2;x.beginPath();x.arc(X,Y,4.5,0,7);x.fill();x.fillStyle='#ffffff';x.beginPath();x.arc(X,Y,2,0,7);x.fill()}
 
 // ---- chip phép lực
 {const f=hudU;hudU=function(){const r=f.apply(this,arguments);try{const c=$('#clock');if(!c||S.nghe!=='phap')return r;let e=$('#hmp');if(!e){e=document.createElement('div');e.id='hmp';c.appendChild(e)}const t='Phép lực '+Math.floor(ngS().mp)+'/'+ngMpMax();if(e.textContent!==t)e.textContent=t}catch(e){}return r}}

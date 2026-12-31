@@ -49,6 +49,7 @@ function render(){const m=curMap();buildTiles(S.season);ctx.setTransform(1,0,0,1
   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx,hy);ctx.quadraticCurveTo((hx+bx)/2,Math.max(hy,by)+6,bx,by);ctx.stroke();ctx.fillStyle='#e33';ctx.fillRect(bx-1.5,by-2,3,2);ctx.fillStyle='#fff';ctx.fillRect(bx-1.5,by,3,1.5)}
  // hiệu ứng
  for(const f of G.fx){const a=1-f.t/f.d;if(f.k==='spark'||f.k==='drop'){ctx.globalAlpha=a;ctx.fillStyle=f.k==='drop'?'#8fd0ff':f.c;ctx.fillRect(f.x*16-1,f.y*16-1,2,2)}
+  else if(f.k==='ngring'){const k=f.t/f.d;ctx.globalAlpha=a*.9;ctx.strokeStyle=f.c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x*16,f.y*16,3+k*(f.big?16:10),0,7);ctx.stroke()}
   else if(f.k==='item'){ctx.globalAlpha=Math.min(1,a*2);drawIcon(ctx,f.id,f.x*16-7,f.y*16-14-f.t*18,14)}
   else if(f.k==='heart'){ctx.globalAlpha=a;drawHeart(ctx,f.x*16-4,f.y*16-6-f.t*10,8)}
   else if(f.k==='bang'){ctx.globalAlpha=1;ctx.fillStyle='#2a1e1a';ctx.fillRect(f.x*16-3,f.y*16-24,7,12);ctx.fillStyle='#ffd23f';ctx.fillRect(f.x*16-2,f.y*16-23,5,7);ctx.fillRect(f.x*16-2,f.y*16-15,5,2)}}
