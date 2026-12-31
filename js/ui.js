@@ -67,7 +67,7 @@ function aqDraw(){const cv=$('#aqcv');if(!cv)return;const x=cv.getContext('2d'),
   x.save();x.translate(X|0,Y|0);if(dir<0&&!bot&&C.ai!=='drift')x.scale(-1,1);x.drawImage(s,-s.width/2|0,-s.height/2|0);x.restore()});
  for(let i=0;i<6;i++){const by=H0-((t*14+i*23)%H0);P(x,(30+i*47)%W0,by|0,2,2,'rgba(232,252,255,.6)')}}
 PANELS.base=t=>[G.zone==='reef'?'Căn cứ ven biển':'Ghe chở hàng',[sellRows,upRows,missRows,codexRows,zoneRows,aqRows][t](),['Bán','Nâng cấp','Nhiệm vụ','Sổ tay','Ra khơi','Hồ cá']];
-PANELS.bag=t=>{const w=bagW(),cap=eqv('net').v+(typeof boatCap==='function'?boatCap():0);const bag=slots(D.bag,1);
+PANELS.bag=t=>{const w=bagW(),cap=eqv('net').v+bagX()+(typeof boatCap==='function'?boatCap():0);const bag=slots(D.bag,1);
  const eq=`<div class="grid g1">${EQK.map(k=>`<div class="up"><img class="ic" src="${uiIconURL(k)}" alt=""><b>${EQUIP[k].n}</b><span class="dim">Cấp ${S.eq[k]+1}: ${eqv(k).v} ${EQUIP[k].u}</span></div>`).join('')}</div>`;
  const set=`<div class="row"><label>Tên thợ lặn <input id="nm" maxlength="16" value="${esc(S.name)}"></label><button class="b" data-name>Lưu tên</button></div><div class="row"><span>Ngoại hình</span>${LOOKS.map((_,i)=>`<button class="lkb ${(S.look|0)===i?'on':''}" data-look="${i}"><img src="${diverURL(-1,i)}" alt=""></button>`).join('')}</div><div class="row"><span>Nút bên tay trái</span><button class="b alt" data-left>${S.opt.left?'Đang bật':'Đang tắt'}</button></div><div class="row"><span>Tiết kiệm pin</span><button class="b alt" data-eco>${S.opt.eco?'Đang bật':'Đang tắt'}</button></div><div class="row"><span>Nhạc nền</span><button class="b alt" data-mus>${S.opt.mus!==0?'Đang bật':'Đang tắt'}</button></div><p class="dim">Máy tính: WASD bơi · Space bắt/mở · Q đổi dụng cụ · E quét · B túi · R đường về</p>`;
  return['Túi đồ · '+w+'/'+cap,[bag+'<p class="dim">Đồ trong túi chưa an toàn: ngất dưới biển sẽ mất một nửa. Về căn cứ bán để giữ.</p>',codexRows(),missRows(),eq,set][t],['Túi','Sổ tay','Nhiệm vụ','Thiết bị','Cài đặt']]};
@@ -94,7 +94,7 @@ function applyOpt(){document.body.classList.toggle('left',!!S.opt.left)}
 function hudUpdate(){document.body.classList.toggle('hall',!!G.hall);mmDraw();tutTick();const tank=eqv('tank').v,f=clamp(D.o2/tank,0,1),hp=clamp(D.hp/eqv('suit').hp,0,1),dep=depthM(D.y),mx=eqv('suit').v;
  $('#o2b').style.width=f*100+'%';$('#o2b').className=f<.1?'bad':f<.25?'mid':'';$('#o2t').textContent='OXY '+Math.round(f*100)+'%';
  $('#hpb').style.width=hp*100+'%';gaugeDraw(dep,mx);
- $('#wt').textContent=bagW()+'/'+(eqv('net').v+(typeof boatCap==='function'?boatCap():0));$('#gold').textContent=fmt(S.money);
+ $('#wt').textContent=bagW()+'/'+(eqv('net').v+bagX()+(typeof boatCap==='function'?boatCap():0));$('#gold').textContent=fmt(S.money);
  const lb=actLabel();setBtn('#bc',lb,{'Cứu':'help','Mở':'open','Cạy':'pry','Nhặt':'take','Lưới':'net','Bắn':'gun','Vào':'home','Ghe':'home','Ra':'home','...':'home'}[lb]||(G.hall?'open':'net'),lb==='Cứu'?'danger':lb==='Mở'||lb==='Nhặt'?'scan':lb==='Cạy'||lb==='Ghe'?'glow':'catch');
  setBtn('#bt','Đổi',D.tool==='net'?'gun':'net');setBtn('#bsc','Quét','scan');setBtn('#bb','Túi','bag');
  const rb=netOn()?NT.code+' · '+(netMates()+1)+'/4':'Phòng';if($('#roomb').textContent!==rb)$('#roomb').textContent=rb;

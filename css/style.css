@@ -231,3 +231,5 @@ body.hall #coach{bottom:auto;top:44px}
 .vqh{display:flex;flex-direction:column;line-height:1.2;margin:0 0 3px}.vqh b{color:#f4d488;font-size:14px}.vqh small{font-size:11px;opacity:.85}.vqr{font-size:11px;margin:4px 0 0;line-height:1.25}
 .vqg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.vqc{background:rgba(0,0,0,.22);border-radius:4px;padding:4px 6px;font-size:12px;min-width:0}.vq1{color:#f8d860}
 .vqb .vlbar span{width:64px;white-space:nowrap}
+.ucs.u6{grid-template-columns:repeat(6,1fr);gap:5px}
+.drr{justify-content:space-between;align-items:center;margin-top:4px}

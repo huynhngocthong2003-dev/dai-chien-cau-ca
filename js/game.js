@@ -190,13 +190,13 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
   if(G.holdT>=need){G.holdT=0;G.holdK=null;IN.hold.catch=0;const W2=n.o;
    if(n.k==='rescue'){D.o2-=eqv('tank').v*.15;netSend('rescue',{to:n.p.id,by:S.name});toast('Đã chia oxy cứu '+n.p.name+'.','lv');gainXp(25)}
    else if(n.k==='hatch')hostReq('hatch',{id:W2.id});
-   else{const add=n.k==='chest'?3:1;if(bagW()+add>eqv('net').v+(typeof boatCap==='function'?boatCap():0)){toast('Túi đầy! Về căn cứ bán bớt.','bad');sfx('no');return}hostReq(n.k,{id:W2.id})}}
+   else{const add=n.k==='chest'?3:1;if(bagW()+add>eqv('net').v+bagX()+(typeof boatCap==='function'?boatCap():0)){toast('Túi đầy! Về căn cứ bán bớt.','bad');sfx('no');return}hostReq(n.k,{id:W2.id})}}
   return}
  G.holdT=0;G.holdK=null;
  if(IN.tap.catch&&D.cd<=0){if(D.tool==='gun'){const g=eqv('gun');D.cd=g.cd;D.act='attack';D.actT=.25;const AV=IN.aimShot,mvA=!AV&&Math.hypot(IN.x,IN.y)>.25&&!D.land,an=AV?Math.atan2(AV[1],AV[0]):mvA?Math.atan2(IN.y,IN.x):(D.dir>0?0:Math.PI);if(AV&&Math.abs(AV[0])>.1)D.dir=AV[0]>0?1:-1;if(mvA&&Math.abs(IN.x)>.1)D.dir=IN.x>0?1:-1;
   const ca=Math.cos(an),sa=Math.sin(an);D.aimA=an;G.proj.push({x:D.x+ca*10,y:D.y+(D.land?-4:1)+sa*10,vx:ca*280+D.vx*.3,vy:sa*280+D.vy*.3,t:0,own:1,dmg:g.v});sfx('shoot')}
   else{D.cd=.6;D.act='catch';D.actT=.35;sfx('net');const c=frontCreature(46);G.fx.push({k:'net',x:D.x+D.dir*22,y:D.y,t:0,d:.35,dir:D.dir});
-   if(c){const C=CREA[c.k];if(bagW()+C.w>eqv('net').v+(typeof boatCap==='function'?boatCap():0)){toast('Túi đầy! Về căn cứ bán bớt.','bad');return}hostReq('catch',{cid:c.id,sz:eqv('net').sz})}}}
+   if(c){const C=CREA[c.k];if(bagW()+C.w>eqv('net').v+bagX()+(typeof boatCap==='function'?boatCap():0)){toast('Túi đầy! Về căn cứ bán bớt.','bad');return}hostReq('catch',{cid:c.id,sz:eqv('net').sz})}}}
  // quét: giữ nút Quét gần sinh vật
  if(IN.hold.scan){const mvS=Math.hypot(IN.x,IN.y)>.25;D.scanA=mvS?Math.atan2(IN.y,IN.x):(D.dir>0?0:Math.PI);if(mvS&&Math.abs(IN.x)>.1)D.dir=IN.x>0?1:-1;const c=frontCreature(80,1,D.scanA);if(IN.tap.scan){G.pingT=4;G.ping=[...W.chests.filter(q=>!G.sessSt.opened[q.id]&&!chestShut(q.id)),...W.oys.filter(q=>!G.sessSt.oys[q.id]&&!oysShut(q.id))].map(q=>[q.x*T+8,q.y*T+8]).concat(W.loose.filter(l=>!G.sessSt.loose[l.id]).map(l=>[l.x,l.y])).filter(([x,y])=>dist(x,y,D.x,D.y)<190);sfx('scan')}
   D.act='scan';if(c&&CREA[c.k].tag){G.scanId=null;G.tagC=c.tagged?null:c;cdx(c.k).seen=1;G.tagT=(G.tagT||0)-dt;if(G.tagT<=0&&!c.tagged){G.tagT=.2;hostReq('tag',{cid:c.id})}}else if(c){G.tagC=null;if(G.scanId!==c.id){G.scanId=c.id;G.scanT=0}G.scanT+=dt;if(G.scanT>=1.1){G.scanT=0;G.scanId=null;IN.hold.scan=0;const cd=cdx(c.k);cd.seen=1;
