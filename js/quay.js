@@ -20,7 +20,9 @@ function qDem(){if(S.qd&&S.qd.d===qDay())return S.qd;const d=qDay(),cats=['rau',
  if(S.weather==='mua')m.ca=Math.max(.8,m.ca-.15);
  const pool=Object.keys(ITEMS).filter(k=>qCat(k)===hot&&ITEMS[k].price<1500);const star=pool.length?pool[hash2(d,11,7)*pool.length|0]:null;
  return S.qd={d,m,hot,cold,star}}
-function qFair(id){const D=qDem(),c=qCat(id);if(!c)return 0;let v=ITEMS[id].price*qRar(id)[2]*(D.m[c]||1);if(id===D.star)v*=1.5;return Math.max(1,Math.round(v))}
+// bán ở quầy lời hơn bỏ thùng: giá gợi ý gấp 1,6 lần giá thùng (theo độ hiếm, nhu cầu), không bao giờ dưới 1,3 lần
+const QPREM=1.6,QFLOOR=1.3;
+function qFair(id){const D=qDem(),c=qCat(id);if(!c)return 0;const p=ITEMS[id].price;let v=p*QPREM*qRar(id)[2]*(D.m[c]||1);if(id===D.star)v*=1.5;return Math.max(1,Math.round(Math.max(v,p*QFLOOR)))}
 
 // ---- dữ liệu quầy
 const qInit=()=>{S.quay=S.quay||{};S.khq=S.khq||{};S.qsold=S.qsold||{d:0,n:0,g:0};S.qthue=S.qthue||{}};
@@ -109,7 +111,7 @@ const r5=v=>Math.max(1,Math.round(v/5)*5||Math.round(v));
 G.kh=[];
 
 // lịch khách trong ngày: số khách tăng theo số quầy, mưa thì ít
-function khPlan(){qInit();const n=qStalls().length,rain=S.weather==='mua'||S.weather==='tuyet',want=Math.max(2,Math.round(Math.min(12,4+n*3)*(rain?.6:1)));
+function khPlan(){qInit();const n=qStalls().length,rain=S.weather==='mua'||S.weather==='tuyet',want=Math.max(2,Math.round(Math.min(18,7+n*4)*(rain?.7:1)));
  if(!S.khd||S.khd.d!==qDay()){G.kh=[];S.khd={d:qDay(),L:[]}}const L=S.khd.L;
  // thêm khách khi vừa xây thêm quầy (giờ tới còn lại trong ngày)
  if(L.length<want){const h0=Math.max(7,hour()),span=Math.max(1,17.5-h0),add=want-L.length,ks=[...KHK].sort(()=>Math.random()-.5);
@@ -118,7 +120,7 @@ function khPlan(){qInit();const n=qStalls().length,rain=S.weather==='mua'||S.wea
 const LANG_HOME=['nhaBaTu','nhaChuBa','nhaUtMay','nhaAnhKhoa','trongDinh'];
 const LANG_WALK=['quay','loRen','quan','bauSong','sanDinh','benSong'];
 function khSpawn(e){const m=G.maps.lang,p=m.places[khPick(LANG_HOME)];
- const k={k:e.k,map:'lang',x:p[0]+.5,y:p[1]+.8,dir:0,walk:0,path:null,st:'dao',todo:1+(Math.random()*2|0),t:0,visit:qStock()>0&&Math.random()<.9,say:'',sayT:0};
+ const k={k:e.k,map:'lang',x:p[0]+.5,y:p[1]+.8,dir:0,walk:0,path:null,st:'dao',todo:Math.random()*2|0,t:0,visit:qStock()>0,say:'',sayT:0};
  G.kh.push(k);khNext(k)}
 function khGo(k,tx,ty){const m=G.maps[k.map];k.path=bfs(m,Math.floor(k.x),Math.floor(k.y),tx,ty)||null;return !!k.path}
 function khNext(k){const m=G.maps.lang;
@@ -130,7 +132,7 @@ function khNext(k){const m=G.maps.lang;
 // chọn món muốn mua trên các quầy
 function khChoose(k){const K=KH[k.k];let best=null,bs=-1;for(const b of qStalls())qSlots(b.id).forEach((s,i)=>{if(!s)return;const c=qCat(s.id),f=qFair(s.id);
  const sc=(K.like.includes(c)?1.6:1)*(f/Math.max(1,s.p))*(.8+Math.random()*.4);if(sc>bs){bs=sc;best={b,i}}});return best}
-function khWill(k,id){const K=KH[k.k];return qFair(id)*K.gen*(1+khLoy(k.k)/400)*(K.like.includes(qCat(id))?1.15:1)*k.rnd}
+function khWill(k,id){const K=KH[k.k];return Math.max(ITEMS[id].price*QFLOOR,qFair(id)*K.gen*(1+khLoy(k.k)/400)*(K.like.includes(qCat(id))?1.15:1)*k.rnd)}
 function khArrive(k){const m=G.maps.farm,ch=khChoose(k);if(!ch){k.st='ve';khGo(k,39,14);return}
  k.tg=ch;const sx=ch.b.x+(ch.i>>1);k.st='toi';if(!khGo(k,sx,ch.b.y+1)){k.st='ve';khGo(k,39,14)}}
 const khBubble=(k,s,t=2.6)=>{k.say=s;k.sayT=t};
@@ -140,12 +142,12 @@ function khSell(k,s,p,n,happy){const K=KH[k.k],tot=p*n;s.n-=n;if(s.n<=0){const L
 function khLeave(k,line){const K=KH[k.k];S.khq[k.k]=Math.max(0,khLoy(k.k)-4);khBubble(k,line||khPick(K.dat));k.st='ve';khGo(k,39,14)}
 // quyết định khi đứng trước quầy
 function khDecide(k){const K=KH[k.k],b=k.tg&&k.tg.b,s=b&&qSlots(b.id)[k.tg.i];if(!s){k.st='ve';khGo(k,39,14);return}
- const w=khWill(k,s.id),n=Math.max(1,Math.min(s.n,1+(Math.random()*K.q|0)));k.n=n;k.w=w;
+ const w=khWill(k,s.id),n=Math.max(1,Math.min(s.n,1+(Math.random()*(K.q*2+1)|0)));k.n=n;k.w=w;
  // không ai đứng quầy: khách về
  if(!qSelfNear(b)&&!qSeller(b.id)){khBubble(k,'Quầy không có ai bán, thôi về.');k.st='ve';khGo(k,39,14);return}
  if(s.p<=w*.85)return khSell(k,s,s.p,n,1);
  if(s.p<=w)return khSell(k,s,s.p,n,0);
- if(qSelfNear(b)){if(s.p<=w*1.6){k.st='cho';k.t=35;k.offer=r5(Math.min(s.p-1,w*(.72+Math.random()*.12)));k.round=0;khBubble(k,khPick(K.tra),3.5);return}return khLeave(k)}
+ if(qSelfNear(b)){if(s.p<=w*1.6){k.st='cho';k.t=35;k.offer=r5(Math.min(s.p-1,Math.max(w*(.9+Math.random()*.07),ITEMS[s.id].price*QFLOOR)));k.round=0;khBubble(k,khPick(K.tra),3.5);return}return khLeave(k)}
  khSellerDeal(k,s)}
 // người bán thuê tự trả giá: bớt tối đa 10% giá bạn đặt
 function khSellerDeal(k,s){const K=KH[k.k];if(k.w>=s.p*.9){const p=Math.min(s.p,r5(Math.max(k.w,s.p*.9)));if(S.map==='farm'&&p<s.p)toast(QNV.n+' bớt cho '+K.n+' còn '+fmt(p)+'đ.');return khSell(k,s,p,Math.min(k.n,s.n),0)}khLeave(k)}
