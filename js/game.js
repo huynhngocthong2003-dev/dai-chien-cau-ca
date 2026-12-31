@@ -39,8 +39,9 @@ function playerUpdate(dt){if(G.hall){D.vx=D.vy=0;return}if(D.state==='down'){D.d
  if(IN.x>.1)D.dir=1;else if(IN.x<-.1)D.dir=-1;
  if(D.land){const ws=46,nx=D.x+IN.x*ws*dt,g2=gTop(nx+Math.sign(IN.x)*4);D.vx=IN.x*ws;D.vy=0;
   if(g2>=D.y+STAND-T*1.05&&nx>T+6)D.x=nx;else D.vx=0;
-  const g=gTop(D.x);if(g>WL*T+4||onPier(D.x)&&IN.y>.55){D.land=0;D.y=WL*T+(g>WL*T+4?2:6);D.vy=30;sfx('splash')}else D.y=g-STAND}
- else{moveBody(D,dt);if(D.y<WL*T+2){D.y=WL*T+2;if(D.vy<0)D.vy=0}
+  const g=gTop(D.x);let dropX=null;if(onPier(D.x)&&IN.y>.55&&g<=WL*T+4){for(let o=0;o<=80;o+=4){if(!solidAt(D.x+o,WL*T+8)&&!solidAt(D.x+o,WL*T+16)){dropX=D.x+o;break}}}
+  if(g>WL*T+4||dropX!=null){D.land=0;if(dropX!=null)D.x=dropX;D.y=WL*T+(g>WL*T+4?2:6);D.vy=30;sfx('splash')}else D.y=g-STAND}
+ else{if(solidAt(D.x,D.y))unstick(D);moveBody(D,dt);if(D.y<WL*T+2){D.y=WL*T+2;if(D.vy<0)D.vy=0}
   if(W.air)for(const a of W.air)if(D.x>a.x0&&D.x<a.x1&&D.y<a.y+2&&D.y>a.top){D.y=a.y+2;if(D.vy<0)D.vy=0}
   if(D.y<WL*T+12&&Math.abs(IN.x)>.3){const ah=D.x+Math.sign(IN.x)*9,g=gTop(ah);if(g<=WL*T+4&&g>=WL*T-T*1.3&&(!onPier(D.x)||IN.x<0)){D.land=1;D.x=ah;D.y=g-STAND;D.vy=0}}}
  const cu=current();if(cu.s===2&&!atSurface()){const ox=cu.v*dt;if(!solidAt(D.x+ox+Math.sign(ox)*6,D.y))D.x=clamp(D.x+ox,T+6,(W.w-1)*T-6)}
@@ -117,6 +118,8 @@ function crStep(c,dt){const C=CREA[c.k],cu=current();const cv=cu.s===2&&C.sz===1
 function hurtDiver(p,dmg,src){if(p===D){if(D.state==='down')return;D.hp-=dmg;G.lastHurt=G.t;sfx('hurt');toast((src||'Sinh vật')+' tấn công! -'+dmg+' máu','bad');D.vx-=D.dir*60}else netSend('hurt',{to:p.id,d:dmg,s:src})}
 function fxZap(x,y){for(let i=0;i<8;i++)G.fx.push({k:'zap',x,y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*60,t:0,d:.35})}
 function fxInk(x,y){for(let i=0;i<14;i++)G.fx.push({k:'ink',x,y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,t:0,d:1.6+Math.random()})}
+// lỡ kẹt trong đá/cát: đẩy ra chỗ nước gần nhất
+function unstick(b){for(let r=4;r<=96;r+=4)for(let k=0;k<16;k++){const a=k/16*Math.PI*2,nx=b.x+Math.cos(a)*r,ny=Math.max(WL*T+2,b.y+Math.sin(a)*r);if(!solidAt(nx,ny)&&!solidAt(nx,ny+5)){b.x=nx;b.y=ny;b.vx=b.vy=0;return}}}
 function crStunHit(c,dmg){const C=CREA[c.k];c.st-=dmg;c.s='flee';c.t=2;if(c.st<=0&&c.stun<=0){c.stun=C.big?9:6;c.st=0}}
 
 // ---------- yêu cầu tới chủ phòng ----------
@@ -191,7 +194,7 @@ function actionUpdate(dt){if(D.state==='down'){G.holdT=0;return}
   return}
  G.holdT=0;G.holdK=null;
  if(IN.tap.catch&&D.cd<=0){if(D.tool==='gun'){const g=eqv('gun');D.cd=g.cd;D.act='attack';D.actT=.25;const mvA=Math.hypot(IN.x,IN.y)>.25&&!D.land,an=mvA?Math.atan2(IN.y,IN.x):(D.dir>0?0:Math.PI);if(mvA&&Math.abs(IN.x)>.1)D.dir=IN.x>0?1:-1;
-  const ca=Math.cos(an),sa=Math.sin(an);D.aimA=an;G.proj.push({x:D.x+ca*10,y:D.y+1+sa*10,vx:ca*280+D.vx*.3,vy:sa*280+D.vy*.3,t:0,own:1,dmg:g.v});sfx('shoot')}
+  const ca=Math.cos(an),sa=Math.sin(an);D.aimA=an;G.proj.push({x:D.x+ca*10,y:D.y+(D.land?-4:1)+sa*10,vx:ca*280+D.vx*.3,vy:sa*280+D.vy*.3,t:0,own:1,dmg:g.v});sfx('shoot')}
   else{D.cd=.6;D.act='catch';D.actT=.35;sfx('net');const c=frontCreature(46);G.fx.push({k:'net',x:D.x+D.dir*22,y:D.y,t:0,d:.35,dir:D.dir});
    if(c){const C=CREA[c.k];if(bagW()+C.w>eqv('net').v+(typeof boatCap==='function'?boatCap():0)){toast('Túi đầy! Về căn cứ bán bớt.','bad');return}hostReq('catch',{cid:c.id,sz:eqv('net').sz})}}}
  // quét: giữ nút Quét gần sinh vật

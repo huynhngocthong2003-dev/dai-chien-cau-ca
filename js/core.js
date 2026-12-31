@@ -26,7 +26,8 @@ function outline(c,col='#0b1020'){const[o,x]=mkCv(c.width+2,c.height+2);const d=
 const IN={x:0,y:0,hold:{},tap:{},keys:{},joy:null};
 const KEYMAP={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',
  Space:'catch',KeyJ:'catch',KeyE:'scan',KeyK:'scan',KeyQ:'tool',KeyB:'bag',KeyI:'bag',KeyR:'surface'};
-addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=KEYMAP[e.code];if(!k)return;e.preventDefault();
+addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.code==='Escape'&&typeof ui!=='undefined'&&ui.k){ui.close();e.preventDefault();return}const k=KEYMAP[e.code];if(!k)return;e.preventDefault();
+ if(k==='bag'&&typeof ui!=='undefined'&&ui.k){if(!e.repeat)ui.close();return}
  if(['l','r','u','d'].includes(k))IN.keys[k]=1;else{if(!IN.hold[k])IN.tap[k]=1;IN.hold[k]=1}});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(!k)return;if(['l','r','u','d'].includes(k))IN.keys[k]=0;else IN.hold[k]=0});
 function inputFrame(){let x=(IN.keys.r?1:0)-(IN.keys.l?1:0),y=(IN.keys.d?1:0)-(IN.keys.u?1:0);

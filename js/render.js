@@ -116,6 +116,7 @@ function drawDiver(x,p,cx,cy,pc,label){const X=p.x-cx,Y=p.y-cy;if(X<-40||X>VW+40
  const vx=p.vx||0,vy=p.vy||0,mv=Math.hypot(vx,vy),down=p.state==='down',face=(p.dir||1)<0?-1:1;
  let anim='idle',dir=0,fr=((G.t*6)|0)%4;
  if(down)anim='down';
+ else if(p.land&&(p.act==='attack'||p.act==='catch')){const at=p.act==='attack';anim=at?'lshoot':'lcatch';fr=p===D?clamp(2-Math.floor((D.actT||0)/(at?.09:.12)),0,2):1}
  else if(p.act==='attack'){anim='shoot';{const a=p===D&&D.aimA!=null?D.aimA:Math.atan2(vy,vx),ax=Math.cos(a),ay=Math.sin(a);if(p===D||mv>20)dir=clamp(Math.round(Math.atan2(ay,Math.abs(ax)+.01)/(Math.PI/4)),-2,2)}fr=p===D?clamp(2-Math.floor((D.actT||0)/.09),0,2):1}
  else if(p.act==='catch'){anim='catch';fr=p===D?clamp(2-Math.floor((D.actT||0)/.12),0,2):1}
 else if(p.land){const wk=Math.abs(vx)>6;anim=wk?'walk':'stand';fr=wk?((G.t*9)|0)%6:((G.t*3)|0)%4}
