@@ -5,22 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chọn game</title>
 <link rel="canonical" href="./dau-truong/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1a0b33">
+<meta property="og:image" content="icon-512.png">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#24163f,#07060d 70%);color:#f2ecff;font-family:system-ui,sans-serif}
-main{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:24px}
-h1{width:100%;text-align:center;margin:0 0 6px;font-size:22px;letter-spacing:.06em}
-a{display:flex;flex-direction:column;gap:6px;width:min(300px,86vw);padding:22px 20px;border-radius:18px;text-decoration:none;color:#fff;background:#151026;border:1px solid #3a2d5c;box-shadow:0 10px 30px #0008;transition:transform .15s,border-color .15s}
-a:hover,a:focus{transform:translateY(-3px);border-color:#ffcc33}
-a b{font-size:20px}a span{font-size:14px;color:#c9bde6}
-.dt b{color:#ffcc33}.hd b{color:#ff9a5a}.vq b{color:#8fe07a}
+main{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:24px;max-width:980px}
+header{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 6px}
+header img{width:52px;height:52px;border-radius:14px;box-shadow:0 6px 18px #0009}
+h1{margin:0;font-size:24px;letter-spacing:.04em}
+a{display:flex;align-items:center;gap:14px;width:min(440px,90vw);padding:14px;border-radius:18px;text-decoration:none;color:#fff;background:#151026;border:1px solid #3a2d5c;box-shadow:0 10px 30px #0008;transition:transform .15s,border-color .15s}
+a:hover,a:focus-visible{transform:translateY(-3px);border-color:#ffcc33;outline:none}
+a img{width:84px;height:84px;flex:none;border-radius:18px;box-shadow:0 4px 14px #000a}
+a div{display:flex;flex-direction:column;gap:4px}
+a b{font-size:19px}a span{font-size:14px;color:#c9bde6;line-height:1.4}
+.dt b{color:#ffcc33}.hd b{color:#ff9a5a}.vq b{color:#8fe07a}.dd b{color:#6fd3ff}
 </style>
 </head>
 <body>
 <main>
-<h1>Chọn game</h1>
-<a class="dt" href="./dau-truong/"><b>Đấu Trường Quả Cầu Anime</b><span>Đấu bóng, xếp hạng, chơi cùng bạn bè.</span></a>
-<a class="hd" href="./cong-hung-dong/"><b>Cổng Hừng Đông</b><span>Nhập vai hành động: săn quái, vượt cổng, tổ đội.</span></a>
-<a class="vq" href="./vuon-que/"><b>Vườn Quê</b><span>Làm vườn, câu cá, săn bắt, xây nhà ở Làng Sen Hạ, chơi chung.</span></a>
+<header><img src="icon-192.png" alt=""><h1>Chọn game</h1></header>
+<a class="dt" href="./dau-truong/"><img src="img/dt.jpg" alt=""><div><b>Đấu Trường Quả Cầu Anime</b><span>Đấu bóng, xếp hạng, chơi cùng bạn bè.</span></div></a>
+<a class="hd" href="./cong-hung-dong/"><img src="img/hd.jpg" alt=""><div><b>Cổng Hừng Đông</b><span>Nhập vai hành động: săn quái, vượt cổng, tổ đội.</span></div></a>
+<a class="vq" href="./vuon-que/"><img src="img/vq.jpg" alt=""><div><b>Vườn Quê</b><span>Làm vườn, câu cá, săn bắt, xây nhà ở Làng Sen Hạ, chơi chung.</span></div></a>
+<a class="dd" href="./vuon-que/dd/"><img src="img/dd.jpg" alt=""><div><b>Deep Diver</b><span>Lặn biển, bắt cá, tìm kho báu. Cũng ra khơi được từ Cảng trong Vườn Quê.</span></div></a>
 </main>
 </body>
 </html>
