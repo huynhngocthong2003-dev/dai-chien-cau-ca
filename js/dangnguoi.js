@@ -58,7 +58,7 @@ function lgNpcInit(){const m=G.maps&&G.maps.lang;if(!m||G.lgN&&G.lgN.m===m)retur
   dnStyle(L,j[0],r);if(/nông dân|hái rau|câu cá/.test(j[0])&&!L.cap)L.hat=1;return{i,x:p[0]+.5,y:p[1]+.6,dir:0,walk:0,path:null,t:r()*3,job:j,look:L,say:'',sayT:0}});G.lgN.m=m}
 ['newGame','loadGame'].forEach(fn=>{const f=window[fn];window[fn]=function(...a){const r=f.apply(this,a);G.lgN=null;return r}});
 {const f=update;update=function(dt){f(dt);try{if(mode!=='play'||!S||S.map!=='lang')return;if(!G.lgN)lgNpcInit();if(!G.lgN)return;const m=G.maps.lang,h=hour(),n=h<6||h>=21?0:h<7||h>=19?5:99;
- G.lgN.forEach((q,i)=>{q.off=i>=n;if(q.off)return;if(q.sayT>0)q.sayT-=dt;if(q.stop>0){q.stop-=dt;q.walk=0;return}
+ G.lgN.forEach((q,i)=>{q.off=i>=n;if(q.off)return;if(q.sayT>0)q.sayT-=dt;if(nsMove(q,i,m,m.lgRoad,q.look.kid?1.9:1.4,dt,6161,G.lgN.length))return;if(q.stop>0){q.stop-=dt;q.walk=0;return}
   if(!q.path||!q.path.length){q.t-=dt;q.walk=0;if(q.t>0)return;const p=m.lgRoad[Math.random()*m.lgRoad.length|0];q.path=bfs(m,Math.floor(q.x),Math.floor(q.y),p[0],p[1])||[];q.t=1.5+Math.random()*5;if(q.path.length>50)q.path=q.path.slice(0,50);return}
   const[nx,ny]=q.path[0],tx=nx+.5,ty=ny+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=(q.look.kid?1.9:1.4)*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift();if(q.path.length){const[ux,uy]=q.path[0],ex=ux+.5-q.x,ey=uy+.6-q.y,el=Math.hypot(ex,ey)||1,r=Math.min(sp-d,el);q.x+=ex/el*r;q.y+=ey/el*r}}else{q.x+=dx/d*sp;q.y+=dy/d*sp}
   q.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);q.walk+=dt*1.15})}catch(e){}}}
