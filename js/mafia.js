@@ -41,7 +41,7 @@ function mfTick(dt){const m=G.maps.farm,here=S.map==='farm';MF.t+=dt;
   const pd=here?Math.hypot(S.px-q.x,S.py-q.y):99,tgt=pd<7?[S.px,S.py]:HOUSE,td=Math.hypot(tgt[0]-q.x,tgt[1]-q.y),range=pd<7?4.5:5.5;
   q.dir=Math.abs(tgt[0]-q.x)>Math.abs(tgt[1]-q.y)?(tgt[0]<q.x?2:3):(tgt[1]<q.y?1:0);
   if(td>range){q.t-=dt;if(!q.path||!q.path.length||q.t<=0){q.t=1.2;q.path=bfs(m,Math.floor(q.x),Math.floor(q.y),Math.floor(tgt[0]+q.ox),Math.floor(tgt[1]+q.oy))||[]}
-   const nx0=q.path[0];if(nx0){const tx=nx0[0]+.5,ty=nx0[1]+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=(here?3:4)*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift()}else{q.x+=dx/d*sp;q.y+=dy/d*sp}q.walk+=dt*8}
+   const nx0=q.path[0];if(nx0){const tx=nx0[0]+.5,ty=nx0[1]+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=(here?3:4)*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift()}else{q.x+=dx/d*sp;q.y+=dy/d*sp}q.walk+=dt*1.15}
    // đi qua cây trồng thì đạp nát
    const k=key(Math.floor(q.x),Math.floor(q.y)),o=m.obj[k];if(o&&o.k==='crop'&&Math.random()<dt*.5){delete m.obj[k];if(here)pop(Math.floor(q.x),Math.floor(q.y),'#7a5a2a')}}
   else{q.walk=0;if(q.cd<=0){q.cd=1.3+Math.random()*.8;const a=Math.atan2(tgt[1]-.4-(q.y-.6),tgt[0]-q.x);MF.shots.push({x:q.x,y:q.y-.6,vx:Math.cos(a)*11,vy:Math.sin(a)*11,left:8,toNha:pd>=7});if(here){sfx('hit');G.fx.push({k:'spark',x:q.x+Math.cos(a)*.5,y:q.y-.6+Math.sin(a)*.5,vx:0,vy:0,t:0,d:.12,c:'#ffd23f'})}

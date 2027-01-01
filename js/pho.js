@@ -86,7 +86,7 @@ function phoNpcInit(){const m=G.maps&&G.maps.pho;if(!m)return;if(G.phoN&&G.phoN.
  G.phoN.forEach((q,i)=>{q.off=i>=n;if(q.off)return;if(q.sayT>0)q.sayT-=dt;if(q.stop>0){q.stop-=dt;q.walk=0;return}
   if(!q.path||!q.path.length){q.t-=dt;q.walk=0;if(q.t>0)return;const p=m.road[Math.random()*m.road.length|0];q.path=bfs(m,Math.floor(q.x),Math.floor(q.y),p[0],p[1])||[];q.t=1+Math.random()*4;if(q.path.length>60)q.path=q.path.slice(0,60);return}
   const[nx,ny]=q.path[0],tx=nx+.5,ty=ny+.6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy),sp=1.6*dt;if(d<=sp){q.x=tx;q.y=ty;q.path.shift();if(q.path.length){const[ux,uy]=q.path[0],ex=ux+.5-q.x,ey=uy+.6-q.y,el=Math.hypot(ex,ey)||1,r=Math.min(sp-d,el);q.x+=ex/el*r;q.y+=ey/el*r}}else{q.x+=dx/d*sp;q.y+=dy/d*sp}
-  q.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);q.walk+=dt*8})}catch(e){}}}
+  q.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);q.walk+=dt*1.15})}catch(e){}}}
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);try{if(m.id==='lang'){const[x,y]=BX();D.push([y+6,9,c=>phoSign(c,(x+1.8)*16,(y+2)*16-34,'Bến xe')])}if(m.id!=='pho'||!G.phoN)return;for(const q of G.phoN){if(q.off)continue;D.push([q.y,9,x=>{drawPerson(x,q.x*16,q.y*16,q.look,q.dir,q.walk,0);if(q.sayT>0)phoBubble(x,q.x*16,q.y*16-30,q.say)}])}
  for(const s of m.spots)if(s.shop&&PHO_NAME[s.shop]){const b=s.b,X=(b.x+b.w/2)*16,Y=(b.y+b.h)*16-36;D.push([b.y+b.h+.05,9,x=>phoSign(x,X,Y,PHO_NAME[s.shop])])}}catch(e){}}}
 function phoBubble(x,X,Y,t){x.font='bold 7px sans-serif';const w=Math.min(150,x.measureText(t).width+8);x.fillStyle='rgba(255,252,240,.95)';x.fillRect(X-w/2,Y-10,w,11);x.strokeStyle='#5a3a20';x.lineWidth=1;x.strokeRect(X-w/2+.5,Y-9.5,w-1,10);x.fillStyle='#3a2410';x.textAlign='center';x.fillText(t,X,Y-2,w-6)}
