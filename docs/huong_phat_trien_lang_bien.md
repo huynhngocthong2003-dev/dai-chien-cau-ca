@@ -160,3 +160,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 **Chơi chung mọi khu, vào là chung (Vườn Quê):** đã đăng nhập thì vào game tự vào thế giới chung, không còn nút Vào/Rời Thế giới chung (chỉ còn Đăng xuất). Gặp người chơi khác ở mọi khu chung: làng, phố, xóm, núi, cảng, chợ cá, quán, thương hội, nhà hàng xóm, lầu, Miền Hoang. Chỗ riêng từng người không thấy nhau: vườn, nhà mình (trong, trên lầu), phòng trong vườn, hầm mỏ (sinh ngẫu nhiên). Chưa đăng nhập thì chơi một mình.
 
 **Ra khơi chỉ ở Cảng (Vườn Quê):** phải tự đi tới tàu ở Cảng Phú An, bấm nút hành động là ra khơi luôn (không qua bảng). Bến thuyền Miền Hoang không còn nút Ra khơi, chỉ chỉ đường ra Cảng.
+
+**Sửa nhịp bước đám đông (Vườn Quê):** dân làng đi dạo, người ở phố, cảng, kẻ xấu trước đây tăng nhịp bước 8 lần nhanh hơn (hình bước đổi gần như mỗi khung hình, nhún lên xuống liên tục nên trông giật); giờ khoảng 8 hình/giây, khớp tốc độ đi.
