@@ -63,7 +63,7 @@ function cgSign(c,X,Y,t){c.font='bold 6px system-ui,sans-serif';const w=Math.cei
  D.push([CG_BOAT.y+.4,9,c=>{const X=CG_BOAT.x*16|0,Y=CG_BOAT.y*16+Math.round(Math.sin(G.t*2))|0;cgBoat(c,X,Y,1.3);
   if(canGan())cgSign(c,X,Y-34,'Ra khơi')}]);
  D.push([16.9,9,c=>{cgSign(c,23*16,15*16,'Chợ cá');cgSign(c,6.5*16,15*16,'Thương hội cảng');cgSign(c,21*16,28*16,'Quán ăn bến')}])}}
-{const f=act;act=function(){if(!G.fish&&!G.pause&&!G.place&&canGan()){ui.open('benthuyen');sfx('pick');return}return f.apply(this,arguments)}}
+{const f=act;act=function(){if(!G.fish&&!G.pause&&!G.place&&canGan()){sfx('pick');if(typeof vqRaKhoi==='function')vqRaKhoi();return}return f.apply(this,arguments)}}
 // ================= NGƯỜI QUA LẠI Ở CẢNG =================
 const CG_JOB=[['Phu khuân vác','#8a5a2a','Thùng này toàn cá đông lạnh, nặng muốn gãy lưng.',1],['Phu khuân vác','#6a6a4a','Tàu chiều nay chở gạo ra đảo đó.',1],
  ['Ngư dân','#3a6a9a','Đêm qua trúng mẻ cá thu, mừng hết lớn.'],['Cô bán cá','#c85a5a','Cá mới lên bờ nè, tươi rói luôn.'],['Thuyền trưởng','#f0f0f0','Muốn ra khơi thì lên chiếc tàu đầu cầu giữa.',0,1],

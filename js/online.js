@@ -68,9 +68,11 @@ function netSub(){if(NET.ch||!NET.sb)return;const uid=NET.user.id;
  .on('broadcast',{event:'c'},({payload:q})=>{if(!q||!q.t||vqMuted(q.id))return;const t=vqClean(String(q.t).slice(0,80)),n=vqClean(String(q.n||'?').slice(0,24));NET.chat.push([n,t,q.id]);if(NET.chat.length>30)NET.chat.shift();const P=NET.peers[q.id];if(P){P.say=t;P.sayT=6}toast(n+': '+t);if(PN==='chat')ui.draw()})
  .on('presence',{event:'sync'},()=>{NET.online=Object.keys(NET.ch.presenceState()).length})
  .subscribe(st=>{if(st==='SUBSCRIBED'){NET.ch.track({n:NET.name});netPos(1)}})}
+// chỗ riêng của từng người (vườn, nhà mình, hầm mỏ ngẫu nhiên): không thấy nhau; còn lại (làng, phố, xóm, núi, cảng, chợ, quán, nhà hàng xóm...) thấy nhau hết
+const netPriv=id=>!id||id==='farm'||id==='nhatrong'||id==='nhatren'||id==='kinh'||id==='hang'||/^fr_/.test(id);
 function netPos(force){if(!NET.ch||!NET.on)return;const hi=selItem(),hid=hi&&ITEMS[hi.id]&&['tool','weapon'].includes(ITEMS[hi.id].t)?hi.id:0,sw=G.swing>0?1:0;const s=[S.map,S.px.toFixed(2),S.py.toFixed(2),S.dir,G.moving,hid,sw,S.pvp?1:0,typeof PE!=='undefined'&&S.pet?PE.x.toFixed(1)+PE.y.toFixed(1):0].join('|');const now=performance.now();
  if(!force&&(s===NET.lastPos&&now-NET.hbT<2500||now-NET.posT<120))return;const hb=force||now-NET.hbT>2500;NET.lastPos=s;NET.posT=now;if(hb)NET.hbT=now;
- NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,v:S.pvp?1:0,z:G.zz?1:0,pt:typeof PE!=='undefined'&&S.pet&&PE.map==='hoang'?[+PE.x.toFixed(1),+PE.y.toFixed(1),S.pet.k,PE.f]:0,map:S.map==='hoang'||S.map==='lang'||/^r_/.test(S.map)?S.map:S.map.startsWith('lau|')?S.map:'nha',l:hb?S.look:undefined}})}
+ NET.ch.send({type:'broadcast',event:'p',payload:{id:NET.user.id,n:NET.name,x:+S.px.toFixed(2),y:+S.py.toFixed(2),d:S.dir,m:G.moving?1:0,h:hid||undefined,w:sw,v:S.pvp?1:0,z:G.zz?1:0,pt:typeof PE!=='undefined'&&S.pet&&PE.map==='hoang'?[+PE.x.toFixed(1),+PE.y.toFixed(1),S.pet.k,PE.f]:0,map:netPriv(S.map)?'nha':S.map,l:hb?S.look:undefined}})}
 function netSay(t){t=vqClean(String(t||'').trim().slice(0,80));if(!t||!NET.ch)return;NET.ch.send({type:'broadcast',event:'c',payload:{id:NET.user.id,n:NET.name,t}});NET.chat.push([NET.name,t]);if(NET.chat.length>30)NET.chat.shift();G.mySay=t;G.mySayT=6}
 
 // ---- vòng cập nhật: gửi/nhận, nội suy người chơi khác, cây lớn theo giờ thật
@@ -98,7 +100,7 @@ function netUnclaim(m,tx,ty,o){if(!NET.on||!m.wild){return true}const ck=(tx>>4)
  NET.sb.from('vq_claims').delete().eq('ck',ck).then(()=>{delete NET.claims[ck]});toast('Đã bỏ giữ khối đất này.');return true}
 
 // ---- vẽ người chơi khác trong làng và trong các nhà của làng (làng giống nhau với mọi người)
-{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!NET.on||!(m.id==='lang'||m.room))return;for(const id in NET.peers){const P=NET.peers[id];if(P.map!==m.id)continue;D.push([P.y,9,x=>{peerDraw(P);netTag(x,P.x*16,P.y*16-30,P.n||'?',P.sayT>0?P.say:'')}])}
+{const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!NET.on||m.wild||m.lau||netPriv(m.id))return;for(const id in NET.peers){const P=NET.peers[id];if(P.map!==m.id)continue;D.push([P.y,9,x=>{peerDraw(P);netTag(x,P.x*16,P.y*16-30,P.n||'?',P.sayT>0?P.say:'')}])}
  if(G.mySayT>0)D.push([S.py+.01,9,x=>netTag(x,S.px*16,S.py*16-30,'',G.mySay)])}}
 // ---- vẽ: người chơi khác, tên, lời nói, ranh giới đất có chủ
 {const f=extraDraw;extraDraw=function(D,m){f(D,m);if(!NET.on||!m.wild)return;
@@ -118,13 +120,13 @@ UIICON.chat=x=>{P(x,4,6,24,15,'#3a2a1a');P(x,5,7,22,13,'#fff4dc');P(x,8,21,5,5,'
 addEventListener('keydown',e=>{if(mode!=='play'||e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='t'&&NET.on&&!PN){e.preventDefault();ui.open('chat')}});
 PANELS.net=()=>{if(!NET.sb&&!NET.loadFail){netLoad().then(sb=>{if(!sb)NET.loadFail=1;if(PN==='net')ui.draw()});return['Chơi mạng','<p class="dim">Đang kết nối máy chủ...</p>']}
  if(!NET.sb)return['Chơi mạng','<p>Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.</p>'];const m=NET.msg?`<p class="nmsg">${esc(NET.msg)}</p>`:'';
- if(!NET.user)return['Chơi mạng',`<p class="dim">Đăng nhập để vào <b>Thế giới chung</b>: một Miền Hoang rộng vô tận cho mọi người cùng khai thác, xây nhà, trò chuyện.</p>${m}
+ if(!NET.user)return['Chơi mạng',`<p class="dim">Đăng nhập là chơi chung với mọi người: gặp nhau ở làng, phố, cảng, Miền Hoang; cùng khai thác, xây nhà, trò chuyện.</p>${m}
   <div class="nf"><input id="nem" type="email" placeholder="Email" autocomplete="email"><input id="npw" type="password" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password"><input id="nnm" maxlength="20" placeholder="Tên hiển thị (khi đăng ký)" value="${esc(S.name||'')}"></div>
   <div class="row c"><button class="sb" data-nau="in" ${NET.busy?'disabled':''}>Đăng nhập</button><button class="sb alt" data-nau="up" ${NET.busy?'disabled':''}>Đăng ký</button></div>`];
  const mc=Object.values(NET.claims).filter(c=>c.owner===NET.user.id).length;
  return['Chơi mạng',`<p>Xin chào <b>${esc(NET.name)}</b>.${NET.on?` Đang ở Thế giới chung · ${Math.max(1,NET.online)} người trực tuyến.`:''}</p>${m}
-  <p class="dim">Miền Hoang dùng chung. Cắm <b>Cờ giữ đất</b> để giữ khối 16×16.</p>
-  <div class="row c">${NET.on?'<button class="sb" data-nau="leave">Rời Thế giới chung</button>':'<button class="sb" data-nau="enter">Vào Thế giới chung</button>'}<button class="sb alt" data-nau="out">Đăng xuất</button></div>`]};
+  <p class="dim">Cả làng, phố, cảng và Miền Hoang đều chung; vườn và nhà riêng của bạn thì riêng. Cắm <b>Cờ giữ đất</b> ở Miền Hoang để giữ khối 16×16.</p>
+  <div class="row c"><button class="sb alt" data-nau="out">Đăng xuất</button></div>`]};
 PANELS.chat=()=>['Trò chuyện',`<div class="chl">${NET.chat.slice(-7).map(([n,t,id])=>`<div><b${id?` class="chn" data-chmute="${esc(id)}"`:''}>${esc(n)}:</b> ${esc(t)}</div>`).join('')||'<div class="dim">Chưa có ai nói gì. Chào mọi người đi!</div>'}</div>
  <div class="row"><input id="chi" maxlength="80" placeholder="Nhập lời nhắn..." autocomplete="off"><button class="sb" data-csend>Gửi</button>${(S.mute||[]).length?`<button class="sb alt" data-unmute>Bỏ chặn (${S.mute.length})</button>`:''}</div>`];
 new MutationObserver(()=>{const i=document.getElementById('chi');if(i&&!i.dataset.ok){i.dataset.ok=1;setTimeout(()=>i.focus(),50);i.addEventListener('keydown',e=>{if(e.key==='Enter'){netSay(i.value);ui.close()}if(e.key==='Escape')ui.close()})}}).observe($('#pn'),{childList:true,subtree:true});
@@ -144,3 +146,7 @@ function peerDraw(P){const X=P.x*16,Y=P.y*16,d=P.dir||0,L=P.look||LOOKS[0],id=P.
  if(!id||!ITEMS[id]||typeof drawHeld!=='function'){drawPerson(ctx,X,Y,L,d,P.walk,0);return}
  const kind=TOOLKIND[id]||'pour';let T;if(P.sw>0){const p=1-P.sw/.28,ph=p<.3?0:p<.6?1:2;const[a,pose]=SWING[kind][ph];T={kind,pose,a,ph}}else T={kind,pose:0,a:kind==='pour'?0:-.3,idle:1};
  const rt=G.rodTip,behind=d===1||T.pose===1;if(behind)drawHeld(id,X,Y,d,T);drawPerson(ctx,X,Y,L,d,P.walk,T.pose);if(!behind)drawHeld(id,X,Y,d,T);G.rodTip=rt}
+
+// ---- vào game là chơi chung luôn (đã đăng nhập): không cần bật Thế giới chung
+let netAutoT=0;{const f=update;update=function(dt){f(dt);if(mode!=='play'||!S||NET.on||!NET.user||!NET.sb)return;netAutoT-=dt;if(netAutoT>0)return;netAutoT=5;
+ try{const inW=S.map==='hoang';netSwapWorld(1);netSub();if(inW)wGo(WO+.5,WO+2.3,0)}catch(e){}}}
