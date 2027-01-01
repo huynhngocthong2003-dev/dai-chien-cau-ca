@@ -162,3 +162,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 **Ra khơi chỉ ở Cảng (Vườn Quê):** phải tự đi tới tàu ở Cảng Phú An, bấm nút hành động là ra khơi luôn (không qua bảng). Bến thuyền Miền Hoang không còn nút Ra khơi, chỉ chỉ đường ra Cảng.
 
 **Sửa nhịp bước đám đông (Vườn Quê):** dân làng đi dạo, người ở phố, cảng, kẻ xấu trước đây tăng nhịp bước 8 lần nhanh hơn (hình bước đổi gần như mỗi khung hình, nhún lên xuống liên tục nên trông giật); giờ khoảng 8 hình/giây, khớp tốc độ đi.
+
+**Xẻng bứng cây (Vườn Quê):** cầm Xẻng chạm vào cây trồng (vườn, nhà kính, Miền Hoang) để bứng cả bầu đất lên tay (2 sức), giữ nguyên ngày tuổi, độ chín, phân bón; bầu cây hiện trên đầu nhân vật. Chạm Xẻng vào ô đất đã cuốc còn trống để trồng lại (1 sức). Mỗi lần cầm một cây; đi ngủ mà chưa trồng thì cây héo. Cây ở ruộng thuê (Xóm) không bứng được (js/xengcay.js).
