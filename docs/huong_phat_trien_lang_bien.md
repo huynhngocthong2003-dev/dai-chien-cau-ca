@@ -156,3 +156,7 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 **Quầy bán mọi thứ, khách theo nghề (Vườn Quê):** quầy bày được mọi món có giá (khoáng sản, thỏi, đá, gỗ, dược liệu, hạt giống, đồ trang trí...). Nhóm mới: Khoáng sản, Dược liệu, Trái cây, Hạt giống. Ba khách mới: Anh Hùng Lò Rèn (mua khoáng sản, đồ quý, mua nhiều), Cô Lan Thuốc Bắc (dược liệu như linh chi, sâm, đồ rừng), Chị Mai Tiệm Bánh (trái cây, trứng sữa). Khoáng sản và dược liệu chỉ thợ rèn và thầy thuốc mua; trái cây ai cũng mua nhưng tiệm bánh thích hơn.
 
 **Người đi mượt (Vườn Quê):** hình người vẽ theo điểm ảnh màn hình thay vì làm tròn theo điểm ảnh thế giới (trước nhảy 4 điểm ảnh mỗi bước trên điện thoại, lệch với bóng và nền), và đi qua từng ô không còn khựng (dùng hết quãng đường trong khung hình). Áp dụng cho dân làng, khách quầy, người ở phố, người đưa hàng.
+
+**Chơi chung mọi khu, vào là chung (Vườn Quê):** đã đăng nhập thì vào game tự vào thế giới chung, không còn nút Vào/Rời Thế giới chung (chỉ còn Đăng xuất). Gặp người chơi khác ở mọi khu chung: làng, phố, xóm, núi, cảng, chợ cá, quán, thương hội, nhà hàng xóm, lầu, Miền Hoang. Chỗ riêng từng người không thấy nhau: vườn, nhà mình (trong, trên lầu), phòng trong vườn, hầm mỏ (sinh ngẫu nhiên). Chưa đăng nhập thì chơi một mình.
+
+**Ra khơi chỉ ở Cảng (Vườn Quê):** phải tự đi tới tàu ở Cảng Phú An, bấm nút hành động là ra khơi luôn (không qua bảng). Bến thuyền Miền Hoang không còn nút Ra khơi, chỉ chỉ đường ra Cảng.
