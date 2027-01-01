@@ -87,8 +87,9 @@ function wBreak(m,tx,ty,o){const k=key(tx,ty);if(G.atk>0)return;G.atk=.22;G.swin
  if(o.k==='rock'){L.push(['da',2]);if(Math.random()<.1)L.push(['than',1]);gainXp('mine',3)}else if(o.k==='ore'){L.push([rareCut(['quangdong','quangsat','quangvang'][o.v]),o.v===2?1:1+(Math.random()<.3?1:0)]);gainXp('mine',6+o.v*4)}else{L.push([rareCut(['thachanh','ngoclam','hongngoc','kimcuong'][o.v]),1]);gainXp('mine',12)}
  for(const[id,n]of L)if(addItem(id,n))G.fx.push({k:'item',id,x:tx+.5,y:ty+.4,t:0,d:.8})}
 {const f=act;act=function(){if(G.fish||G.pause||G.place)return f();const m=curMap(),[tx,ty]=frontTile(),k=key(tx,ty),o=m.obj[k],it=selItem();
- if(o&&o.k==='leu'){return ui.confirm('Ngủ lại trong lều? Sáng mai thức dậy ngay tại đây.',()=>{G.tent={map:S.map,x:tx+.5,y:ty+1.85};sleep(0)})}
- if(o&&o.k==='cotmoc'){G.wfrom=k;return ui.open('wtravel')}
+ const gRiu=it&&it.id==='riu'&&o&&o.pl;
+ if(o&&o.k==='leu'&&!gRiu){return ui.confirm('Ngủ lại trong lều? Sáng mai thức dậy ngay tại đây.',()=>{G.tent={map:S.map,x:tx+.5,y:ty+1.85};sleep(0)})}
+ if(o&&o.k==='cotmoc'&&!gRiu){G.wfrom=k;return ui.open('wtravel')}
  if(!m.wild)return f();
  if(o&&(o.k==='cong'||o.k==='congtru'))return ui.open('wtravel');
  if(o&&o.k==='ruong'&&!o.v)return openWChest(m,k,o);
