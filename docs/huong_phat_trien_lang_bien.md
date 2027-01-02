@@ -176,3 +176,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 **Trồng trái mùa (Vườn Quê):** bỏ cấm gieo hạt trái mùa ngoài vườn và Miền Hoang; sang mùa cây không còn héo. Cây trái mùa (ngoài nhà kính) cứ 2 đêm tưới mới lớn 1 ngày tuổi (lâu gấp đôi) và dễ bị sâu (30% mỗi đêm so với 6%, giới hạn sâu tăng theo số cây trái mùa); sâu bám thì cây không lớn, phải bắt. Tạp hóa luôn bán hạt trái mùa (giá 1,5 lần), không cần nhà kính. Nhà kính vẫn trồng trái mùa bình thường.
 
 **Mua đất để xây (Vườn Quê):** sửa lỗi đất mua thêm chỉ trồng được mà không xây được (kiểm tra chỗ xây chặn cứng ở hàng 27); giờ xây công trình được trên mọi lô đã mua, chừa lối đi 2 ô ra cổng Miền Hoang. Biển "Bán đất" có 5 đợt thay vì 2: 5.000đ, 15.000đ, 35.000đ, 70.000đ, 120.000đ, mỗi đợt thêm 36×8 ô về phía nam; cổng Miền Hoang tự dời xuống mép nam mới.
+
+**Ngân hàng: ô tự nhập số tiền (Vườn Quê):** bảng Ngân hàng Phú An có ô nhập số tiền với nút Gửi / Rút (kiểm không vượt tiền mặt hoặc tiền gửi, báo lỗi nếu trống), giữ nút nhanh Gửi 1.000, Gửi hết, Rút 1.000, Rút hết. Ô nhập cỡ chữ 16px để iPhone không tự phóng to.
