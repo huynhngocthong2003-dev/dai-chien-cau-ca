@@ -90,7 +90,7 @@ function useItem(it,m,tx,ty,o){const I=ITEMS[it.id];G.swing=.28;
   if(m.get(tx,ty)==='G'&&!o&&Math.random()<.15&&useEnergy(1)){addItem('co',1);sfx('cut');pop(tx,ty,'#c8b45a');return}sfx('cut');return}
  if(it.id==='cau')return castLine(m,tx,ty);
  if(I.t==='seed'){const s=m.soil[key(tx,ty)];if(!s){toast('Phải cuốc đất trước khi gieo.');return}if(o){toast('Ô này đã có cây.');return}
-  const C=CROPS[I.crop];if(!C.s.includes(S.season)&&m.id!=='kinh'){toast(C.n+' chỉ trồng mùa '+C.s.map(i=>SEASONS[i]).join(', ')+'.');sfx('no');return}
+  const C=CROPS[I.crop];if(!C.s.includes(S.season)&&m.id!=='kinh')toast(C.n+' trái mùa (hợp mùa '+C.s.map(i=>SEASONS[i]).join(', ')+'): lâu lớn gấp đôi, dễ bị sâu.');
   if(!useEnergy(1))return;takeItem(it.id,1);m.obj[key(tx,ty)]={k:'crop',c:{k:I.crop,d:0,ripe:0}};S.st.plant++;sfx('plant');pop(tx,ty,'#7fd36a');return}
  if(it.id==='phan'){const s=m.soil[key(tx,ty)];if(!s||s.fert){toast('Bón vào ô đất đã cuốc.');return}takeItem('phan',1);s.fert=1;sfx('plant');return}
  if(I.t==='place'){const k=key(tx,ty);if((m.id!=='farm'&&m.id!=='kinh')||!m.farmable(tx,ty)||o||m.deco[k]||!['G','Q'].includes(m.get(tx,ty))&&!m.soil[k]||m.solidB.has(k)){toast('Không đặt được ở đây.');return}takeItem(it.id,1);delete m.soil[k];m.obj[k]={k:it.id};sfx('plant');toast('Đã đặt '+I.n);return}
@@ -117,17 +117,20 @@ function useSpot(sp){const h=hour();
  if(sp.k==='home'){toast('Cửa đóng. Chắc chủ nhà đang ngủ hoặc đi vắng.');return}}
 
 // ---------- qua ngày ----------
+// cây trái mùa (ngoài nhà kính): cứ 2 đêm tưới mới lớn 1 lần
+const tmOff=o=>o&&o.k==='crop'&&o.c&&CROPS[o.c.k]&&!CROPS[o.c.k].s.includes(S.season);
+function tmGrow(o){if(!tmOff(o))return true;o.c.tm=(o.c.tm||0)+1;return o.c.tm%2===0}
 function sleep(passed,lost){const farm=G.maps.farm,sum={sold:[],total:0,notes:[]};
  // bán hàng trong thùng
  for(const s of S.crate){const v=ITEMS[s.id].price*s.n;sum.sold.push([s.id,s.n,v]);sum.total+=v}S.crate=[];S.gold+=sum.total;if(sum.total)S.st.shipped++;
  // cây lớn
  for(const k in farm.obj){const o=farm.obj[k];if(o.k!=='crop')continue;const s=farm.soil[k];const C=CROPS[o.c.k];
-  if(s&&s.wet&&!o.c.ripe){o.c.d+=1+(s.fert&&Math.random()<.35?1:0);if(o.c.d>=C.days){o.c.d=C.days;o.c.ripe=1}}}
+  if(s&&s.wet&&!o.c.ripe&&tmGrow(o)){o.c.d+=1+(s.fert&&Math.random()<.35?1:0);if(o.c.d>=C.days){o.c.d=C.days;o.c.ripe=1}}}
  // sang ngày
  S.day++;S.days++;if(S.day>DAYS_PER_SEASON){S.day=1;S.season=(S.season+1)%4;if(S.season===0)S.year++;let dead=0;
-  for(const k in farm.obj){const o=farm.obj[k];if(o.k==='crop'&&!CROPS[o.c.k].s.includes(S.season)){delete farm.obj[k];dead++}}
+  for(const k in farm.obj){const o=farm.obj[k];if(o.k==='crop'&&!o.c.ripe&&!CROPS[o.c.k].s.includes(S.season))dead++}
   for(const m of Object.values(G.maps))for(const k in m.obj)if(m.obj[k].f&&!m.obj[k].f.push)delete m.obj[k];
-  sum.notes.push('Sang mùa '+SEASONS[S.season]+'!'+(dead?' '+dead+' cây trái mùa đã héo.':''));buildTiles(S.season)}
+  sum.notes.push('Sang mùa '+SEASONS[S.season]+'!'+(dead?' '+dead+' cây giờ thành trái mùa: lớn chậm, dễ sâu, chăm kỹ nhé.':''));buildTiles(S.season)}
  S.weather=S.tomorrow;S.tomorrow=rollWeather();
  // đất: mưa/tuyết thì ướt hết, vòi tưới tưới ô kề
  for(const k in farm.soil){const s=farm.soil[k];s.wet=S.weather!=='nang'?1:0;if(!farm.obj[k]&&Math.random()<.04&&!s.fert)delete farm.soil[k]}

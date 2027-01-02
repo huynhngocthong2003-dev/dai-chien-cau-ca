@@ -112,7 +112,7 @@ function wPlaceOk(m,tx,ty){const k=key(tx,ty),t=m.get(tx,ty);return['G','D','R',
 // ngủ lều: thức dậy tại lều; cây trồng ở Miền Hoang lớn mỗi đêm
 {const f=sleep;sleep=function(...a){const tent=G.tent;G.tent=null;const r=f.apply(this,a);
  const ch=S.wild.ch;for(const ck in ch){const C=ch[ck];for(const k in C.o){const o=C.o[k];if(o.k!=='crop')continue;const s=C.s[k],Cr=CROPS[o.c.k];
-   if(S.day===1&&!Cr.s.includes(S.season)){delete C.o[k];continue}if(s&&s.wet&&!o.c.ripe){o.c.d+=1+(s.fert&&Math.random()<.35?1:0);if(o.c.d>=Cr.days){o.c.d=Cr.days;o.c.ripe=1}}}
+   if(s&&s.wet&&!o.c.ripe&&tmGrow(o)){o.c.d+=1+(s.fert&&Math.random()<.35?1:0);if(o.c.d>=Cr.days){o.c.d=Cr.days;o.c.ripe=1}}}
   for(const k in C.s)C.s[k].wet=S.weather!=='nang'?1:0;for(const k in C.o)if(C.o[k].k==='voi'){const[x,y]=k.split(',').map(Number);for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const s=C.s[(x+p)+','+(y+q)];if(s)s.wet=1}}}
  if(tent&&!a[0]){S.map=tent.map;S.px=tent.x;S.py=tent.y;S.dir=0;G.wb=null;save()}return r}}
 

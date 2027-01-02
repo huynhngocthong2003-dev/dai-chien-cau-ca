@@ -33,7 +33,7 @@ function bugCount(){const F=G.maps.farm;let n=0;for(const k in F.obj)if(F.obj[k]
  const r=f.apply(this,a);
  try{if(F){for(const[k,o,d,rp]of keep)if(F.obj[k]===o){o.c.d=d;o.c.ripe=rp}
   if(S.days!==d0){let n=bugCount(),add=0;const L=Object.keys(F.obj).filter(k=>{const o=F.obj[k];return o.k==='crop'&&!o.c.ripe&&!o.bug});
-   for(const k of L){if(n>=3)break;if(Math.random()<.06){F.obj[k].bug=1;n++;add++}}
+   const nTM=L.filter(k=>tmOff(F.obj[k])).length,cap=3+Math.ceil(nTM/2);for(const k of L){if(n>=cap)break;if(Math.random()<(tmOff(F.obj[k])?.3:.06)){F.obj[k].bug=1;n++;add++}}
    if(add&&S.summary&&S.summary.notes)S.summary.notes.push('Sâu bám '+add+' cây ngoài vườn. Bắt đi kẻo cây không lớn.')}}
   XM.pushT=0}catch(e){}
  return r}}

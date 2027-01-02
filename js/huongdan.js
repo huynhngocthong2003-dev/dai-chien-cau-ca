@@ -64,7 +64,7 @@ const HOW=[['hand',HD_TOUCH?'Nút tay: dùng đồ đang cầm, nói chuyện, m
  ['cuoc','Cuốc đất, gieo hạt, tưới mỗi ngày. Chín thì bấm để hái.'],['binh','Hết nước: đứng trước giếng, sông, ao mà múc.'],
  ['bolt','Làm gì cũng mất sức. Ăn để hồi, ngủ để đầy lại.'],['coin','Bán: bỏ vào thùng gỗ. Tiền về sáng hôm sau.'],
  ['cau','Câu cá: giữ để lấy đà, thả để quăng, cá cắn thì bấm nhanh.'],['book','Sổ tay: việc nên làm, lịch mùa, mức thân với dân làng.'],
- ['star','Mỗi mùa '+DAYS_PER_SEASON+' ngày. Cây trái mùa sẽ héo khi sang mùa.']];
+ ['star','Mỗi mùa '+DAYS_PER_SEASON+' ngày. Trồng trái mùa được nhưng cây lâu lớn gấp đôi và dễ bị sâu.']];
 PANELS.cachchoi=()=>['Cách chơi',`<div class="cols">${HOW.map(([i,t])=>`<div class="sr">${img(i)}<div><small style="font-size:12.5px">${esc(t)}</small></div></div>`).join('')}</div><div class="row c"><button class="sb" data-hdre>Chơi lại hướng dẫn</button></div>`,1];
 $('#pn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.o2){ui.open(t.dataset.o2);return}
