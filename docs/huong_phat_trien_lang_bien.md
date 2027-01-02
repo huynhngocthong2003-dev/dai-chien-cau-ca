@@ -174,3 +174,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 **Bỏ trần lãi ngân hàng (Vườn Quê):** theo yêu cầu, lãi 1%/đêm không còn giới hạn 500đ (vẫn tính trên số dư thấp nhất trong ngày để không lách bằng cách gửi ngay trước khi ngủ). Lưu ý cân bằng: lãi kép 1%/đêm làm tiền gửi gấp đôi sau khoảng 70 ngày.
 
 **Trồng trái mùa (Vườn Quê):** bỏ cấm gieo hạt trái mùa ngoài vườn và Miền Hoang; sang mùa cây không còn héo. Cây trái mùa (ngoài nhà kính) cứ 2 đêm tưới mới lớn 1 ngày tuổi (lâu gấp đôi) và dễ bị sâu (30% mỗi đêm so với 6%, giới hạn sâu tăng theo số cây trái mùa); sâu bám thì cây không lớn, phải bắt. Tạp hóa luôn bán hạt trái mùa (giá 1,5 lần), không cần nhà kính. Nhà kính vẫn trồng trái mùa bình thường.
+
+**Mua đất để xây (Vườn Quê):** sửa lỗi đất mua thêm chỉ trồng được mà không xây được (kiểm tra chỗ xây chặn cứng ở hàng 27); giờ xây công trình được trên mọi lô đã mua, chừa lối đi 2 ô ra cổng Miền Hoang. Biển "Bán đất" có 5 đợt thay vì 2: 5.000đ, 15.000đ, 35.000đ, 70.000đ, 120.000đ, mỗi đợt thêm 36×8 ô về phía nam; cổng Miền Hoang tự dời xuống mép nam mới.

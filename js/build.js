@@ -42,7 +42,7 @@ function placeFp(){const P=G.place,B=BP[P.k];if(B.house)return{x:4,y:3};if(P.fix
  if(S.dir===0)return{x:tx-(B.w>>1),y:ty};if(S.dir===1)return{x:tx-(B.w>>1),y:ty-B.h+1};if(S.dir===2)return{x:tx-B.w+1,y:ty-(B.h>>1)};return{x:tx,y:ty-(B.h>>1)}}
 function placeOk(k,x,y){const m=G.maps.farm,B=BP[k];if(S.map!=='farm')return'Về vườn nhà để xây.';if(B.house)return'';
  const pt=key(Math.floor(S.px),Math.floor(S.py-.2));
- for(const[a,c]of fpTiles(k,x,y)){const kk=key(a,c),t=m.get(a,c);if(a<2||a>37||c<3||c>27)return'Quá sát rìa vườn.';
+ for(const[a,c]of fpTiles(k,x,y)){const kk=key(a,c),t=m.get(a,c);if(a<2||a>37||c<3||c>27+((S.datM||0)*8))return(c>27?'Mua thêm đất ở biển Bán đất phía nam để xây tới đây.':'Quá sát rìa vườn.');if(a>=18&&a<20&&c>=26)return'Chừa lối đi ra cổng Miền Hoang.';
   if(t!=='G'&&t!=='D')return'Chỗ này không xây được.';if(m.obj[kk])return'Dọn sạch cỏ, đá, cành trên nền trước đã.';if(m.soil[kk])return'Không xây lên đất đã cuốc.';
   if(m.solidB.has(kk)||m.spots.some(s=>s.x===a&&s.y===c))return'Vướng công trình khác.';if(kk===pt)return'Bước ra khỏi chỗ định xây.';
   if(a>=24&&a<=35&&c<=11)return'Vướng sân gà.'}

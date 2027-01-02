@@ -1,10 +1,10 @@
 'use strict';
 // ================= MUA THÊM ĐẤT VƯỜN (mở rộng vườn về phía nam) =================
 // Vườn ban đầu giữ nguyên. Phía nam vườn là rừng; mua đất thì rừng được phát quang thành đất trồng.
-// Đợt 1: thêm 8 hàng đất (36×8 ô) phía nam vườn. Đợt 2: thêm 8 hàng nữa.
+// 5 đợt, mỗi đợt thêm 8 hàng đất (36×8 ô) phía nam vườn. Đất đã mua trồng cây và xây công trình được.
 // Mua ở biển "Bán đất" sát mép nam vườn (chạm biển hoặc bấm hành động trước biển). Cổng Miền Hoang tự dời xuống mép nam mới.
-const DAT_ROWS=8,DAT_N=2,DAT_Y0=28;
-const DAT=[{n:'Đất mới phía nam',gia:5000},{n:'Đất xa phía nam',gia:15000}];
+const DAT=[{n:'Đất mới phía nam',gia:5000},{n:'Đất xa phía nam',gia:15000},{n:'Đất ven rừng',gia:35000},{n:'Đất đồi thông',gia:70000},{n:'Đất cuối thung',gia:120000}];
+const DAT_ROWS=8,DAT_N=DAT.length,DAT_Y0=28;
 const datLv=()=>(S&&S.datM)||0;
 const datBien=()=>{const l=datLv();return l>=DAT_N?null:[12,DAT_Y0-1+l*DAT_ROWS]};
 // vườn dài thêm 16 hàng: chưa mua thì vẫn là rừng
@@ -26,7 +26,7 @@ function datClear(s){const F=G.maps.farm,y0=DAT_Y0+s*DAT_ROWS,r=rng(777+s*31);
 {const f=useSpot;useSpot=function(sp){if(sp&&sp.k==='bandat'){ui.open('datvuon');return}return f.apply(this,arguments)}}
 {const f=act;act=function(){try{if(mode==='play'&&S&&S.map==='farm'&&!G.pause&&!G.fish&&!G.place){const b=datBien(),[tx,ty]=frontTile();if(b&&tx===b[0]&&ty===b[1]){ui.open('datvuon');return}}}catch(e){}return f()}}
 PANELS.datvuon=()=>{const l=datLv();const rows=DAT.map((D,i)=>{const own=i<l,next=i===l;
- return`<div class="sr"><div><b>${D.n}</b><small>${36*DAT_ROWS} ô đất trồng${own?' · đã mua':next?'':' · mua đợt trước đã'}</small></div>${own?'<span class="dim">Của mình</span>':`<button class="sb" data-datb="${i}" ${next&&S.gold>=D.gia?'':'disabled'}>Mua ${fmt(D.gia)}đ</button>`}</div>`}).join('');
+ return`<div class="sr"><div><b>${D.n}</b><small>${36*DAT_ROWS} ô đất trồng, xây được${own?' · đã mua':next?'':' · mua đợt trước đã'}</small></div>${own?'<span class="dim">Của mình</span>':`<button class="sb" data-datb="${i}" ${next&&S.gold>=D.gia?'':'disabled'}>Mua ${fmt(D.gia)}đ</button>`}</div>`}).join('');
  return['Mua thêm đất',`<p class="dim">Phát quang rừng phía nam để vườn rộng thêm. Đất mới có sẵn cỏ đá cần dọn.</p>${rows}`]};
 $('#pn').addEventListener('click',e=>{if(PN!=='datvuon')return;const b=e.target.closest('[data-datb]');if(!b||b.disabled)return;const i=+b.dataset.datb,D=DAT[i];if(i!==datLv()||S.gold<D.gia)return;
  ui.confirm('Mua '+D.n+' với giá '+fmt(D.gia)+'đ?',()=>{if(S.gold<D.gia||i!==datLv())return;S.gold-=D.gia;S.datM=i+1;datApply();datClear(i);sfx('lv');G.shake=.2;toast('Đã mua '+D.n+'! Rừng phía nam đã phát quang thành đất trồng.','lv');save();ui.close()})});
