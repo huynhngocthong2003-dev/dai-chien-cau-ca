@@ -170,3 +170,5 @@ Kiểm tra bằng bot chạy dài cả hai game (đã có bot60 ở Deep Diver) 
 **Sửa Rìu gỡ lều trại, cột mốc (Vườn Quê):** trước đây bấm hành động vào lều luôn hỏi ngủ, vào cột mốc luôn mở bảng dịch chuyển, kể cả khi đang cầm Rìu, nên không gỡ được. Giờ cầm Rìu thì gỡ lều/cột mốc về túi (nút cảm ứng hiện hình Rìu); cầm thứ khác thì vẫn ngủ/dịch chuyển như cũ.
 
 **Lãi ngân hàng theo số dư thấp nhất (Vườn Quê):** trước đây lãi tính trên số dư lúc đi ngủ, nên rút ra rồi gửi lại trong ngày vẫn được lãi tối đa. Giờ lãi 1%/đêm (tối đa 500đ) tính trên số dư thấp nhất kể từ lần trả lãi trước (S.bank.lo): rút ra thì đêm đó chỉ được lãi theo phần còn lại; tiền gửi thêm trong ngày tính lãi từ đêm sau. Bảng ngân hàng ghi rõ cách tính. Bản lưu cũ lấy số dư hiện tại làm mốc.
+
+**Bỏ trần lãi ngân hàng (Vườn Quê):** theo yêu cầu, lãi 1%/đêm không còn giới hạn 500đ (vẫn tính trên số dư thấp nhất trong ngày để không lách bằng cách gửi ngay trước khi ngủ). Lưu ý cân bằng: lãi kép 1%/đêm làm tiền gửi gấp đôi sau khoảng 70 ngày.
